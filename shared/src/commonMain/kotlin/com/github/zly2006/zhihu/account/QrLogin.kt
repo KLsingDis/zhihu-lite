@@ -48,6 +48,7 @@ import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
 import com.github.zly2006.zhihu.util.ZHIHU_WEB_ZSE93
+import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -453,8 +454,13 @@ fun SharedQrLoginPane(
         } catch (e: SerializationException) {
             statusText = "知乎登录响应格式异常，请重试"
             isWorking = false
-        } catch (e: Exception) {
+        } catch (e: QrLoginRequestException) {
+            // 服务端返回的业务提示（通常已是中文）必须原样展示，不能被通用兜底覆盖
             statusText = e.message ?: "二维码获取失败，请重试"
+            isWorking = false
+        } catch (e: Exception) {
+            // 网络层异常的 message 是英文，直接显示会在登录页露出 "Connection refused" 之类
+            statusText = e.toUserFacingError("获取登录二维码").message
             isWorking = false
         }
     }

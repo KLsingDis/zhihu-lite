@@ -253,7 +253,8 @@
 未完成：
 
 - [ ] **整机运行验证**：本机没有 AVD（`emulator` 包未安装、`emulator -list-avds` 为空，项目规范禁止自行创建），`off` 远端（`ubuntu@42.193.177.15`）上没有 Android SDK / adb / `off-avd-ci-debug` 脚本。因此「飞行模式断网」「真实 502 响应」尚未在 APK 上跑过，M1 出口标准中的这一条只有上方渲染层证据，需要用户提供可用设备或 AVD 后才能闭环。
-- [ ] 「UI 无英文」只覆盖本次新增的错误态/横幅与首页/关注/热榜/搜索等经 `UserFacingError` 的分页错误文案；其余界面文案的全量审计属 M2（设置页、详情页、登录页仍可能有英文残留在本轮未清点）。
+- [x] 收尾清理两处仍会露英文的错误文案：`TopicScreen` 的话题详情/话题列表错误改为 `toUserFacingError(...).message`；`QrLogin` 的通用异常分支不再直接显示 `e.message`。
+- [ ] 「UI 无英文」只覆盖本次新增的错误态/横幅、经 `UserFacingError` 的分页错误文案，以及话题页与登录页的错误分支；其余界面文案的全量审计属 M2（设置页、详情页等仍有未清点的英文残留）。
 - [ ] 动效 token（`MotionTokens` 的 duration/easing/spring）尚未建，属 U3.0，随 M4 一起做。
 - [ ] spacing/radius 目前只有 `AppErrorState` 与首页离线横幅两处消费；FeedCard、SettingItem、顶栏等仍在写裸 dp，随 M2 逐块替换。
 - [ ] 离线横幅只接了首页信息流；关注、热榜、搜索等分页列表仍只有 `errorMessage` 文案，待后续按同一模式接入。

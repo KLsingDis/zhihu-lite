@@ -100,6 +100,7 @@ import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
 import com.github.zly2006.zhihu.util.raiseForStatus
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
@@ -233,7 +234,8 @@ class TopicViewModel(
         }.onSuccess { detail = ZhihuJson.decodeJson(TopicDetail.serializer(), it) }
             .onFailure {
                 if (it is CancellationException) throw it
-                detailErrorMessage = it.message
+                // 错误原文只进 UserFacingError.message，界面不能直接显示英文异常
+                detailErrorMessage = it.toUserFacingError("加载话题信息").message.trimEnd('。')
             }
     }
 
@@ -316,7 +318,8 @@ class TopicViewModel(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             if (generation == requestGeneration) {
-                errorMessage = error.message ?: error::class.simpleName ?: "未知错误"
+                // 同上：把异常翻译成中文再交给界面，异常原文留在 UserFacingError.detail
+                errorMessage = error.toUserFacingError("加载话题内容").message.trimEnd('。')
             }
         } finally {
             if (generation == requestGeneration) isLoading = false
