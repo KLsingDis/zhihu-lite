@@ -128,6 +128,53 @@ data class AppRadius(
     val xl: Dp = 28.dp,
 )
 
+/**
+ * 信息流条目的尺寸。取值参考 X（Twitter）的时间线：左头像列 + 右内容列，
+ * 分割线只铺内容列宽。三套 UI 风格共用同一套间距，风格只决定材质。
+ */
+@Immutable
+data class AppFeedMetrics(
+    val avatarSize: Dp = 40.dp,
+    val avatarGap: Dp = 12.dp,
+    val rowPaddingH: Dp = 16.dp,
+    val rowPaddingV: Dp = 12.dp,
+    /** 卡片样式下容器内边距，比分割线样式略小。 */
+    val cardPadding: Dp = 14.dp,
+    /** 分割线粗细。0.3dp 在高 dpi 屏上几乎不可见，统一用 1dp。 */
+    val hairline: Dp = 1.dp,
+    val thumbnailSize: Dp = 88.dp,
+    val thumbnailCorner: Dp = 12.dp,
+    val metaGap: Dp = 6.dp,
+    /** 更多按钮的触控区，Material 最小点击尺寸为 40dp。 */
+    val iconButtonSize: Dp = 40.dp,
+) {
+    /** 分割线起始缩进 = 左边距 + 头像 + 间距，与 X 一致。 */
+    val dividerInset: Dp
+        get() = rowPaddingH + avatarSize + avatarGap
+}
+
+/**
+ * 分组表单（设置页等）的尺寸。分组标题、行高与分割线在三套风格间对齐，
+ * 风格只决定容器材质与圆角，避免同一个设置页在三种风格下节奏完全不同。
+ */
+@Immutable
+data class AppFormMetrics(
+    /** 行内左右内边距，也是文本起点到卡片边缘的距离。 */
+    val rowPaddingH: Dp = 16.dp,
+    /** 单行设置项的上下内边距，配合 [rowMinHeight] 得到约 52dp 行高。 */
+    val rowPaddingV: Dp = 10.dp,
+    /** 单行设置项的内容最小高度。 */
+    val rowMinHeight: Dp = 32.dp,
+    /** 分组标题左右缩进，与行内文字错开一级。 */
+    val groupTitleHorizontal: Dp = 8.dp,
+    val groupTitleTop: Dp = 8.dp,
+    val groupTitleBottom: Dp = 6.dp,
+    /** 行间分割线粗细。 */
+    val hairline: Dp = 1.dp,
+    /** 分割线与行内文字起点对齐时的左缩进。 */
+    val dividerInset: Dp = 16.dp,
+)
+
 internal val LiquidGlassShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
@@ -196,6 +243,12 @@ object AppTokens {
 
     /** 全局圆角阶梯。 */
     val radius: AppRadius = AppRadius()
+
+    /** 信息流条目尺寸（头像、行距、分割线缩进等）。 */
+    val feed: AppFeedMetrics = AppFeedMetrics()
+
+    /** 分组表单尺寸（设置页行高、分组标题、分割线）。 */
+    val form: AppFormMetrics = AppFormMetrics()
 
     /**
      * Material3 与 Miuix 的默认 `Shapes`，全部由 [radius] 派生。

@@ -29,11 +29,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,6 +57,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -80,10 +79,11 @@ import com.github.zly2006.zhihu.data.target
 import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.NavDestination
-import com.github.zly2006.zhihu.navigation.Navigator
 import com.github.zly2006.zhihu.platform.UserMessageDuration
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppFeedMetrics
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.LocalUiStyle
 import com.github.zly2006.zhihu.theme.UiStyle
 import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
@@ -97,10 +97,10 @@ import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 
 /**
- * 信息流卡片的 Material 3 实现。
+ * 信息流卡片。
  *
- * 卡片负责展示标题、摘要、作者、徽章、缩略图和更多菜单，并根据设置支持卡片/分割线两种外观、Duo3 排版和缩略图开关。
- * 默认点击会解析 [FeedDisplayItem] 的导航目标并进入详情页；页面可以通过 [menuItems] 直接声明自己的业务菜单项。
+ * 内容排列统一走「时间线」布局（左头像列 + 右内容列，作者在最上），三套 UI 风格只在容器材质上有区别：
+ * Material3 / Liquid Glass 用分割线或卡片，Miuix 用分组卡片。
  *
  * 修改这个组件时要同步复核 `showFeedThumbnail`、`feedCardStyle`、`duo3_card_appearance`、
  * `duo3_card_layout` 和 `duo3_card_large_title` 对各信息流入口的影响。
@@ -172,12 +172,15 @@ fun FeedCard(
     val isLiquidGlass = uiStyle == UiStyle.LiquidGlass
     val isMiuix = uiStyle == UiStyle.Miuix
     val glassTokens = liquidGlassSemanticTokens()
+    val metrics = AppTokens.feed
+    val maxHeightModifier = if (showPinImages || duo3CardLayout) Modifier else Modifier.heightIn(max = maxHeight)
+
     if (isMiuix) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
                 .semantics { selected = isSelected }
-                .then(if (showPinImages || duo3CardLayout) Modifier else Modifier.heightIn(max = maxHeight))
+                .then(maxHeightModifier)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
             MiuixCard(
@@ -189,20 +192,21 @@ fun FeedCard(
                     color = if (isSelected) selectedContainerColor else MiuixTheme.colorScheme.surfaceContainer,
                 ),
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    FeedCardContent(
-                        item = item,
-                        showFeedThumbnail = showFeedThumbnail,
-                        thumbnailModel = thumbnailModel,
-                        pinImages = pinImages,
-                        showMenu = showMenu,
-                        onShowMenuChange = { showMenu = it },
-                        menuItems = menuItems,
-                        duo3CardLayout = true,
-                        duo3CardLargeTitle = duo3CardLargeTitle,
-                        showSourceLabel = showSourceLabel,
-                    )
-                }
+                FeedTimeline(
+                    item = item,
+                    metrics = metrics,
+                    horizontalPadding = metrics.cardPadding,
+                    verticalPadding = metrics.cardPadding,
+                    showFeedThumbnail = showFeedThumbnail,
+                    thumbnailModel = thumbnailModel,
+                    pinImages = pinImages,
+                    showMenu = showMenu,
+                    onShowMenuChange = { showMenu = it },
+                    menuItems = menuItems,
+                    authorAtBottom = duo3CardLayout,
+                    largeTitle = duo3CardLargeTitle,
+                    showSourceLabel = showSourceLabel,
+                )
             }
         }
     } else if (feedCardStyle == "divider") {
@@ -211,43 +215,40 @@ fun FeedCard(
                 .fillMaxWidth()
                 .semantics { selected = isSelected }
                 .then(if (isSelected) Modifier.background(selectedContainerColor) else Modifier)
-                .then(if (showPinImages || duo3CardLayout || isLiquidGlass) Modifier else Modifier.heightIn(max = maxHeight)),
+                .then(maxHeightModifier)
+                .clickable { performClick(item) },
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { performClick(item) }
-                    .padding(horizontal = horizontalPadding, vertical = 12.dp),
-            ) {
-                FeedCardContent(
-                    item = item,
-                    showFeedThumbnail = showFeedThumbnail,
-                    thumbnailModel = thumbnailModel,
-                    pinImages = pinImages,
-                    showMenu = showMenu,
-                    onShowMenuChange = { showMenu = it },
-                    menuItems = menuItems,
-                    duo3CardLayout = isLiquidGlass || duo3CardLayout,
-                    duo3CardLargeTitle = duo3CardLargeTitle,
-                    showSourceLabel = showSourceLabel,
-                )
-            }
-            if (isLiquidGlass) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = horizontalPadding + 32.dp),
-                    thickness = 0.5.dp,
-                    color = glassTokens.separator,
-                )
-            } else {
-                HorizontalDivider(thickness = 0.3.dp)
-            }
+            FeedTimeline(
+                item = item,
+                metrics = metrics,
+                horizontalPadding = horizontalPadding,
+                verticalPadding = metrics.rowPaddingV,
+                showFeedThumbnail = showFeedThumbnail,
+                thumbnailModel = thumbnailModel,
+                pinImages = pinImages,
+                showMenu = showMenu,
+                onShowMenuChange = { showMenu = it },
+                menuItems = menuItems,
+                authorAtBottom = duo3CardLayout,
+                largeTitle = duo3CardLargeTitle,
+                showSourceLabel = showSourceLabel,
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(start = dividerInsetFor(item, horizontalPadding, metrics)),
+                thickness = metrics.hairline,
+                color = if (isLiquidGlass) {
+                    glassTokens.separator
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                },
+            )
         }
     } else {
         Box(
             modifier = modifier
                 .fillMaxWidth()
                 .semantics { selected = isSelected }
-                .then(if (showPinImages || duo3CardLayout || isLiquidGlass) Modifier else Modifier.heightIn(max = maxHeight))
+                .then(maxHeightModifier)
                 .padding(horizontal = horizontalPadding, vertical = 8.dp),
         ) {
             Card(
@@ -260,46 +261,160 @@ fun FeedCard(
                         containerColor = MaterialTheme.colorScheme.surfaceBright,
                     )
                 } else {
-                    CardDefaults.cardColors()
+                    CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    )
                 },
-                shape = when {
-                    isLiquidGlass -> RoundedCornerShape(glassTokens.groupedCornerRadius)
-                    duo3CardAppearance -> RoundedCornerShape(24.dp)
-                    else -> CardDefaults.shape
-                },
+                shape = RoundedCornerShape(if (duo3CardAppearance) 24.dp else AppTokens.radius.lg),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .let {
-                        when {
-                            isLiquidGlass -> it.clip(RoundedCornerShape(glassTokens.groupedCornerRadius))
-                            duo3CardAppearance -> it.clip(RoundedCornerShape(24.dp))
-                            else -> it
-                        }
-                    }.clickable { performClick(item) },
-                elevation = when {
-                    isLiquidGlass -> CardDefaults.cardElevation(defaultElevation = 0.dp)
-                    duo3CardAppearance -> CardDefaults.cardElevation()
-                    else -> CardDefaults.cardElevation(defaultElevation = 2.dp)
-                },
+                    .clickable { performClick(item) },
+                // 时间线要靠留白和细线分层，不用阴影；卡片样式用底色区分层级。
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
-                Column(
-                    modifier = if (isLiquidGlass || duo3CardAppearance) {
-                        Modifier.padding(16.dp, 12.dp, 16.dp, 16.dp)
-                    } else {
-                        Modifier.padding(8.dp)
-                    },
-                ) {
-                    FeedCardContent(
+                FeedTimeline(
+                    item = item,
+                    metrics = metrics,
+                    horizontalPadding = if (duo3CardAppearance) 16.dp else metrics.cardPadding,
+                    verticalPadding = metrics.cardPadding,
+                    showFeedThumbnail = showFeedThumbnail,
+                    thumbnailModel = thumbnailModel,
+                    pinImages = pinImages,
+                    showMenu = showMenu,
+                    onShowMenuChange = { showMenu = it },
+                    menuItems = menuItems,
+                    authorAtBottom = duo3CardLayout,
+                    largeTitle = duo3CardLargeTitle,
+                    showSourceLabel = showSourceLabel,
+                )
+            }
+        }
+    }
+}
+
+/** 分割线缩进：有头像时对齐内容列，没有头像（例如质量屏蔽条目）时只留行边距。 */
+private fun dividerInsetFor(
+    item: FeedDisplayItem,
+    horizontalPadding: Dp,
+    metrics: AppFeedMetrics,
+): Dp = if (item.hasAuthorAvatar) {
+    horizontalPadding + metrics.avatarSize + metrics.avatarGap
+} else {
+    horizontalPadding
+}
+
+private val FeedDisplayItem.hasAuthorAvatar: Boolean
+    get() = avatarSrc != null && authorName != null
+
+/**
+ * 时间线条目的内容：作者行、标题、摘要 + 缩略图、想法图片。
+ *
+ * 默认作者在左上角；`authorAtBottom = true` 时退回「内容在前、作者在后」的旧排版，
+ * 只有显式打开 `duo3_card_layout` 的用户会走到这条路径。
+ */
+@Composable
+private fun FeedTimeline(
+    item: FeedDisplayItem,
+    metrics: AppFeedMetrics,
+    horizontalPadding: Dp,
+    verticalPadding: Dp,
+    showFeedThumbnail: Boolean,
+    thumbnailModel: ImageRequest?,
+    pinImages: List<DataHolder.Pin.ContentImage>,
+    showMenu: Boolean,
+    onShowMenuChange: (Boolean) -> Unit,
+    menuItems: @Composable ColumnScope.(dismissMenu: () -> Unit) -> Unit,
+    authorAtBottom: Boolean,
+    largeTitle: Boolean,
+    showSourceLabel: Boolean,
+) {
+    val settings = rememberSettingsStore()
+    val fontSizePercent = remember { settings.getInt(PREF_FONT_SIZE, 100) }
+    val lineHeightPercent = remember { settings.getInt(PREF_LINE_HEIGHT, 160) }
+    val sourceLabel = item.feed?.sourceLabel.takeUnless { item.isFiltered }
+    val visiblePinImages = pinImages.takeIf { showFeedThumbnail && !item.isFiltered }.orEmpty()
+    val thumbnail = thumbnailModel?.takeIf { showFeedThumbnail && !item.isFiltered }
+    val bodyStyle = MaterialTheme.typography.bodyMedium.copy(
+        fontSize = 15.sp * fontSizePercent / 100,
+        lineHeight = 15.sp * fontSizePercent / 100 * lineHeightPercent / 100,
+    )
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (showSourceLabel) {
+            FeedCardSourceLabel(
+                sourceLabel = sourceLabel,
+                modifier = Modifier.padding(
+                    start = horizontalPadding + if (authorAtBottom) 0.dp else metrics.avatarSize + metrics.avatarGap,
+                    top = verticalPadding,
+                    bottom = 2.dp,
+                ),
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = horizontalPadding,
+                    end = horizontalPadding,
+                    top = if (showSourceLabel) 2.dp else verticalPadding,
+                    bottom = verticalPadding,
+                ),
+            verticalAlignment = Alignment.Top,
+        ) {
+            if (!authorAtBottom) {
+                FeedAuthorAvatar(item, metrics)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                if (!authorAtBottom) {
+                    FeedAuthorLine(
                         item = item,
-                        showFeedThumbnail = showFeedThumbnail,
-                        thumbnailModel = thumbnailModel,
-                        pinImages = pinImages,
+                        metrics = metrics,
+                        nameStyle = authorNameStyle(),
                         showMenu = showMenu,
-                        onShowMenuChange = { showMenu = it },
+                        onShowMenuChange = onShowMenuChange,
                         menuItems = menuItems,
-                        duo3CardLayout = isLiquidGlass || duo3CardLayout,
-                        duo3CardLargeTitle = duo3CardLargeTitle,
-                        showSourceLabel = showSourceLabel,
+                    )
+                }
+                FeedTitle(
+                    item = item,
+                    largeTitle = largeTitle,
+                    fontSizePercent = fontSizePercent,
+                )
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = parseEmphasizedHtmlTextWithTheme(item.summary ?: ""),
+                        style = bodyStyle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = if (thumbnail != null) 3 else 4,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (thumbnail != null) {
+                        Spacer(modifier = Modifier.width(metrics.avatarGap))
+                        AsyncImage(
+                            model = thumbnail,
+                            contentDescription = "Thumbnail",
+                            modifier = Modifier
+                                .size(metrics.thumbnailSize)
+                                .clip(RoundedCornerShape(metrics.thumbnailCorner)),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                }
+                PinFeedImages(
+                    images = visiblePinImages,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                if (authorAtBottom) {
+                    FeedAuthorLine(
+                        item = item,
+                        metrics = metrics,
+                        nameStyle = authorNameStyle(),
+                        showMenu = showMenu,
+                        onShowMenuChange = onShowMenuChange,
+                        menuItems = menuItems,
+                        modifier = Modifier.padding(top = 8.dp),
+                        showAvatar = true,
                     )
                 }
             }
@@ -307,8 +422,139 @@ fun FeedCard(
     }
 }
 
+@Composable
+private fun authorNameStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
+    fontSize = 15.sp,
+    fontWeight = FontWeight.Bold,
+)
+
+@Composable
+private fun metaStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
+    fontSize = 13.sp,
+)
+
+@Composable
+private fun FeedAuthorAvatar(
+    item: FeedDisplayItem,
+    metrics: AppFeedMetrics,
+) {
+    val avatarSrc = item.avatarSrc
+    val authorName = item.authorName
+    if (avatarSrc != null && authorName != null) {
+        AsyncImage(
+            model = avatarSrc,
+            contentDescription = "Avatar",
+            modifier = Modifier
+                .padding(end = metrics.avatarGap)
+                .size(metrics.avatarSize)
+                .clip(CircleShape),
+            contentScale = ContentScale.Crop,
+        )
+    }
+}
+
 /**
- * 信息流卡片右上角的更多菜单。
+ * 作者 + 次要信息（赞同数、评论数）+ 更多菜单。
+ *
+ * 名字用粗体，次要信息用灰色跟在后面，形式和 X 的时间线一致；
+ * 更多菜单始终存在，保证任何条目都能「屏蔽用户 / 屏蔽话题」。
+ */
+@Composable
+private fun FeedAuthorLine(
+    item: FeedDisplayItem,
+    metrics: AppFeedMetrics,
+    nameStyle: TextStyle,
+    showMenu: Boolean,
+    onShowMenuChange: (Boolean) -> Unit,
+    menuItems: @Composable ColumnScope.(dismissMenu: () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
+    showAvatar: Boolean = false,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val avatarSrc = item.avatarSrc
+            val authorName = item.authorName
+            if (showAvatar && avatarSrc != null && authorName != null) {
+                AsyncImage(
+                    model = avatarSrc,
+                    contentDescription = "Avatar",
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .size(20.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            if (authorName != null) {
+                Text(
+                    text = authorName,
+                    style = nameStyle,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                val authorBadge = item.authorBadgeV2.officialBadge()
+                if (authorBadge?.isUsefulInList == true) {
+                    Spacer(Modifier.width(4.dp))
+                    AuthorBadge(authorBadge, compact = true)
+                }
+            }
+            if (item.details.isNotEmpty()) {
+                if (authorName != null) {
+                    Spacer(Modifier.width(metrics.metaGap))
+                }
+                Text(
+                    text = item.details,
+                    style = metaStyle(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        FeedCardMenuBox(
+            item = item,
+            showMenu = showMenu,
+            onShowMenuChange = onShowMenuChange,
+            menuItems = menuItems,
+            metrics = metrics,
+        )
+    }
+}
+
+@Composable
+private fun FeedTitle(
+    item: FeedDisplayItem,
+    largeTitle: Boolean,
+    fontSizePercent: Int,
+) {
+    if (item.title.isEmpty()) return
+    // largeTitle 只由 duo3_card_large_title 控制，默认关闭时不改动既有字号。
+    val baseSize = if (largeTitle) 19.sp else 17.sp
+    val style = MaterialTheme.typography.titleMedium
+    Text(
+        text = parseEmphasizedHtmlTextWithTheme(item.title),
+        style = style.copy(
+            fontSize = baseSize * fontSizePercent / 100,
+            lineHeight = baseSize * 1.4f * fontSizePercent / 100,
+            fontWeight = FontWeight.SemiBold,
+        ),
+        maxLines = 2,
+        color = MaterialTheme.colorScheme.onSurface,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
+    )
+}
+
+/**
+ * 信息流条目右上角的更多菜单。
  *
  * 卡片只负责菜单的展开、收起和通用设置项；页面业务动作由 [menuItems] 直接提供。
  */
@@ -318,18 +564,19 @@ private fun FeedCardMenuBox(
     showMenu: Boolean,
     onShowMenuChange: (Boolean) -> Unit,
     menuItems: @Composable ColumnScope.(dismissMenu: () -> Unit) -> Unit,
-    navigator: Navigator,
+    metrics: AppFeedMetrics,
 ) {
+    val navigator = LocalNavigator.current
     Box {
         AppIconButton(
             onClick = { onShowMenuChange(true) },
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(metrics.iconButtonSize),
         ) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = "更多选项",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(18.dp),
             )
         }
         AppDropdownMenu(
@@ -351,240 +598,6 @@ private fun FeedCardMenuBox(
                         onShowMenuChange(false)
                         navigator.onNavigate(Account.RecommendSettings(QUALITY_FILTER_MODE_PREFERENCE_KEY))
                     },
-                )
-            }
-        }
-    }
-}
-
-/**
- * 信息流卡片正文内容。
- *
- * 这里决定标题、摘要、缩略图、作者信息和操作菜单在卡片内的排列方式。标准排版强调兼容既有 Material 3 卡片，
- * Duo3 排版则把作者移到底部、调整图片和摘要结构，并可使用更大的标题字号。
- */
-@Composable
-private fun FeedCardContent(
-    item: FeedDisplayItem,
-    showFeedThumbnail: Boolean,
-    thumbnailModel: ImageRequest?,
-    pinImages: List<DataHolder.Pin.ContentImage>,
-    showMenu: Boolean,
-    onShowMenuChange: (Boolean) -> Unit,
-    menuItems: @Composable ColumnScope.(dismissMenu: () -> Unit) -> Unit,
-    duo3CardLayout: Boolean,
-    duo3CardLargeTitle: Boolean,
-    showSourceLabel: Boolean,
-) {
-    val settings = rememberSettingsStore()
-    val fontSizePercent = remember { settings.getInt(PREF_FONT_SIZE, 100) }
-    val lineHeightPercent = remember { settings.getInt(PREF_LINE_HEIGHT, 160) }
-    val navigator = LocalNavigator.current
-    val visiblePinImages = pinImages.takeIf { showFeedThumbnail && !item.isFiltered }.orEmpty()
-    val sourceLabel = item.feed?.sourceLabel.takeUnless { item.isFiltered }
-    if (duo3CardLayout) {
-        // ── 新排版（duo3）────────────────────────────────────────────────────
-        if (showSourceLabel) {
-            FeedCardSourceLabel(sourceLabel)
-        }
-        if (!item.title.isEmpty()) {
-            val titleStyle = if (duo3CardLargeTitle) {
-                MaterialTheme.typography.titleLarge
-            } else {
-                MaterialTheme.typography.titleMedium
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = parseEmphasizedHtmlTextWithTheme(item.title),
-                    style = titleStyle.copy(
-                        fontSize = titleStyle.fontSize * fontSizePercent / 100,
-                        lineHeight = titleStyle.lineHeight * fontSizePercent / 100,
-                    ),
-                    maxLines = 2,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-            }
-        }
-
-        Column {
-            Row {
-                Text(
-                    text = parseEmphasizedHtmlTextWithTheme(item.summary ?: ""),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 14.sp * fontSizePercent / 100,
-                        lineHeight = 14.sp * fontSizePercent / 100 * lineHeightPercent / 100,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                if (thumbnailModel != null && showFeedThumbnail && !item.isFiltered) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    AsyncImage(
-                        model = thumbnailModel,
-                        contentDescription = "Thumbnail",
-                        modifier = Modifier
-                            .padding(top = 8.dp)
-                            .sizeIn(maxHeight = 80.dp, maxWidth = 128.dp)
-                            .clip(RoundedCornerShape(8.dp)),
-                        contentScale = ContentScale.FillHeight,
-                    )
-                }
-            }
-            PinFeedImages(
-                images = visiblePinImages,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            if (item.details.isNotEmpty() || (item.avatarSrc != null && item.authorName != null)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        val avatarSrc = item.avatarSrc
-                        val authorName = item.authorName
-                        if (avatarSrc != null && authorName != null) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .weight(1f, fill = false)
-                                    .clickable {},
-                            ) {
-                                AsyncImage(
-                                    model = avatarSrc,
-                                    contentDescription = "Avatar",
-                                    modifier = Modifier
-                                        .clip(CircleShape)
-                                        .size(24.dp),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = authorName,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false),
-                                )
-                                val authorBadge = item.authorBadgeV2.officialBadge()
-                                if (authorBadge?.isUsefulInList == true) {
-                                    Spacer(Modifier.width(4.dp))
-                                    AuthorBadge(authorBadge, compact = true)
-                                }
-                            }
-                            Spacer(Modifier.width(6.dp))
-                        }
-                        if (item.details.isNotEmpty()) {
-                            Text(
-                                text = item.details,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                    if (item.details.isNotEmpty()) {
-                        FeedCardMenuBox(item, showMenu, onShowMenuChange, menuItems, navigator)
-                    }
-                }
-            }
-        }
-    } else {
-        // ── 原始排版（master）────────────────────────────────────────────────
-        if (showSourceLabel) {
-            FeedCardSourceLabel(sourceLabel)
-        }
-        if (!item.title.isEmpty() && !item.isFiltered) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = parseEmphasizedHtmlTextWithTheme(item.title),
-                    fontSize = 16.sp * fontSizePercent / 100,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        val avatarSrc = item.avatarSrc
-        val authorName = item.authorName
-        if (avatarSrc != null && authorName != null) {
-            Spacer(Modifier.height(4.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable {},
-            ) {
-                AsyncImage(
-                    model = avatarSrc,
-                    contentDescription = "Avatar",
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .size(20.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = authorName,
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                val authorBadge = item.authorBadgeV2.officialBadge()
-                if (authorBadge?.isUsefulInList == true) {
-                    Spacer(Modifier.width(4.dp))
-                    AuthorBadge(authorBadge, compact = true)
-                }
-            }
-        }
-        Row {
-            Column(modifier = Modifier.weight(2f)) {
-                Text(
-                    text = parseEmphasizedHtmlTextWithTheme(item.summary ?: ""),
-                    fontSize = 14.sp * fontSizePercent / 100,
-                    lineHeight = 14.sp * fontSizePercent / 100 * lineHeightPercent / 100,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = if (item.isFiltered) 0.dp else 3.dp),
-                )
-                PinFeedImages(
-                    images = visiblePinImages,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                if (item.details.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = item.details,
-                            fontSize = 12.sp,
-                            lineHeight = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f),
-                        )
-                        FeedCardMenuBox(item, showMenu, onShowMenuChange, menuItems, navigator)
-                    }
-                }
-            }
-            if (thumbnailModel != null && showFeedThumbnail) {
-                Spacer(modifier = Modifier.width(8.dp))
-                AsyncImage(
-                    model = thumbnailModel,
-                    contentDescription = "Thumbnail",
-                    modifier = Modifier
-                        .weight(1f)
-                        .sizeIn(maxWidth = 60.dp)
-                        .clip(RoundedCornerShape(8.dp)),
                 )
             }
         }
@@ -716,14 +729,17 @@ internal val DataHolder.Pin.ContentImage.feedThumbnailUrl: String
     get() = thumbnail.ifBlank { url }
 
 @Composable
-private fun FeedCardSourceLabel(sourceLabel: String?) {
+private fun FeedCardSourceLabel(
+    sourceLabel: String?,
+    modifier: Modifier = Modifier,
+) {
     val label = sourceLabel?.takeIf { it.isNotBlank() } ?: return
     Text(
         text = label,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(bottom = 6.dp),
+        modifier = modifier,
     )
 }
