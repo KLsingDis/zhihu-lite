@@ -122,6 +122,7 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberWebViewUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.LocalUiBackdrop
 import com.github.zly2006.zhihu.theme.LocalUiStyle
 import com.github.zly2006.zhihu.theme.NoOpUiBackdrop
@@ -132,8 +133,10 @@ import com.github.zly2006.zhihu.ui.components.AnnouncementCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
+import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppFloatingActionButton
 import com.github.zly2006.zhihu.ui.components.AppIconButton
+import com.github.zly2006.zhihu.ui.components.AppOfflineBanner
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.BlockByKeywordsDialog
@@ -193,6 +196,8 @@ const val HOME_NOTIFICATION_BUTTON_CONTENT_TAG = "home_notification_button_conte
 const val HOME_NOTIFICATION_BADGE_TAG = "home_notification_badge"
 const val HOME_ACCOUNT_BUTTON_TAG = "home_account_button"
 const val HOME_FEED_LIST_TAG = "home_feed_list"
+const val HOME_ERROR_STATE_TAG = "home_error_state"
+const val HOME_OFFLINE_BANNER_TAG = "home_offline_banner"
 const val HOME_REFRESH_BUTTON_TAG = "home_refresh_button"
 const val HOME_AUTHOR_POLL_ANNOUNCEMENT_TAG = "home_author_poll_announcement"
 const val HOME_ONLINE_NOTIFICATION_TAG = "home_online_notification"
@@ -769,6 +774,15 @@ fun HomeScreen(
                     top = scaffoldPadding.calculateTopPadding(),
                     bottom = innerPadding.calculateBottomPadding() + readingPlayerOverlayPadding,
                 )
+                val errorStateContent: (@Composable () -> Unit)? = viewModel.userFacingError?.let { error ->
+                    {
+                        AppErrorState(
+                            error = error,
+                            modifier = Modifier.testTag(HOME_ERROR_STATE_TAG),
+                            onRetry = { viewModel.refresh(paginationEnvironment) },
+                        )
+                    }
+                }
                 PaginatedList(
                     items = viewModel.displayItems,
                     listState = listState,
@@ -782,7 +796,21 @@ fun HomeScreen(
                     onLoadMore = { viewModel.loadMore(paginationEnvironment) },
                     footer = ProgressIndicatorFooter,
                     key = { item -> item.stableKey },
+                    emptyContent = errorStateContent,
                     topContent = {
+                        val bannerError = viewModel.userFacingError
+                        if (bannerError != null && bannerError.isConnectivityIssue && viewModel.displayItems.isNotEmpty()) {
+                            // 已有内容时不能用整页错误态顶掉列表，改成顶部横幅说明「这次刷新失败」。
+                            item(key = "home_offline_banner") {
+                                AppOfflineBanner(
+                                    error = bannerError,
+                                    modifier = Modifier
+                                        .padding(horizontal = AppTokens.spacing.sm, vertical = AppTokens.spacing.xxs)
+                                        .testTag(HOME_OFFLINE_BANNER_TAG),
+                                    onRetry = { viewModel.refresh(paginationEnvironment) },
+                                )
+                            }
+                        }
                         item {
                             val availableUpdate = updateAnnouncement
 

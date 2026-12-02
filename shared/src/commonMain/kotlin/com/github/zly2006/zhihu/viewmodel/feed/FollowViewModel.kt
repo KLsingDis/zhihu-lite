@@ -28,6 +28,7 @@ import com.github.zly2006.zhihu.data.FeedDisplayItem
 import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.data.sourceLabel
 import com.github.zly2006.zhihu.data.target
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.FeedDisplayEnvironment
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
 import kotlinx.coroutines.launch
@@ -91,7 +92,7 @@ class RecentMomentsViewModel : ViewModel() {
                 )
             } catch (e: Exception) {
                 environment.handleFetchFailure("RecentMomentsVM", e)
-                errorMessage = "加载关注动态失败"
+                errorMessage = e.toUserFacingError("加载关注动态").toSingleLine()
             } finally {
                 isLoading = false
             }

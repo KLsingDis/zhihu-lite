@@ -160,6 +160,8 @@ class HomeFeedViewModel :
 //        get() = "https://www.zhihu.com/api/v3/feed/topstory/recommend?desktop=true&limit=10"
         get() = "https://api.zhihu.com/topstory/recommend"
 
+    override val errorContext: String get() = "加载推荐流"
+
     init {
         allowGuestAccess = true
     }

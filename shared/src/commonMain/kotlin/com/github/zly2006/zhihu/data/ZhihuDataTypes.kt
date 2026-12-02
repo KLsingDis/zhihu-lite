@@ -30,6 +30,7 @@ import com.github.zly2006.zhihu.util.jsonObject
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngineConfig
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.cache.HttpCache
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -81,6 +82,13 @@ fun <T : HttpClientEngineConfig> HttpClientConfig<T>.installZhihuCommonClientCon
     }
     install(UserAgent) {
         agent = userAgent
+    }
+    // 不装超时的话，弱网下请求会一直挂着，界面只会停在转圈，
+    // 用户既看不到「超时」也不知道该重试。
+    // 只设连接与空闲超时，不设 requestTimeoutMillis：后者会掐断 SSE 流式响应（AI 总结、消息流）。
+    install(HttpTimeout) {
+        connectTimeoutMillis = 10_000
+        socketTimeoutMillis = 30_000
     }
 }
 

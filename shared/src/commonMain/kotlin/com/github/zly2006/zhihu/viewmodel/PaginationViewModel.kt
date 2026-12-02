@@ -44,12 +44,14 @@ import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.ui.ArticleAnswerSwitchState
 import com.github.zly2006.zhihu.ui.ArticleAnswerTransitionDirection
 import com.github.zly2006.zhihu.util.Log
+import com.github.zly2006.zhihu.util.UserFacingError
 import com.github.zly2006.zhihu.util.json
+import com.github.zly2006.zhihu.util.raiseForStatus
 import com.github.zly2006.zhihu.util.signZhihuFetchRequest
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel.CachedAnswerContent
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
 import io.ktor.client.HttpClient
-import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -87,6 +89,16 @@ abstract class PaginationViewModel<T : Any>(
         protected set
     var errorMessage: String? = null
         protected set
+
+    /**
+     * 结构化的错误信息。界面据此决定展示错误卡片、离线横幅还是只弹一次提示。
+     * [errorMessage] 为兼容旧界面保留，值等于 [UserFacingError.toSingleLine]。
+     */
+    var userFacingError: UserFacingError? = null
+        protected set
+
+    /** 出错场景，例如「加载推荐」；写进错误详情里用于定位，不改变主文案。 */
+    protected open val errorContext: String get() = "加载内容"
     var allowGuestAccess = false
     protected var lastPaging: ZhihuPaging? by mutableStateOf(null)
     open val isEnd: Boolean get() = lastPaging?.isEnd == true
@@ -106,7 +118,7 @@ abstract class PaginationViewModel<T : Any>(
         currentJob?.cancel()
         currentJob = null
         isLoading = false
-        errorMessage = null
+        clearError()
         debugData.clear()
         allData.clear()
         lastPaging = null // 重置 lastPaging
@@ -150,19 +162,19 @@ abstract class PaginationViewModel<T : Any>(
 
             @Suppress("HttpUrlsUsage")
             val json = environment.fetchJson(url.replace("http://", "https://"), include)
-                ?: throw RuntimeException("您可能已被风控，请重新登录。", Exception("cause: not json object."))
+                ?: throw EmptyResponseException("服务器返回了空响应（204 / 空 body）")
 
             val jsonArray = json["data"] as? JsonArray
-                ?: throw RuntimeException("您可能已被风控，请重新登录。", Exception("cause: no $.data"))
+                ?: throw EmptyResponseException("响应里缺少 data 字段")
             processResponse(environment, decodePage(environment, jsonArray), jsonArray)
             if ("paging" in json) {
                 lastPaging = decodeJson(json["paging"]!!)
             }
             handlePageMetadata(json)
+            // 请求成功即认为错误状态已恢复，否则旧错误会一直贴在页面上。
+            clearError()
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
-        } catch (_: NoTransformationFoundException) {
-            throw RuntimeException("您可能已被风控，请重新登录。")
         } catch (e: Exception) {
             environment.handleFetchFailure(this::class.simpleName, e)
             errorHandle(e)
@@ -186,11 +198,24 @@ abstract class PaginationViewModel<T : Any>(
 
     protected fun errorHandle(e: Exception) {
         if (e !is CancellationException) {
-            errorMessage = e.message
+            val error = e.toUserFacingError(errorContext)
+            userFacingError = error
+            errorMessage = error.toSingleLine()
             isLoading = false
         }
     }
+
+    /** 清空错误状态，供「重试」「下拉刷新」等入口复用。 */
+    protected fun clearError() {
+        errorMessage = null
+        userFacingError = null
+    }
 }
+
+/** 拿到了响应但内容不可用（空 body、缺少 data 字段）。映射为「数据格式异常」。 */
+class EmptyResponseException(
+    message: String,
+) : Exception(message)
 
 open class ArticleAnswerSwitchData :
     ViewModel(),
@@ -280,7 +305,11 @@ interface ZhihuApiEnvironment {
                 if (include.isNotEmpty()) parameters["include"] = include
             }
         }
-        return if (response.status == HttpStatusCode.NoContent) null else response.json() as? JsonObject
+        if (response.status == HttpStatusCode.NoContent) return null
+        // 先按状态码抛错，避免把 4xx/5xx 的错误页当成 JSON 去解析，
+        // 从而把「断网」「服务器挂了」全部误报成「风控」。
+        response.raiseForStatus()
+        return response.json() as? JsonObject
     }
 
     suspend fun handleFetchFailure(

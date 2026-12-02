@@ -129,6 +129,7 @@ fun <T> PaginatedList(
     key: ((T) -> Any)? = null,
     topContent: LazyListScope.() -> Unit = {},
     bottomContent: LazyListScope.() -> Unit = {},
+    emptyContent: (@Composable () -> Unit)? = null,
     itemContent: @Composable LazyItemScope.(T) -> Unit,
 ) {
     val settings = rememberSettingsStore()
@@ -178,7 +179,10 @@ fun <T> PaginatedList(
         bottomContent(this)
 
         item {
-            if (isEnd()) {
+            if (items.isEmpty() && emptyContent != null) {
+                // 空列表时的占位（错误态 / 空状态），替代原来的无限转圈。
+                emptyContent()
+            } else if (isEnd()) {
                 if (!showContentEndMarker) {
                     Box(
                         modifier = Modifier

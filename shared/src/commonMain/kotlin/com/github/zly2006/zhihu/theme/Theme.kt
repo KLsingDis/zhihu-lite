@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -121,7 +120,7 @@ private fun ZhihuMaterialTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
-        shapes = Shapes(),
+        shapes = AppTokens.shapes,
         content = content,
     )
 }
@@ -208,7 +207,7 @@ private fun ZhihuMiuixTheme(
         MaterialTheme(
             colorScheme = fallbackColorScheme,
             typography = Typography,
-            shapes = Shapes(),
+            shapes = AppTokens.shapes,
         ) {
             Box(
                 modifier = Modifier

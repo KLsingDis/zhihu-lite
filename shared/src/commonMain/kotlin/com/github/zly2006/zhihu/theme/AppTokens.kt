@@ -104,6 +104,30 @@ data class LiquidGlassSemanticTokens(
 /** 在弹窗/弹层子树内为 true，让分组卡片再抬升一级不透明层级。 */
 val LocalLiquidGlassOverlay = staticCompositionLocalOf { false }
 
+/**
+ * 全局间距阶梯。Material3 与 Miuix 共用，新增页面不要再写裸 dp。
+ * 取值刻意保持 4 的倍数，保证与 M3 的触控最小尺寸对齐。
+ */
+@Immutable
+data class AppSpacing(
+    val xxs: Dp = 4.dp,
+    val xs: Dp = 8.dp,
+    val sm: Dp = 12.dp,
+    val md: Dp = 16.dp,
+    val lg: Dp = 24.dp,
+    val xl: Dp = 32.dp,
+)
+
+/** 全局圆角阶梯，Material3 与 Miuix 的 `Shapes` 由它派生。 */
+@Immutable
+data class AppRadius(
+    val xs: Dp = 8.dp,
+    val sm: Dp = 12.dp,
+    val md: Dp = 16.dp,
+    val lg: Dp = 20.dp,
+    val xl: Dp = 28.dp,
+)
+
 internal val LiquidGlassShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
@@ -167,6 +191,24 @@ fun liquidGlassSemanticTokens(): LiquidGlassSemanticTokens {
 }
 
 object AppTokens {
+    /** 全局间距阶梯，Material3 / Miuix / Liquid Glass 共用。 */
+    val spacing: AppSpacing = AppSpacing()
+
+    /** 全局圆角阶梯。 */
+    val radius: AppRadius = AppRadius()
+
+    /**
+     * Material3 与 Miuix 的默认 `Shapes`，全部由 [radius] 派生。
+     * Liquid Glass 有自己的一套（`LiquidGlassShapes`），不从这里取。
+     */
+    val shapes: Shapes = Shapes(
+        extraSmall = RoundedCornerShape(radius.xs),
+        small = RoundedCornerShape(radius.sm),
+        medium = RoundedCornerShape(radius.md),
+        large = RoundedCornerShape(radius.lg),
+        extraLarge = RoundedCornerShape(radius.xl),
+    )
+
     val colors: AppColors
         @Composable @ReadOnlyComposable
         get() = when (LocalUiStyle.current) {
