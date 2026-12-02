@@ -65,8 +65,13 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.LocalUiStyle
 import com.github.zly2006.zhihu.theme.UiStyle
 import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
@@ -196,39 +201,34 @@ fun SettingItemGroup(
             .then(modifier),
     ) {
         title?.let { groupTitle ->
-            when (style) {
-                UiStyle.Miuix -> {
-                    MiuixSmallTitle(
-                        text = groupTitle,
-                        insideMargin = androidx.compose.foundation.layout.PaddingValues(
-                            horizontal = 16.dp,
-                            vertical = 8.dp,
-                        ),
-                    )
-                }
-                UiStyle.LiquidGlass -> {
-                    Text(
-                        text = groupTitle,
-                        modifier = Modifier.padding(8.dp, 0.dp, 8.dp, 8.dp),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                UiStyle.Material3 -> {
-                    Text(
-                        text = groupTitle,
-                        modifier = Modifier.padding(8.dp, 0.dp, 8.dp, 8.dp),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+            if (style == UiStyle.Miuix) {
+                MiuixSmallTitle(
+                    text = groupTitle,
+                    insideMargin = androidx.compose.foundation.layout.PaddingValues(
+                        horizontal = 16.dp,
+                        vertical = 8.dp,
+                    ),
+                )
+            } else {
+                // 分组标题统一成灰色 13sp 半粗：层级低于行标题，不再用 primary 抢注意力。
+                Text(
+                    text = groupTitle,
+                    modifier = Modifier.padding(
+                        start = AppTokens.form.groupTitleHorizontal,
+                        top = AppTokens.form.groupTitleTop,
+                        end = AppTokens.form.groupTitleHorizontal,
+                        bottom = AppTokens.form.groupTitleBottom,
+                    ),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 
         header?.let { it() }
-
-        val drawInsetDividers = style == UiStyle.LiquidGlass || style == UiStyle.Miuix
-        val itemSpacingDp = if (drawInsetDividers) 0.dp else 2.dp
 
         @Composable
         fun GroupedBody() {
@@ -238,27 +238,12 @@ fun SettingItemGroup(
                     modifier = Modifier.fillMaxWidth(),
                 ) { measurables, constraints ->
                     val placeables = measurables.map { it.measure(constraints) }
-                    val spacing = itemSpacingDp.roundToPx()
-                    val baseItemHeight = 48.dp.toPx()
 
                     var yPosition = 0
                     val positions = mutableListOf<Int>()
-                    var hasVisibleBefore = false
-
                     for (i in placeables.indices) {
-                        val placeable = placeables[i]
-                        val scale = (placeable.height / baseItemHeight).coerceIn(0f, 1f)
-
-                        if (hasVisibleBefore && scale > 0f) {
-                            yPosition += (spacing * scale).toInt()
-                        }
-
                         positions.add(yPosition)
-                        yPosition += placeable.height
-
-                        if (scale > 0f) {
-                            hasVisibleBefore = true
-                        }
+                        yPosition += placeables[i].height
                     }
 
                     val visibleIndices = placeables.indices.filter { placeables[it].height > 0 }
@@ -270,29 +255,44 @@ fun SettingItemGroup(
                         }
                     }
                 }
-                if (drawInsetDividers && dividerPositions.isNotEmpty()) {
+                if (dividerPositions.isNotEmpty()) {
                     val dividerColor = if (style == UiStyle.Miuix) {
                         MiuixTheme.colorScheme.dividerLine
                     } else {
                         tokens.separator
                     }
+                    // M3 用 1dp 实线，玻璃与 Miuix 用 0.5dp 发丝线，材质差异只体现在粗细上。
+                    val dividerThickness = if (style == UiStyle.Material3) {
+                        AppTokens.form.hairline
+                    } else {
+                        0.5.dp
+                    }
                     Canvas(Modifier.matchParentSize()) {
-                        val dividerStart = when {
-                            style == UiStyle.Miuix -> 16.dp
-                            dividerStyle == SettingGroupDividerStyle.IconAligned -> tokens.settingIconTitleStart
-                            else -> tokens.formHorizontalInset
+                        val dividerStart: Dp = if (style == UiStyle.LiquidGlass) {
+                            if (dividerStyle == SettingGroupDividerStyle.IconAligned) {
+                                tokens.settingIconTitleStart
+                            } else {
+                                tokens.formHorizontalInset
+                            }
+                        } else {
+                            AppTokens.form.dividerInset
                         }
-                        val dividerEnd = when {
-                            style == UiStyle.Miuix -> 16.dp
-                            dividerStyle == SettingGroupDividerStyle.Form -> tokens.formHorizontalInset
-                            else -> 0.dp
+                        val dividerEnd: Dp = if (style == UiStyle.LiquidGlass) {
+                            if (dividerStyle == SettingGroupDividerStyle.Form) {
+                                tokens.formHorizontalInset
+                            } else {
+                                0.dp
+                            }
+                        } else {
+                            AppTokens.form.dividerInset
                         }
+                        val strokeWidthPx = dividerThickness.toPx()
                         dividerPositions.forEach { y ->
                             drawLine(
                                 color = dividerColor,
-                                start = Offset(dividerStart.toPx(), y - 0.5.dp.toPx()),
-                                end = Offset(size.width - dividerEnd.toPx(), y - 0.5.dp.toPx()),
-                                strokeWidth = 0.5.dp.toPx(),
+                                start = Offset(dividerStart.toPx(), y - strokeWidthPx / 2f),
+                                end = Offset(size.width - dividerEnd.toPx(), y - strokeWidthPx / 2f),
+                                strokeWidth = strokeWidthPx,
                             )
                         }
                     }
@@ -341,7 +341,7 @@ fun SettingItemGroup(
                 modifier = Modifier.padding(8.dp, 12.dp, 8.dp, 4.dp),
             ) {
                 ProvideContentColorTextStyle(
-                    textStyle = MaterialTheme.typography.bodyMedium,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ) {
                     it()
@@ -513,9 +513,9 @@ fun SettingItem(
     bottomAction: (@Composable () -> Unit)? = null,
     shape: Shape = RoundedCornerShape(4.dp),
     colors: CardColors = CardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceBright,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        disabledContainerColor = MaterialTheme.colorScheme.surfaceBright,
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         disabledContentColor = MaterialTheme.colorScheme.outlineVariant,
     ),
     preserveContainerColorInStyledModes: Boolean = false,
@@ -544,17 +544,10 @@ fun SettingItem(
         enabled -> colors.contentColor
         else -> colors.disabledContentColor
     }
-    val showTrailingChevron = when (style) {
-        UiStyle.LiquidGlass ->
-            rowKind == SettingRowKind.Navigation ||
-                rowKind == SettingRowKind.Value ||
-                (onClick != null && endAction == null && bottomAction == null && rowKind == SettingRowKind.Plain)
-        UiStyle.Miuix ->
-            rowKind == SettingRowKind.Navigation ||
-                rowKind == SettingRowKind.Value ||
-                (onClick != null && endAction == null && bottomAction == null && rowKind == SettingRowKind.Plain)
-        UiStyle.Material3 -> false
-    }
+    // 三种风格共用同一套可点击线索：导航/取值行一律带箭头，取值行右侧显示当前值。
+    val showTrailingChevron = rowKind == SettingRowKind.Navigation ||
+        rowKind == SettingRowKind.Value ||
+        (onClick != null && endAction == null && bottomAction == null && rowKind == SettingRowKind.Plain)
 
     Surface(
         modifier = if (onClick != null) {
@@ -587,11 +580,11 @@ fun SettingItem(
     ) {
         Column(
             contentModifier.padding(
-                horizontal = 16.dp,
+                horizontal = AppTokens.form.rowPaddingH,
                 vertical = when (style) {
+                    // 玻璃保持 Apple 分组行的 52dp 行高，其余风格对齐同一节奏。
                     UiStyle.LiquidGlass -> 8.dp
-                    UiStyle.Miuix -> 14.dp
-                    UiStyle.Material3 -> 12.dp
+                    else -> AppTokens.form.rowPaddingV
                 },
             ),
         ) {
@@ -600,7 +593,7 @@ fun SettingItem(
                     min = when (style) {
                         UiStyle.LiquidGlass -> tokens.listRowMinHeight - 16.dp
                         UiStyle.Miuix -> 32.dp
-                        UiStyle.Material3 -> 48.dp
+                        UiStyle.Material3 -> AppTokens.form.rowMinHeight
                     },
                 ),
                 verticalAlignment = Alignment.CenterVertically,
@@ -658,9 +651,8 @@ fun SettingItem(
                 }
                 Column(
                     modifier = Modifier
-                        .heightIn(min = if (isLiquidGlass || isMiuix) 0.dp else 48.dp)
                         .weight(
-                            if ((isLiquidGlass || isMiuix) && value != null && endAction == null) {
+                            if (value != null && endAction == null) {
                                 0.6f
                             } else {
                                 1f
@@ -670,9 +662,12 @@ fun SettingItem(
                 ) {
                     ProvideContentColorTextStyle(
                         textStyle = when (style) {
-                            UiStyle.LiquidGlass -> MaterialTheme.typography.bodyLarge
                             UiStyle.Miuix -> MiuixTheme.textStyles.headline1
-                            UiStyle.Material3 -> MaterialTheme.typography.titleMedium
+                            // 行标题 16sp 中等字重：层级高于 13sp 的说明与时间线 meta 行。
+                            else -> MaterialTheme.typography.titleMedium.copy(
+                                fontSize = 16.sp,
+                                lineHeight = 22.sp,
+                            )
                         },
                         contentColor = rowContentColor,
                     ) {
@@ -683,7 +678,10 @@ fun SettingItem(
                             textStyle = if (isMiuix) {
                                 MiuixTheme.textStyles.body2
                             } else {
-                                MaterialTheme.typography.bodyMedium
+                                MaterialTheme.typography.bodyMedium.copy(
+                                    fontSize = 13.sp,
+                                    lineHeight = 18.sp,
+                                )
                             },
                             contentColor = if (enabled) {
                                 if (isMiuix) {
@@ -700,7 +698,7 @@ fun SettingItem(
                     }
                 }
                 endAction?.let { it() } ?: run {
-                    if ((isLiquidGlass || isMiuix) && value != null) {
+                    if (value != null) {
                         Column(
                             modifier = Modifier.weight(0.4f),
                             horizontalAlignment = Alignment.End,
@@ -709,13 +707,19 @@ fun SettingItem(
                             Text(
                                 text = value,
                                 modifier = Modifier.fillMaxWidth(),
-                                style = if (isMiuix) MiuixTheme.textStyles.body2 else MaterialTheme.typography.bodyMedium,
+                                style = if (isMiuix) {
+                                    MiuixTheme.textStyles.body2
+                                } else {
+                                    MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)
+                                },
                                 color = if (isMiuix) {
                                     MiuixTheme.colorScheme.onSurfaceVariantActions
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                                 textAlign = TextAlign.End,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }

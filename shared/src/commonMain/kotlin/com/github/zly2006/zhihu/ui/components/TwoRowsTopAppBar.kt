@@ -81,6 +81,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -88,6 +89,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isFinite
 import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastFirst
 import androidx.compose.ui.util.fastMaxOfOrNull
 import androidx.compose.ui.util.fastSumBy
@@ -148,11 +150,15 @@ fun ZhihuTwoRowsTopAppBar(
     }
     val resolvedTitleTextStyle = when (style) {
         UiStyle.Miuix -> MiuixTheme.textStyles.title1
-        else -> MaterialTheme.typography.headlineMedium
+        // 标题对齐时间线的层级：展开 24sp 半粗，收起 17sp 半粗，正文交给页面内容。
+        else -> MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
     }
     val resolvedSmallTitleTextStyle = when (style) {
         UiStyle.Miuix -> MiuixTheme.textStyles.title2
-        else -> MaterialTheme.typography.titleLarge
+        else -> MaterialTheme.typography.titleMedium.copy(
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
     TwoRowsTopAppBar(
         title = { title(true) },

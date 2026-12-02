@@ -484,10 +484,6 @@ fun ArticleScreen(
                                             navigator.onNavigateBack()
                                         }
                                     },
-                                    colors = IconButtonDefaults.iconButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    ),
                                 ) {
                                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                                 }
@@ -593,7 +589,14 @@ fun ArticleScreen(
                                             } else {
                                                 Text(
                                                     text = viewModel.authorName,
-                                                    style = if (expanded) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium,
+                                                    style = if (expanded) {
+                                                        MaterialTheme.typography.bodyMedium.copy(
+                                                            fontSize = 15.sp,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                        )
+                                                    } else {
+                                                        MaterialTheme.typography.labelMedium
+                                                    },
                                                     color = if (expanded) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
@@ -623,7 +626,7 @@ fun ArticleScreen(
                                         } else if (viewModel.authorBio.isNotEmpty() && expanded) {
                                             Text(
                                                 text = viewModel.authorBio,
-                                                style = MaterialTheme.typography.bodyMedium,
+                                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
@@ -1124,11 +1127,13 @@ fun ArticleScreen(
                                 ArticleType.Article -> "文章"
                             }
                             Spacer(modifier = Modifier.height(8.dp))
+                            // 次要信息统一 13sp，和时间线卡片的 meta 行一致。
+                            val votersStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp)
                             // 切换回答时正文先从缓存恢复，赞同信息稍后加载；先预留一行，避免正文跳动。
                             Box(
                                 modifier = Modifier.fillMaxWidth().height(
                                     with(density) {
-                                        MaterialTheme.typography.bodySmall.lineHeight
+                                        votersStyle.lineHeight
                                             .toDp()
                                     },
                                 ),
@@ -1148,7 +1153,7 @@ fun ArticleScreen(
                                 }
                                 Text(
                                     text = text,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = votersStyle,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = votersTextModifier,
                                     maxLines = 1,
@@ -1159,7 +1164,7 @@ fun ArticleScreen(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "有 ${formatCompactCount(viewModel.aigcSupportVoterCount)} 人认为此${contentLabel}包含AIGC内容",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = votersStyle,
                                     color = MaterialTheme.colorScheme.error,
                                 )
                             }
