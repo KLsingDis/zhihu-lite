@@ -161,14 +161,16 @@
 3. 新图标（自适应图标前景/背景）、启动图、关于页 logo。
 4. `Theme.Zhihu` 主题名保留（被 manifest 引用），不额外改 XML 主题名以免引入无收益改动。
 
-### U2 Material 3 视觉改版
+### U2 视觉改版
 
-设计语言：Google Material 3（含 Expressive 圆角与色块），保留既有动态取色与自定义主题色能力。
+设计语言：整体借 X（Twitter）的时间线信息架构，材质仍由三套既有风格决定（`docs/ui-redesign-x.md` 为详细方案）。
 
-1. 扩展 `theme/AppTokens.kt`：新增全局 `spacing`（4/8/12/16/24/32）与 `radius`（8/12/16/20/28）token，Material3 与 Miuix 分支都从这里取；`Theme.kt:124`、`:211` 的默认 `Shapes()` 改为 token 派生。
-2. 顶栏收敛：首页搜索胶囊、关注 TabRow、热榜无顶栏三处统一到 `AppScaffold + AppTopAppBar` 体系，保留各自业务内容（搜索框、Tab、排序切换）。
-3. `FeedCard` 卡片重做：只改默认 `feedCardStyle` 分支，`duo3_card_*` 与 Liquid Glass 分支保持不动；新增统一的信息层级（作者行 / 标题 / 摘要 / 底部指标）。
-4. 设置页：`SettingItem` 圆角与间距对齐 token，分组头样式统一。
+原则：**结构统一，材质各自保留。** 三套风格共用「左头像列 + 右内容列、作者在最上、动作在右」的时间线结构；Material3 保留动态取色，Miuix 保留分组卡材质，Liquid Glass 保留玻璃浮层。不新增第 4 套风格。
+
+1. 扩展 `theme/AppTokens.kt`：新增全局 `spacing`（4/8/12/16/24/32）与 `radius`（8/12/16/20/28）token，Material3 与 Miuix 分支都从这里取；`Theme.kt:124`、`:211` 的默认 `Shapes()` 改为 token 派生。信息流另有 `AppFeedMetrics`，设置页另有 `AppFormMetrics`。
+2. 顶栏收敛：首页搜索胶囊、关注 TabRow、热榜无顶栏三处统一到 `AppScaffold + AppTopAppBar` 体系，保留各自业务内容（搜索框、Tab、排序切换）。首页默认分支改为 52dp 标题 + 搜索/通知图标行。
+3. `FeedCard` 重写为时间线：作者行 / 标题 / 摘要 / 缩略图按 X 的信息层级排列，`divider` 样式即时间线，`duo3_card_layout` 仅保留给自愿开启者。
+4. 设置页：`SettingItem` 行高、分组标题、分割线对齐 `AppFormMetrics`；取值行统一右对齐值与箭头，行间用统一分割线串成一张分组卡。
 5. 详情页：标题排版、作者区、正文容器留白按阅读优化；WebView 正文渲染为废弃路径，本次不投入。
 6. 新增通用骨架屏组件（基于 `ui/article/ArticleLoadingPlaceholder.kt` 的呼吸效果抽成 `AppSkeleton`），用于首页、关注、热榜、搜索首屏。
 
@@ -259,6 +261,22 @@
 - [ ] spacing/radius 目前只有 `AppErrorState` 与首页离线横幅两处消费；FeedCard、SettingItem、顶栏等仍在写裸 dp，随 M2 逐块替换。
 - [ ] 离线横幅只接了首页信息流；关注、热榜、搜索等分页列表仍只有 `errorMessage` 文案，待后续按同一模式接入。
 - [ ] 版本文号仍沿用上游 `0.32.1`，自有版本线（`1.0.0` 起）留到 M6 发布前切换。
+
+### M2 进度（U2 视觉改版，进行中）
+
+已完成（未提交）：
+
+- [x] U2.2 首页信息流：`FeedCard` 重写为时间线（`FeedTimeline` / `FeedAuthorAvatar` / `FeedAuthorLine` / `FeedTitle` / `FeedCardMenuBox` / `FeedCardSourceLabel`），三风格走同一结构、`divider` 分支即时间线；卡片底色改 `surfaceContainerLow` + `elevation = 0`，分割线 1dp `outlineVariant`，`largeTitle` 真正生效（19sp vs 17sp）。新增 `AppTokens.feed`（`AppFeedMetrics`）。
+- [x] U2.3 首页顶栏（默认分支）：删除 38dp 灰胶囊与 4dp 阴影，改为 52dp 行 + 左标题「知乎轻阅」+ 右搜索/通知 40dp 图标按钮；Liquid Glass 下两个图标共用一块浮空玻璃胶囊。既有 `HOME_*_TAG` 与通知徽标 tag 全部保留，账号面板仍只在 `duo3HomeAccount` 分支渲染，因此没有新增账号按钮。
+- [x] U2.4 回答页第一轮：返回键去掉灰色圆底；展开态作者名 15sp SemiBold、作者简介 13sp；赞同信息行统一 13sp 并同步预留高度；`ZhihuTwoRowsTopAppBar` 展开标题 `headlineSmall` + SemiBold、收起标题 17sp SemiBold（对齐时间线标题层级）。
+- [x] U2.5 设置页：新增 `AppTokens.form`（`AppFormMetrics`）；分组标题统一 13sp SemiBold `onSurfaceVariant`（Material3 不再用 `primary`）；单行行高收敛到约 52dp；三风格都用行间分割线串成一张分组卡（Material3 1dp 实线、玻璃/Miuix 0.5dp 发丝线），Material3 行底色改 `surfaceContainerLow`；取值行在三风格下都显示右对齐的值与箭头。
+
+验证：`assembleLiteDebug` 成功；`:shared:jvmTest` 105 suites / 466 tests 全过；4 个 ktlint source set 全绿。视觉核对用临时 JVM 截图用例（三风格 × 设置页 / 首页 / 回答页），核对后已删除；JVM 上 Liquid Glass 会降级成 Material3，玻璃材质仍需设备核对。
+
+未完成：
+
+- [ ] U2.6 骨架屏 `AppSkeleton` 与关注/热榜顶栏收敛尚未开始。
+- [ ] 设备级视觉核对（真机 120Hz 滚动、Liquid Glass 折射）仍缺执行面，同 M1 的整机验证缺口。
 
 ## 9. 风险
 
