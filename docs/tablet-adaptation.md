@@ -96,7 +96,7 @@
 ## 七、P0 实现拆分
 
 1. **断点封装**：一个文件读 `LocalWindowInfo.containerDpSize`（铰链用 `currentWindowAdaptiveInfoV2()`），输出宽度档、高度档、是否折叠铰链；删除 `ZhihuMainAndroidContent` 的 600dp `isTablet` 判定。✅ 已完成
-2. **rail**：新增语义组件 `AppNavigationRail`（96dp icon+label），`ZhihuMain` 按断点切换底栏 / rail。
+2. **rail**：新增语义组件 `AppNavigationRail`（96dp icon+label），`ZhihuMain` 按断点切换底栏 / rail。✅ 已完成（宽屏主 tab 由 rail 承担导航，底栏退出组合；rail 宽度从内容区扣除）
 3. **内容限宽**：正文 720dp 居中（`ArticleScreen`）；≥840dp 单栏列表 840dp 居中（`PaginatedList` 外层）。
 4. **双栏路由补齐**：`isDetailPaneDestination()` 加 `Question` / `Person` / `Topic` / `Search`，导航进右栏 NavController。
 5. **评论 supporting pane**：≥1200dp 默认展开 360dp，栏头折叠按钮，偏好写设置。
