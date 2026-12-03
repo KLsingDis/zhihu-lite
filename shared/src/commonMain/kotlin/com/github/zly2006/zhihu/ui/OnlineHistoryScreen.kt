@@ -37,8 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.github.zly2006.zhihu.navigation.History
-import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
@@ -76,7 +74,6 @@ fun OnlineHistoryScreen(
     isActive: Boolean = true,
     navigationPadding: PaddingValues = PaddingValues(0.dp),
 ) {
-    val navigator = LocalNavigator.current
     val viewModel: OnlineHistoryViewModel = viewModel { OnlineHistoryViewModel() }
     val readingQueueSourceId = "history:online"
     if (isActive) {
@@ -144,13 +141,6 @@ fun OnlineHistoryScreen(
                             expanded = showActionsMenu,
                             onDismissRequest = { showActionsMenu = false },
                         ) {
-                            AppDropdownMenuItem(
-                                text = { Text("查看本地历史记录") },
-                                onClick = {
-                                    showActionsMenu = false
-                                    navigator.onNavigate(History)
-                                },
-                            )
                             AppDropdownMenuItem(
                                 text = { Text("清除历史记录") },
                                 onClick = {

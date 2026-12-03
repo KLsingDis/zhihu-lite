@@ -118,7 +118,6 @@ import com.github.zly2006.zhihu.navigation.Collections
 import com.github.zly2006.zhihu.navigation.Daily
 import com.github.zly2006.zhihu.navigation.EmptyDetail
 import com.github.zly2006.zhihu.navigation.Follow
-import com.github.zly2006.zhihu.navigation.History
 import com.github.zly2006.zhihu.navigation.Home
 import com.github.zly2006.zhihu.navigation.HotList
 import com.github.zly2006.zhihu.navigation.LocalNavigator
@@ -766,9 +765,6 @@ fun ZhihuMain(
                                 composable<Daily> {
                                     DailyScreen()
                                 }
-                                composable<History> {
-                                    LegacyLocalHistoryScreen(innerPadding)
-                                }
                                 composable<OnlineHistory> {
                                     OnlineHistoryScreen()
                                 }
@@ -1090,7 +1086,6 @@ private fun NavBackStackEntry?.isListPaneDestination(): Boolean = when {
     this == null -> false
     destination.hasRoute<MainTabs>() -> true
     destination.hasRoute<Search>() -> true
-    destination.hasRoute<History>() -> true
     destination.hasRoute<Collections>() -> true
     destination.hasRoute<CollectionContent>() -> true
     destination.hasRoute<Question>() -> true

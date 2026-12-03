@@ -20,7 +20,6 @@ package com.github.zly2006.zhihu.filter
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.navigation.CollectionContent
-import com.github.zly2006.zhihu.navigation.History
 import com.github.zly2006.zhihu.navigation.Notification
 import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.navigation.Pin
@@ -52,13 +51,6 @@ class ContentOpenEventSupportTest {
             ContentOpenEventSupport.inferOpenFrom(
                 source = CollectionContent(collectionId = "fav"),
                 target = Article(type = ArticleType.Answer, id = 4L),
-            ),
-        )
-        assertEquals(
-            ContentOpenFrom.HISTORY,
-            ContentOpenEventSupport.inferOpenFrom(
-                source = History,
-                target = Pin(id = 5L),
             ),
         )
         assertEquals(
