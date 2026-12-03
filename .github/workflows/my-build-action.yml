@@ -115,7 +115,7 @@ jobs:
           cat > "$appdir/$icon_name.desktop" <<EOF
           [Desktop Entry]
           Type=Application
-          Name=知乎轻阅
+          Name=这也
           Comment=自由、无广告的知乎第三方客户端
           Exec=AppRun
           Icon=$icon_name
@@ -159,7 +159,7 @@ jobs:
         run: |
           ./gradlew -Dorg.gradle.jvmargs="-Xmx5120m -Dfile.encoding=UTF-8" ${{ inputs.args }} :macosApp:packageReleaseMacosApp :macosUiDebug:verifyMacosReleaseIsolation
 
-          app_bundle="macosApp/build/bin/macosArm64/releaseApp/知乎轻阅.app"
+          app_bundle="macosApp/build/bin/macosArm64/releaseApp/这也.app"
           app_executable="$app_bundle/Contents/MacOS/ZhihuPlusPlus"
           app_archive="desktopApp/build/upload/qingyue-desktop-${{ steps.desktop_suffix.outputs.suffix }}.app.zip"
           extracted_dir="$RUNNER_TEMP/zhihu-native-release"
@@ -171,7 +171,7 @@ jobs:
           mkdir -p desktopApp/build/upload
           /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app_bundle" "$app_archive"
           /usr/bin/ditto -x -k "$app_archive" "$extracted_dir"
-          /usr/bin/codesign --verify --deep --strict "$extracted_dir/知乎轻阅.app"
+          /usr/bin/codesign --verify --deep --strict "$extracted_dir/这也.app"
 
       - name: Upload macOS Kotlin/Native app
         if: runner.os == 'macOS'

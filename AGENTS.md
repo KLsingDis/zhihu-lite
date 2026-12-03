@@ -1,6 +1,6 @@
 # AGENTS.md
 
-知乎轻阅（upstream: zly2006/zhihu-plus-plus，AGPL-3.0）的二次开发工程入口。任何人或 agent 接手前先读完这一页，再按“开工前必读”跳到对应文档。
+这也（upstream: zly2006/zhihu-plus-plus，AGPL-3.0）的二次开发工程入口。任何人或 agent 接手前先读完这一页，再按“开工前必读”跳到对应文档。
 
 Kotlin Multiplatform + Compose Multiplatform，同一套 UI 跑 Android / 桌面 JVM / macOS 原生宿主。
 

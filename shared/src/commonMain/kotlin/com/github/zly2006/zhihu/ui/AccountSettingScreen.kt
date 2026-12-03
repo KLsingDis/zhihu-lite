@@ -396,7 +396,7 @@ fun AccountSettingScreen(
                 footer = { Text("本软件仅供学习交流使用，应用内内容由知乎网站提供，著作权归其对应作者所有。") },
             ) {
                 SettingItem(
-                    title = { Text("知乎轻阅") },
+                    title = { Text("这也") },
                     description = { Text("版本号：$versionInfo") },
                     iconPresentation = SettingIconPresentation.Avatar,
                     icon = {

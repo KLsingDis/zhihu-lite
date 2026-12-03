@@ -99,7 +99,7 @@ data class AppFormMetrics(
 
 现在：`Surface(shadowElevation = 4.dp)` 里放一个 38dp 灰色胶囊搜索框 + 头像。
 
-改成：一行 52dp，左边标题「知乎轻阅」`titleLarge` W700，
+改成：一行 52dp，左边标题「这也」`titleLarge` W700，
 右边两个 40dp 图标按钮（搜索、通知）。没有阴影、没有胶囊。
 
 不新增账号按钮：账号入口固定在底栏账号项（`duo3HomeAccount` 实验分支已随 E9 删除，主页胶囊顶栏只保留 FeedTopBar 路径）。

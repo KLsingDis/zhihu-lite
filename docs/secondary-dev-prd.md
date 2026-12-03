@@ -1,4 +1,4 @@
-# 知乎轻阅 二次开发 PRD（v2）
+# 这也 二次开发 PRD（v2）
 
 > 状态：已定稿范围，待实现
 > 基线：zly2006/zhihu-plus-plus `7554ed31`（master，0.32.1 / 752）
@@ -27,7 +27,7 @@
 
 | 编号 | 内容 | 目标 |
 | --- | --- | --- |
-| U1 | 改名换标 | 应用名「知乎轻阅」，`applicationId` 改为 `com.klsing.zhihu`，图标与启动图重做 |
+| U1 | 改名换标 | 应用名「这也」，`applicationId` 改为 `com.klsing.zhihu`，图标与启动图重做 |
 | U2 | 视觉改版 | 遵循 Google Material 3 设计语言（动态取色 + Expressive 圆角/色块），先覆盖首页、内容详情、设置三块 |
 | U3 | 动效优化 | 中等强度：页面转场、列表增删、卡片→详情共享元素、底部弹层 |
 | U4 | 反馈优化 | 点击反馈（涟漪/触觉）、操作结果轻动效、统一错误/空态/离线提示 |
@@ -157,7 +157,7 @@
 ### U1 改名与品牌
 
 1. `app/build.gradle.kts`：`applicationId` → `com.klsing.zhihu`；lite 保持 `.lite` 后缀；`app.versionName` 改为自有版本线（从 `1.0.0` 起）。
-2. `values/strings.xml` → `知乎轻阅`；`values-zh/strings.xml` 同步。
+2. `values/strings.xml` → `这也`；`values-zh/strings.xml` 同步。
 3. 新图标（自适应图标前景/背景）、启动图、关于页 logo。
 4. `Theme.Zhihu` 主题名保留（被 manifest 引用），不额外改 XML 主题名以免引入无收益改动。
 
@@ -168,7 +168,7 @@
 原则：**结构统一，材质各自保留。** 三套风格共用「左头像列 + 右内容列、作者在最上、动作在右」的时间线结构；Material3 保留动态取色，Miuix 保留分组卡材质，Liquid Glass 保留玻璃浮层。不新增第 4 套风格。
 
 1. 扩展 `theme/AppTokens.kt`：新增全局 `spacing`（4/8/12/16/24/32）与 `radius`（8/12/16/20/28）token，Material3 与 Miuix 分支都从这里取；`Theme.kt:124`、`:211` 的默认 `Shapes()` 改为 token 派生。信息流另有 `AppFeedMetrics`，设置页另有 `AppFormMetrics`。
-2. 顶栏收敛：首页标题行、关注 TabRow、热榜三处统一到 `FeedTopBar`（52dp 标题行 + 状态栏留白 + 可选右侧动作组），保留各自业务内容（搜索/通知图标、Tab、刷新按钮）。首页默认分支为「知乎轻阅」标题 + 搜索/通知图标。
+2. 顶栏收敛：首页标题行、关注 TabRow、热榜三处统一到 `FeedTopBar`（52dp 标题行 + 状态栏留白 + 可选右侧动作组），保留各自业务内容（搜索/通知图标、Tab、刷新按钮）。首页默认分支为「这也」标题 + 搜索/通知图标。
 3. `FeedCard` 重写为时间线：作者行 / 标题 / 摘要 / 缩略图按 X 的信息层级排列，`divider` 样式即时间线（E9 已删除 `duo3_card_layout`，时间线为唯一卡片布局）。
 4. 设置页：`SettingItem` 行高、分组标题、分割线对齐 `AppFormMetrics`；取值行统一右对齐值与箭头，行间用统一分割线串成一张分组卡。
 5. 详情页：标题排版、作者区、正文容器留白按阅读优化；WebView 正文渲染为废弃路径，本次不投入。
@@ -237,7 +237,7 @@
 
 已完成（待提交）：
 
-- [x] U1 改名：`applicationId` → `com.klsing.zhihu`（lite 为 `.lite`），`strings.xml` 四处 `app_name` → 知乎轻阅。`aapt2 dump badging` 实测 `package: name='com.klsing.zhihu.lite'`、`application-label:'知乎轻阅'`。
+- [x] U1 改名：`applicationId` → `com.klsing.zhihu`（lite 为 `.lite`），`strings.xml` 四处 `app_name` → 这也（2026-12-03 更名后重新实测）。`aapt2 dump badging` 实测 `package: name='com.klsing.zhihu.lite'`、`application-label:'这也'`、`application-label-zh:'这也'`。
 - [x] F2 错误提示中文化：新增 `shared/.../util/UserFacingError.kt`（10 类错误 + 中文主文案 + 原始异常只进详情），`PaginationViewModel` 用 `userFacingError` 结构化状态替代裸英文异常文本，`errorMessage` 改为 `toSingleLine()` 以自动惠及 Home/Follow/HotList/Search/Comment/Topic。
 - [x] F1 错误态与离线提示：新增 `ui/components/AppErrorState.kt`（`AppErrorState` + `AppOfflineBanner`），`PaginatedList` 新增 `emptyContent` 槽位（空列表不再无限转圈），首页接入 `HOME_ERROR_STATE_TAG` 并可重试；已有内容时改为顶部 `AppOfflineBanner`（仅断网/超时，`HOME_OFFLINE_BANNER_TAG`），不再用整页错误态顶掉列表。
 - [x] U2.1 token：`AppTokens` 新增 `spacing`（4/8/12/16/24/32）与 `radius`（8/12/16/20/28），`AppTokens.shapes` 由 `radius` 派生；`Theme.kt` 两处 Material3（含 Miuix 兜底）`Shapes()` 改为 `AppTokens.shapes`，Liquid Glass 保留 `LiquidGlassShapes`。`AppErrorState` 的 dp 已改走 `AppTokens.spacing`，作为 token 的首个使用样例。
@@ -267,7 +267,7 @@
 已完成：
 
 - [x] U2.2 首页信息流：`FeedCard` 重写为时间线（`FeedTimeline` / `FeedAuthorAvatar` / `FeedAuthorLine` / `FeedTitle` / `FeedCardMenuBox` / `FeedCardSourceLabel`），三风格走同一结构、`divider` 分支即时间线；卡片底色改 `surfaceContainerLow` + `elevation = 0`，分割线 1dp `outlineVariant`，`largeTitle` 真正生效（19sp vs 17sp）。新增 `AppTokens.feed`（`AppFeedMetrics`）。
-- [x] U2.3 首页顶栏（默认分支）：删除 38dp 灰胶囊与 4dp 阴影，改为 52dp 行 + 左标题「知乎轻阅」+ 右搜索/通知 40dp 图标按钮；Liquid Glass 下两个图标共用一块浮空玻璃胶囊。既有 `HOME_*_TAG` 与通知徽标 tag 全部保留，账号面板仍只在 `duo3HomeAccount` 分支渲染，因此没有新增账号按钮（E9 已删除该分支，账号入口回到底栏）。
+- [x] U2.3 首页顶栏（默认分支）：删除 38dp 灰胶囊与 4dp 阴影，改为 52dp 行 + 左标题「这也」+ 右搜索/通知 40dp 图标按钮；Liquid Glass 下两个图标共用一块浮空玻璃胶囊。既有 `HOME_*_TAG` 与通知徽标 tag 全部保留，账号面板仍只在 `duo3HomeAccount` 分支渲染，因此没有新增账号按钮（E9 已删除该分支，账号入口回到底栏）。
 - [x] U2.4 回答页第一轮：返回键去掉灰色圆底；展开态作者名 15sp SemiBold、作者简介 13sp；赞同信息行统一 13sp 并同步预留高度；`ZhihuTwoRowsTopAppBar` 展开标题 `headlineSmall` + SemiBold、收起标题 17sp SemiBold（对齐时间线标题层级）。
 - [x] U2.5 设置页：新增 `AppTokens.form`（`AppFormMetrics`）；分组标题统一 13sp SemiBold `onSurfaceVariant`（Material3 不再用 `primary`）；单行行高收敛到约 52dp；三风格都用行间分割线串成一张分组卡（Material3 1dp 实线、玻璃/Miuix 0.5dp 发丝线），Material3 行底色改 `surfaceContainerLow`；取值行在三风格下都显示右对齐的值与箭头。
 - [x] U2.6 骨架屏与顶栏收敛：新增 `ui/components/AppSkeleton.kt` —— `rememberSkeletonAlpha()` 提供一条共享呼吸时钟（`tween(900)` 反向无限，透明度 0.06→0.12），`AppSkeleton` 在 `drawBehind` 里读 alpha（动画帧不触发重组），`FeedSkeletonList(itemCount, showAvatar)` 按 `AppFeedMetrics` 排成「头像列 + 文本列」，分割线缩进与 `FeedCard` 一致；`ArticleLoadingPlaceholder` 改为复用 `AppSkeleton`。新增 `ui/components/FeedTopBar.kt` —— 52dp 标题行 + `topInset` 状态栏留白 + 可选 `actions`，Material3 走 `surface`、Miuix 走 `chromeSurface(floating = false)`、Liquid Glass 把动作组收进浮空玻璃胶囊。首页默认分支、关注、热榜三处顶栏改为 `FeedTopBar`；关注/热榜两个子页与搜索三个分支的首屏接 `FeedSkeletonList`（仅 `items.isEmpty() && !isEnd` 时渲染，有错误时错误态优先）。
@@ -299,7 +299,7 @@
 3. 保留 `upstream` remote，按上游 release 手动合并。
 4. 删除遥测及相关上报域名。
 5. 推荐偏好采用组合方案：兴趣话题白名单（加权）+ 内容类型开关 + 作者/话题/类型权重调节。
-6. 应用名「知乎轻阅」；`applicationId` `com.klsing.zhihu`；Kotlin 包名不变。
+6. 应用名「这也」（2026-12-03 由「知乎轻阅」更名；只改显示名，`applicationId`、Kotlin 包名、账号目录与发版仓库标识均不变）；`applicationId` `com.klsing.zhihu`；Kotlin 包名不变。
 7. 视觉方向：Google Material 3 设计语言（非极简阅读风）。
 8. 改造范围：首页 + 内容详情 + 设置（Q3=a）。
 9. 动效强度：中等，含卡片→详情共享元素（Q4=b）。

@@ -30,7 +30,7 @@ fun main() {
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            title = "知乎轻阅",
+            title = "这也",
             // 桌面首启按 1280×800 展示双栏；会话内仍可自由缩放，跨会话记忆归 P2。
             state = rememberWindowState(width = 1280.dp, height = 800.dp),
             icon = painterResource("desktop-icon.png"),

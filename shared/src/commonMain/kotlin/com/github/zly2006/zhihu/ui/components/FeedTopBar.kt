@@ -1,5 +1,5 @@
 /*
- * 知乎轻阅 - 基于 Zhihu++ 的二次开发版本。
+ * 这也 - 基于 Zhihu++ 的二次开发版本。
  * Copyright (C) 2024-2026, zly2006 <i@zly2006.me>
  *
  * This program is free software: you can redistribute it and/or modify

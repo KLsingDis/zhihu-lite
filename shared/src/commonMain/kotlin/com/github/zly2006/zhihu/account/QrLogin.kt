@@ -382,7 +382,7 @@ fun SharedQrLoginPane(
     onLoginSuccess: suspend (Map<String, String>) -> Boolean,
     modifier: Modifier = Modifier,
     generateQrBitmap: (String) -> ImageBitmap = ::generateQrLoginBitmap,
-    qrReadyMessage: String = "请打开知乎轻阅 App 扫一扫",
+    qrReadyMessage: String = "请打开「这也」App 扫一扫",
     onQrReady: () -> Unit = {},
 ) {
     var refreshKey by rememberSaveable { mutableIntStateOf(0) }
