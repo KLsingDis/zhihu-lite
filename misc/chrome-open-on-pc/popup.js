@@ -92,7 +92,7 @@
         try {
             const collection = await findCollection();
             if (!collection) {
-                show('没有找到收藏夹', '请确认浏览器登录的是与手机相同的知乎账号，并先在 Zhihu++ 中点击「在电脑打开」。');
+                show('没有找到收藏夹', '请确认浏览器登录的是与手机相同的知乎账号，并先在 知乎轻阅 中点击「在电脑打开」。');
                 return;
             }
             const payload = await request(`/api/v4/collections/${collection.id}/items?offset=0&limit=20`);
@@ -101,7 +101,7 @@
                 .filter((item) => item && item.content)
                 .sort((left, right) => contentTime(right) - contentTime(left))[0];
             if (!newest) {
-                show('收藏夹是空的', '先在 Zhihu++ 中点击「在电脑打开」。');
+                show('收藏夹是空的', '先在 知乎轻阅 中点击「在电脑打开」。');
                 return;
             }
             const href = contentHref(newest.content);

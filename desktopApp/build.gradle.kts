@@ -127,9 +127,9 @@ compose.desktop {
             // 对外发布的安装形式：Windows 用 MSI，Linux 用 AppImage（由 CI 用 appimagetool
             // 把 jpackage 的 app-image 目录封装成单文件）。macOS 走 macosApp 的 Kotlin/Native 构建。
             targetFormats(TargetFormat.AppImage, TargetFormat.Msi)
-            packageName = "Zhihu++"
+            packageName = "知乎轻阅"
             packageVersion = desktopPackageVersion
-            description = "Free and ad-free third-party Zhihu client"
+            description = "自由、无广告的知乎第三方客户端"
             vendor = "zly2006"
 
             // jlink 裁剪内嵌运行时：默认只含 java.base/java.desktop/java.logging/jdk.crypto.ec，
@@ -156,7 +156,7 @@ compose.desktop {
             windows {
                 iconFile.set(project.file("desktop-icon.ico"))
                 menu = true
-                menuGroup = "Zhihu++"
+                menuGroup = "知乎轻阅"
                 shortcut = true
                 upgradeUuid = "84FED2C6-8F40-4FDA-B84A-616602D7A888"
             }
