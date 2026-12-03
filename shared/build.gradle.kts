@@ -184,6 +184,10 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
+            // 大屏适配探针：material3.adaptive 的 KMP 版本（M7 待定，见 roadmap）
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive:1.3.0")
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive-layout:1.3.0")
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive-navigation:1.3.0")
             implementation(compose.materialIconsExtended)
             implementation(compose.ui)
             implementation(compose.components.resources)
