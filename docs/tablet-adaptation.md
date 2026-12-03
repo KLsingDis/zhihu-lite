@@ -102,7 +102,7 @@
 5. **评论 supporting pane**：≥1200dp 默认展开 360dp，栏头折叠按钮，偏好写设置。✅ 已完成（第三栏用 `CommentScreenComponent` 的 `SupportingPane` 呈现，子评论在栏内切换；折叠写 `commentSupportingPaneExpanded`，正文评论按钮可重新展开；栏打开时禁用翻页）
 6. **折叠屏避让**：`HingeInfo` 遮挡区当间距。✅ 已完成（`currentOccludingHingeWidth()` 作为分栏线最小宽度，列表计算、拖拽与浮层偏移共用同一宽度；无铰链时仍是 16dp）
 7. **设置迁移**：旧双栏 key → 「强制单栏」key（Q14 映射），设置页文案同步改。✅ 已完成（`readForceSingleColumn()` 首次读取时迁移并删除旧 key；开关改为「强制单栏」，默认关闭即自动分栏；设置搜索同步）
-8. **杂项**：`CaptureActivity` 删 portrait 锁；桌面 `Window` 默认 1280×800。
+8. **杂项**：`CaptureActivity` 删 portrait 锁；桌面 `Window` 默认 1280×800。✅ 已完成（扫码页横屏交给系统；JVM 桌面首启 1280×800。macOS 原生窗口默认尺寸需 Mac 环境核对，未在本机改动）
 9. **输入设备最小集**（Q6）：Esc 返回、可点元素 hover 态、右键 = 长按菜单；不做方向键遍历 / Space 翻页 / Ctrl+滚轮缩放。
 10. **测试**：`AdaptiveListDetailTest` 扩 600/839/840/1200 与高度 Compact 边界；18 张截图人工核对后删除用例。
 

@@ -18,8 +18,10 @@
 package com.github.zly2006.zhihu.desktop
 
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
 import com.github.zly2006.zhihu.theme.ZhihuTheme
 import com.github.zly2006.zhihu.ui.DesktopZhihuMain
 
@@ -29,6 +31,8 @@ fun main() {
         Window(
             onCloseRequest = ::exitApplication,
             title = "Zhihu++",
+            // 桌面首启按 1280×800 展示双栏；会话内仍可自由缩放，跨会话记忆归 P2。
+            state = rememberWindowState(width = 1280.dp, height = 800.dp),
             icon = painterResource("desktop-icon.png"),
         ) {
             ZhihuTheme {
