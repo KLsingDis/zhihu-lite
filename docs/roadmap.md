@@ -20,7 +20,7 @@
 | E9 | 品牌简化：清除上游用户可见痕迹（社区入口、徽章链、公告链、遥测）、翻页整组、duo3 实验组；外观设置收敛为明暗 + 动态取色 + 字号 | 每提交门禁三连全绿；被删偏好键与符号全库零残留；AGPL 头与技术标识不动；docs 同步 | 已完成（`6d176ee8`…`20a99ae2` 品牌/社区/徽章/公告/遥测/翻页组/外观收敛/duo3 组删除 + 更新源改指自建发版仓库 `KLsingDis/zhihu-lite`；JVM 截图面前端测试通过，见下文 E9 完成记录；设备级逐屏与动效验收并入 E6） |
 | E10 | M3E 视觉全量：形状与排版切到 Expressive 官方档位，解锁 alpha 组件内置新形态；设置页单选组换 SegmentedButton | 主题根不再用旧 5 档 shapes / 上游 typography 覆盖默认；`AppTokens.shapes` 扩到 8 档并逐点重映射消费面；六屏截图核对层级与中文行长；每提交门禁三连全绿；`docs/design.md` 形状/排版表同步 | 代码与文档完成（形状 8 档 `5ee6b8a1`、双层字阶 `d4f3e30f`、主题模式/评论区样式/信息流样式单选组切 `AppSegmentedChoice` 分段按钮）；JVM 截图核对设置页分段组已过，设备端逐屏验收并入 E6 |
 | E11 | 验收体验修复：长文上滑顶栏不展开、打开回答跳动、页面转场不丝滑（顶栏 enterAlways、路由预填 + 占位 + 缓存恢复、转场收敛单一实现、卡片→文章共享元素） | 每提交门禁三连全绿（动到 androidTest 引用面加跑第四项）；视觉改动临时 JVM 截图核对后即删；核心逻辑有单测；真机观感验收并入 E6 | 已完成（`5ef35c5f` / `a8220609` / `86e64c35` / `89098d8f` / `9cffc2cd` + 真机白屏修复 `2e3c6c88`，见下文 E11 完成记录；真机三项验收通过） |
-| E12 | 更名「知乎轻阅」→「这也」：从 `feat/rename` cherry-pick 用户可见文案统一（丢品牌插画图标提交，保留围巾小狐）；包名/applicationId/发版仓库/产物前缀 `qingyue-` 不变 | 用户可见显示名全量同步（Android / 桌面 / macOS / CI / 导出模板 / 下载目录 / 浏览器扩展 / 商店元数据 / 文档）；用户可见文案零「知乎轻阅」残留（AGPL 头与技术标识不动）；每提交门禁四连全绿；`aapt2` 实测应用名 | 进行中（本提交 `dd8d3164` 显示名与文档，见下文 E12 完成记录；README/NOTICE 重写与 macOS 残留入参修复随后） |
+| E12 | 更名「知乎轻阅」→「这也」：从 `feat/rename` cherry-pick 用户可见文案统一（丢品牌插画图标提交，保留围巾小狐）；包名/applicationId/发版仓库/产物前缀 `qingyue-` 不变 | 用户可见显示名全量同步（Android / 桌面 / macOS / CI / 导出模板 / 下载目录 / 浏览器扩展 / 商店元数据 / 文档）；用户可见文案零「知乎轻阅」残留（AGPL 头与技术标识不动）；每提交门禁四连全绿；`aapt2` 实测应用名 | 已完成（`099181aa` 显示名与文档 / `9cfc65a1` README/NOTICE / 本提交 macOS 残留入参，见下文 E12 完成记录） |
 | E13 | 动效体系重做：a) 底栏 tab 点击改 200ms 独立 crossfade + 邻页预组合（删空间扫页与 tabPagerFadeAlpha）、H 硬编码/裸默认 spec 收编、Coil crossfade 三端对称；b) 微交互密度补齐 + design.md 漂移裁决（含减少动效承诺） | 每提交门禁三连全绿；TabCrossfade 状态机有单测；临时 JVM 截图核对 mid-fade 后即删；真机录屏抽帧验收 crossfade 无位移无白屏；design.md 动效章与代码一致 | 未开始（方案与竞品取证见 `docs/motion-e13-plan.md`） |
 
 E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前代码上）；E5 在 E3 之后做，避免和组件改造互相打断。E7 只动颜色层，E8 接手结构与动效。
@@ -156,6 +156,8 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 已知残留（Commit I 决策，不恢复）：`duo3_all` 曾强制写入的 `showRefreshFab=false` / `buttonSkipAnswer=false` 留在老用户偏好中；`duo3_*` 旧键不做迁移，直接失效。
 
+遗漏修正：`cccaf2e4` 删除遥测时漏改 `macosUiDebug` 里的 `LoginScreen(..., onOpenTelemetrySettings = {})`。该模块只在 macOS 工具链下编译，Windows 上的门禁四连覆盖不到，所以没被拦下；现已移除该入参，`docs/ai-ui-design-guide.md` 的遥测设置行也一并删除。教训：改 `shared` 的 composable 签名后，要顺手 `git grep` 一下 `macosUiDebug` / `benchmark` 这类本地不构建的调用方。
+
 阻塞：首个 Release 发布前，应用内「检查更新」对新仓库 `releases/latest` 的 404 报错，属预期；发版产物前缀 `qingyue-`，由用户产物发布时经 API 创建。
 
 ### E11 的完成记录
@@ -187,7 +189,7 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 ### E12 的完成记录
 
-来源：从 `feat/rename` cherry-pick `dd8d3164`（原记录编号 E10，与本分支 E10=M3E 视觉冲突，重编号 E12）。品牌插画图标提交 `69198e43` 按 Q6=A 丢弃，图标保留围巾小狐（`08269115`）。
+来源：从 `feat/rename` cherry-pick 三个提交——`dd8d3164`（显示名与文档，本分支 `099181aa`；原记录编号 E10，与本分支 E10=M3E 视觉冲突，重编号 E12）、`3ce469d5`（README/NOTICE 重写，`9cfc65a1`）、`2a7c93c7`（macOS 调试模块残留入参修复，本提交）。品牌插画图标提交 `69198e43` 按 Q6=A 丢弃，图标保留围巾小狐（`08269115`）。
 
 更名只改显示名。下列标识刻意不变，以保证覆盖升级不丢登录态、发布流程不受影响：
 
@@ -208,9 +210,9 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 兼容性：「在电脑打开」的收藏夹按 `description` 字段查找，App 与扩展都不依赖收藏夹标题，老用户已有的收藏夹不受影响。改名后新保存的文件进入新目录，旧目录里的文件不动。
 
-验证：门禁四连全绿（`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin`，本分支复跑）；`aapt2 dump badging` 实测 `application-label:'这也'`、`application-label-zh:'这也'`。
+验证：第一挑门禁四连全绿（`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin`，本分支复跑）；`aapt2 dump badging` 实测 `application-label:'这也'`、`application-label-zh:'这也'`。后两挑为纯文档与 macOS-only 改动，门禁三连全绿。
 
-未验证：桌面端与 macOS 只改了构建脚本与 CI 配置，本机没有运行对应的打包任务。Windows 安装目录名随 `packageName` 改变，覆盖安装行为待首次发版时确认。
+未验证：桌面端与 macOS 只改了构建脚本与 CI 配置，本机没有运行对应的打包任务；`macosUiDebug` 的入参修复同样只在 macOS 工具链下编译，Windows 门禁覆盖不到（改动为删除一个不存在的具名参数，不涉及逻辑）。Windows 安装目录名随 `packageName` 改变，覆盖安装行为待首次发版时确认。
 
 ## 二、功能轨道（M，来自 PRD）
 
