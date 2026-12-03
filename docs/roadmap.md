@@ -19,6 +19,7 @@
 | E8 | UI 一致性治理：页面脚手架接入、共享转场、圆角/字号收口、动效开关与文档剩余矛盾 | 见 `docs/ui-x-consistency-review.md` 第七节 | 未开始 |
 | E9 | 品牌简化：清除上游用户可见痕迹（社区入口、徽章链、公告链、遥测）、翻页整组、duo3 实验组；外观设置收敛为明暗 + 动态取色 + 字号 | 每提交门禁三连全绿；被删偏好键与符号全库零残留；AGPL 头与技术标识不动；docs 同步 | 已完成（`6d176ee8`…`20a99ae2` 品牌/社区/徽章/公告/遥测/翻页组/外观收敛/duo3 组删除 + 更新源改指自建发版仓库 `KLsingDis/zhihu-lite`；JVM 截图面前端测试通过，见下文 E9 完成记录；设备级逐屏与动效验收并入 E6） |
 | E10 | M3E 视觉全量：形状与排版切到 Expressive 官方档位，解锁 alpha 组件内置新形态；设置页单选组换 SegmentedButton | 主题根不再用旧 5 档 shapes / 上游 typography 覆盖默认；`AppTokens.shapes` 扩到 8 档并逐点重映射消费面；六屏截图核对层级与中文行长；每提交门禁三连全绿；`docs/design.md` 形状/排版表同步 | 代码与文档完成（形状 8 档 `5ee6b8a1`、双层字阶 `d4f3e30f`、主题模式/评论区样式/信息流样式单选组切 `AppSegmentedChoice` 分段按钮）；JVM 截图核对设置页分段组已过，设备端逐屏验收并入 E6 |
+| E11 | 验收体验修复：长文上滑顶栏不展开、打开回答跳动、页面转场不丝滑（顶栏 enterAlways、路由预填 + 占位 + 缓存恢复、转场收敛单一实现、卡片→文章共享元素） | 每提交门禁三连全绿（动到 androidTest 引用面加跑第四项）；视觉改动临时 JVM 截图核对后即删；核心逻辑有单测；真机观感验收并入 E6 | 代码与文档完成（`5ef35c5f` / `a8220609` / `86e64c35` / `89098d8f` / `9cffc2cd`，见下文 E11 完成记录）；顶栏跟手、跳动消除、转场与共享元素丝滑度的真机验收并入 E6 |
 
 E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前代码上）；E5 在 E3 之后做，避免和组件改造互相打断。E7 只动颜色层，E8 接手结构与动效。
 
@@ -154,6 +155,25 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 已知残留（Commit I 决策，不恢复）：`duo3_all` 曾强制写入的 `showRefreshFab=false` / `buttonSkipAnswer=false` 留在老用户偏好中；`duo3_*` 旧键不做迁移，直接失效。
 
 阻塞：首个 Release 发布前，应用内「检查更新」对新仓库 `releases/latest` 的 404 报错，属预期；发版产物前缀 `qingyue-`，由用户产物发布时经 API 创建。
+
+### E11 的完成记录
+
+修复用户验收发现的三个体验问题，分五个提交，每提交均通过门禁（`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest`；E11-5 另加 `:app:compileLiteDebugAndroidTestKotlin`）：
+
+| 提交 | 内容 | 对应问题 |
+| --- | --- | --- |
+| `5ef35c5f` | 长文顶栏改 enterAlways：下滑立即收起、上滑立即展开跟手，松手按手势方向 commit | ① 上滑顶栏不展开 |
+| `a8220609` | 回答/文章路由预填卡片已有的标题、作者、头像；时间戳 1970 回退守卫 | ② 打开跳动 |
+| `86e64c35` | 加载占位 + 缓存恢复补齐认证标识/日期/IP属地，附 2 个单测 | ② 打开跳动 |
+| `89098d8f` | 页面转场收敛为 common 唯一实现 `AppNavTransitions.kt`，删三端 adapter 的 `tween(300)` 副本；DEFAULT 方向文章页退场从 None 改淡出；Tab  pager 用 `tabPagerFadeAlpha` 手动交叉淡化（该版 foundation 无 `PageTransition` API，已取证） | ③ 转场不丝滑 |
+| `9cffc2cd` | 卡片→文章共享元素：标题 `sharedBounds` 交叉淡化、作者头像 `sharedElement` hero 缩放；`SharedTransitionLayout` 只罩列表 NavHost，大屏分栏详情栏在作用域外自动退化 | ③ 转场增强 |
+
+取证与验证：
+- E11-4 / E11-5 用临时 JVM 截图用例（`ImageComposeScene`）逐帧核对：共享元素 morph 在 128~368ms 出现墨迹分布变化、与 300ms 时长吻合，标题为整体位移淡出、文本不拉伸，终点精确落位；核对后用例与截图均已删除。
+- 共享键口径：由 `Article(type, id)` 派生（`articleSharedTitleKey` / `articleSharedAvatarKey`），不用 `navDestinationJson`（文章页重序列化不保证一致）；卡片侧 `remember(item)` 派生，规避 `navDestination` getter 每次访问解码 JSON；头像为首字回退块时不挂键。
+- 同一键两端必须同为 `sharedBounds` / 同为 `sharedElement`；无匹配伙伴的页面（如回答切换）照常普通转场。
+
+未闭环（并入 E6）：真机上顶栏滑动跟手手感、打开回答跳动是否消除、转场与共享元素丝滑度。本轮未排期的遗留：Markdown 无尺寸图片解码引起的跳动；deeplink 回 tab 时 `scrollToPage` 瞬时跳。
 
 ## 二、功能轨道（M，来自 PRD）
 
