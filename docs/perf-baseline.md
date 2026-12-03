@@ -66,13 +66,33 @@
 - **结论**：真实回答 HTML 里空白文本节点很少，二次项没有形成实际成本。**改动已回退**，不保留没有证据的 diff。
 - **剩余定位**：总耗时 8–10ms 中 Ksoup 建树只占约 1ms，其余 7ms 在 `convertNodesToBlocks` 的逐节点处理里（`text()`、`selectFirst()`、`classNames()` 等）。下一步必须先做函数级采样，再改；在拿到采样结果前不动这段代码。
 
-## 六、还没测的（阻塞在设备）
+## 六、Android 设备基线：模块就绪，等设备运行
 
-| 指标 | 缺什么 |
+`benchmark` 模块（`com.android.test`，flavor 与 app 对齐）已建好并通过编译与 R8，本机无设备，实际运行标阻塞。
+
+| 内容 | 位置 |
 | --- | --- |
-| 冷启动耗时（`StartupTimingMetric`）、首帧 `frameDurationCpuMs` | `benchmark` 模块 + 一台 API 29+ 设备 |
-| 滚动卡顿（`FrameTimingMetric`，P50/P90/P99） | 同上 |
-| 120Hz 下的动效终点与掉帧 | 同上 |
+| 冷启动用例（`StartupTimingMetric`，COLD ×10，`CompilationMode.None`） | `benchmark/src/main/java/com/klsing/zhihu/benchmark/StartupBenchmark.kt` |
+| 信息流滚动用例（`FrameTimingMetric`，WARM ×5，`CompilationMode.Full` 逼近有 Profile 的稳态） | `benchmark/src/main/java/com/klsing/zhihu/benchmark/FeedScrollBenchmark.kt` |
+| app 侧 `benchmark` buildType（initWith release + debug 签名 + `profileable shell`） | `app/build.gradle.kts`、`app/src/benchmark/AndroidManifest.xml` |
+| 测试模块 R8 规则（含 androidx.test 反射保持与缺失类 dontwarn） | `benchmark/proguard-rules.pro` |
+
+有 API 29+ 设备后的运行命令：
+
+```powershell
+./gradlew :benchmark:connectedLiteBenchmarkAndroidTest
+```
+
+两个已踩过的坑（详见 CLAUDE.md）：
+
+- `com.android.test` 模块的 R8 **不读** `buildType.proguardFiles`，必须用 `testProguardFiles`，否则 missing-class 的 dontwarn 全部无效。
+- shared 的 full/lite source set 靠任务名前缀（`assemble|compile|...Full/Lite`）接线；直接调用 `:benchmark:minifyLiteBenchmarkWithR8` 这类不匹配前缀的任务会让 `:shared:compileAndroidMain` 缺 actual 而失败，验证时一律走 `:benchmark:assembleLiteBenchmark`。
+
+| 指标 | 状态 |
+| --- | --- |
+| 冷启动耗时（`StartupTimingMetric`）、首帧 `frameDurationCpuMs` | 用例就绪，待 API 29+ 设备 |
+| 滚动卡顿（`FrameTimingMetric`，P50/P90/P99） | 用例就绪，待设备 |
+| 120Hz 下的动效终点与掉帧 | 待设备 |
 
 ## 七、怎么重跑
 

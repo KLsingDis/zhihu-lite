@@ -12,7 +12,7 @@
 | E1 | 收敛为单一 Material 3 Expressive 外观：删除 Miuix 与 Liquid Glass、`UiStyle` 抽象、风格设置项与相关依赖 | 全库无 `UiStyle` / `Miuix` / `LiquidGlass` 引用；`assembleLiteDebug` 通过；设置页无风格选择；启动无残留偏好读取 | 已完成 |
 | E2 | Expressive 基座：`MaterialExpressiveTheme` + 全局 `MotionScheme`、形状档位、动效 token | `AppTokens` 有 motion 与 shape 档位；主题根换成 Expressive；无非 token 的裸时长与裸圆角（新增代码） | 已完成 |
 | E3 | 组件改造：信息流卡片、设置页、顶栏、底栏、按钮、对话框、弹层的 Expressive 形态与动效 | 首页/关注/热榜/搜索/设置/详情六处视觉核对通过；每个可点元素有按下反馈 | 已完成（见下文 E3 完成记录；六页真实数据核对见 E6） |
-| E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 进行中（JVM 基线已落 `docs/perf-baseline.md`；模块待建） |
+| E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 进行中（JVM 基线与 Macrobenchmark 模块均就绪，见 `docs/perf-baseline.md`；设备运行并入 E6） |
 | E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 未开始 |
 | E6 | 设备级验证 | 真机或 AVD 上验证断网、真实错误、滚动掉帧、动效终点 | 阻塞 |
 
@@ -87,7 +87,7 @@ M4 的动效工作已并入 E2/E3，PRD 中该条只在 E3 完成时更新状态
 | 阻塞 | 影响 | 解除条件 |
 | --- | --- | --- |
 | 无可用 Android 设备/AVD（本机未装 emulator，远端无 adb） | 断网、真实错误响应、滚动掉帧、动效终点无法设备验证 | 提供设备、AVD 或可用远程 ADB |
-| 无 Macrobenchmark 模块与可用设备 | Android 侧冷启动/帧率仍只能给 JVM 数字 | E4 建模块 + 一台 API 29+ 设备 |
+| 无 Macrobenchmark 可用设备 | Android 侧冷启动/帧率仍只能给 JVM 数字 | 一台 API 29+ 设备（模块已就绪，命令见 `docs/perf-baseline.md` 第六节） |
 
 ## 四、横切约定
 

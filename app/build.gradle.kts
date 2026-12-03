@@ -114,6 +114,16 @@ android {
                 signingConfig = signingConfigs["env"]
             }
         }
+        // Macrobenchmark 专用变体（E4）：行为与 release 一致，但用 debug 签名并允许 shell profile。
+        // 注意：androidComponents.beforeVariants 只对 buildType == "release" 做 full flavor 的
+        // minify 特判，benchmark 两个 flavor 都保持 minify + shrink，与 lite release 一致。
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
+            manifestPlaceholders["zhihuBuildType"] = "benchmark"
+            manifestPlaceholders["zhihuGitHash"] = gitHash
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -230,6 +240,8 @@ dependencies {
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
     implementation("androidx.core:core-ktx:1.19.0")
+    // Baseline Profile 安装器：Macrobenchmark（E4）与后续 Baseline Profile 都依赖它
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     // Lifecycle (JetBrains KMP versions)
     implementation("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:$jetbrainsLifecycleVersion")
     implementation("org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:$jetbrainsLifecycleVersion")

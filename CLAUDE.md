@@ -71,6 +71,12 @@
 
 选择 `off` 后必须遵守 `$off-android-avd-ci-debug` 的远端 ADB 作用域和清理规则，但不能为了满足流程形式而强制启动 `off`。例子：五个分片都在 Gradle 选任务阶段报同一个 workflow 续行错误时，应直接修 workflow；只有某个页面测试进入 instrumentation 后稳定失败，才需要考虑 AVD 定向复现。
 
+### Macrobenchmark 测试模块的 R8 与变体接线
+
+`com.android.test` 模块的 R8 **不读** `buildType.proguardFiles`（AGP 9.5.1 实测：属性里有该文件，但任务输入不含它，`-printconfiguration` 探针无输出，故意写语法错误也不报）。必须用它自己的 `testProguardFiles("proguard-rules.pro")`。症状是被测 app minified 时 `checkTestedAppObfuscation` 强制测试模块开 minify，随后 R8 报一批 missing class（androidx.arch.core / profileinstaller / startup / errorprone 注解），dontwarn 写了却不生效。这些类的正确处理就是 AGP 生成的 `missing_rules.txt` 里的 `-dontwarn`：测试 APK 与被测 app 同进程运行，缺失类由 app 类加载器提供；errorprone 注解是 CLASS 保留期，运行时不加载。反射保持规则（`androidx.test.**`、`org.junit.**`、`@RunWith` 用例、`*Annotation*`）按 androidx benchmark 团队在 android/android-test#2167 的建议配齐。
+
+另一个坑：shared 的 full/lite source set 靠 `gradle.startParameter.taskNames` 前缀正则（`assemble|bundle|install|test|connected|compile` + `Full|Lite`）接线到 `androidMain`。直接调用不匹配前缀的任务（如 `:benchmark:minifyLiteBenchmarkWithR8`）会让 `androidMain` 不接任何 variant source set，`:shared:compileAndroidMain` 报 8 个 expect 缺 actual。这不是配置错误，是调用方式问题：验证 benchmark 模块一律走 `:benchmark:assembleLiteBenchmark`。
+
 ### Desktop release jar 运行验证
 
 打包桌面单体 jar 时，不能只验证任务成功、文件大小和 manifest。ProGuard 会改变运行时可达性，尤其会删除 `ServiceLoader` 发现的 provider 类、Room/KSP 生成实现，或改名 JNI 需要按原签名查找的 native 方法，导致启动后才报错。例子：桌面 release jar 必须实际执行 `java -jar` 到数据库和网络初始化路径，并为服务 provider、反射生成类、native 方法添加 keep 规则；否则一个看起来更小的 jar 可能只是被错误裁剪了。
