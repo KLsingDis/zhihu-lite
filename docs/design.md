@@ -114,6 +114,16 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 
 `AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`FeedTopBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider`、`AppCard`、`AppTextField`、`AppPrimaryTabRow`、`AppAlertDialog` / `AppDropdownMenu`、`MyModalBottomSheet`、`SettingItem*`、`FeedCard`、`AppSkeleton`、`AppErrorState`、`AppOfflineBanner`。
 
+### 图标
+
+- 唯一来源是 `ui/icons/` 下的 `AppIcons`，图形来自 Phosphor Icons 2.1.1（MIT，`third_party/phosphor/`），由 `tools/gen_icons.mjs` 从 SVG 生成 `ImageVector`。
+- 默认描边（Regular）；只有「选中 / 已激活 / 已收藏」语义才用 `*Fill` 实心版，例如底栏当前项、已收藏、已点赞、已喜欢。
+- 同一组并排入口统一描边或统一实心，不许一行里混用（通知页四个分类入口即全描边）。
+- 视觉尺寸统一 24dp、viewport 256；缩放走 `Modifier.size()`，不改 path。
+- 禁止直接使用 `androidx.compose.material.icons` 与裸 `Icons.*`；`AppIconsTest` 会静态拦截旧引用。
+- 新增或替换图标：改 `tools/icons/manifest.json` 并放入 SVG，跑 `node tools/gen_icons.mjs`，不手改生成文件。
+- 第三方品牌 logo（GitHub / Discord / Telegram / 许可协议等）保持原样，不套用 Phosphor 风格。
+
 ### 关键尺寸
 
 | 位置 | 尺寸 |

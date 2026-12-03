@@ -65,6 +65,17 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 门禁：`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest` 全绿。
 - 未闭环：首页 / 关注 / 热榜 / 搜索 / 设置 / 详情六处的真实数据核对与按下反馈、动效终点仍需设备，见 E6。
 
+### E3 图标体系（2026-12）
+
+- 全部 101 个应用内图标从 Material Icons 迁到 Phosphor Icons 2.1.1（MIT），来源、版本与重新生成方式记在 `third_party/phosphor/`，规范写进 `docs/design.md` 的「图标」一节。
+- 落地形态：SVG → Kotlin `ImageVector`，按 Navigation / EditAction / FindAction / Reaction / People / Format / Code / Media / Status 分成 9 个文件，统一 `object AppIcons` 扩展属性；属性名与旧 Material 名一一对应，`*Fill` 表示实心。
+- 生成链：`tools/icons/manifest.json`（映射、分类、别名）+ `tools/gen_icons.mjs`（SVG → Kotlin）+ vendored SVG 一起入库；生成器不接 Gradle，避免日常构建依赖 Node。
+- 填充态只给「选中 / 已激活」：底栏 7 项、Bookmark、ThumbUp、Favorite、Notifications；通知页四个分类入口改全描边，避免一行混用 3 描边 + 2 实心。
+- 60 个业务文件全量替换 `Icons.*` → `AppIcons.*`，删除 `compose.materialIconsExtended` 与 `material-icons-extended` 依赖。
+- 防回归：`AppIconsTest` 校验 24dp / 256 viewport、注册表无重名，并静态拦截 production 源码里的 `androidx.compose.material.icons` 与裸 `Icons.`。
+- 核对方式：真机 `adb screencap` 逐屏核对底栏、设置、详情、评论、通知、收藏选择弹层，确认描边 / 实心切换正确。
+- 未闭环：launcher 图标（`ic_launcher_foreground` / `ic_launcher_monochrome`）仍是旧素材，需要按同一风格重绘后单独提交。
+
 ### E4 的进度记录
 
 - JVM 基线已建立并落文档：`docs/perf-baseline.md`（环境、口径、三组基线数据、首帧阶段拆分、重跑命令）。
