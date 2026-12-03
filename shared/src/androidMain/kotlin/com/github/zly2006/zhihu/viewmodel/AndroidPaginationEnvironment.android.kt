@@ -80,7 +80,9 @@ import com.github.zly2006.zhihu.viewmodel.filter.ForegroundReadFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.androidKeywordSemanticMatcher
 import com.github.zly2006.zhihu.viewmodel.filter.contentFilterSettings
 import com.github.zly2006.zhihu.viewmodel.filter.filterBlockedDisplayItems
+import com.github.zly2006.zhihu.viewmodel.filter.filterHiddenContentTypes
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
+import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeFilterSettings
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.buildLocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.getLocalContentDatabase
@@ -229,6 +231,7 @@ open class SharedAndroidPaginationEnvironment(
             questionFollowersCount = settingsStore.getInt(QUESTION_FOLLOWERS_THRESHOLD_PREFERENCE_KEY, 50).coerceAtLeast(0),
         ),
         reverseBlock = settingsStore.getBoolean("reverseBlock", false),
+        contentTypeFilter = settingsStore.toContentTypeFilterSettings(),
     )
 
     override fun localHistory(): List<NavDestination> = historyStorage.history
@@ -363,8 +366,10 @@ open class SharedAndroidPaginationEnvironment(
         ).filter(items)
     }
 
-    override suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> =
-        filterBlockedDisplayItems(items, getContentFilterDatabase(context).blockedContentDao())
+    override suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> {
+        val visible = filterHiddenContentTypes(items, context.contentFilterSettings().contentTypeFilter)
+        return filterBlockedDisplayItems(visible, getContentFilterDatabase(context).blockedContentDao())
+    }
 
     override suspend fun recordContentInteraction(feed: Feed) {
         val settings = context.contentFilterSettings()

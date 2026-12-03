@@ -68,6 +68,11 @@ import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.viewmodel.QUALITY_FILTER_MODE_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_ADVERTISEMENT_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_HOT_LIST_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_PAID_CONTENT_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_PIN_CONTENT_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_VIDEO_CONTENT_PREFERENCE_KEY
 
 const val SETTINGS_SEARCH_INPUT_TAG = "settingsSearch.input"
 const val SETTINGS_SEARCH_RESULTS_TAG = "settingsSearch.results"
@@ -230,6 +235,11 @@ private val settingsSearchEntries = buildList {
     add(recommendEntry("recommend.enableUserBlocking", "启用用户屏蔽", "按用户过滤内容。", "enableUserBlocking", listOf("作者屏蔽", "屏蔽用户")))
     add(recommendEntry("recommend.enableTopicBlocking", "启用主题屏蔽", "按命中主题过滤内容。", "enableTopicBlocking", listOf("话题屏蔽", "屏蔽话题")))
     add(recommendEntry("recommend.topicBlockingThreshold", "主题屏蔽阈值", "设置命中多少个被屏蔽主题后才过滤内容。", "topicBlockingThreshold", listOf("主题阈值")))
+    add(recommendEntry("recommend.hideVideoContent", "隐藏视频", "列表和推荐中不再显示视频内容。", HIDE_VIDEO_CONTENT_PREFERENCE_KEY, listOf("视频", "内容类型")))
+    add(recommendEntry("recommend.hidePinContent", "隐藏想法", "列表和推荐中不再显示想法内容。", HIDE_PIN_CONTENT_PREFERENCE_KEY, listOf("想法", "内容类型")))
+    add(recommendEntry("recommend.hideHotList", "隐藏热榜", "列表和推荐中不再显示热榜卡片。", HIDE_HOT_LIST_PREFERENCE_KEY, listOf("热榜", "内容类型")))
+    add(recommendEntry("recommend.hidePaidContent", "隐藏盐选付费内容", "在抓取到内容详情后按付费标记隐藏。", HIDE_PAID_CONTENT_PREFERENCE_KEY, listOf("盐选", "付费", "内容类型")))
+    add(recommendEntry("recommend.hideAdvertisement", "隐藏广告", "首页推荐中不再显示广告卡片。", HIDE_ADVERTISEMENT_PREFERENCE_KEY, listOf("广告", "内容类型")))
     add(recommendEntry("recommend.blockZhihuAdPlatform", "屏蔽知乎广告平台内容", "过滤知乎广告平台推广内容。", "blockZhihuAdPlatform", listOf("广告")))
     add(recommendEntry("recommend.blockZhihuSchool", "屏蔽知乎学堂内容", "过滤知乎学堂和教育推广内容。", "blockZhihuSchool", listOf("学堂")))
     add(recommendEntry("recommend.blockWeChatOfficialAccount", "屏蔽微信公众号文章", "过滤微信公众号外链内容。", "blockWeChatOfficialAccount", listOf("微信")))

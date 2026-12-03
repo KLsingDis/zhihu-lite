@@ -87,6 +87,11 @@ import com.github.zly2006.zhihu.viewmodel.QUESTION_FOLLOWERS_THRESHOLD_PREFERENC
 import com.github.zly2006.zhihu.viewmodel.QualityFilterMode
 import com.github.zly2006.zhihu.viewmodel.VIDEO_FOLLOWERS_THRESHOLD_PREFERENCE_KEY
 import com.github.zly2006.zhihu.viewmodel.VIDEO_VOTE_THRESHOLD_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_ADVERTISEMENT_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_HOT_LIST_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_PAID_CONTENT_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_PIN_CONTENT_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.HIDE_VIDEO_CONTENT_PREFERENCE_KEY
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -530,6 +535,78 @@ fun ContentFilterSettingsScreen(
                         )
                     }
                 }
+            }
+
+            SettingItemGroup(title = "内容类型") {
+                val hideVideoContent = remember { mutableStateOf(settings.getBoolean(HIDE_VIDEO_CONTENT_PREFERENCE_KEY, false)) }
+                SettingItemWithSwitch(
+                    modifier = Modifier.testTag("contentFilterSettings:hideVideoContent"),
+                    title = { Text("隐藏视频") },
+                    description = { Text("首页、关注、热榜、搜索和本地推荐中不再显示视频内容") },
+                    checked = hideVideoContent.value,
+                    onCheckedChange = {
+                        hideVideoContent.value = it
+                        settings.putBoolean(HIDE_VIDEO_CONTENT_PREFERENCE_KEY, it)
+                    },
+                    settingKey = HIDE_VIDEO_CONTENT_PREFERENCE_KEY,
+                    highlightedKey = highlightedSetting,
+                )
+
+                val hidePinContent = remember { mutableStateOf(settings.getBoolean(HIDE_PIN_CONTENT_PREFERENCE_KEY, false)) }
+                SettingItemWithSwitch(
+                    modifier = Modifier.testTag("contentFilterSettings:hidePinContent"),
+                    title = { Text("隐藏想法") },
+                    description = { Text("列表和推荐中不再显示想法内容") },
+                    checked = hidePinContent.value,
+                    onCheckedChange = {
+                        hidePinContent.value = it
+                        settings.putBoolean(HIDE_PIN_CONTENT_PREFERENCE_KEY, it)
+                    },
+                    settingKey = HIDE_PIN_CONTENT_PREFERENCE_KEY,
+                    highlightedKey = highlightedSetting,
+                )
+
+                val hideHotList = remember { mutableStateOf(settings.getBoolean(HIDE_HOT_LIST_PREFERENCE_KEY, false)) }
+                SettingItemWithSwitch(
+                    modifier = Modifier.testTag("contentFilterSettings:hideHotList"),
+                    title = { Text("隐藏热榜") },
+                    description = { Text("列表和推荐中不再显示热榜卡片") },
+                    checked = hideHotList.value,
+                    onCheckedChange = {
+                        hideHotList.value = it
+                        settings.putBoolean(HIDE_HOT_LIST_PREFERENCE_KEY, it)
+                    },
+                    settingKey = HIDE_HOT_LIST_PREFERENCE_KEY,
+                    highlightedKey = highlightedSetting,
+                )
+
+                val hidePaidContent = remember { mutableStateOf(settings.getBoolean(HIDE_PAID_CONTENT_PREFERENCE_KEY, false)) }
+                SettingItemWithSwitch(
+                    modifier = Modifier.testTag("contentFilterSettings:hidePaidContent"),
+                    title = { Text("隐藏盐选付费内容") },
+                    description = { Text("在抓取到内容详情后按付费标记隐藏，与下方广告规则中的盐选开关独立生效") },
+                    checked = hidePaidContent.value,
+                    onCheckedChange = {
+                        hidePaidContent.value = it
+                        settings.putBoolean(HIDE_PAID_CONTENT_PREFERENCE_KEY, it)
+                    },
+                    settingKey = HIDE_PAID_CONTENT_PREFERENCE_KEY,
+                    highlightedKey = highlightedSetting,
+                )
+
+                val hideAdvertisement = remember { mutableStateOf(settings.getBoolean(HIDE_ADVERTISEMENT_PREFERENCE_KEY, false)) }
+                SettingItemWithSwitch(
+                    modifier = Modifier.testTag("contentFilterSettings:hideAdvertisement"),
+                    title = { Text("隐藏广告") },
+                    description = { Text("首页推荐中不再显示广告卡片，与下方广告规则独立生效") },
+                    checked = hideAdvertisement.value,
+                    onCheckedChange = {
+                        hideAdvertisement.value = it
+                        settings.putBoolean(HIDE_ADVERTISEMENT_PREFERENCE_KEY, it)
+                    },
+                    settingKey = HIDE_ADVERTISEMENT_PREFERENCE_KEY,
+                    highlightedKey = highlightedSetting,
+                )
             }
 
             SettingItemGroup {

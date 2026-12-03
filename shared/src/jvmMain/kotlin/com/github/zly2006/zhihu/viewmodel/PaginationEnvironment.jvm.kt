@@ -51,7 +51,9 @@ import com.github.zly2006.zhihu.viewmodel.filter.FeedContentFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.FeedDisplayFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.ForegroundReadFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.filterBlockedDisplayItems
+import com.github.zly2006.zhihu.viewmodel.filter.filterHiddenContentTypes
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
+import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeFilterSettings
 import com.github.zly2006.zhihu.viewmodel.filter.toFeedFilterSettings
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.buildLocalRecommendationEngine
@@ -139,6 +141,7 @@ class DesktopPaginationEnvironment(
     override fun feedDisplaySettings(): FeedDisplaySettings = FeedDisplaySettings(
         qualityFilterMode = QualityFilterMode.OFF,
         reverseBlock = settingsStore.toFeedFilterSettings().reverseBlock,
+        contentTypeFilter = settingsStore.toContentTypeFilterSettings(),
     )
 
     override fun localHistory(): List<NavDestination> =
@@ -265,8 +268,10 @@ class DesktopPaginationEnvironment(
         ).filter(items)
     }
 
-    override suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> =
-        filterBlockedDisplayItems(items, contentFilterDb.blockedContentDao())
+    override suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> {
+        val visible = filterHiddenContentTypes(items, settingsStore.toContentTypeFilterSettings())
+        return filterBlockedDisplayItems(visible, contentFilterDb.blockedContentDao())
+    }
 
     override suspend fun recordContentInteraction(feed: Feed) {
         val settings = settingsStore.toFeedFilterSettings()

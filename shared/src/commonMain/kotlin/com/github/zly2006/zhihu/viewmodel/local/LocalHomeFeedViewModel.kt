@@ -26,6 +26,9 @@ import com.github.zly2006.zhihu.viewmodel.LocalRecommendationEnvironment
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.feed.BaseFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.feed.HomeFeedInteractionViewModel
+import com.github.zly2006.zhihu.viewmodel.filter.BlockedFeedRecord
+import com.github.zly2006.zhihu.viewmodel.filter.FeedContentCategory
+import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -48,7 +51,24 @@ class LocalHomeFeedViewModel :
     override suspend fun fetchFeeds(environment: PaginationEnvironment) {
         try {
             val engine = ensureEngine(environment)
-            val recommendations = engine.generateRecommendations(20)
+            val allRecommendations = engine.generateRecommendations(20)
+            val contentTypeFilter = environment.feedDisplaySettings().contentTypeFilter
+            val hiddenRecommendations = mutableListOf<Pair<LocalRecommendationEntry, FeedContentCategory>>()
+            val recommendations = if (contentTypeFilter.isEnabled) {
+                allRecommendations.filter { entry ->
+                    val identity = parseLocalContentIdentity(entry.result.contentId, entry.result.url)
+                    val category = contentTypeFilter.hiddenLocalContentCategory(identity?.type)
+                    if (category != null) {
+                        hiddenRecommendations.add(entry to category)
+                    }
+                    category == null
+                }
+            } else {
+                allRecommendations
+            }
+            if (hiddenRecommendations.isNotEmpty()) {
+                recordHiddenLocalRecommendations(hiddenRecommendations)
+            }
             recommendationResults.clear()
 
             if (recommendations.isEmpty()) {
@@ -79,6 +99,28 @@ class LocalHomeFeedViewModel :
         } finally {
             isLoading = false
         }
+    }
+
+    private suspend fun recordHiddenLocalRecommendations(
+        hidden: List<Pair<LocalRecommendationEntry, FeedContentCategory>>,
+    ) {
+        val dao = getContentFilterDatabase().blockedFeedRecordDao()
+        hidden.forEach { (entry, category) ->
+            dao.insert(
+                BlockedFeedRecord(
+                    title = entry.feed.title,
+                    questionId = null,
+                    authorName = null,
+                    authorId = null,
+                    url = entry.result.url,
+                    content = entry.feed.summary,
+                    blockedReason = category.blockReason,
+                    navDestinationJson = entry.navDestination?.toFeedDisplayItemNavDestinationJson(),
+                    feedJson = null,
+                ),
+            )
+        }
+        dao.maintainLimit()
     }
 
     fun onLocalItemOpened(item: FeedDisplayItem) {

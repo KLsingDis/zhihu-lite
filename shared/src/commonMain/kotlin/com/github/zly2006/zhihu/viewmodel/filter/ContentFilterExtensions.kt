@@ -288,8 +288,38 @@ class FeedDisplayFilterPipeline(
             } + items.filter { it.feed is AdvertisementFeed }
         }
 
+        val typeBlockedContents = mutableListOf<Pair<FilterableContent, String>>()
+        val typeFilteredFollowedItems = if (settings.contentTypeFilter.isEnabled) {
+            followedUserItems.filter { item ->
+                val category = settings.contentTypeFilter.hiddenCategoryOf(item)
+                if (category != null) {
+                    typeBlockedContents.add(
+                        item.toFilterableContent(
+                            item.resolveContentIdentity(),
+                            item.raw ?: DataHolder.DummyContent,
+                        ) to category.blockReason,
+                    )
+                }
+                category == null
+            }
+        } else {
+            followedUserItems
+        }
+
+        val visibleItemToFilterableMap = if (settings.contentTypeFilter.isEnabled) {
+            itemToFilterableMap.filter { (item, filterable) ->
+                val category = settings.contentTypeFilter.hiddenCategoryOf(item, filterable.raw)
+                if (category != null) {
+                    typeBlockedContents.add(filterable to category.blockReason)
+                }
+                category == null
+            }
+        } else {
+            itemToFilterableMap
+        }
+
         val adBlockedContents = mutableListOf<Pair<FilterableContent, String>>()
-        val nonAdContents = filterableContents.filter { content ->
+        val nonAdContents = visibleItemToFilterableMap.values.filter { content ->
             val blockReason = getFeedAdBlockReason(content, settings.adBlockSettings)
             if (blockReason != null) adBlockedContents.add(content to blockReason)
             blockReason == null
@@ -298,7 +328,7 @@ class FeedDisplayFilterPipeline(
         val contentFilterResult = contentFilterPipeline.filter(nonAdContents)
         val filteredContentIds = contentFilterResult.kept.map { it.contentId }.toSet()
 
-        val itemToRawMap = itemToFilterableMap.entries.associate { (item, filterable) ->
+        val itemToRawMap = visibleItemToFilterableMap.entries.associate { (item, filterable) ->
             filterable.contentId to Pair(item, filterable.raw)
         }
 
@@ -312,12 +342,12 @@ class FeedDisplayFilterPipeline(
             }
         }
 
-        val allBlocked = adBlockedContents + contentFilterResult.blocked
+        val allBlocked = typeBlockedContents + adBlockedContents + contentFilterResult.blocked
         if (allBlocked.isNotEmpty()) {
             saveBlockedFeedRecords(blockedFeedRecordDao, allBlocked)
         }
 
-        return (followedUserItems + filteredOtherItems).filterDetailsKeywords()
+        return (typeFilteredFollowedItems + filteredOtherItems).filterDetailsKeywords()
     }
 
     private suspend fun resolveRawContent(item: FeedDisplayItem): DataHolder.Content = when (val dest = item.navDestination) {
@@ -519,6 +549,7 @@ data class FeedFilterSettings(
     val enableTopicBlocking: Boolean = true,
     val topicBlockingThreshold: Int = 1,
     val adBlockSettings: FeedAdBlockSettings = FeedAdBlockSettings(),
+    val contentTypeFilter: ContentTypeFilterSettings = ContentTypeFilterSettings(),
 )
 
 fun SettingsStore.toFeedFilterSettings(): FeedFilterSettings = FeedFilterSettings(
@@ -538,4 +569,5 @@ fun SettingsStore.toFeedFilterSettings(): FeedFilterSettings = FeedFilterSetting
         blockWeChatOfficialAccount = getBoolean("blockWeChatOfficialAccount", true),
         blockPaidContent = getBoolean("blockPaidContent", true),
     ),
+    contentTypeFilter = toContentTypeFilterSettings(),
 )
