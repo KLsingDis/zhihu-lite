@@ -128,7 +128,14 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 | `blockZhihuSchool` | 屏蔽知乎学堂内容 | 匹配 `d.zhihu.com` 或教育卡片 | 推广/课程过滤 |
 | `blockWeChatOfficialAccount` | 屏蔽微信公众号文章 | 匹配微信外链 | 外链过滤 |
 | `blockPaidContent` | 屏蔽知乎盐选付费内容 | 过滤会员付费内容 | mixed 推荐默认语义也提到盐选 |
+| `hideVideoContent` | 隐藏视频 | 列表和推荐中不再显示视频内容 | 与 `blockPaidContent` 独立生效 |
+| `hidePinContent` | 隐藏想法 | 列表和推荐中不再显示想法内容 | 与 `blockPaidContent` 独立生效 |
+| `hideHotList` | 隐藏热榜 | 列表和推荐中不再显示热榜卡片 | 只隐藏卡片，不关闭热榜页 |
+| `hidePaidContent` | 隐藏盐选付费内容 | 抓到详情后按付费标记隐藏 | 与 `blockPaidContent` 并存 |
+| `hideAdvertisement` | 隐藏广告 | 首页推荐中不再显示广告卡片 | 与既有广告规则并存 |
 | `reverseBlock` | 反向屏蔽 | 只保留广告和付费内容 | 调试/整活性质，别当普通过滤开关 |
+
+「不感兴趣」不单列设置项，入口在卡片长按菜单与详情页溢出菜单：内容级记录存 `not_interested_records`，被点条目立即移除并可撤销；作者 / 话题只写弱负信号，后续推荐稳定后移但不隐藏。屏蔽作者 / 内容 / 问题仍走 `BlockedContent`，设置页「已屏蔽内容」可查看与解除。
 
 ### 系统、通知和开发者
 

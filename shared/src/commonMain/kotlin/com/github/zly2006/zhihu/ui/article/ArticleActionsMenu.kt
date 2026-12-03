@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.FilterCenterFocus
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.GetApp
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -131,6 +132,7 @@ fun ArticleActionsMenu(
     onExportRequest: () -> Unit,
     onSetImmersiveDoubleTap: () -> Unit = {},
     onBlockContent: ((ContentBlockTarget) -> Unit)? = null,
+    onNotInterested: ((ContentBlockTarget) -> Unit)? = null,
 ) {
     val navigator = LocalNavigator.current
     val accounts by rememberZhihuAccountStore().accountsState.collectAsState()
@@ -506,6 +508,17 @@ fun ArticleActionsMenu(
                 onClick = {
                     onDismissRequest()
                     onBlockContent?.invoke(target)
+                },
+            )
+        }
+        if (onNotInterested != null && blockTargets.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(12.dp))
+            MenuActionButton(
+                icon = Icons.Filled.VisibilityOff,
+                text = "不感兴趣",
+                onClick = {
+                    onDismissRequest()
+                    onNotInterested.invoke(blockTargets.first())
                 },
             )
         }

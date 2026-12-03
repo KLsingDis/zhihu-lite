@@ -246,6 +246,7 @@ class FeedDisplayFilterPipeline(
     private val contentDetailProvider: ContentDetailProvider,
     private val contentFilterPipeline: FeedContentFilterPipeline,
     private val blockedFeedRecordDao: BlockedFeedRecordDao,
+    private val notInterestedDao: NotInterestedDao,
 ) {
     suspend fun filter(items: List<FeedDisplayItem>): List<FeedDisplayItem> {
         val (followedUserItems, otherItems) = if (!settings.filterFollowedUserContent) {
@@ -347,7 +348,12 @@ class FeedDisplayFilterPipeline(
             saveBlockedFeedRecords(blockedFeedRecordDao, allBlocked)
         }
 
-        return (typeFilteredFollowedItems + filteredOtherItems).filterDetailsKeywords()
+        val finalItems = (typeFilteredFollowedItems + filteredOtherItems).filterDetailsKeywords()
+        val notInterestedIndex = notInterestedDao.loadIndex()
+        if (notInterestedIndex.isEmpty) return finalItems
+        return finalItems
+            .filterNotInterestedContent(notInterestedIndex)
+            .demoteNotInterestedSignals(notInterestedIndex)
     }
 
     private suspend fun resolveRawContent(item: FeedDisplayItem): DataHolder.Content = when (val dest = item.navDestination) {

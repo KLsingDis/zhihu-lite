@@ -81,6 +81,7 @@ import com.github.zly2006.zhihu.viewmodel.filter.androidKeywordSemanticMatcher
 import com.github.zly2006.zhihu.viewmodel.filter.contentFilterSettings
 import com.github.zly2006.zhihu.viewmodel.filter.filterBlockedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.filterHiddenContentTypes
+import com.github.zly2006.zhihu.viewmodel.filter.filterNotInterestedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeFilterSettings
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
@@ -363,12 +364,15 @@ open class SharedAndroidPaginationEnvironment(
                 },
             ),
             blockedFeedRecordDao = filterDatabase.blockedFeedRecordDao(),
+            notInterestedDao = filterDatabase.notInterestedDao(),
         ).filter(items)
     }
 
     override suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> {
         val visible = filterHiddenContentTypes(items, context.contentFilterSettings().contentTypeFilter)
-        return filterBlockedDisplayItems(visible, getContentFilterDatabase(context).blockedContentDao())
+        val filterDatabase = getContentFilterDatabase(context)
+        val notBlocked = filterBlockedDisplayItems(visible, filterDatabase.blockedContentDao())
+        return filterNotInterestedDisplayItems(notBlocked, filterDatabase.notInterestedDao())
     }
 
     override suspend fun recordContentInteraction(feed: Feed) {

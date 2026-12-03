@@ -201,6 +201,10 @@ abstract class BaseFeedViewModel : PaginationViewModel<Feed>(typeOf<Feed>()) {
  * with the same [FeedDisplayItem.stableKey]. This lets delayed quality/content filters swap an already
  * rendered card with an `已屏蔽` placeholder while preserving existing raw content if the replacement has not
  * loaded one. Reverse-block mode is intentionally ignored because it renders filtered items directly.
+ *
+ * Remaining foreground cards are then reordered to follow [HomeFeedFilterResult.filteredItems]. The pipeline
+ * uses that order to demote items matching weak negative signals such as 「不感兴趣」的作者/话题, so without
+ * this step the new order would only apply to the next refresh.
  */
 internal fun MutableList<FeedDisplayItem>.replaceHomeFeedItemsWithFilteredResult(filterResult: HomeFeedFilterResult) {
     if (filterResult.reverseBlock) return
@@ -223,4 +227,12 @@ internal fun MutableList<FeedDisplayItem>.replaceHomeFeedItemsWithFilteredResult
             index++
         }
     }
+
+    val filteredOrder = filterResult.filteredItems.mapIndexed { order, item -> item.stableKey to order }.toMap()
+    val foregroundSlots = indices.filter { this[it].stableKey in filteredOrder }
+    if (foregroundSlots.size < 2) return
+    val sortedItems = foregroundSlots
+        .map { this[it] }
+        .sortedBy { filteredOrder[it.stableKey] ?: Int.MAX_VALUE }
+    foregroundSlots.forEachIndexed { slotIndex, slot -> this[slot] = sortedItems[slotIndex] }
 }

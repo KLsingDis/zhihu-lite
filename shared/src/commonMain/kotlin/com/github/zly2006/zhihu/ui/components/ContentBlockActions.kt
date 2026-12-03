@@ -19,6 +19,7 @@ package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,8 +34,14 @@ import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedContent
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedUser
 import com.github.zly2006.zhihu.viewmodel.filter.ContentType
+import com.github.zly2006.zhihu.viewmodel.filter.NotInterestedRecord
+import com.github.zly2006.zhihu.viewmodel.filter.NotInterestedSignals
+import com.github.zly2006.zhihu.viewmodel.filter.NotInterestedTarget
 import com.github.zly2006.zhihu.viewmodel.filter.blockableIdentity
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
+import com.github.zly2006.zhihu.viewmodel.filter.notInterestedContentKey
+import com.github.zly2006.zhihu.viewmodel.filter.resolveContentIdentity
+import com.github.zly2006.zhihu.viewmodel.filter.toNotInterestedSignals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -220,6 +227,7 @@ class ContentBlocker internal constructor(
     private val undoHost: UndoMessageHostState?,
     private val itemsProvider: () -> MutableList<FeedDisplayItem>?,
     private val extraRemove: (ContentBlockTarget) -> List<() -> Unit>,
+    private val onNotInterested: (FeedDisplayItem) -> Unit,
 ) {
     fun block(target: ContentBlockTarget) {
         scope.launch {
@@ -281,6 +289,86 @@ class ContentBlocker internal constructor(
         }
     }
 
+    /**
+     * 对列表里的一条内容「不感兴趣」。
+     *
+     * 写入三类记录：被点的这条永久剔除，作者和话题只作为弱负信号参与排序，不会隐藏同类内容。
+     * 条目立刻从当前列表移除，撤销时删除记录并按原位置放回。
+     */
+    fun notInterested(item: FeedDisplayItem) {
+        val signals = item.toNotInterestedSignals()
+        if (signals == null) {
+            userMessages.showShortMessage("无法识别这条内容，请进入内容详情页操作")
+            return
+        }
+        applyNotInterested(signals, onRecorded = { onNotInterested(item) })
+    }
+
+    /**
+     * 详情页的「不感兴趣」。文章页没有列表引用，只能写入记录并提示，
+     * 下次刷新或切换推荐模式后该条才不再出现。
+     */
+    fun notInterested(target: ContentBlockTarget) {
+        if (target.contentId.isBlank() || target.contentType.isBlank()) {
+            userMessages.showShortMessage("无法识别这条内容")
+            return
+        }
+        val content = NotInterestedTarget(
+            targetType = NotInterestedRecord.TARGET_CONTENT,
+            targetId = notInterestedContentKey(target.contentType, target.contentId),
+            label = target.title.take(40).ifBlank { "无标题内容" },
+        )
+        val author = target.authorId
+            ?.takeIf { it.isNotBlank() }
+            ?.let { authorId ->
+                NotInterestedTarget(
+                    targetType = NotInterestedRecord.TARGET_AUTHOR,
+                    targetId = authorId,
+                    label = target.authorName.orEmpty(),
+                )
+            }
+        applyNotInterested(
+            NotInterestedSignals(content = content, author = author, topics = emptyList()),
+            onRecorded = null,
+        )
+    }
+
+    private fun applyNotInterested(
+        signals: NotInterestedSignals,
+        onRecorded: (() -> Unit)?,
+    ) {
+        val contentKey = signals.content.targetId
+        scope.launch {
+            try {
+                val dao = getContentFilterDatabase().notInterestedDao()
+                dao.insertAll(signals.toRecords())
+                dao.maintainLimit()
+                val items = itemsProvider()
+                val restores = if (items == null) {
+                    emptyList()
+                } else {
+                    items.removeWithRestore { item ->
+                        val identity = item.resolveContentIdentity()
+                        notInterestedContentKey(identity.type, identity.id) == contentKey
+                    }
+                }
+                onRecorded?.invoke()
+                showUndo(
+                    message = "已减少「${signals.content.label}」的推荐",
+                    restores = restores,
+                    onUndo = {
+                        signals.allTargets.forEach { target ->
+                            dao.deleteByTarget(target.targetType, target.targetId)
+                        }
+                    },
+                )
+            } catch (e: Exception) {
+                Log.e("ContentBlocker", "记录不感兴趣失败", e)
+                userMessages.showShortMessage("操作失败: ${e.message}")
+            }
+        }
+    }
+
     private fun showUndo(
         message: String,
         restores: List<() -> Unit>,
@@ -307,12 +395,14 @@ class ContentBlocker internal constructor(
 fun rememberContentBlocker(
     items: () -> MutableList<FeedDisplayItem>? = { null },
     extraRemove: ((ContentBlockTarget) -> List<() -> Unit>)? = null,
+    onNotInterested: ((FeedDisplayItem) -> Unit)? = null,
 ): ContentBlocker {
     val scope = rememberCoroutineScope()
     val userMessages = rememberUserMessageSink()
     val undoHost = LocalUndoMessageHost.current
     val currentItems = rememberUpdatedState(items)
     val currentExtraRemove = rememberUpdatedState(extraRemove)
+    val currentOnNotInterested = rememberUpdatedState(onNotInterested)
     return remember(scope, userMessages, undoHost) {
         ContentBlocker(
             scope = scope,
@@ -320,6 +410,7 @@ fun rememberContentBlocker(
             undoHost = undoHost,
             itemsProvider = { currentItems.value() },
             extraRemove = { target -> currentExtraRemove.value?.invoke(target).orEmpty() },
+            onNotInterested = { item -> currentOnNotInterested.value?.invoke(item) },
         )
     }
 }
@@ -331,6 +422,18 @@ fun ContentBlockMenuItems(
     dismissMenu: () -> Unit,
     contentBlocker: ContentBlocker,
 ) {
+    if (item.resolveContentIdentity().type != "unknown") {
+        AppDropdownMenuItem(
+            text = { Text("不感兴趣") },
+            leadingIcon = {
+                Icon(Icons.Filled.VisibilityOff, contentDescription = null)
+            },
+            onClick = {
+                dismissMenu()
+                contentBlocker.notInterested(item)
+            },
+        )
+    }
     item.contentBlockTargets().forEach { target ->
         AppDropdownMenuItem(
             text = { Text(target.menuLabel) },

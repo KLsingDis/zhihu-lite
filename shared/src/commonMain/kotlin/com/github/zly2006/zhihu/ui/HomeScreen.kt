@@ -295,7 +295,10 @@ fun HomeScreen(
         RecommendationMode.MIXED -> viewModel { MixedHomeFeedViewModel() }
     }
     val localHomeViewModel = viewModel as? LocalHomeFeedViewModel
-    val contentBlocker = rememberContentBlocker(items = { viewModel.displayItems })
+    val contentBlocker = rememberContentBlocker(
+        items = { viewModel.displayItems },
+        onNotInterested = { item -> localHomeViewModel?.onLocalItemNotInterested(item) },
+    )
     val readingQueueSourceId = "home:${currentRecommendationMode.name}"
     RegisterReadingQueueSource(
         sourceId = readingQueueSourceId,

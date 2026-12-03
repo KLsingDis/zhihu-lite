@@ -1340,6 +1340,7 @@ fun ArticleScreen(
             userMessages.showMessage("已进入沉浸式，按返回键即可退出")
         },
         onBlockContent = contentBlocker::block,
+        onNotInterested = { target -> contentBlocker.notInterested(target) },
     )
 
     ArticleSummarySheet(

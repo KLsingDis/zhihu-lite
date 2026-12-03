@@ -52,6 +52,7 @@ import com.github.zly2006.zhihu.viewmodel.filter.FeedDisplayFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.ForegroundReadFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.filterBlockedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.filterHiddenContentTypes
+import com.github.zly2006.zhihu.viewmodel.filter.filterNotInterestedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeFilterSettings
 import com.github.zly2006.zhihu.viewmodel.filter.toFeedFilterSettings
@@ -265,12 +266,14 @@ class DesktopPaginationEnvironment(
                 ),
             ),
             blockedFeedRecordDao = contentFilterDb.blockedFeedRecordDao(),
+            notInterestedDao = contentFilterDb.notInterestedDao(),
         ).filter(items)
     }
 
     override suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> {
         val visible = filterHiddenContentTypes(items, settingsStore.toContentTypeFilterSettings())
-        return filterBlockedDisplayItems(visible, contentFilterDb.blockedContentDao())
+        val notBlocked = filterBlockedDisplayItems(visible, contentFilterDb.blockedContentDao())
+        return filterNotInterestedDisplayItems(notBlocked, contentFilterDb.notInterestedDao())
     }
 
     override suspend fun recordContentInteraction(feed: Feed) {

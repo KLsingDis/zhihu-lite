@@ -29,8 +29,8 @@ import com.github.zly2006.zhihu.data.applyPlatformDriver
 import kotlinx.coroutines.Dispatchers
 
 @Database(
-    entities = [ContentViewRecord::class, BlockedKeyword::class, BlockedUser::class, BlockedQuestionAuthor::class, BlockedContentRecord::class, BlockedTopic::class, BlockedFeedRecord::class, ContentOpenEvent::class, BlockedContent::class],
-    version = 8,
+    entities = [ContentViewRecord::class, BlockedKeyword::class, BlockedUser::class, BlockedQuestionAuthor::class, BlockedContentRecord::class, BlockedTopic::class, BlockedFeedRecord::class, ContentOpenEvent::class, BlockedContent::class, NotInterestedRecord::class],
+    version = 9,
     exportSchema = false,
 )
 @ConstructedBy(ContentFilterDatabaseConstructor::class)
@@ -52,6 +52,8 @@ abstract class ContentFilterDatabase : RoomDatabase() {
     abstract fun blockedFeedRecordDao(): BlockedFeedRecordDao
 
     abstract fun blockedContentDao(): BlockedContentDao
+
+    abstract fun notInterestedDao(): NotInterestedDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT")
@@ -197,10 +199,33 @@ private val migration7To8 = object : Migration(7, 8) {
     }
 }
 
+private val migration8To9 = object : Migration(8, 9) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `${NotInterestedRecord.TABLE_NAME}` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `targetType` TEXT NOT NULL,
+                `targetId` TEXT NOT NULL,
+                `label` TEXT NOT NULL,
+                `weight` REAL NOT NULL,
+                `createdAt` INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        connection.execSQL(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS `index_${NotInterestedRecord.TABLE_NAME}_targetType_targetId`
+            ON `${NotInterestedRecord.TABLE_NAME}` (`targetType`, `targetId`)
+            """.trimIndent(),
+        )
+    }
+}
+
 fun buildContentFilterDatabase(
     builder: Builder<ContentFilterDatabase>,
 ): ContentFilterDatabase = builder
-    .addMigrations(migration2To3, migration3To4, migration4To5, migration5To6, migration6To7, migration7To8)
+    .addMigrations(migration2To3, migration3To4, migration4To5, migration5To6, migration6To7, migration7To8, migration8To9)
     .fallbackToDestructiveMigration(true)
     .applyPlatformDriver()
     .setQueryCoroutineContext(Dispatchers.Default)

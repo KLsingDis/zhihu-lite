@@ -21,6 +21,7 @@ import androidx.lifecycle.viewModelScope
 import com.github.zly2006.zhihu.data.Feed
 import com.github.zly2006.zhihu.data.FeedDisplayItem
 import com.github.zly2006.zhihu.data.toFeedDisplayItemNavDestinationJson
+import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.ContentInteractionEnvironment
 import com.github.zly2006.zhihu.viewmodel.LocalRecommendationEnvironment
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
@@ -28,7 +29,9 @@ import com.github.zly2006.zhihu.viewmodel.feed.BaseFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.feed.HomeFeedInteractionViewModel
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedFeedRecord
 import com.github.zly2006.zhihu.viewmodel.filter.FeedContentCategory
+import com.github.zly2006.zhihu.viewmodel.filter.filterNotInterestedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -74,21 +77,33 @@ class LocalHomeFeedViewModel :
             if (recommendations.isEmpty()) {
                 generateFallbackContent()
             } else {
-                val loadedItems = recommendations.map { entry ->
-                    FeedDisplayItem(
+                val candidates = recommendations.map { entry ->
+                    entry to FeedDisplayItem(
                         title = entry.feed.title,
                         summary = entry.feed.summary,
                         details = entry.feed.reasonDisplay,
                         feed = null,
                         navDestinationJson = entry.navDestination?.toFeedDisplayItemNavDestinationJson(),
                         isFiltered = false,
-                    ).also { item ->
-                        recommendationResults[item.stableKey] = entry.result
-                    }
+                    )
                 }
-                addDisplayItems(loadedItems)
-                latestLoadedDisplayItems.value = loadedItems
-                dropBlockedDisplayItems(environment)
+                val notInterestedDao = getContentFilterDatabase().notInterestedDao()
+                val loadedItems = filterNotInterestedDisplayItems(
+                    candidates.map { (_, item) -> item },
+                    notInterestedDao,
+                )
+                if (loadedItems.isEmpty()) {
+                    // 这一页都被标记为「不感兴趣」时直接走兜底，避免首页空白。
+                    generateFallbackContent()
+                } else {
+                    val visibleKeys = loadedItems.map { it.stableKey }.toSet()
+                    candidates
+                        .filter { (_, item) -> item.stableKey in visibleKeys }
+                        .forEach { (entry, item) -> recommendationResults[item.stableKey] = entry.result }
+                    addDisplayItems(loadedItems)
+                    latestLoadedDisplayItems.value = loadedItems
+                    dropBlockedDisplayItems(environment)
+                }
             }
         } catch (e: Exception) {
             environment.handleLocalRecommendationFailure(e)
@@ -130,6 +145,34 @@ class LocalHomeFeedViewModel :
         }
         viewModelScope.launch(Dispatchers.Default) {
             recommendationEngine.recordContentOpened(result.contentId, result.reason)
+        }
+    }
+
+    /**
+     * 本地推荐里的「不感兴趣」额外给推荐引擎一个负反馈。
+     *
+     * 内容级剔除由 [com.github.zly2006.zhihu.ui.components.ContentBlocker] 写入的
+     * [com.github.zly2006.zhihu.viewmodel.filter.NotInterestedRecord] 负责；这里只调整本地行为模型，
+     * 让同类推荐在后续生成时排得更靠后。
+     */
+    fun onLocalItemNotInterested(item: FeedDisplayItem) {
+        val result = recommendationResults[item.stableKey] ?: return
+        if (!::recommendationEngine.isInitialized) {
+            return
+        }
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                recommendationEngine.recordRecommendationFeedback(
+                    feedId = null,
+                    contentId = result.contentId,
+                    reason = result.reason,
+                    feedback = -1.0,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("LocalHomeFeedViewModel", "记录本地推荐负反馈失败", e)
+            }
         }
     }
 

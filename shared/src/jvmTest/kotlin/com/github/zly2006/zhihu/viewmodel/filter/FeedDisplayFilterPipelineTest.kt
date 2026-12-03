@@ -221,6 +221,7 @@ class FeedDisplayFilterPipelineTest {
                 blockedKeywordService = keywordService,
             ),
             blockedFeedRecordDao = fixture.database.blockedFeedRecordDao(),
+            notInterestedDao = fixture.database.notInterestedDao(),
         ).filter(listOf(item("semantic", 1)))
 
         assertEquals(emptyList(), result)
@@ -440,6 +441,7 @@ class FeedDisplayFilterPipelineTest {
                 ),
             ),
             blockedFeedRecordDao = database.blockedFeedRecordDao(),
+            notInterestedDao = database.notInterestedDao(),
         )
     }
 

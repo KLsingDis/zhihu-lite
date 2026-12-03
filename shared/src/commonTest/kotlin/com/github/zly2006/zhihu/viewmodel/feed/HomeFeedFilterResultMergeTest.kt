@@ -66,11 +66,32 @@ class HomeFeedFilterResultMergeTest {
         assertEquals(listOf("旧条目"), displayItems.map { it.title })
     }
 
-    private fun item(title: String): FeedDisplayItem {
+    @Test
+    fun reordersForegroundItemsToMatchFilteredOrder() {
+        val first = item("第一", id = 1)
+        val second = item("第二", id = 2)
+        val third = item("第三", id = 3)
+        val displayItems = mutableListOf(first, second, third)
+
+        displayItems.replaceHomeFeedItemsWithFilteredResult(
+            HomeFeedFilterResult(
+                foregroundItems = listOf(first, second, third),
+                filteredItems = listOf(second, third, first),
+                reverseBlock = false,
+            ),
+        )
+
+        assertEquals(listOf("第二", "第三", "第一"), displayItems.map { it.title })
+    }
+
+    private fun item(
+        title: String,
+        id: Long = 100,
+    ): FeedDisplayItem {
         val feed = CommonFeed(
             target = Feed.ArticleTarget(
-                id = 100,
-                url = "https://zhuanlan.zhihu.com/p/100",
+                id = id,
+                url = "https://zhuanlan.zhihu.com/p/$id",
                 author = Person(
                     id = "author-id",
                     url = "https://api.zhihu.com/people/author-id",
