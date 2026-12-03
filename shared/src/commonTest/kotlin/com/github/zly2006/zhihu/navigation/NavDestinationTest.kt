@@ -17,9 +17,13 @@
 
 package com.github.zly2006.zhihu.navigation
 
+import com.github.zly2006.zhihu.data.OfficialBadge
+import com.github.zly2006.zhihu.data.toRouteJson
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class NavDestinationTest {
     @Test
@@ -73,5 +77,42 @@ class NavDestinationTest {
         )
 
         assertEquals(destination, decoded)
+    }
+
+    @Test
+    fun articleCarriesAuthorBadgeAsRouteJsonString() {
+        val badge = OfficialBadge(
+            title = "体育领域创作者",
+            description = "体育领域创作者",
+            iconUrl = "https://picx.zhimg.com/v2-badge.png",
+        )
+        val article = Article(type = ArticleType.Answer, id = 42, authorBadgeJson = badge.toRouteJson())
+
+        val encoded = json.encodeToString<NavDestination>(article)
+        val decoded = json.decodeFromString<NavDestination>(encoded) as Article
+
+        assertTrue(encoded.contains("\"authorBadgeJson\":"))
+        assertEquals(badge, decoded.authorBadge)
+    }
+
+    @Test
+    fun withListPreviewKeepsExistingBadgeAndEncodesPreviewOne() {
+        val existing = OfficialBadge(title = "已认证", description = "已认证")
+        val kept = (
+            Article(type = ArticleType.Answer, id = 1, authorBadgeJson = existing.toRouteJson())
+                .withListPreview(authorBadge = OfficialBadge(title = "卡片", description = "卡片"))
+            ) as Article
+        assertEquals(existing, kept.authorBadge)
+
+        val filled = Article(type = ArticleType.Answer, id = 2)
+            .withListPreview(authorBadge = OfficialBadge(title = "卡片", description = "卡片")) as Article
+        assertEquals("卡片", filled.authorBadge?.title)
+    }
+
+    @Test
+    fun malformedBadgeJsonDecodesToNull() {
+        val article = Article(type = ArticleType.Answer, id = 3, authorBadgeJson = "{not-json")
+
+        assertNull(article.authorBadge)
     }
 }

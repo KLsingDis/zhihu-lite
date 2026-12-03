@@ -18,6 +18,8 @@
 package com.github.zly2006.zhihu.navigation
 
 import com.github.zly2006.zhihu.data.OfficialBadge
+import com.github.zly2006.zhihu.data.toOfficialBadgeOrNull
+import com.github.zly2006.zhihu.data.toRouteJson
 import com.github.zly2006.zhihu.util.Log
 import io.ktor.http.Url
 import kotlinx.serialization.SerialName
@@ -233,9 +235,13 @@ data class Article(
     val authorUrlToken: String = "",
     val questionId: Long = 0L,
     val contentPreviewKey: String? = null,
-    val authorBadge: OfficialBadge? = null,
+    val authorBadgeJson: String? = null,
     val createdAt: Long = 0L,
 ) : NavDestination {
+    /** 路由只携带 JSON 字符串（自定义类无法作为 navigation-compose 的路由参数），消费面统一走此属性。 */
+    val authorBadge: OfficialBadge?
+        get() = authorBadgeJson.toOfficialBadgeOrNull()
+
     override fun hashCode(): Int = id.hashCode()
 
     override fun equals(other: Any?): Boolean = other is Article && other.id == id && other.type == type
@@ -375,7 +381,7 @@ fun NavDestination.withListPreview(
             ?: authorName?.takeIf(String::isNotBlank) ?: this.authorName,
         avatarSrc = this.avatarSrc?.takeIf(String::isNotBlank) ?: avatarSrc?.takeIf(String::isNotBlank),
         excerpt = this.excerpt?.takeIf(String::isNotBlank) ?: excerpt?.takeIf(String::isNotBlank),
-        authorBadge = this.authorBadge ?: authorBadge,
+        authorBadgeJson = this.authorBadgeJson ?: authorBadge?.toRouteJson(),
         createdAt = if (this.createdAt > 0L) this.createdAt else createdAt,
     )
     is Question -> copy(

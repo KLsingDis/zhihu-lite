@@ -156,7 +156,7 @@ val Feed.Target.navDestination: NavDestination?
             authorId = author?.id.orEmpty(),
             authorUrlToken = author?.urlToken.orEmpty(),
             questionId = question.id,
-            authorBadge = author?.badgeV2.officialBadge(),
+            authorBadgeJson = author?.badgeV2.officialBadge()?.toRouteJson(),
             createdAt = createdTime.takeIf { it > 0L } ?: 0L,
         )
 
@@ -170,7 +170,7 @@ val Feed.Target.navDestination: NavDestination?
             excerpt = excerpt,
             authorId = author.id,
             authorUrlToken = author.urlToken.orEmpty(),
-            authorBadge = author.badgeV2.officialBadge(),
+            authorBadgeJson = author.badgeV2.officialBadge()?.toRouteJson(),
             createdAt = createdTime.takeIf { it > 0L } ?: 0L,
         )
 

@@ -18,6 +18,7 @@
 package com.github.zly2006.zhihu.data
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 @Serializable
 data class OfficialBadge(
@@ -75,3 +76,18 @@ private fun DataHolder.BadgeV2.Badge.asOfficialBadge(): OfficialBadge? {
         detailType = detailType,
     )
 }
+
+/**
+ * 路由参数承载：navigation-compose 2.9.2 生成 route pattern 时只认基本类型 / String / 枚举，
+ * `composable<Article>` 注册期遇到自定义类字段直接抛 IllegalArgumentException（整页白屏崩溃）。
+ * 因此 [OfficialBadge] 以 JSON 字符串进出路由（见 `Article.authorBadgeJson`），不走自定义 NavType：
+ * 自定义 NavType 需在注册与导航两侧都注入 typeMap，可空自定义类型的匹配语义库内未承诺。
+ */
+private val badgeRouteJson = Json {
+    ignoreUnknownKeys = true
+}
+
+fun OfficialBadge.toRouteJson(): String = badgeRouteJson.encodeToString(this)
+
+fun String?.toOfficialBadgeOrNull(): OfficialBadge? =
+    this?.let { runCatching { badgeRouteJson.decodeFromString<OfficialBadge>(it) }.getOrNull() }
