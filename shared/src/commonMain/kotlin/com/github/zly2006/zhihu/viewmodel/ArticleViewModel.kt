@@ -214,6 +214,9 @@ class ArticleViewModel(
         val updatedAt: Long = 0L,
         val ipInfo: String? = null,
         val endorsements: List<DataHolder.AnswerEndorsementDisplay> = emptyList(),
+        /** 赞同总数：0 时恢复侧回退 voteUpCount，保证切回答首帧不闪「0 人赞同」。 */
+        val votersTotal: Int = 0,
+        val votersSocialText: String = "",
         /** 来源标签，用于 UI 显示，例如 "此问题"、"「收藏夹名称」" */
         val sourceLabel: String = "此问题",
     ) {
@@ -235,8 +238,31 @@ class ArticleViewModel(
         updatedAt = updatedAt,
         ipInfo = ipInfo,
         endorsements = endorsements,
+        votersTotal = votersTotal,
+        votersSocialText = votersSocialText,
         sourceLabel = sourceLabel,
     )
+
+    /**
+     * 切换回答时把缓存内容完整恢复为可浏览首帧：含认证标识、日期、IP 属地与赞同概要，
+     * 缺任何一项都会在详情返回时补插行、顶起正文（E11 跳动验收点）。
+     */
+    fun applyCachedContent(cached: CachedAnswerContent) {
+        title = cached.title
+        authorName = cached.authorName
+        authorBio = cached.authorBio
+        authorAvatarSrc = cached.authorAvatarUrl
+        authorBadge = cached.authorBadge
+        content = cached.content
+        voteUpCount = cached.voteUpCount
+        commentCount = cached.commentCount
+        createdAt = cached.createdAt
+        updatedAt = cached.updatedAt
+        ipInfo = cached.ipInfo
+        endorsements = cached.endorsements
+        votersTotal = cached.votersTotal.takeIf { it > 0 } ?: cached.voteUpCount
+        votersSocialText = cached.votersSocialText
+    }
 
     val isFavorited: Boolean
         get() = collections.any { it.isFavorited }

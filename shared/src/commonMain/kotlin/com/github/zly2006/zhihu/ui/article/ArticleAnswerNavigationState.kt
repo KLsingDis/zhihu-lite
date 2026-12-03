@@ -62,14 +62,7 @@ internal class ArticleAnswerNavigationState(
         state.answerTransitionDirection = ArticleAnswerTransitionDirection.DEFAULT
 
         val pending = state.pendingInitialContent ?: return
-        viewModel.title = pending.title
-        viewModel.authorName = pending.authorName
-        viewModel.authorBio = pending.authorBio
-        viewModel.authorAvatarSrc = pending.authorAvatarUrl
-        viewModel.content = pending.content
-        viewModel.voteUpCount = pending.voteUpCount
-        viewModel.commentCount = pending.commentCount
-        viewModel.endorsements = pending.endorsements
+        viewModel.applyCachedContent(pending)
         state.pendingInitialContent = null
     }
 

@@ -701,11 +701,21 @@ fun ArticleScreen(
                         @Suppress("UnusedReceiverParameter") // 确保竖式布局
                         @Composable
                         fun ColumnScope.DateTexts() {
-                            Text(
-                                "发布于 " + formatFullDateTime(viewModel.createdAt),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp,
-                            )
+                            // createdAt 未到（deeplink 进入、无日期缓存恢复）时不渲染，修「发布于 1970」闪现；
+                            // 加载中用等高占位，详情返回后只换内容不涨行高。
+                            if (viewModel.createdAt > 0L) {
+                                Text(
+                                    "发布于 " + formatFullDateTime(viewModel.createdAt),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 11.sp,
+                                )
+                            } else if (viewModel.isLoading) {
+                                ArticleLoadingPlaceholder(
+                                    Modifier
+                                        .width(140.dp)
+                                        .height(with(density) { 15.sp.toDp() }),
+                                )
+                            }
                             // 列表预填只有 createdAt；updatedAt 要等详情确认，未到时不渲染「编辑于」，
                             // 否则会先闪出一行 1970。
                             if (viewModel.updatedAt > 0L && viewModel.createdAt != viewModel.updatedAt) {
