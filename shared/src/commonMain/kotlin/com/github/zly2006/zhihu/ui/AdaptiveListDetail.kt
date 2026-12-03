@@ -48,7 +48,11 @@ import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.CommentHolder
 import com.github.zly2006.zhihu.navigation.NavDestination
+import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.navigation.Pin
+import com.github.zly2006.zhihu.navigation.Question
+import com.github.zly2006.zhihu.navigation.Search
+import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.ui.adaptive.AppWindowSizeClass
 import org.jetbrains.compose.resources.painterResource
 import zhihu.shared.generated.resources.Res
@@ -62,9 +66,26 @@ internal val LIST_DETAIL_DIVIDER_WIDTH = 16.dp
 
 internal val LocalSelectedContentDestination = compositionLocalOf<NavDestination?> { null }
 
+/**
+ * 右侧详情栏可以承载的页面。
+ *
+ * 除了阅读内容（文章 / 想法 / 评论）外，问题、用户、话题和搜索也是独立页面：从左侧列表点开时
+ * 放进右栏，左侧列表才不会消失。
+ */
 internal fun NavDestination.isDetailPaneDestination(): Boolean = when (this) {
-    is Article, is Pin -> true
+    is Article, is Pin, is Question, is Person, is Topic, is Search -> true
     is CommentHolder -> article.isDetailPaneDestination()
+    else -> false
+}
+
+/**
+ * 在右栏阅读内容上点进去时仍留在左栏列表栈的页面。
+ *
+ * 文章页里的「问题 / 作者 / 话题」链接沿用既有双栏契约（issue #680）：问题进左栏、文章留在右栏，
+ * 用户可左右对照。右栏本身已经是问题 / 用户 / 话题页时不再套用，直接在右栏前进。
+ */
+internal fun NavDestination.isListPaneDrillDownDestination(): Boolean = when (this) {
+    is Question, is Person, is Topic -> true
     else -> false
 }
 

@@ -351,7 +351,12 @@ fun ZhihuMain(
     fun openReadingDestination(destination: NavDestination, onlyIfReading: Boolean = false) {
         val current = if (hasOpenDetail) selectedContentDestination else navEntry.readingDestinationOrNull()
         if (current == destination || (onlyIfReading && current == null)) return
-        val opensInDetail = useSecondaryContentNavigation && destination.isDetailPaneDestination()
+        // 阅读中切到问题 / 用户 / 话题时留在左栏，右栏继续显示当前文章（issue #680 的双栏契约）。
+        val opensBesideReading = (current is Article || current is Pin) &&
+            destination.isListPaneDrillDownDestination()
+        val opensInDetail = useSecondaryContentNavigation &&
+            destination.isDetailPaneDestination() &&
+            !opensBesideReading
         if (hasOpenDetail) {
             if (opensInDetail) {
                 detailNavController.popBackStack()
@@ -568,17 +573,20 @@ fun ZhihuMain(
 
     @Composable
     fun DetailPane(modifier: Modifier) {
+        // 右栏当前是阅读内容时，问题 / 用户 / 话题链接留在左栏，保持左右对照。
+        val detailShowsReading = selectedContentDestination is Article || selectedContentDestination is Pin
         CompositionLocalProvider(
             LocalLifecycleOwner provides detailLifecycleOwner,
             LocalArticleNavController provides detailNavController,
             LocalNavigator provides Navigator(
                 onNavigate = { destination ->
-                    if (
-                        destination is Video || destination.isDetailPaneDestination() || destination.isAccountDetailDestination()
-                    ) {
-                        navigateContent(destination, detailNavController)
-                    } else {
-                        navigate(destination)
+                    when {
+                        detailShowsReading && destination.isListPaneDrillDownDestination() -> navigate(destination)
+                        destination is Video ||
+                            destination.isDetailPaneDestination() ||
+                            destination.isAccountDetailDestination() ->
+                            navigateContent(destination, detailNavController)
+                        else -> navigate(destination)
                     }
                 },
                 onNavigateBack = detailNavController::popBackStack,
@@ -610,6 +618,18 @@ fun ZhihuMain(
                 composable<Pin> { entry ->
                     PinScreen(entry.toRoute())
                 }
+                composable<Question> { entry ->
+                    QuestionScreen(entry.toRoute())
+                }
+                composable<Topic> { entry ->
+                    TopicScreen(entry.toRoute())
+                }
+                composable<Person> { entry ->
+                    PeopleScreen(entry.toRoute())
+                }
+                composable<Search> { entry ->
+                    SearchScreen(entry.toRoute())
+                }
                 accountSettings(reloadBottomBarPreferences, blocklistSettingsNlpContent)
             }
         }
@@ -628,7 +648,7 @@ fun ZhihuMain(
                 Modifier.fillMaxSize()
             }
             LaunchedEffect(navEntry, isLargeLandscape, hasOpenSecondaryDetail, isListPaneContext) {
-                val directReadingDestination = navEntry.readingDestinationOrNull()?.takeIf { it.isDetailPaneDestination() }
+                val directReadingDestination = navEntry.readingDestinationOrNull()?.takeIf { it.isDirectDetailReadingDestination() }
                 if (enableLandscapeListDetail && directReadingDestination != null) {
                     navController.popBackStack()
                     if (navController.currentBackStackEntry == null) navController.navigate(MainTabs)
@@ -1118,6 +1138,17 @@ private fun NavBackStackEntry?.readingDestinationOrNull(): NavDestination? = whe
     this?.destination?.hasRoute<Pin>() == true -> runCatching { toRoute<Pin>() }.getOrNull()
     this?.destination?.hasRoute<Question>() == true -> runCatching { toRoute<Question>() }.getOrNull()
     else -> null
+}
+
+/**
+ * 平台入口（deeplink、外部打开）直接压进主栈的阅读内容。
+ *
+ * 只转移文章和想法：问题页在既有契约里属于左侧列表栈（见 issue #680），
+ * 从文章里点问题、听读队列切到问题都必须让问题留在左栏，不能被这里搬走。
+ */
+private fun NavDestination.isDirectDetailReadingDestination(): Boolean = when (this) {
+    is Article, is Pin -> true
+    else -> false
 }
 
 private fun NavDestination.isAccountDetailDestination(): Boolean = when (this) {

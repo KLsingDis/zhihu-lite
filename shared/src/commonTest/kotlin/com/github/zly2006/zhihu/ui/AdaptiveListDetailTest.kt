@@ -21,9 +21,12 @@ import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.navigation.CommentHolder
+import com.github.zly2006.zhihu.navigation.Login
+import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Search
+import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.ui.adaptive.appWindowSizeClassOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,13 +42,30 @@ class AdaptiveListDetailTest {
     }
 
     @Test
-    fun detailPaneDestinationClassificationExcludesQuestionLists() {
+    fun detailPaneDestinationClassificationCoversContentAndListPages() {
         assertTrue(Article(type = ArticleType.Article, id = 1).isDetailPaneDestination())
         assertTrue(Pin(id = 3).isDetailPaneDestination())
-        assertFalse(Question(questionId = 2).isDetailPaneDestination())
-        assertFalse(Search().isDetailPaneDestination())
+        // 问题 / 用户 / 话题 / 搜索从左侧列表打开时进右栏，左侧列表保持可见。
+        assertTrue(Question(questionId = 2).isDetailPaneDestination())
+        assertTrue(Person(id = "user-id", urlToken = "user-token").isDetailPaneDestination())
+        assertTrue(Topic(id = "topic-id").isDetailPaneDestination())
+        assertTrue(Search().isDetailPaneDestination())
         assertTrue(CommentHolder("comment", Article(type = ArticleType.Answer, id = 1)).isDetailPaneDestination())
-        assertFalse(CommentHolder("comment", Question(questionId = 2)).isDetailPaneDestination())
+        assertTrue(CommentHolder("comment", Question(questionId = 2)).isDetailPaneDestination())
+        assertFalse(Login.isDetailPaneDestination())
+    }
+
+    @Test
+    fun readingContentDrillDownStaysInListPane() {
+        // 右栏正在读文章时，问题 / 用户 / 话题进左栏，文章继续留在右栏（issue #680）。
+        assertTrue(Question(questionId = 2).isListPaneDrillDownDestination())
+        assertTrue(Person(id = "user-id", urlToken = "user-token").isListPaneDrillDownDestination())
+        assertTrue(Topic(id = "topic-id").isListPaneDrillDownDestination())
+        // 另一篇文章 / 想法 / 搜索仍然在右栏内前进。
+        assertFalse(Article(type = ArticleType.Article, id = 1).isListPaneDrillDownDestination())
+        assertFalse(Pin(id = 3).isListPaneDrillDownDestination())
+        assertFalse(Search().isListPaneDrillDownDestination())
+        assertFalse(Login.isListPaneDrillDownDestination())
     }
 
     @Test
