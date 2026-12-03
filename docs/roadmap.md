@@ -13,7 +13,7 @@
 | E2 | Expressive 基座：`MaterialExpressiveTheme` + 全局 `MotionScheme`、形状档位、动效 token | `AppTokens` 有 motion 与 shape 档位；主题根换成 Expressive；无非 token 的裸时长与裸圆角（新增代码） | 已完成 |
 | E3 | 组件改造：信息流卡片、设置页、顶栏、底栏、按钮、对话框、弹层的 Expressive 形态与动效 | 首页/关注/热榜/搜索/设置/详情六处视觉核对通过；每个可点元素有按下反馈 | 已完成（见下文 E3 完成记录；六页真实数据核对见 E6） |
 | E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 进行中（JVM 基线与 Macrobenchmark 模块均就绪，见 `docs/perf-baseline.md`；设备运行并入 E6） |
-| E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 未开始 |
+| E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 已完成（净删 2024 行，见下文 E5 完成记录；功能清单回归受设备阻塞，见 E6） |
 | E6 | 设备级验证 | 真机或 AVD 上验证断网、真实错误、滚动掉帧、动效终点 | 阻塞 |
 
 E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前代码上）；E5 在 E3 之后做，避免和组件改造互相打断。
@@ -63,7 +63,31 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - `feed_first_frame` 中位 29.7ms、`startup_snapshot_decode` 0.20ms、`markdown_html_to_ast` 中位 9.8ms（其中 Ksoup 建树仅 0.9ms）。
 - 第一个假设（`MdAst.extractInlineChildren` 的 O(n²) 空白节点判断）已实测量证伪，改动已回退；结论与下一步定位写在基线文档第五节。
 - 入口用例 `JvmPerfBaselineTest` 受 `JVM_PERF_BASELINE=1` 门控，不进日常门禁。
-- 未完成：`benchmark` 模块（Macrobenchmark）尚未建；设备侧数字仍阻塞，见第三节。
+- `benchmark` 模块（Macrobenchmark）已建立（`3368b201`），R8 走 `testProguardFiles`，missing-class 走 7 条 dontwarn + androidx.test 反射保持；设备侧数字仍阻塞，见第三节。
+
+### E5 的完成记录
+
+分三个提交，均通过门禁三连（`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest`）：
+
+| 提交 | 内容 | 文件 | 增/删 |
+| --- | --- | --- | --- |
+| `e28cf374` | 删除 WebView 正文渲染整链 | 23 | +87 / −779 |
+| `5804785f` | 删除「提椠」Markdown 双渲染器 | 11 | +35 / −1150 |
+| `e2aebbc0` | 删除旧「本地历史」页面整链 | 10 | +0 / −217 |
+| 合计 | | 42 | +121 / **−2145（净删 2024 行）** |
+
+保留项（删了会误伤，均已确认仍有消费者）：
+
+- `WebviewComp.kt` 与 `WebviewActivity`、`rememberWebViewUrlOpener`：登录与导出仍用。
+- `me.zly2006.markdown` 主渲染器：tiqian Android 未实现，上游渲染路径是唯一实现。
+- `LocalHistoryStore` 与 `ContentOpenFrom.HISTORY` 常量：`OnlineHistoryViewModel` 仍通过 `environment.localHistory()` 消费本地历史数据。
+- `androidFull` / `androidLite` source set 与 `shared/build.gradle.kts` 的任务名前缀接线：仍被构建使用。
+
+行为变化：硬件加速偏好删除后固定 `LAYER_TYPE_HARDWARE`（提交 A 说明）；`inferOpenFrom` 的 `History` 分支删除，该分支自始不可达（`TopLevelDestination` 不是 `NavDestination`），HISTORY 语义由 `ZhihuMain.kt` 的 `TopLevelDestination.openFrom`（`OnlineHistory -> ContentOpenFrom.HISTORY`）承担。
+
+删除项残留核对：`LegacyLocalHistoryScreen`、`feed.HistoryViewModel`、`navigation.History`、`toRoute<History>`、`ARTICLE_USE_WEBVIEW_PREFERENCE_KEY`、`tiqian` 在代码与配置中引用数均为 0。
+
+未闭环：出口标准中的“功能清单回归通过”需要真实设备逐项走一遍（登录、正文、历史、导出、lite/full 双变体），受设备阻塞，并入 E6。
 
 ## 二、功能轨道（M，来自 PRD）
 
