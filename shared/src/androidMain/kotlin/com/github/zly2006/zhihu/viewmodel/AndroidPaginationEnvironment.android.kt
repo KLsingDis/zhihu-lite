@@ -592,7 +592,7 @@ open class SharedAndroidPaginationEnvironment(
             val contentValues = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "text/html")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Zhihu++")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/知乎轻阅")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
@@ -606,7 +606,7 @@ open class SharedAndroidPaginationEnvironment(
                 contentValues.clear()
                 contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
                 resolver.update(uri, contentValues, null, null)
-                "Zhihu++/$displayName"
+                "知乎轻阅/$displayName"
             } catch (e: Exception) {
                 resolver.delete(uri, null, null)
                 throw e
@@ -616,7 +616,7 @@ open class SharedAndroidPaginationEnvironment(
         @Suppress("DEPRECATION")
         val downloadsDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-            "Zhihu++",
+            "知乎轻阅",
         )
         if (!downloadsDir.exists() && !downloadsDir.mkdirs()) {
             throw IllegalStateException("无法创建下载目录")

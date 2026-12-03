@@ -112,7 +112,6 @@ import com.github.zly2006.zhihu.util.Log
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.painterResource
 import zhihu.shared.generated.resources.Res
-import zhihu.shared.generated.resources.ic_github_24dp
 import zhihu.shared.generated.resources.ic_launcher_foreground
 import zhihu.shared.generated.resources.ic_license_24dp
 
@@ -567,7 +566,7 @@ fun AccountSettingScreen(
                 footer = { Text("本软件仅供学习交流使用，应用内内容由知乎网站提供，著作权归其对应作者所有。") },
             ) {
                 SettingItem(
-                    title = { Text("知乎++") },
+                    title = { Text("知乎轻阅") },
                     description = { Text("版本号：$versionInfo") },
                     iconPresentation = SettingIconPresentation.Avatar,
                     icon = {
@@ -587,7 +586,7 @@ fun AccountSettingScreen(
                                 if (clickTimes == 5) {
                                     clickTimes = 0
                                     isDeveloper = true
-                                    userMessages.showShortMessage("You are now a developer")
+                                    userMessages.showShortMessage("开发者选项已解锁")
                                 }
                             },
                             onLongClick = {
@@ -600,27 +599,11 @@ fun AccountSettingScreen(
                         },
                 )
                 SettingItem(
-                    title = { Text("GitHub 项目地址") },
-                    description = { Text("https://github.com/zly2006/zhihu-plus-plus") },
-                    icon = { Icon(painterResource(Res.drawable.ic_github_24dp), null) },
-                    onClick = {
-                        openSystemUrl("https://github.com/zly2006/zhihu-plus-plus")
-                    },
-                    endAction = {
-                        Icon(
-                            AppIcons.ArrowOutward,
-                            null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                )
-
-                SettingItem(
                     title = { Text("项目协议") },
                     description = { Text("AGPL-3.0-only") },
                     icon = { Icon(painterResource(Res.drawable.ic_license_24dp), null) },
                     onClick = {
-                        openSystemUrl("https://github.com/zly2006/zhihu-plus-plus/blob/master/LICENSE")
+                        openSystemUrl("https://www.gnu.org/licenses/agpl-3.0.html")
                     },
                     endAction = {
                         Icon(
