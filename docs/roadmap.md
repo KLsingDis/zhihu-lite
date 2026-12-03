@@ -1,0 +1,63 @@
+# Roadmap
+
+两条轨道并行记账：**外观与性能轨道（E）**是当前主线，**功能轨道（M）**来自 `docs/secondary-dev-prd.md`，M3 之后尚未启动。
+
+每完成一项就更新本页状态；某项被阻塞必须写清缺什么。
+
+## 一、外观与性能轨道（E）
+
+| 阶段 | 内容 | 出口标准 | 状态 |
+| --- | --- | --- | --- |
+| E0 | 收尾：暗色层叠、主题色、X 调色板 | 门禁全绿，文档同步 | 已完成（`8c156b71`） |
+| E1 | 收敛为单一 Material 3 Expressive 外观：删除 Miuix 与 Liquid Glass、`UiStyle` 抽象、风格设置项与相关依赖 | 全库无 `UiStyle` / `Miuix` / `LiquidGlass` 引用；`assembleLiteDebug` 通过；设置页无风格选择；启动无残留偏好读取 | 进行中 |
+| E2 | Expressive 基座：`MaterialExpressiveTheme` + 全局 `MotionScheme`、形状档位、动效 token | `AppTokens` 有 motion 与 shape 档位；主题根换成 Expressive；无非 token 的裸时长与裸圆角（新增代码） | 未开始 |
+| E3 | 组件改造：信息流卡片、设置页、顶栏、底栏、按钮、对话框、弹层的 Expressive 形态与动效 | 首页/关注/热榜/搜索/设置/详情六处视觉核对通过；每个可点元素有按下反馈 | 未开始 |
+| E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 未开始 |
+| E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 未开始 |
+| E6 | 设备级验证 | 真机或 AVD 上验证断网、真实错误、滚动掉帧、动效终点 | 阻塞 |
+
+E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前代码上）；E5 在 E3 之后做，避免和组件改造互相打断。
+
+### E4 的性能口径
+
+- 目标不是"100 倍"。可验收的是：已证实瓶颈阶段耗时相对基线下降，首屏与滚动的实际表现变好。
+- 测量面：JVM 侧（启动快照解码、markdown 转 AST、首帧布局）今天可跑；Android 冷启动与帧率需要 Macrobenchmark + 设备。
+- 每项优化必须写清：基线值、样本量、改动、复测值。没有基线数字的"优化"不记录为完成。
+
+### E1 的具体范围
+
+删除：
+- `UiStyle` 枚举、`LocalUiStyle`、`UI_STYLE_PREFERENCE_KEY`、`ThemeManager` 中的 uiStyle 状态与读写。
+- `theme/` 下 Miuix 主题装配与 `liquidGlassColors`、玻璃 token 中仅供玻璃使用的部分。
+- `shared/src/androidMain/.../ui/liquidglass/`（8 文件 1,559 行）及相关 `LocalUiBackdrop`、`AndroidLiquidBottomTabs`、`LiquidToolbar`。
+- 依赖 `compose-miuix-ui`（如无其它调用）。
+- 外观设置页的风格选择项；`duo3` 系列外观开关中仅对旧风格生效的项。
+
+保留并改写：所有 `when (uiStyle)` 分支收敛到 Material3 分支；语义组件签名不变，内部实现单一化。
+
+## 二、功能轨道（M，来自 PRD）
+
+| 里程碑 | 内容 | 状态 |
+| --- | --- | --- |
+| M0 | 工具链与基线构建 | 已完成 |
+| M1 | 改名、token、错误中文化 | 已完成（设备验证缺口见下） |
+| M2 | 顶栏收敛、`FeedCard` 时间线、骨架屏、暗色校正 | 已完成 |
+| M3 | 屏蔽补全（作者 + 内容）、内容类型开关 | 未开始 |
+| M4 | 动效与反馈 | 并入 E2/E3 |
+| M5 | 推荐偏好与 AIGC 判定 | 未开始 |
+| M6 | 合规与发布 | 未开始 |
+
+M4 的动效工作已并入 E2/E3，PRD 中该条只在 E3 完成时更新状态。
+
+## 三、阻塞项
+
+| 阻塞 | 影响 | 解除条件 |
+| --- | --- | --- |
+| 无可用 Android 设备/AVD（本机未装 emulator，远端无 adb） | 断网、真实错误响应、滚动掉帧、动效终点无法设备验证 | 提供设备、AVD 或可用远程 ADB |
+| 无基线与 Macrobenchmark 模块 | 性能只能给 JVM 侧数字 | E4 建模块后仍需设备跑 Android 侧 |
+
+## 四、横切约定
+
+- 文档与代码同步：改设计系统改 `docs/design.md`，改进度改本页，改需求范围改 PRD。
+- 每次提交前跑 `AGENTS.md` 的门禁三连。
+- 里程碑出口未达成就不能改状态；缺设备就加阻塞记录。

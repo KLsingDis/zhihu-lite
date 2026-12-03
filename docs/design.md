@@ -1,0 +1,135 @@
+# 设计系统
+
+面向单一 Material 3 Expressive 外观。Miuix 与 Liquid Glass 两套风格已按决策移除，`UiStyle` 抽象随之删除（见 `docs/roadmap.md` E1）。
+
+改任何视觉或动效前先读这一页；具体数值以 `theme/AppTokens.kt` 与 `theme/Color.kt` 为准，本文与代码冲突时以代码为准并同步修正本文。
+
+## 一、原则
+
+1. **信息优先**：装饰服务于可读性。层级靠字号、字重、留白和底色差，不靠阴影和描边堆叠。
+2. **一致**：同类信息在首页、关注、热榜、搜索、历史里长得一样。卡片、行、标题、间距都走同一份 token。
+3. **有反馈**：每个可点区域在按下、成功、失败时都有可见响应；无响应的地方不放可点样式。
+4. **克制**：动效解释空间关系，不做装饰性表演。一次交互只用一个主动效。
+
+## 二、颜色
+
+### 语义角色
+
+统一使用 M3 语义角色，业务代码不写死色值：
+
+| 场景 | 角色 |
+| --- | --- |
+| 页面底 | `surface` |
+| 卡片 / 分组行 | `surfaceContainerLow` |
+| 浮起元素（弹层、菜单） | `surfaceContainerHigh` |
+| 主文字 | `onSurface` |
+| 次要文字（作者、时间、来源） | `onSurfaceVariant` |
+| 分割线 | `outlineVariant` |
+| 选中态 | `secondaryContainer` / `onSecondaryContainer` |
+| 强调操作 | `primary` |
+| 错误 | `error` / `onErrorContainer` |
+
+### 取色来源
+
+| 情形 | 规则 |
+| --- | --- |
+| 动态取色开启（默认，Android 12+） | 取壁纸色 |
+| 动态取色关闭 | X 蓝 `#1D9BF0` 派生，`PaletteStyle.Fidelity` |
+| 自定义主题色 | 同 Fidelity |
+| 自定义背景色 | 逐通道 sRGB 混合重算容器层；纯黑走 X lights-out 固定灰阶 |
+| 桌面 / 原生 | 无壁纸取色，走 X 蓝派生 |
+
+暗色层级必须保持可见的通道差：卡片与背景至少相差 6~10 个通道值。纯黑背景不许按比例推导。
+
+## 三、形状
+
+统一从 `AppTokens.shapes` 取，禁止写裸 `RoundedCornerShape(16.dp)`。
+
+| 档 | 圆角 | 用在哪 |
+| --- | --- | --- |
+| extraSmall | 4dp | 徽标、小标签 |
+| small | 8dp | 输入框内元素、缩略图 |
+| medium | 12dp | 小卡片、菜单项 |
+| large | 20dp | 信息流卡片、分组卡、弹层 |
+| extraLarge | 28dp | 底部弹层、大对话框 |
+| full | 50% | 按钮、胶囊、筛选 chip、头像 |
+
+Expressive 的"软"来自大圆角和连续曲率，不来自阴影。
+
+## 四、动效
+
+### 供给
+
+Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `MotionScheme`：
+
+- **spatial**（位移、形变、尺寸变化）：用 `MotionScheme.standard().defaultSpatialSpec()`
+- **effects**（淡入淡出、颜色、透明度）：用 `MotionScheme.standard().defaultEffectsSpec()`
+
+不自造 spring 参数、不写死毫秒数。非交互动效（骨架呼吸、首屏渐入）用 `tween`，时长落在 600~1200ms。
+
+### 交互映射
+
+| 交互 | 动效 |
+| --- | --- |
+| 按下 | 形状/颜色即时反馈，缩放不超过 0.96 |
+| 页面转场（进详情） | 共享元素 + spatial spring，无共享元素时用 fade-through |
+| 页面返回 | 反向 spatial，时长与进入一致 |
+| 列表项出现 | effects 淡入 + 8dp 上移，只在首屏 |
+| 下拉刷新 | 指示器跟手，松手后 effects 回弹 |
+| 底部弹层 | spatial 上滑，遮罩 effects 同步淡入 |
+| 对话框 | spatial 放大 0.9→1，与遮罩同步 |
+| Tab 切换 | 指示条 spatial 移动，内容 effects 交叉淡化 |
+| Snackbar | spatial 从底部滑入，可撤销 |
+| 骨架呼吸 | tween 900ms 反向无限，透明度 0.06→0.12 |
+
+**减少动效**：系统开启"移除动画"时，所有 spatial 动效退化为直接跳变，只保留颜色过渡。
+
+## 五、间距与排版
+
+间距档位：4 / 8 / 12 / 16 / 24 / 32。页面左右边距 16dp，卡片内边距 12~16dp，同组元素 8dp，组间 24dp。
+
+| 层级 | 字号 / 字重 | 用在哪 |
+| --- | --- | --- |
+| 大标题 | 26sp / Bold | 首页、关注、热榜的页标题 |
+| 卡片标题 | 17sp / SemiBold | 信息流条目标题，最多 3 行 |
+| 正文 | 15sp / Normal，行高 1.6 | 回答与文章 |
+| 作者名 | 15sp / SemiBold | 卡片作者行 |
+| 次要信息 | 13sp / Normal | 时间、赞同数、来源 |
+| 分组标题 | 13sp / SemiBold，`onSurfaceVariant` | 设置页分组 |
+| 说明文字 | 13sp / Normal，`onSurfaceVariant` | 设置项描述 |
+
+长文本必须给上限并省略，不许把卡片撑成整屏；正文允许自然换行。
+
+## 六、组件
+
+业务页面只用 `ui/components/` 下的语义组件：
+
+`AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`FeedTopBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider`、`AppCard`、`AppTextField`、`AppPrimaryTabRow`、`AppAlertDialog` / `AppDropdownMenu`、`MyModalBottomSheet`、`SettingItem*`、`FeedCard`、`AppSkeleton`、`AppErrorState`、`AppOfflineBanner`。
+
+### 状态契约
+
+每个会取数据的区域必须同时定义四种状态，不允许只画"有数据"那一种：
+
+| 状态 | 表现 |
+| --- | --- |
+| 加载（首次） | 骨架屏，结构与真实内容一致，不抖动 |
+| 加载（已有内容） | 底部小指示器，内容保留 |
+| 空 | 一句说明 + 一个可行动作 |
+| 错误 | 中文主文案 + 重试按钮 + 可展开的技术详情 |
+| 离线（已有内容） | 顶部横幅，不顶掉列表 |
+
+错误态优先级高于骨架屏；有内容时优先横幅而非整页错误。
+
+## 七、无障碍
+
+- 可点区域至少 48dp × 48dp，图标按钮的可点范围可大于视觉尺寸。
+- 正文与背景对比度 ≥ 4.5:1，次要文字 ≥ 3:1。
+- 图标按钮必须有中文 `contentDescription`；装饰性图标用 `null`。
+- 不靠颜色单独传达状态（错误、选中都同时改变图标或文字）。
+
+## 八、禁止
+
+- 禁止在业务页面直接使用原生 Material 3 控件绕过语义组件。
+- 禁止写裸 dp 圆角、裸毫秒时长、裸 `Color(0xFF...)`（主题色与状态色除外）。
+- 禁止用阴影表达层级；用底色差。
+- 禁止给纯展示层补单测；视觉核对用临时截图用例，核对后删除。
