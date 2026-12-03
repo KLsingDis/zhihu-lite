@@ -112,7 +112,7 @@ jobs:
           launcher_name="$(basename "$(find "$appdir/bin" -maxdepth 1 -type f -perm -u+x | head -n 1)")"
           test -n "$launcher_name"
 
-          cat > "$appdir/zhihu-plus-plus.desktop" <<EOF
+          cat > "$appdir/$icon_name.desktop" <<EOF
           [Desktop Entry]
           Type=Application
           Name=知乎轻阅

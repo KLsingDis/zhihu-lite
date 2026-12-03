@@ -62,7 +62,7 @@ Kotlin Multiplatform + Compose Multiplatform，同一套 UI 跑 Android / 桌面
 
 - 提交信息用中文，类型按**相对基线的产品变化**判定：新增用户可见选项/入口 = `feat`，既有承诺行为回归 = `fix`。
 - 一个提交只做一件事；跨模块但不可拆的原子变更允许合并，说明里写清为什么不可拆。
-- `origin` 是私有 Gitee 仓库，`upstream` 是原作者 GitHub。对外发布只走 GitHub Release，代码与发布物不同渠道。
+- `origin` 是私有 Gitee 仓库，`upstream` 是原作者 GitHub。对外发布只走 GitHub Release，代码与发布物不同渠道；发版仓库为自建 `KLsingDis/zhihu-lite`（仅放 Release 产物与更新通道），应用内「检查更新」指向它。
 - 提交前跑完门禁；推送前确认远端和目标分支。
 
 ## 执行面边界
