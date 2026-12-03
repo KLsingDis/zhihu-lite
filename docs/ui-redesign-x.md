@@ -105,6 +105,22 @@ data class AppFormMetrics(
 
 滚动时标题淡出/缩小属于动效阶段（见第六节），第一版先静态。
 
+## 附：关注 / 热榜顶栏与骨架屏
+
+关注页、热榜页原来各自处理状态栏留白（关注是给 TabRow 加 top padding，热榜干脆没有标题）。
+现在三页共用 `FeedTopBar`：一行 52dp，标题 `titleLarge` W700，`topInset` 由调用方传
+`innerPadding.calculateTopPadding()`。材质由风格决定——Material3 `surface`，
+Miuix `chromeSurface(floating = false)`，Liquid Glass 把右侧动作组收进一块浮空玻璃胶囊。
+
+首屏加载态统一换成列表骨架（`FeedSkeletonList`）：
+
+- 行结构 = 40dp 头像 + 文本列（作者行 12dp、标题两行 16dp、来源行 12dp），
+  行内边距、头像间距、分割线缩进全部取自 `AppFeedMetrics`，和真实卡片对齐。
+- 整列只跑一条动画时钟（`rememberSkeletonAlpha()`），透明度在 `drawBehind` 里读，
+  动画帧不触发重组。
+- 只在「列表为空且还有下一页」时渲染：真·空列表和错误态不会被骨架盖住。
+- 热榜条目没有头像，传 `showAvatar = false`，文本列直接占满整行。
+
 ## 六、和三套 UI 风格的关系
 
 原则：**结构统一，材质各自保留。**
@@ -124,13 +140,14 @@ data class AppFormMetrics(
 | P1 | 首页信息流 + 顶栏 | 三风格离屏截图人工比对；`assembleLiteDebug` + 全量 `jvmTest`；不新增外观单测 | 已完成：`FeedCard` 时间线重排、52dp 顶栏图标行 |
 | P2 | 回答页作者区、顶栏标题、次要信息行距 | 同上 | 已完成第一轮：作者区字号层级、返回键去灰底、两行顶栏标题收缩两档 |
 | P3 | 设置页分组、行高、分隔线 | 同上 | 已完成：分组标题 13sp 灰、52dp 行高、三风格统一切线分隔线、取值行补值与箭头 |
+| U2.6 | 骨架屏 + 关注/热榜顶栏收敛 | 同上（骨架与顶栏单独离屏截图核对 Material3 / Miuix） | 已完成：`AppSkeleton` / `FeedSkeletonList` / `FeedTopBar` 接入首页、关注、热榜、搜索 |
 | P4 | 动效 token（时长/缓动）、按压反馈、tab 指示条、共享元素 | 录屏或逐帧截图 | 未开始 |
 
 纯展示层不写单测（见工程化规范）；视觉核对用临时截图用例，核对完删除，
 只保留必要的语义断言（`AppErrorStateJvmTest` 的三例）。
 
 本轮验证记录：`assembleLiteDebug` 成功；`:shared:jvmTest` 105 suites / 466 tests 全过；
-4 个 ktlint source set 全绿。设置页用临时 JVM 截图核对 Material3 与 Miuix
+4 个 ktlint source set 全绿。设置页、骨架屏、`FeedTopBar` 均用临时 JVM 截图核对 Material3 与 Miuix
 （JVM 上 Liquid Glass 会降级成 Material3，玻璃材质只能在设备上看）。
 
 ## 八、已定决策
