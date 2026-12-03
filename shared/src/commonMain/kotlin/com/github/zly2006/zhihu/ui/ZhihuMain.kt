@@ -85,6 +85,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -146,10 +147,12 @@ import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
 import com.github.zly2006.zhihu.reading.saveReadingPlaybackSpeed
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
+import com.github.zly2006.zhihu.ui.adaptive.NAVIGATION_RAIL_WIDTH
 import com.github.zly2006.zhihu.ui.adaptive.appWindowSizeClassOf
 import com.github.zly2006.zhihu.ui.components.AppMainNavigationBar
 import com.github.zly2006.zhihu.ui.components.AppNavigationBarHeight
 import com.github.zly2006.zhihu.ui.components.AppNavigationItem
+import com.github.zly2006.zhihu.ui.components.AppNavigationRail
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.CompactReadingPlayerButton
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
@@ -187,6 +190,52 @@ private sealed class MainTabPage(
     data object MyCollectionsPage : MainTabPage(MyCollections, "my_collections")
 
     data object AccountPage : MainTabPage(Account, "account")
+}
+
+/**
+ * 主导航 tab 列表：底栏 [AppMainNavigationBar] 与侧边 [AppNavigationRail] 共用。
+ *
+ * 选中项以分页器目标页为准，保证底栏和 rail 在同一帧显示同一个选中态；
+ * 选中用实心图标、未选中用描边图标，`nav_tab_<destination>` tag 保持不变。
+ */
+@Composable
+private fun mainNavigationItems(
+    mainPagerState: PagerState,
+    mainTabPages: List<MainTabPage>,
+    bottomBarItems: List<Triple<TopLevelDestination, String, ImageVector>>,
+    tapToScrollToTopEnabled: Boolean,
+    onSelect: (TopLevelDestination) -> Unit,
+    onReselectCurrent: () -> Unit,
+): List<AppNavigationItem> {
+    val currentBottomDestination = mainTabPages
+        .getOrNull(mainPagerState.targetPage)
+        ?.bottomDestination
+    return bottomBarItems.map { (destination, label, icon) ->
+        val selected = currentBottomDestination?.let { it::class == destination::class } == true
+        AppNavigationItem(
+            label = label,
+            icon = icon,
+            unselectedIcon = when (destination) {
+                Home -> Icons.Outlined.Home
+                Follow -> Icons.Outlined.Group
+                HotList -> Icons.Outlined.Whatshot
+                Daily -> Icons.Outlined.Newspaper
+                OnlineHistory -> Icons.Outlined.History
+                MyCollections -> Icons.Outlined.Bookmarks
+                Account -> Icons.Outlined.ManageAccounts
+                else -> icon
+            },
+            selected = selected,
+            tag = "nav_tab_${destination.name.lowercase()}",
+            onClick = {
+                if (!selected) {
+                    onSelect(destination)
+                } else if (tapToScrollToTopEnabled) {
+                    onReselectCurrent()
+                }
+            },
+        )
+    }
 }
 
 internal val LocalReadingPlayerOverlayPadding = staticCompositionLocalOf { 0.dp }
@@ -235,7 +284,6 @@ fun ZhihuMain(
     articleEnterTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?)? = null,
     articleExitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = null,
 ) = BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-    val containerWidth = maxWidth
     // 全项目唯一断点来源：真实布局尺寸进同一个封装，禁止在这里另比 600 / 840。
     val windowSizeClass = appWindowSizeClassOf(width = maxWidth, height = maxHeight)
     val isLargeLandscape = canShowLandscapeListDetail(
@@ -270,6 +318,11 @@ fun ZhihuMain(
 
     val navEntry by navController.currentBackStackEntryAsState()
     val showMainNavigation = navEntry?.destination?.hasRoute<MainTabs>() == true
+    // 宽屏且当前在主 tab 时用 rail 替代底栏；平台禁用主导航（macOS 自绘窗口）时也不显示。
+    val useNavigationRail = windowSizeClass.useNavigationRail && showMainNavigationBar && showMainNavigation
+    // rail 占掉左侧固定宽度，列表/详情的内容宽度必须从这里扣掉，否则分栏比例和拖拽会算到 rail 上。
+    val navigationRailWidth = if (useNavigationRail) NAVIGATION_RAIL_WIDTH else 0.dp
+    val containerWidth = maxWidth - navigationRailWidth
     val isListPaneContext = navEntry.isListPaneDestination()
     // 窄屏从详情进入主栈页面时隐藏详情；返回原列表项后恢复同一详情和页面状态。
     var detailOwnerEntryId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -585,9 +638,26 @@ fun ZhihuMain(
                     detailNavController.navigate(directReadingDestination)
                 }
             }
+            if (useNavigationRail) {
+                AppNavigationRail(
+                    items = mainNavigationItems(
+                        mainPagerState = mainPagerState,
+                        mainTabPages = mainTabPages,
+                        bottomBarItems = bottomBarItems,
+                        tapToScrollToTopEnabled = tapToScrollToTopEnabled,
+                        onSelect = { destination ->
+                            isReadingPlayerExpandedByUser = false
+                            navigateTopLevel(destination)
+                        },
+                        onReselectCurrent = { scrollToTopTrigger++ },
+                    ),
+                    modifier = Modifier.align(Alignment.CenterStart),
+                )
+            }
             Box(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .padding(start = navigationRailWidth),
             ) {
                 if (showListDetail || !showDetailPane) {
                     paneStateHolder.SaveableStateProvider("list") {
@@ -596,46 +666,27 @@ fun ZhihuMain(
                                 .testTag("list_pane")
                                 .nestedScroll(bottomBarScrollConnection),
                             bottomBar = {
-                                if (showMainNavigationBar && navEntry != null) {
-                                    // 页面切换时重置底部导航栏可见状态
-                                    LaunchedEffect(navEntry) { isBottomBarVisible = true }
-                                    val currentBottomDestination = mainTabPages
-                                        .getOrNull(mainPagerState.targetPage)
-                                        ?.bottomDestination
+                                // 页面切换时重置底部导航栏可见状态（宽窄切换回来时也不残留滚动隐藏态）
+                                LaunchedEffect(navEntry) { isBottomBarVisible = true }
+                                // 宽屏由左侧 rail 承担导航，底栏整体退出组合。
+                                if (!useNavigationRail && showMainNavigationBar && navEntry != null) {
                                     AnimatedVisibility(
                                         visible = showMainNavigation && (!autoHideBottomBar || isBottomBarVisible),
                                         enter = slideInVertically(tween(AppTokens.motion.base)) { it },
                                         exit = slideOutVertically(tween(AppTokens.motion.base)) { it },
                                     ) {
                                         AppMainNavigationBar(
-                                            items = bottomBarItems.map { (destination, label, icon) ->
-                                                val selected = currentBottomDestination?.let { it::class == destination::class } == true
-                                                val unselectedIcon = when (destination) {
-                                                    Home -> Icons.Outlined.Home
-                                                    Follow -> Icons.Outlined.Group
-                                                    HotList -> Icons.Outlined.Whatshot
-                                                    Daily -> Icons.Outlined.Newspaper
-                                                    OnlineHistory -> Icons.Outlined.History
-                                                    MyCollections -> Icons.Outlined.Bookmarks
-                                                    Account -> Icons.Outlined.ManageAccounts
-                                                    else -> icon
-                                                }
-                                                AppNavigationItem(
-                                                    label = label,
-                                                    icon = icon,
-                                                    unselectedIcon = unselectedIcon,
-                                                    selected = selected,
-                                                    tag = "nav_tab_${destination.name.lowercase()}",
-                                                    onClick = {
-                                                        isReadingPlayerExpandedByUser = false
-                                                        if (!selected) {
-                                                            navigateTopLevel(destination)
-                                                        } else if (tapToScrollToTopEnabled) {
-                                                            scrollToTopTrigger++
-                                                        }
-                                                    },
-                                                )
-                                            },
+                                            items = mainNavigationItems(
+                                                mainPagerState = mainPagerState,
+                                                mainTabPages = mainTabPages,
+                                                bottomBarItems = bottomBarItems,
+                                                tapToScrollToTopEnabled = tapToScrollToTopEnabled,
+                                                onSelect = { destination ->
+                                                    isReadingPlayerExpandedByUser = false
+                                                    navigateTopLevel(destination)
+                                                },
+                                                onReselectCurrent = { scrollToTopTrigger++ },
+                                            ),
                                             bottomPadding = bottomPadding,
                                         )
                                     }
@@ -885,9 +936,9 @@ fun ZhihuMain(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(
-                        start = if (showListDetail && showDetailPane) listPaneWidth + LIST_DETAIL_DIVIDER_WIDTH else 0.dp,
+                        start = navigationRailWidth + if (showListDetail && showDetailPane) listPaneWidth + LIST_DETAIL_DIVIDER_WIDTH else 0.dp,
                         bottom = bottomPadding + 16.dp + if (
-                            !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
+                            !useNavigationRail && !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
                         ) {
                             AppNavigationBarHeight
                         } else {
@@ -925,7 +976,7 @@ fun ZhihuMain(
                 enter = fadeIn(tween(AppTokens.motion.base)),
                 exit = fadeOut(tween(AppTokens.motion.fast)),
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxSize().padding(start = navigationRailWidth)) {
                     CompactReadingPlayerButton(
                         state = readingPlayerState,
                         onExpand = { isReadingPlayerExpandedByUser = true },
