@@ -150,6 +150,7 @@ import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
 import com.github.zly2006.zhihu.ui.adaptive.NAVIGATION_RAIL_WIDTH
 import com.github.zly2006.zhihu.ui.adaptive.SUPPORTING_PANE_WIDTH
 import com.github.zly2006.zhihu.ui.adaptive.appWindowSizeClassOf
+import com.github.zly2006.zhihu.ui.adaptive.currentOccludingHingeWidth
 import com.github.zly2006.zhihu.ui.components.AppMainNavigationBar
 import com.github.zly2006.zhihu.ui.components.AppNavigationBarHeight
 import com.github.zly2006.zhihu.ui.components.AppNavigationItem
@@ -326,6 +327,8 @@ fun ZhihuMain(
     // rail 占掉左侧固定宽度，列表/详情的内容宽度必须从这里扣掉，否则分栏比例和拖拽会算到 rail 上。
     val navigationRailWidth = if (useNavigationRail) NAVIGATION_RAIL_WIDTH else 0.dp
     val containerWidth = maxWidth - navigationRailWidth
+    // 折叠屏的遮挡铰链当分栏间距：分栏线至少和铰链一样宽，正文就不会压在铰链上。
+    val listDetailDividerWidth = LIST_DETAIL_DIVIDER_WIDTH.coerceAtLeast(currentOccludingHingeWidth())
     val isListPaneContext = navEntry.isListPaneDestination()
     // 窄屏从详情进入主栈页面时隐藏详情；返回原列表项后恢复同一详情和页面状态。
     var detailOwnerEntryId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -669,7 +672,7 @@ fun ZhihuMain(
     ) {
         Box(Modifier.fillMaxSize()) {
             val commentPaneReservedWidth = if (showCommentPane) {
-                SUPPORTING_PANE_WIDTH + LIST_DETAIL_DIVIDER_WIDTH
+                SUPPORTING_PANE_WIDTH + listDetailDividerWidth
             } else {
                 0.dp
             }
@@ -678,6 +681,7 @@ fun ZhihuMain(
                     availableWidth = containerWidth,
                     requestedRatio = listPaneRatio,
                     reservedTrailingWidth = commentPaneReservedWidth,
+                    dividerWidth = listDetailDividerWidth,
                 )
             } else {
                 containerWidth
@@ -969,7 +973,7 @@ fun ZhihuMain(
                                 ListDetailDivider(
                                     onDrag = { deltaPx ->
                                         val usableWidthPx = with(density) {
-                                            (containerWidth - LIST_DETAIL_DIVIDER_WIDTH).toPx()
+                                            (containerWidth - listDetailDividerWidth).toPx()
                                         }
                                         if (usableWidthPx > 0f) {
                                             listPaneRatio = (listPaneRatio + deltaPx / usableWidthPx).coerceIn(0f, 1f)
@@ -979,17 +983,22 @@ fun ZhihuMain(
                                         listPaneRatio = (listPaneRatio + ratioDelta).coerceIn(0f, 1f)
                                     },
                                     onDragStopped = {
-                                        val normalizedWidth = normalizedListPaneWidth(containerWidth, listPaneRatio)
+                                        val normalizedWidth = normalizedListPaneWidth(
+                                            availableWidth = containerWidth,
+                                            requestedRatio = listPaneRatio,
+                                            dividerWidth = listDetailDividerWidth,
+                                        )
                                         listPaneRatio = normalizedWidth.value /
-                                            (containerWidth - LIST_DETAIL_DIVIDER_WIDTH).value
+                                            (containerWidth - listDetailDividerWidth).value
                                         settings.putFloat(LANDSCAPE_LIST_PANE_RATIO_KEY, listPaneRatio)
                                     },
+                                    dividerWidth = listDetailDividerWidth,
                                 )
                             }
                             DetailPane(Modifier.weight(1f).fillMaxSize())
                             val commentPaneContent = selectedContentDestination
                             if (commentPaneContent != null && detailShowsReading && commentPaneSupported) {
-                                if (showCommentPane) StaticPaneDivider()
+                                if (showCommentPane) StaticPaneDivider(dividerWidth = listDetailDividerWidth)
                                 CompositionLocalProvider(
                                     LocalLifecycleOwner provides detailLifecycleOwner,
                                     LocalNavigator provides Navigator(
@@ -1027,7 +1036,7 @@ fun ZhihuMain(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(
-                        start = navigationRailWidth + if (showListDetail && showDetailPane) listPaneWidth + LIST_DETAIL_DIVIDER_WIDTH else 0.dp,
+                        start = navigationRailWidth + if (showListDetail && showDetailPane) listPaneWidth + listDetailDividerWidth else 0.dp,
                         bottom = bottomPadding + 16.dp + if (
                             !useNavigationRail && !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
                         ) {

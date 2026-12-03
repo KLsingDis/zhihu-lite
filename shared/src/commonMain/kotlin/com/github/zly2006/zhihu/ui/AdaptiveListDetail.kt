@@ -122,9 +122,10 @@ internal fun normalizedListPaneWidth(
     availableWidth: Dp,
     requestedRatio: Float,
     reservedTrailingWidth: Dp = 0.dp,
+    dividerWidth: Dp = LIST_DETAIL_DIVIDER_WIDTH,
 ): Dp {
     // 三栏时右侧评论栏和分隔线先被扣掉，剩下的空间才由列表 / 正文分配。
-    val usableWidth = (availableWidth - LIST_DETAIL_DIVIDER_WIDTH - reservedTrailingWidth).coerceAtLeast(0.dp)
+    val usableWidth = (availableWidth - dividerWidth - reservedTrailingWidth).coerceAtLeast(0.dp)
     val minDetailWidth = if (reservedTrailingWidth > 0.dp) {
         MIN_SUPPORTING_DETAIL_PANE_WIDTH
     } else {
@@ -141,10 +142,13 @@ internal fun normalizedListPaneWidth(
 
 /** 不可拖拽的分栏线。评论 supporting pane 固定宽度，不需要调整比例。 */
 @Composable
-internal fun StaticPaneDivider(modifier: Modifier = Modifier) {
+internal fun StaticPaneDivider(
+    modifier: Modifier = Modifier,
+    dividerWidth: Dp = LIST_DETAIL_DIVIDER_WIDTH,
+) {
     Box(
         modifier = modifier
-            .width(LIST_DETAIL_DIVIDER_WIDTH)
+            .width(dividerWidth)
             .fillMaxHeight(),
         contentAlignment = Alignment.Center,
     ) {
@@ -163,10 +167,11 @@ internal fun ListDetailDivider(
     onAdjustBy: (Float) -> Unit,
     onDragStopped: () -> Unit,
     modifier: Modifier = Modifier,
+    dividerWidth: Dp = LIST_DETAIL_DIVIDER_WIDTH,
 ) {
     Box(
         modifier = modifier
-            .width(LIST_DETAIL_DIVIDER_WIDTH)
+            .width(dividerWidth)
             .fillMaxHeight()
             .testTag("list_detail_divider")
             .semantics {

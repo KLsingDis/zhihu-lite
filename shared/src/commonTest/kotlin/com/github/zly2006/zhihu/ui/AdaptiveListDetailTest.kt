@@ -71,6 +71,19 @@ class AdaptiveListDetailTest {
     }
 
     @Test
+    fun occludingHingeWidensDividerAndShrinksListSpace() {
+        // 折叠屏遮挡铰链 40dp：分栏线让出铰链宽度，列表上限随之从 528dp 降到 504dp。
+        assertEquals(
+            504.dp,
+            normalizedListPaneWidth(
+                availableWidth = 1024.dp,
+                requestedRatio = 1f,
+                dividerWidth = 40.dp,
+            ),
+        )
+    }
+
+    @Test
     fun detailPaneDestinationClassificationCoversContentAndListPages() {
         assertTrue(Article(type = ArticleType.Article, id = 1).isDetailPaneDestination())
         assertTrue(Pin(id = 3).isDetailPaneDestination())
