@@ -123,6 +123,10 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 
 长文本必须给上限并省略，不许把卡片撑成整屏；正文允许自然换行。
 
+### Expressive 双层字阶（E10）
+
+主题根字阶在 `theme/Type.kt` 按 M3 Expressive 官方 30 档接线：baseline 15 档沿用库默认（与 M3E 一致，组件内部高度按它计算，不许改字号），emphasized 15 档**同字号、同行高，字重升一档**——display*/headline*/titleLarge/body* 400→500，titleMedium/titleSmall/label* 500→**SemiBold(600)**（官方是 700，中文在 macOS/桌面合成加粗会糊笔画，降到 600 与卡片标题口径一致）。要强调而不跳动（选中态标签、分段按钮文字）优先引用 `MaterialTheme.typography.*Emphasized`，别手写 `FontWeight.Bold`。当前 material3 版本的 `MaterialExpressiveTheme` 还不自动给 emphasized 值（库源码 TODO），删掉 `Type.kt` 的接线会静默退回 baseline。
+
 ## 六、组件
 
 业务页面只用 `ui/components/` 下的语义组件：
