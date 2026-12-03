@@ -30,10 +30,9 @@ plugins {
 }
 
 // Force material3 to 1.10.0-alpha05 across all configurations.
-// 根因：material-kolor 在 commonMain 用 strictly 约束强制 1.10.0-alpha05，
-// 但该约束仅作用于 KMP 元数据配置，不会传播到 jvmMain/androidMain 平台配置。
-// 平台配置仍然从 Compose 插件解析到 1.9.0，导致 commonMain 代码（如 MyModalBottomSheet.kt）
-// 编译时用 1.10.0-alpha05 的 API，而平台编译时看到的是 1.9.0，产生 HIDDEN/invisible 编译错误。
+// 项目代码按这版 API 面编写（Compose 插件等解析到的是 1.9.0，不够用）；
+// 不统一 force 时 commonMain 元数据与各平台配置可能解析到不同版本
+// （1.9.0 或 1.11.0-alpha07），产生 HIDDEN/invisible 编译错误。
 configurations.configureEach {
     resolutionStrategy {
         force(
@@ -192,7 +191,6 @@ kotlin {
             implementation("io.ktor:ktor-client-core:3.5.0")
             implementation("io.ktor:ktor-client-content-negotiation:3.5.0")
             implementation("io.ktor:ktor-serialization-kotlinx-json:3.5.0")
-            implementation("com.materialkolor:material-kolor:4.1.1")
             implementation("com.fleeksoft.ksoup:ksoup:0.2.6")
             implementation("me.zly2006.markdown:markdown-renderer:${property("markdown.version")}")
             implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")

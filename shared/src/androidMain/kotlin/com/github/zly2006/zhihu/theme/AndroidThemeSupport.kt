@@ -26,8 +26,6 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -42,17 +40,6 @@ object AndroidThemeSettings {
     fun setUseDynamicColor(context: Context, useDynamic: Boolean) {
         ThemeManager.setUseDynamicColor(useDynamic)
         context.settings.putBoolean("useDynamicColor", useDynamic)
-    }
-
-    fun setCustomColor(context: Context, color: Color) {
-        ThemeManager.setCustomColor(color)
-        context.settings.putInt("customThemeColor", color.toArgb())
-    }
-
-    fun setBackgroundColor(context: Context, color: Color, isDark: Boolean) {
-        ThemeManager.setBackgroundColor(color, isDark)
-        val key = if (isDark) "backgroundColorDark" else "backgroundColorLight"
-        context.settings.putInt(key, color.toArgb())
     }
 
     fun setThemeMode(context: Context, mode: ThemeMode) {

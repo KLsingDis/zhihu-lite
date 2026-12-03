@@ -22,8 +22,8 @@ import androidx.compose.ui.graphics.Color
 /*
  * X（Twitter）调色板。
  *
- * 应用身份色是 X 蓝 [XBlue]，链接、按钮、选中态都从它派生；浅色 / dim 暗色 / 纯黑
- * 三档各自成组。未开启 Material You 动态取色时（桌面端、Android 11 及以下，或用户
+ * 应用身份色是 X 蓝 [XBlue]，链接、按钮、选中态都从它派生；浅色 / dim 暗色两档各自
+ * 成组。未开启 Material You 动态取色时（桌面端、Android 11 及以下，或用户
  * 主动关闭），Material3 兜底配色由这组常量派生，不再回落到 Material 默认的紫色基线。
  */
 
@@ -84,12 +84,3 @@ val XTertiaryContainerDim = Color(0xFF4A0F28)
 val XOnTertiaryContainerDim = Color(0xFFFBD3E2)
 val XErrorContainerDim = Color(0xFF5C1319)
 val XOnErrorContainerDim = Color(0xFFFBD3D6)
-
-// 暗色（纯黑 / lights-out），层高沿用 X 的固定灰阶
-
-val XSurfaceContainerLowestLightsOut = Color(0xFF000000)
-val XSurfaceContainerLowLightsOut = Color(0xFF16181C)
-val XSurfaceContainerLightsOut = Color(0xFF1C1F23)
-val XSurfaceContainerHighLightsOut = Color(0xFF22262B)
-val XSurfaceContainerHighestLightsOut = Color(0xFF2A2E33)
-val XDividerLightsOut = Color(0xFF2F3336)

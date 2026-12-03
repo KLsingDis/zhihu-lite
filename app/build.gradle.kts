@@ -198,9 +198,8 @@ val jetbrainsLifecycleVersion = "2.10.0"
 val androidxLifecycleVersion = "2.11.0"
 
 // Force material3 to 1.10.0-alpha05，与 shared 模块保持一致。
-// 根因：shared 模块 commonMain 通过 material-kolor 的 strictly 约束解析到 1.10.0-alpha05，
-// 但平台配置和本模块如果没有 force，会各自解析到不同版本（1.9.0 或 1.11.0-alpha07），
-// 导致运行时类冲突或编译时 internal API 不可见。
+// 项目代码按这版 API 面编写；不 force 时本模块与传递依赖会解析到其它版本
+// （1.9.0 或 1.11.0-alpha07），导致运行时类冲突或编译时 internal API 不可见。
 configurations.configureEach {
     resolutionStrategy {
         force(
@@ -231,8 +230,6 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-gif:$coil")
     // implementation("io.coil-kt.coil3:coil-svg:$coil")
     implementation("me.saket.telephoto:zoomable-image-coil3:0.19.0")
-
-    implementation("com.materialkolor:material-kolor:4.1.1")
 
     implementation("org.jsoup:jsoup:1.22.2")
 

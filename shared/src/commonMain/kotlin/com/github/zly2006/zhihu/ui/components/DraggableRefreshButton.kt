@@ -22,9 +22,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -44,8 +42,6 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Refresh
-import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_FAB_OPACITY
-import com.github.zly2006.zhihu.ui.subscreens.PREF_FAB_OPACITY
 import kotlin.math.roundToInt
 
 /**
@@ -111,19 +107,9 @@ fun DraggableRefreshButton(
     val displayedOffsetY = if (pressing) visibleOffsetY else animatedOffsetY
     val hapticFeedback = LocalHapticFeedback.current
 
-    val opacityFraction = remember(settings) {
-        settings.getInt(PREF_FAB_OPACITY, DEFAULT_FAB_OPACITY).coerceIn(10, 100) / 100f
-    }
     AppFloatingActionButton(
         onClick = onClick,
         shape = CircleShape,
-        containerColor = FloatingActionButtonDefaults.containerColor.copy(alpha = opacityFraction),
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = opacityFraction),
-        elevation = if (opacityFraction < 1f) {
-            FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
-        } else {
-            FloatingActionButtonDefaults.elevation()
-        },
         modifier = modifier
             .offset { IntOffset(displayedOffsetX.roundToInt(), displayedOffsetY.roundToInt()) }
             .pointerInput(Unit) {

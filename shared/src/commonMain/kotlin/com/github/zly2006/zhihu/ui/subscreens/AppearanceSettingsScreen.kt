@@ -18,11 +18,8 @@
 package com.github.zly2006.zhihu.ui.subscreens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,7 +32,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,9 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.LinkAnnotation
@@ -99,8 +93,6 @@ import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppSlider
-import com.github.zly2006.zhihu.ui.components.ColorPickerDialog
-import com.github.zly2006.zhihu.ui.components.DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingItemOverall
@@ -118,13 +110,10 @@ const val DUO3_CARD_LARGE_TITLE_PREFERENCE_KEY = "duo3_card_large_title"
 const val PREF_FONT_SIZE = "contentFontSize"
 const val PREF_LINE_HEIGHT = "contentLineHeight"
 const val PREF_BLOCK_SPACING = "contentBlockSpacing"
-const val PREF_FAB_OPACITY = "fabOpacity"
-const val DEFAULT_FAB_OPACITY = 100
 const val APPEARANCE_SETTINGS_SCROLL_TAG = "appearanceSettings.scroll"
 const val APPEARANCE_SETTINGS_START_DESTINATION_TAG = "appearanceSettings.startDestination"
 const val APPEARANCE_SETTINGS_BOTTOM_BAR_SECTION_KEY = "appearanceSettings.bottomBarSection"
 const val APPEARANCE_SETTINGS_COLLECTION_DIRECT_BROWSE_TAG = "appearanceSettings.collectionDirectBrowse"
-const val APPEARANCE_SETTINGS_DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_TAG = "appearanceSettings.disableBottomSheetRoundedCorners"
 const val APPEARANCE_SETTINGS_COMMENT_STYLE_TAG = "appearanceSettings.commentStyle"
 const val APPEARANCE_SETTINGS_LANDSCAPE_LIST_DETAIL_TAG = "appearanceSettings.landscapeListDetail"
 
@@ -432,139 +421,6 @@ fun AppearanceSettingsScreen(
                     bringIntoViewRequester = requesterFor("dynamicColor"),
                 )
 
-                var showColorPicker by remember { mutableStateOf(false) }
-                val customColor = ThemeManager.getCustomColor()
-
-                AnimatedVisibility(visible = !useDynamicColor) {
-                    SettingItem(
-                        title = { Text("自定义主题色") },
-                        description = { Text("点击选择您喜欢的主题颜色") },
-                        onClick = { showColorPicker = true },
-                        endAction = {
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape)
-                                    .background(customColor)
-                                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                            )
-                        },
-                    )
-                }
-                if (showColorPicker) {
-                    ColorPickerDialog(
-                        title = "选择主题色",
-                        initialColor = customColor,
-                        onDismiss = { showColorPicker = false },
-                        onColorSelected = { color ->
-                            ThemeManager.setCustomColor(color)
-                            settings.putInt("customThemeColor", color.toArgb())
-                            userMessages.showShortMessage("主题色已保存")
-                            showColorPicker = false
-                        },
-                    )
-                }
-
-                var showLuotianYiColorPicker by remember { mutableStateOf(false) }
-                val luotianYiColor = remember {
-                    Color(settings.getInt("luotianyi_color", 0xff_66CCFF.toInt()))
-                }
-
-                SettingItem(
-                    title = { Text("唤起浏览器主题色") },
-                    description = { Text("应用内浏览器的工具栏颜色") },
-                    onClick = { showLuotianYiColorPicker = true },
-                    endAction = {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(luotianYiColor)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-                        )
-                    },
-                )
-
-                if (showLuotianYiColorPicker) {
-                    ColorPickerDialog(
-                        title = "选择浏览器主题色",
-                        initialColor = luotianYiColor,
-                        presetColors = listOf(
-                            Color(0xFF66CCFF),
-                            Color(0xFF2196F3),
-                            Color(0xFF4CAF50),
-                            Color(0xFFF44336),
-                            Color(0xFFFF9800),
-                            Color(0xFF9C27B0),
-                        ),
-                        onDismiss = { showLuotianYiColorPicker = false },
-                        onColorSelected = { color ->
-                            settings.putInt("luotianyi_color", color.toArgb())
-                            userMessages.showShortMessage("浏览器主题色已保存")
-                            showLuotianYiColorPicker = false
-                        },
-                    )
-                }
-
-                val currentIsDarkTheme = ThemeManager.isDarkTheme()
-                var showBackgroundColorPicker by remember { mutableStateOf(false) }
-                val backgroundColor = ThemeManager.getBackgroundColor()
-
-                SettingItem(
-                    title = { Text("自定义背景颜色") },
-                    description = { Text(if (currentIsDarkTheme) "深色模式背景色" else "浅色模式背景色") },
-                    onClick = { showBackgroundColorPicker = true },
-                    endAction = {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(backgroundColor)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-                        )
-                    },
-                )
-
-                if (showBackgroundColorPicker) {
-                    ColorPickerDialog(
-                        title = "选择背景颜色",
-                        initialColor = backgroundColor,
-                        presetColors = listOfNotNull(
-                            // X 的 dim 暗色 / 纯白，再补当前卡片层色与纯黑。
-                            Color(if (currentIsDarkTheme) 0xFF15202B.toInt() else 0xFFFFFFFF.toInt()),
-                            MaterialTheme.colorScheme.surfaceContainer,
-                            if (currentIsDarkTheme) Color.Black else null,
-                        ),
-                        onDismiss = { showBackgroundColorPicker = false },
-                        onColorSelected = { color ->
-                            ThemeManager.setBackgroundColor(color, currentIsDarkTheme)
-                            settings.putInt(
-                                if (currentIsDarkTheme) "backgroundColorDark" else "backgroundColorLight",
-                                color.toArgb(),
-                            )
-                            userMessages.showShortMessage("背景颜色已保存")
-                            showBackgroundColorPicker = false
-                        },
-                    )
-                }
-
-                val disableBottomSheetRoundedCorners = remember {
-                    mutableStateOf(settings.getBoolean(DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_PREFERENCE_KEY, false))
-                }
-                SettingItemWithSwitch(
-                    modifier = Modifier.testTag(APPEARANCE_SETTINGS_DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_TAG),
-                    title = { Text("禁用 popup 圆角") },
-                    description = { Text("开启后，评论等 popup 顶部不再显示圆角。") },
-                    checked = disableBottomSheetRoundedCorners.value,
-                    onCheckedChange = {
-                        disableBottomSheetRoundedCorners.value = it
-                        settings.putBoolean(DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_PREFERENCE_KEY, it)
-                    },
-                    settingKey = DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_PREFERENCE_KEY,
-                    highlightedKey = settingKey,
-                    bringIntoViewRequester = requesterFor(DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_PREFERENCE_KEY),
-                )
-
                 var commentStyleExpanded by remember { mutableStateOf(false) }
                 val commentStyle = remember {
                     mutableStateOf(settings.getString(COMMENT_STYLE_PREFERENCE_KEY, COMMENT_STYLE_DEFAULT))
@@ -613,27 +469,6 @@ fun AppearanceSettingsScreen(
                                 }
                             }
                         }
-                    },
-                )
-
-                var fabOpacity by remember {
-                    mutableIntStateOf(settings.getInt(PREF_FAB_OPACITY, DEFAULT_FAB_OPACITY))
-                }
-                SettingItem(
-                    title = { Text("悬浮按钮透明度") },
-                    description = { Text("控制所有悬浮按钮的透明度 ($fabOpacity%)。") },
-                    bottomAction = {
-                        AppSlider(
-                            value = fabOpacity.toFloat(),
-                            onValueChange = {
-                                val v = (it / 5).roundToInt() * 5
-                                fabOpacity = v
-                                settings.putInt(PREF_FAB_OPACITY, v)
-                            },
-                            valueRange = 10f..100f,
-                            steps = 17,
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        )
                     },
                 )
 

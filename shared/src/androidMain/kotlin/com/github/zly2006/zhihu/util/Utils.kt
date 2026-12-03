@@ -19,11 +19,9 @@ package com.github.zly2006.zhihu.util
 
 import android.content.Context
 import android.net.Uri
-import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.net.toUri
 import com.github.zly2006.zhihu.data.AccountData
-import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.util.signZhihuFetchRequest
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.Url
@@ -33,7 +31,7 @@ fun HttpRequestBuilder.signFetchRequest() {
 }
 
 /**
- * 洛天依主题浏览器打开
+ * 用 Custom Tabs 打开链接；工具栏配色交给系统浏览器默认，不再读已删除的浏览器主题色偏好。
  */
 fun luoTianYiUrlLauncher(context: Context, uri: Uri) {
     if (uri.host == "link.zhihu.com") {
@@ -42,15 +40,9 @@ fun luoTianYiUrlLauncher(context: Context, uri: Uri) {
             return
         }
     }
-    val color = androidSettingsStore(context).getInt("luotianyi_color", 0xff_66CCFF.toInt())
     val intent = CustomTabsIntent
         .Builder()
-        .setDefaultColorSchemeParams(
-            CustomTabColorSchemeParams
-                .Builder()
-                .setToolbarColor(color)
-                .build(),
-        ).build()
+        .build()
     intent.launchUrl(context, uri)
 }
 

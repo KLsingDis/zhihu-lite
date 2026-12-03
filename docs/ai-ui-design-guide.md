@@ -49,7 +49,7 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 
 当前主线 UI 是单一 Material 3 Expressive 外观（`UiStyle` 抽象与 Miuix / Liquid Glass 两套风格已在 E1 移除，见 `docs/roadmap.md`）。页面和组件优先使用 `ui/components/` 下的统一语义组件（`AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider` / `AppCard` / `AppTextField`、`AppPrimaryTabRow` / `AppPrimaryScrollableTabRow`、`AppAlertDialog` / `AppDropdownMenu` / `AppExposedDropdownMenu`、`MyModalBottomSheet`、`SettingItemGroup`），避免在业务页面直接依赖原生 Material 3 控件。改共同行为时优先放在 common runtime、状态或 shared component；改视觉时先确认影响的是共享组件、单个页面还是平台 adapter，避免只改入口而漏掉复用路径。
 
-主题状态集中在 `ThemeManager` 和平台 `ThemeSettingsRuntime`。`themeMode` 控制明暗，`useDynamicColor` 控制 Material You 动态取色，`customThemeColor` 在动态取色关闭后生效，`backgroundColorLight` / `backgroundColorDark` 控制背景色，`luotianyi_color` 控制应用内浏览器工具栏色。
+主题状态集中在 `ThemeManager` 和平台 `ThemeSettingsRuntime`。`themeMode` 控制明暗，`useDynamicColor` 控制 Material You 动态取色；自定义主题色、自定义背景色与应用内浏览器工具栏色（`customThemeColor` / `backgroundColorLight` / `backgroundColorDark` / `luotianyi_color`）已随外观收敛删除（见 `docs/roadmap.md` E9），旧键不再被读取。
 
 信息流卡片由 `FeedCard` 读取 `showFeedThumbnail`、`feedCardStyle`、`duo3_card_appearance`、`duo3_card_layout`、`duo3_card_large_title`。改这些 key 的语义时要同时查主页、关注、热榜、历史和搜索结果等复用卡片的页面。
 
@@ -62,10 +62,7 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 | preference key | 入口 | 主要影响 | 注意 |
 | --- | --- | --- | --- |
 | `themeMode` | 主题模式 | 应用明暗主题 | 通过 `ThemeManager` 立即影响顶层主题 |
-| `useDynamicColor` | Material You 动态取色 | Android 12+ 取系统壁纸色 | 关闭后自定义主题色才明显生效 |
-| `customThemeColor` | 自定义主题色 | Material 3 主色 | 不要和动态取色同时假设生效 |
-| `backgroundColorLight`, `backgroundColorDark` | 自定义背景颜色 | 明暗模式背景 | 按当前明暗模式写入不同 key |
-| `disableBottomSheetRoundedCorners` | 禁用 popup 圆角 | `MyModalBottomSheet` 顶部改为直角 | 默认关闭，统一影响评论等复用 popup |
+| `useDynamicColor` | Material You 动态取色 | Android 12+ 取系统壁纸色 | 关闭时使用应用自带的 X 调色板 |
 | `commentStyle` | 评论区样式 | 评论输入栏布局 | `default`（默认，含同步与账号选择）或 `compact`（简洁，单行输入框加发送按钮） |
 | `contentFontSize`, `contentLineHeight`, `contentBlockSpacing` | 字号、行高、段间距 | 正文字号/行高、分段文本样式和 Markdown 正文块间距 | 查 `SegmentedText` 和 Markdown 渲染路径 |
 | `showFeedThumbnail` | Feed 卡片缩略图 | 信息流卡片是否显示图 | 由复用 `FeedCard` 的页面读取 |
