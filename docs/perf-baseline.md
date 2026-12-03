@@ -1,0 +1,87 @@
+# 性能基线（JVM 侧）
+
+这份文档只记一件事：**在这台机器、这份输入上，各阶段到底花多少时间**。它是 E4 所有优化的对照物——没有这里的数字，就不承认任何"变快了"。
+
+## 一、入口与环境
+
+- 用例：`shared/src/jvmTest/kotlin/com/github/zly2006/zhihu/perf/JvmPerfBaselineTest.kt`
+- 门控：默认跳过，`JVM_PERF_BASELINE=1` 才执行（它测耗时而不是正确性，不该拖慢日常门禁）
+- 渲染方式：`ImageComposeScene(390, 768, Density(1f))`，每个样本新建场景，`render()` 后 `close()`；走「组合 → 测量 → 布局 → 绘制」全链，用 Skia 软件渲染
+
+| 项 | 值 |
+| --- | --- |
+| 系统 | Windows 11 |
+| JDK（测试 launcher） | 21.0.13.1+2 |
+| Gradle / AGP | 9.7.1 / 9.5.1 |
+| Kotlin | 2.4.0 |
+| Compose Multiplatform | 1.12.2 |
+| material3-desktop | 1.10.0-alpha05 |
+
+## 二、口径与限制（先读这段再看数字）
+
+1. 报表给 `median / p90 / min / max`，样本量写在 `n=`。
+2. **首个样本含 JIT 预热**，同一指标 p90 常是中位数的 2–20 倍；结论看中位数与最小值，不看单次。
+3. 比较前后必须 `--rerun-tasks` 跑多轮（本页 markdown 一项就是 5 轮取散布范围）。差异小于 2ms 视为噪声，不记作优化。
+4. JVM 软件渲染 ≠ 设备帧率。这里的数字只能做**同机前后对比**，不能换算成"真机 60fps"。
+5. `feed_first_frame` 把主题加载也算在内（模拟冷启动）；`phase_*` 系列则预加载主题，只计渲染。
+
+## 三、基线数据（2026-12-03）
+
+| 指标 | 输入 | n | 中位 (ms) | p90 | min |
+| --- | --- | --- | --- | --- | --- |
+| `feed_first_frame` | 10 张卡片，含主题加载 | 9 | 29.7 | 36.9 | 24.0 |
+| `startup_snapshot_decode` | 2963 字符 / 10 条 | 50 | 0.20 | 0.33 | 0.08 |
+| `markdown_html_to_ast` | 36461 字符真实回答 HTML | 21 | 9.79 | 14.31 | 4.07 |
+| `markdown_html_ksoup_only` | 同上，只做 Ksoup 建树 | 21 | 0.92 | 1.28 | 0.70 |
+
+`markdown_html_to_ast` 跨 5 轮的中位数散布为 **7.66 / 8.27 / 10.46 / 8.69 / 13.78**，说明这台机器上 ±30% 的漂移是常态。
+
+## 四、首帧阶段拆分
+
+预加载主题，390×768，单列 `LazyColumn`：
+
+| 指标 | 含义 | 中位 (ms) | 结论 |
+| --- | --- | --- | --- |
+| `phase_theme_load` | 主题装配（light/dark 交替） | 0.005 | 只在启动发生一次，不按帧计价 |
+| `phase_empty_scene` | 空场景渲染 | 9.0–9.6 | Compose/Skia 固定地板，任何页面都躲不掉 |
+| `phase_shell_topbar` | 空场景 + 顶栏 | 12.1–14.2 | 增量约 3–5ms |
+| `phase_shell_navbar` | 空场景 + 底栏 | 12.8–15.0 | 增量约 4–5ms（E3 的 `Crossfade` 未带来回归） |
+| `phase_shell_full` | 顶栏 + 底栏 | 13.0–15.0 | 两者基本可叠加 |
+| `phase_feed_cards` 1 卡 | 壳 + 卡片 | 21.9–23.9 | 首张卡约 +8ms |
+| `phase_feed_cards` 5 卡 | 同上 | 30.0–33.9 | |
+| `phase_feed_cards` 10 卡 | 同上 | 28.3–33.2 | 与 5 卡持平：已超出屏幕，未全量组合 |
+| `phase_feed_cards` 20 卡 | 同上 | 26.5–28.8 | 仍不随卡数增长 |
+| `phase_cards_textless` 5 卡 | 同结构、无文字 | 18.5–20.7 | 文字排版约占 10–12ms / 5 卡 ≈ 2ms/卡 |
+| `phase_card_text_parse` | 10 张卡的标题+摘要纯解析 | 0.08 | 文本解析不是瓶颈，成本在 `Text` 排版与测量 |
+
+底栏对照（同为 5 个 tab）：M3 原生 `NavigationBarItem` 13.8ms vs 我们的 `AppMainNavigationBar` 12.7ms，差异在噪声内。
+
+**读法**：首帧的成本结构是「固定地板 9ms + 壳 4–6ms + 可见卡片×2ms」，与卡片总数无关。要压首帧只能压单卡成本或减少首屏可见卡数，压"数据量"没用。
+
+## 五、已证伪的假设（2026-12-03，`MdAst.extractInlineChildren`）
+
+- **假设**：`extractInlineChildren` 对每个空白文本节点都 `take(index)` / `drop(index + 1)` 出全量子列表并递归 `hasInlineContent()`，节点多时是 O(n²)，可能是 HTML→AST 7ms 的主因。
+- **改动**：改为一次右向左扫描定位 `lastInlineIndex`，再正向单遍收集，语义等价、复杂度线性。
+- **复测**（5 轮 `--rerun-tasks`，n=21，同一份 36KB 输入）：7.66 / 8.27 / 10.46 / 8.69 / 13.78 ms，与基线 7.7–8.3 无差别。
+- **结论**：真实回答 HTML 里空白文本节点很少，二次项没有形成实际成本。**改动已回退**，不保留没有证据的 diff。
+- **剩余定位**：总耗时 8–10ms 中 Ksoup 建树只占约 1ms，其余 7ms 在 `convertNodesToBlocks` 的逐节点处理里（`text()`、`selectFirst()`、`classNames()` 等）。下一步必须先做函数级采样，再改；在拿到采样结果前不动这段代码。
+
+## 六、还没测的（阻塞在设备）
+
+| 指标 | 缺什么 |
+| --- | --- |
+| 冷启动耗时（`StartupTimingMetric`）、首帧 `frameDurationCpuMs` | `benchmark` 模块 + 一台 API 29+ 设备 |
+| 滚动卡顿（`FrameTimingMetric`，P50/P90/P99） | 同上 |
+| 120Hz 下的动效终点与掉帧 | 同上 |
+
+## 七、怎么重跑
+
+```powershell
+Set-Location C:\Users\KLsing\zhihu-pp
+$env:JAVA_HOME="C:\Users\KLsing\.toolchains\jdk-21.0.13.1+2"
+$env:ANDROID_HOME="C:\Users\KLsing\.android-sdk"
+$env:JVM_PERF_BASELINE="1"
+./gradlew :shared:jvmTest --tests "com.github.zly2006.zhihu.perf.JvmPerfBaselineTest" --rerun-tasks -q
+```
+
+结果在 `shared/build/test-results/jvmTest/TEST-com.github.zly2006.zhihu.perf.JvmPerfBaselineTest.xml` 的 `<system-out>` 里，每行以 `PERF ` 开头。多轮复测时重复执行上面的命令，取中位数的分布而不是单轮值。

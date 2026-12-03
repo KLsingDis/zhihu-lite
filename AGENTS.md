@@ -11,6 +11,7 @@ Kotlin Multiplatform + Compose Multiplatform，同一套 UI 跑 Android / 桌面
 | `docs/engineering.md` | 开发流程、门禁、验收标准、review 清单 | 每次开工、每次提交前 |
 | `docs/roadmap.md` | 里程碑、当前进度、阻塞项 | 开工前确认本次属于哪个 M |
 | `docs/design.md` | 设计系统：色板、形状、动效、间距、组件语义 | 改任何视觉或动效之前 |
+| `docs/perf-baseline.md` | JVM 侧性能基线、阶段拆分、已证伪的优化假设 | 改性能相关代码之前 |
 | `docs/secondary-dev-prd.md` | 需求范围与出口标准（F1–F6 / U1–U4） | 确认“要做的是不是需求里的事” |
 | `docs/ui-redesign-x.md` | 时间线信息架构的具体方案与已定决策 | 改信息流、顶栏、设置页 |
 | `docs/ai-ui-design-guide.md` | 导航模型、设置项影响图、组件清单 | 改页面结构、加设置项、动导航 |

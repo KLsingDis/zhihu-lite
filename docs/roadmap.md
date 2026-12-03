@@ -12,7 +12,7 @@
 | E1 | 收敛为单一 Material 3 Expressive 外观：删除 Miuix 与 Liquid Glass、`UiStyle` 抽象、风格设置项与相关依赖 | 全库无 `UiStyle` / `Miuix` / `LiquidGlass` 引用；`assembleLiteDebug` 通过；设置页无风格选择；启动无残留偏好读取 | 已完成 |
 | E2 | Expressive 基座：`MaterialExpressiveTheme` + 全局 `MotionScheme`、形状档位、动效 token | `AppTokens` 有 motion 与 shape 档位；主题根换成 Expressive；无非 token 的裸时长与裸圆角（新增代码） | 已完成 |
 | E3 | 组件改造：信息流卡片、设置页、顶栏、底栏、按钮、对话框、弹层的 Expressive 形态与动效 | 首页/关注/热榜/搜索/设置/详情六处视觉核对通过；每个可点元素有按下反馈 | 已完成（见下文 E3 完成记录；六页真实数据核对见 E6） |
-| E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 未开始 |
+| E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 进行中（JVM 基线已落 `docs/perf-baseline.md`；模块待建） |
 | E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 未开始 |
 | E6 | 设备级验证 | 真机或 AVD 上验证断网、真实错误、滚动掉帧、动效终点 | 阻塞 |
 
@@ -56,6 +56,15 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 门禁：`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest` 全绿。
 - 未闭环：首页 / 关注 / 热榜 / 搜索 / 设置 / 详情六处的真实数据核对与按下反馈、动效终点仍需设备，见 E6。
 
+### E4 的进度记录
+
+- JVM 基线已建立并落文档：`docs/perf-baseline.md`（环境、口径、三组基线数据、首帧阶段拆分、重跑命令）。
+- 首帧成本结构已量清：固定地板 9ms + 壳 4–6ms + 可见卡片约 2ms/卡；卡片数超过一屏后成本收敛，说明没有全量组合。
+- `feed_first_frame` 中位 29.7ms、`startup_snapshot_decode` 0.20ms、`markdown_html_to_ast` 中位 9.8ms（其中 Ksoup 建树仅 0.9ms）。
+- 第一个假设（`MdAst.extractInlineChildren` 的 O(n²) 空白节点判断）已实测量证伪，改动已回退；结论与下一步定位写在基线文档第五节。
+- 入口用例 `JvmPerfBaselineTest` 受 `JVM_PERF_BASELINE=1` 门控，不进日常门禁。
+- 未完成：`benchmark` 模块（Macrobenchmark）尚未建；设备侧数字仍阻塞，见第三节。
+
 ## 二、功能轨道（M，来自 PRD）
 
 | 里程碑 | 内容 | 状态 |
@@ -75,7 +84,7 @@ M4 的动效工作已并入 E2/E3，PRD 中该条只在 E3 完成时更新状态
 | 阻塞 | 影响 | 解除条件 |
 | --- | --- | --- |
 | 无可用 Android 设备/AVD（本机未装 emulator，远端无 adb） | 断网、真实错误响应、滚动掉帧、动效终点无法设备验证 | 提供设备、AVD 或可用远程 ADB |
-| 无基线与 Macrobenchmark 模块 | 性能只能给 JVM 侧数字 | E4 建模块后仍需设备跑 Android 侧 |
+| 无 Macrobenchmark 模块与可用设备 | Android 侧冷启动/帧率仍只能给 JVM 数字 | E4 建模块 + 一台 API 29+ 设备 |
 
 ## 四、横切约定
 
