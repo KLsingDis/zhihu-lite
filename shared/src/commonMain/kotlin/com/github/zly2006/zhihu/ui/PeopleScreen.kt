@@ -743,7 +743,6 @@ fun PeopleScreen(
             .testTag(PEOPLE_SCREEN_ROOT_TAG)
             .nestedScroll(scrollBehavior.nestedScrollConnection)
             .fillMaxSize(),
-        enableBackdrop = false,
         topBar = {
             Box(
                 modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars),

@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -72,18 +71,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.zly2006.zhihu.theme.AppTokens
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
-import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
 import com.github.zly2006.zhihu.util.ProvideContentColorTextStyle
 import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
-import top.yukonga.miuix.kmp.basic.SmallTitle as MiuixSmallTitle
 
 /**
- * 设置行的交互语义契约，决定三套风格各自的右侧附件、文字层级与危险色。
+ * 设置行的交互语义契约，决定右侧附件、文字层级与危险色。
  */
 enum class SettingRowKind {
     Plain,
@@ -161,10 +153,7 @@ fun Modifier.highlightSetting(
 }
 
 /**
- * 设置页的分组容器，按当前 [UiStyle] 自动呈现：
- * - Material 3：原有 16dp 圆角分组与 2dp 行间距；
- * - Miuix：HyperOS `SmallTitle` + 16dp `MiuixCard` + 细分隔线；
- * - Liquid Glass：Apple Grouped Inset Form（26dp 圆角 + 0.5dp 内缩分隔线）。
+ * 设置页的分组容器：M3 Expressive 的圆角分组 + 行内分隔线。
  */
 @Composable
 fun SettingItemGroup(
@@ -179,15 +168,9 @@ fun SettingItemGroup(
     dividerStyle: SettingGroupDividerStyle = SettingGroupDividerStyle.Form,
     content: @Composable () -> Unit,
 ) {
-    val style = LocalUiStyle.current
-    val tokens = liquidGlassSemanticTokens()
     var dividerPositions by remember { mutableStateOf(emptyList<Int>()) }
 
-    val horizontalPadding = when (style) {
-        UiStyle.Material3 -> 16.dp
-        UiStyle.Miuix -> 12.dp
-        UiStyle.LiquidGlass -> tokens.formHorizontalInset
-    }
+    val horizontalPadding = 16.dp
 
     Column(
         Modifier
@@ -201,31 +184,21 @@ fun SettingItemGroup(
             .then(modifier),
     ) {
         title?.let { groupTitle ->
-            if (style == UiStyle.Miuix) {
-                MiuixSmallTitle(
-                    text = groupTitle,
-                    insideMargin = androidx.compose.foundation.layout.PaddingValues(
-                        horizontal = 16.dp,
-                        vertical = 8.dp,
-                    ),
-                )
-            } else {
-                // 分组标题统一成灰色 13sp 半粗：层级低于行标题，不再用 primary 抢注意力。
-                Text(
-                    text = groupTitle,
-                    modifier = Modifier.padding(
-                        start = AppTokens.form.groupTitleHorizontal,
-                        top = AppTokens.form.groupTitleTop,
-                        end = AppTokens.form.groupTitleHorizontal,
-                        bottom = AppTokens.form.groupTitleBottom,
-                    ),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            // 分组标题统一成灰色 13sp 半粗：层级低于行标题，不再用 primary 抢注意力。
+            Text(
+                text = groupTitle,
+                modifier = Modifier.padding(
+                    start = AppTokens.form.groupTitleHorizontal,
+                    top = AppTokens.form.groupTitleTop,
+                    end = AppTokens.form.groupTitleHorizontal,
+                    bottom = AppTokens.form.groupTitleBottom,
+                ),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         header?.let { it() }
@@ -256,36 +229,12 @@ fun SettingItemGroup(
                     }
                 }
                 if (dividerPositions.isNotEmpty()) {
-                    val dividerColor = if (style == UiStyle.Miuix) {
-                        MiuixTheme.colorScheme.dividerLine
-                    } else {
-                        tokens.separator
-                    }
-                    // M3 用 1dp 实线，玻璃与 Miuix 用 0.5dp 发丝线，材质差异只体现在粗细上。
-                    val dividerThickness = if (style == UiStyle.Material3) {
-                        AppTokens.form.hairline
-                    } else {
-                        0.5.dp
-                    }
+                    val dividerColor = MaterialTheme.colorScheme.outlineVariant
+                    // 行内分隔线统一用发丝线，靠 outlineVariant 的对比度区分层级。
+                    val dividerThickness = AppTokens.form.hairline
                     Canvas(Modifier.matchParentSize()) {
-                        val dividerStart: Dp = if (style == UiStyle.LiquidGlass) {
-                            if (dividerStyle == SettingGroupDividerStyle.IconAligned) {
-                                tokens.settingIconTitleStart
-                            } else {
-                                tokens.formHorizontalInset
-                            }
-                        } else {
-                            AppTokens.form.dividerInset
-                        }
-                        val dividerEnd: Dp = if (style == UiStyle.LiquidGlass) {
-                            if (dividerStyle == SettingGroupDividerStyle.Form) {
-                                tokens.formHorizontalInset
-                            } else {
-                                0.dp
-                            }
-                        } else {
-                            AppTokens.form.dividerInset
-                        }
+                        val dividerStart: Dp = AppTokens.form.dividerInset
+                        val dividerEnd: Dp = AppTokens.form.dividerInset
                         val strokeWidthPx = dividerThickness.toPx()
                         dividerPositions.forEach { y ->
                             drawLine(
@@ -300,40 +249,14 @@ fun SettingItemGroup(
             }
         }
 
-        when (style) {
-            UiStyle.Miuix -> {
-                MiuixCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 16.dp,
-                    colors = MiuixCardDefaults.defaultColors(
-                        color = MiuixTheme.colorScheme.surfaceContainer,
-                    ),
-                ) {
-                    GroupedBody()
-                }
-            }
-            UiStyle.LiquidGlass -> {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(tokens.formGroupCornerRadius)),
-                    shape = RoundedCornerShape(tokens.formGroupCornerRadius),
-                    color = tokens.contentSurface,
-                ) {
-                    GroupedBody()
-                }
-            }
-            UiStyle.Material3 -> {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp)),
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.Transparent,
-                ) {
-                    GroupedBody()
-                }
-            }
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp)),
+            shape = RoundedCornerShape(16.dp),
+            color = Color.Transparent,
+        ) {
+            GroupedBody()
         }
 
         footer?.let {
@@ -369,8 +292,6 @@ fun SettingItemOverall(
     onPositioned: ((rootY: Int) -> Unit)? = null,
     bringIntoViewRequester: BringIntoViewRequester? = null,
 ) {
-    val style = LocalUiStyle.current
-    val directSwitchInteraction = style != UiStyle.Material3
     SettingItem(
         modifier = modifier.padding(bottom = 16.dp),
         contentModifier = contentModifier.padding(horizontal = 8.dp),
@@ -381,15 +302,11 @@ fun SettingItemOverall(
         endAction = {
             SwitchWithIcon(
                 checked = checked,
-                onCheckedChange = if (directSwitchInteraction) onCheckedChange else null,
+                onCheckedChange = null,
                 enabled = enabled,
             )
         },
-        shape = when (style) {
-            UiStyle.Miuix -> RoundedCornerShape(16.dp)
-            UiStyle.LiquidGlass -> RoundedCornerShape(26.dp)
-            UiStyle.Material3 -> RoundedCornerShape(50)
-        },
+        shape = RoundedCornerShape(50),
         colors = CardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -406,10 +323,7 @@ fun SettingItemOverall(
 }
 
 /**
- * 标准开关设置行。
- *
- * 在 Liquid Glass 与 Miuix 下把 [onCheckedChange] 直接交给开关组件，确保用户既能点击整行，
- * 也能直接拖动滑块切换开关状态。
+ * 标准开关设置行：整行可点击，开关本身也可直接拖动。
  */
 @Composable
 fun SettingItemWithSwitch(
@@ -425,7 +339,6 @@ fun SettingItemWithSwitch(
     onPositioned: ((rootY: Int) -> Unit)? = null,
     bringIntoViewRequester: BringIntoViewRequester? = null,
 ) {
-    val directSwitchInteraction = LocalUiStyle.current != UiStyle.Material3
     SettingItem(
         modifier = modifier,
         title = title,
@@ -435,7 +348,7 @@ fun SettingItemWithSwitch(
         endAction = {
             SwitchWithIcon(
                 checked = checked,
-                onCheckedChange = if (directSwitchInteraction) onCheckedChange else null,
+                onCheckedChange = null,
                 enabled = enabled,
             )
         },
@@ -448,7 +361,7 @@ fun SettingItemWithSwitch(
 }
 
 /**
- * 带选中/未选中图标的开关（M3），在 Miuix / Liquid Glass 下自动切到对应原生开关。
+ * 带选中/未选中图标的 M3 开关。
  */
 @Composable
 fun SwitchWithIcon(
@@ -490,11 +403,7 @@ fun SwitchWithIcon(
 }
 
 /**
- * 设置页的基础行组件。
- *
- * - Material 3：保持原有卡片行视觉；
- * - Miuix：透明底融入 Miuix `Card`，使用 HyperOS 字号/次要色，可点击项自动带右侧箭头；
- * - Liquid Glass：Apple 分组行，带彩色圆角图标方块（[iconTileColor]）、右对齐数值与展开箭头。
+ * 设置页的基础行组件：可选彩色图标方块（[iconTileColor]）、描述、右对齐数值与展开箭头。
  */
 @Composable
 fun SettingItem(
@@ -525,16 +434,12 @@ fun SettingItem(
     onPositioned: ((rootY: Int) -> Unit)? = null,
     bringIntoViewRequester: BringIntoViewRequester? = null,
 ) {
-    val style = LocalUiStyle.current
-    val isLiquidGlass = style == UiStyle.LiquidGlass
-    val isMiuix = style == UiStyle.Miuix
-    val tokens = liquidGlassSemanticTokens()
-    val rowShape = if (!preserveContainerColorInStyledModes && (isLiquidGlass || isMiuix)) {
+    val rowShape = if (!preserveContainerColorInStyledModes && (false)) {
         RectangleShape
     } else {
         shape
     }
-    val rowContainerColor = if (!preserveContainerColorInStyledModes && (isLiquidGlass || isMiuix)) {
+    val rowContainerColor = if (!preserveContainerColorInStyledModes && (false)) {
         Color.Transparent
     } else {
         colors.containerColor
@@ -544,7 +449,7 @@ fun SettingItem(
         enabled -> colors.contentColor
         else -> colors.disabledContentColor
     }
-    // 三种风格共用同一套可点击线索：导航/取值行一律带箭头，取值行右侧显示当前值。
+    // 统一的可点击线索：导航/取值行一律带箭头，取值行右侧显示当前值。
     val showTrailingChevron = rowKind == SettingRowKind.Navigation ||
         rowKind == SettingRowKind.Value ||
         (onClick != null && endAction == null && bottomAction == null && rowKind == SettingRowKind.Plain)
@@ -581,20 +486,12 @@ fun SettingItem(
         Column(
             contentModifier.padding(
                 horizontal = AppTokens.form.rowPaddingH,
-                vertical = when (style) {
-                    // 玻璃保持 Apple 分组行的 52dp 行高，其余风格对齐同一节奏。
-                    UiStyle.LiquidGlass -> 8.dp
-                    else -> AppTokens.form.rowPaddingV
-                },
+                vertical = AppTokens.form.rowPaddingV,
             ),
         ) {
             Row(
                 modifier = Modifier.heightIn(
-                    min = when (style) {
-                        UiStyle.LiquidGlass -> tokens.listRowMinHeight - 16.dp
-                        UiStyle.Miuix -> 32.dp
-                        UiStyle.Material3 -> AppTokens.form.rowMinHeight
-                    },
+                    min = AppTokens.form.rowMinHeight,
                 ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -602,50 +499,19 @@ fun SettingItem(
                 icon?.let {
                     Box(
                         Modifier.size(
-                            when (style) {
-                                UiStyle.LiquidGlass -> tokens.settingIconTileSize
-                                UiStyle.Miuix -> 28.dp
-                                UiStyle.Material3 -> 40.dp
-                            },
+                            40.dp,
                         ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (isLiquidGlass && iconPresentation == SettingIconPresentation.Avatar) {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                icon()
-                            }
-                        } else if (isLiquidGlass) {
-                            Surface(
-                                modifier = Modifier.fillMaxSize(),
-                                shape = RoundedCornerShape(8.dp),
-                                color = iconTileColor ?: tokens.settingIconBlue,
-                                contentColor = if (enabled) {
-                                    iconGlyphColor ?: Color.White
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                },
-                            ) {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Box(Modifier.size(tokens.settingIconGlyphSize), contentAlignment = Alignment.Center) {
-                                        icon()
-                                    }
-                                }
-                            }
-                        } else {
-                            Surface(
-                                color = Color.Transparent,
-                                contentColor = if (enabled) {
-                                    if (isMiuix) {
-                                        MiuixTheme.colorScheme.onSurfaceVariantActions
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                },
-                            ) {
-                                icon()
-                            }
+                        Surface(
+                            color = Color.Transparent,
+                            contentColor = if (enabled) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                        ) {
+                            icon()
                         }
                     }
                 }
@@ -661,34 +527,23 @@ fun SettingItem(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     ProvideContentColorTextStyle(
-                        textStyle = when (style) {
-                            UiStyle.Miuix -> MiuixTheme.textStyles.headline1
-                            // 行标题 16sp 中等字重：层级高于 13sp 的说明与时间线 meta 行。
-                            else -> MaterialTheme.typography.titleMedium.copy(
-                                fontSize = 16.sp,
-                                lineHeight = 22.sp,
-                            )
-                        },
+                        // 行标题 16sp 中等字重：层级高于 13sp 的说明与时间线 meta 行。
+                        textStyle = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 16.sp,
+                            lineHeight = 22.sp,
+                        ),
                         contentColor = rowContentColor,
                     ) {
                         title()
                     }
                     description?.let {
                         ProvideContentColorTextStyle(
-                            textStyle = if (isMiuix) {
-                                MiuixTheme.textStyles.body2
-                            } else {
-                                MaterialTheme.typography.bodyMedium.copy(
-                                    fontSize = 13.sp,
-                                    lineHeight = 18.sp,
-                                )
-                            },
+                            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
+                            ),
                             contentColor = if (enabled) {
-                                if (isMiuix) {
-                                    MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
+                                MaterialTheme.colorScheme.onSurfaceVariant
                             } else {
                                 colors.disabledContentColor
                             },
@@ -707,16 +562,8 @@ fun SettingItem(
                             Text(
                                 text = value,
                                 modifier = Modifier.fillMaxWidth(),
-                                style = if (isMiuix) {
-                                    MiuixTheme.textStyles.body2
-                                } else {
-                                    MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)
-                                },
-                                color = if (isMiuix) {
-                                    MiuixTheme.colorScheme.onSurfaceVariantActions
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
+                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.End,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -727,11 +574,7 @@ fun SettingItem(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = "打开",
-                            tint = if (isMiuix) {
-                                MiuixTheme.colorScheme.onSurfaceVariantActions
-                            } else {
-                                MaterialTheme.colorScheme.outline
-                            },
+                            tint = MaterialTheme.colorScheme.outline,
                         )
                     }
                 }

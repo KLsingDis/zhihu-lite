@@ -17,7 +17,6 @@
 
 package com.github.zly2006.zhihu.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +68,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -91,11 +89,6 @@ import com.github.zly2006.zhihu.platform.UserMessageDuration
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
-import com.github.zly2006.zhihu.theme.LocalUiBackdrop
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.NoOpUiBackdrop
-import com.github.zly2006.zhihu.theme.UiStyle
-import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
@@ -351,94 +344,70 @@ fun SearchScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val uiStyle = LocalUiStyle.current
-                            val backdrop = LocalUiBackdrop.current
-                            val glassTokens = liquidGlassSemanticTokens()
-                            val searchShape = when (uiStyle) {
-                                UiStyle.Miuix -> RoundedCornerShape(16.dp)
-                                UiStyle.LiquidGlass -> RoundedCornerShape(glassTokens.floatingCornerRadius)
-                                UiStyle.Material3 -> RoundedCornerShape(24.dp)
-                            }
-                            val searchSurfaceModifier = if (uiStyle == UiStyle.LiquidGlass && backdrop.isActive) {
-                                backdrop.chromeSurface(
-                                    shape = searchShape,
-                                    tint = glassTokens.chromeTint,
-                                    floating = true,
-                                )
-                            } else {
-                                Modifier
-                            }
+                            val searchShape = RoundedCornerShape(24.dp)
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(if (uiStyle == UiStyle.LiquidGlass) glassTokens.floatingControlMinHeight else 40.dp)
-                                    .then(searchSurfaceModifier),
+                                    .height(40.dp),
                                 shape = searchShape,
-                                color = when {
-                                    uiStyle == UiStyle.LiquidGlass && backdrop.isActive -> Color.Transparent
-                                    uiStyle == UiStyle.LiquidGlass -> glassTokens.contentSurface
-                                    uiStyle == UiStyle.Miuix -> MaterialTheme.colorScheme.surfaceContainer
-                                    else -> MaterialTheme.colorScheme.surfaceVariant
-                                },
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                             ) {
-                                androidx.compose.runtime.CompositionLocalProvider(LocalUiBackdrop provides NoOpUiBackdrop) {
-                                    Row(
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(horizontal = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        Icons.Default.Search,
+                                        contentDescription = "搜索",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    BasicTextField(
+                                        value = searchText,
+                                        onValueChange = { searchText = it },
                                         modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(horizontal = 16.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Search,
-                                            contentDescription = "搜索",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(20.dp),
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        BasicTextField(
-                                            value = searchText,
-                                            onValueChange = { searchText = it },
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .focusRequester(searchInputFocusRequester)
-                                                .testTag("search_input"),
-                                            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                            ),
-                                            singleLine = true,
-                                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                            keyboardActions = KeyboardActions(
-                                                onSearch = {
-                                                    keyboardController?.hide()
-                                                    submitSearch(searchText)
-                                                },
-                                            ),
-                                            decorationBox = { innerTextField ->
-                                                if (searchText.isEmpty()) {
-                                                    Text(
-                                                        text = searchPlaceholder,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        style = MaterialTheme.typography.bodyLarge,
-                                                    )
-                                                }
-                                                innerTextField()
+                                            .weight(1f)
+                                            .focusRequester(searchInputFocusRequester)
+                                            .testTag("search_input"),
+                                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        ),
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                        keyboardActions = KeyboardActions(
+                                            onSearch = {
+                                                keyboardController?.hide()
+                                                submitSearch(searchText)
                                             },
-                                        )
-                                        if (searchText.isNotEmpty()) {
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            AppIconButton(
-                                                onClick = { searchText = "" },
-                                                modifier = Modifier
-                                                    .size(32.dp)
-                                                    .testTag("search_clear_button"),
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.Clear,
-                                                    contentDescription = "清除",
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(20.dp),
+                                        ),
+                                        decorationBox = { innerTextField ->
+                                            if (searchText.isEmpty()) {
+                                                Text(
+                                                    text = searchPlaceholder,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    style = MaterialTheme.typography.bodyLarge,
                                                 )
                                             }
+                                            innerTextField()
+                                        },
+                                    )
+                                    if (searchText.isNotEmpty()) {
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        AppIconButton(
+                                            onClick = { searchText = "" },
+                                            modifier = Modifier
+                                                .size(32.dp)
+                                                .testTag("search_clear_button"),
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Clear,
+                                                contentDescription = "清除",
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(20.dp),
+                                            )
                                         }
                                     }
                                 }
@@ -472,28 +441,15 @@ fun SearchScreen(
                     },
                 )
                 if (search.query.isNotEmpty() && !isMemberSearch) {
-                    val tabStyle = LocalUiStyle.current
-                    val tabBackdrop = LocalUiBackdrop.current
-                    val tabBackdropModifier = if (tabStyle == UiStyle.Miuix) {
-                        if (tabBackdrop.isActive) {
-                            tabBackdrop.chromeSurface(floating = false)
-                        } else {
-                            Modifier.background(top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surface)
-                        }
-                    } else {
-                        Modifier
-                    }
-                    Box(modifier = Modifier.fillMaxWidth().then(tabBackdropModifier)) {
-                        androidx.compose.runtime.CompositionLocalProvider(LocalUiBackdrop provides NoOpUiBackdrop) {
-                            AppPrimaryTabRow(selectedTabIndex = viewModel.searchTab.ordinal) {
-                                SearchTab.entries.forEach { tab ->
-                                    AppTab(
-                                        selected = viewModel.searchTab == tab,
-                                        onClick = { viewModel.selectTab(paginationEnvironment, tab) },
-                                        text = { Text(tab.label) },
-                                        modifier = Modifier.testTag("search_tab_${tab.name}"),
-                                    )
-                                }
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        AppPrimaryTabRow(selectedTabIndex = viewModel.searchTab.ordinal) {
+                            SearchTab.entries.forEach { tab ->
+                                AppTab(
+                                    selected = viewModel.searchTab == tab,
+                                    onClick = { viewModel.selectTab(paginationEnvironment, tab) },
+                                    text = { Text(tab.label) },
+                                    modifier = Modifier.testTag("search_tab_${tab.name}"),
+                                )
                             }
                         }
                     }

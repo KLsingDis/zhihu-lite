@@ -93,11 +93,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastFirst
 import androidx.compose.ui.util.fastMaxOfOrNull
 import androidx.compose.ui.util.fastSumBy
-import com.github.zly2006.zhihu.theme.LocalUiBackdrop
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
-import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -120,46 +115,15 @@ fun ZhihuTwoRowsTopAppBar(
     val snapToCollapsedThresholdPx = with(LocalDensity.current) {
         PreferCollapsedSnapDistance.roundToPx().toFloat()
     }
-    val style = LocalUiStyle.current
-    val backdrop = LocalUiBackdrop.current
-    val liquidTokens = liquidGlassSemanticTokens()
-    val styledModifier = when (style) {
-        UiStyle.Material3 -> modifier
-        UiStyle.Miuix -> modifier.then(backdrop.chromeSurface(floating = false))
-        // Liquid Glass 顶栏静止态保持透明，仅在内容滚到顶栏下方时做顶栏自身高度内的柔和同色渐隐。
-        UiStyle.LiquidGlass -> modifier.then(
-            liquidTopBarScrollScrim(
-                overlappedFraction = scrollBehavior?.state?.overlappedFraction ?: 0f,
-                canvasColor = liquidTokens.canvas,
-            ),
-        )
-    }
-    val resolvedColors = when (style) {
-        UiStyle.Material3 -> colors
-        UiStyle.Miuix -> colors.copy(
-            containerColor = if (backdrop.isActive) Color.Transparent else MiuixTheme.colorScheme.surface,
-            scrolledContainerColor = if (backdrop.isActive) Color.Transparent else MiuixTheme.colorScheme.surface,
-            titleContentColor = MiuixTheme.colorScheme.onSurface,
-            navigationIconContentColor = MiuixTheme.colorScheme.onSurface,
-            actionIconContentColor = MiuixTheme.colorScheme.onSurface,
-        )
-        UiStyle.LiquidGlass -> colors.copy(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent,
-        )
-    }
-    val resolvedTitleTextStyle = when (style) {
-        UiStyle.Miuix -> MiuixTheme.textStyles.title1
-        // 标题对齐时间线的层级：展开 24sp 半粗，收起 17sp 半粗，正文交给页面内容。
-        else -> MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
-    }
-    val resolvedSmallTitleTextStyle = when (style) {
-        UiStyle.Miuix -> MiuixTheme.textStyles.title2
-        else -> MaterialTheme.typography.titleMedium.copy(
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
+
+    val styledModifier = modifier
+    val resolvedColors = colors
+    // 标题对齐时间线的层级：展开 24sp 半粗，收起 17sp 半粗，正文交给页面内容。
+    val resolvedTitleTextStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
+    val resolvedSmallTitleTextStyle = MaterialTheme.typography.titleMedium.copy(
+        fontSize = 17.sp,
+        fontWeight = FontWeight.SemiBold,
+    )
     TwoRowsTopAppBar(
         title = { title(true) },
         titleTextStyle = resolvedTitleTextStyle,
@@ -173,22 +137,10 @@ fun ZhihuTwoRowsTopAppBar(
         smallSubtitleTextStyle = MaterialTheme.typography.labelMedium,
         titleHorizontalAlignment = titleHorizontalAlignment,
         navigationIcon = {
-            if (style == UiStyle.LiquidGlass) {
-                CompositionLocalProvider(LocalAppIconButtonStyle provides AppIconButtonStyle.Floating) {
-                    navigationIcon()
-                }
-            } else {
-                navigationIcon()
-            }
+            navigationIcon()
         },
         actions = {
-            if (style == UiStyle.LiquidGlass) {
-                CompositionLocalProvider(LocalAppIconButtonStyle provides AppIconButtonStyle.Floating) {
-                    actions()
-                }
-            } else {
-                actions()
-            }
+            actions()
         },
         collapsedHeight =
             if (collapsedHeight == Dp.Unspecified || collapsedHeight == Dp.Infinity) {

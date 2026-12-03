@@ -62,8 +62,6 @@ import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.platform.isBlocklistNlpSupported
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCard
@@ -201,7 +199,6 @@ fun BlocklistSettingsScreen(
     }
 
     AppScaffold(
-        settingsAmbientBackground = true,
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = {
             // 只在传统关键词、用户屏蔽、提问者屏蔽和主题屏蔽标签页显示添加按钮
@@ -644,11 +641,7 @@ fun BlockedKeywordsList(
                     ListItem(
                         modifier = Modifier.testTag("blocklistSettings:keywords:item:${keyword.id}"),
                         colors = ListItemDefaults.colors(
-                            containerColor = if (LocalUiStyle.current == UiStyle.Material3) {
-                                ListItemDefaults.containerColor
-                            } else {
-                                androidx.compose.ui.graphics.Color.Transparent
-                            },
+                            containerColor = ListItemDefaults.containerColor,
                         ),
                         headlineContent = { Text(keyword.keyword) },
                         supportingContent = {
@@ -744,11 +737,7 @@ private fun <T> BlockedPeopleList(
                             .testTag("blocklistSettings:$category:item:$id")
                             .clickable { onNavigate(user) },
                         colors = ListItemDefaults.colors(
-                            containerColor = if (LocalUiStyle.current == UiStyle.Material3) {
-                                ListItemDefaults.containerColor
-                            } else {
-                                androidx.compose.ui.graphics.Color.Transparent
-                            },
+                            containerColor = ListItemDefaults.containerColor,
                         ),
                         headlineContent = { Text(userName(user)) },
                         supportingContent = { Text("ID: $id") },
@@ -985,11 +974,7 @@ fun BlockedTopicsList(
                     ListItem(
                         modifier = Modifier.testTag("blocklistSettings:topics:item:${topic.topicId}"),
                         colors = ListItemDefaults.colors(
-                            containerColor = if (LocalUiStyle.current == UiStyle.Material3) {
-                                ListItemDefaults.containerColor
-                            } else {
-                                androidx.compose.ui.graphics.Color.Transparent
-                            },
+                            containerColor = ListItemDefaults.containerColor,
                         ),
                         headlineContent = { Text(topic.topicName) },
                         supportingContent = { Text("ID: ${topic.topicId}") },

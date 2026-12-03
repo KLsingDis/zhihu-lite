@@ -68,7 +68,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -123,11 +122,6 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberWebViewUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.theme.AppTokens
-import com.github.zly2006.zhihu.theme.LocalUiBackdrop
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.NoOpUiBackdrop
-import com.github.zly2006.zhihu.theme.UiStyle
-import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
 import com.github.zly2006.zhihu.ui.components.AnnouncementCard
 import com.github.zly2006.zhihu.ui.components.AnnouncementCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
@@ -505,30 +499,18 @@ fun HomeScreen(
                 if (!showTopActions) {
                     return@AppScaffold
                 }
-                val uiStyle = LocalUiStyle.current
-                val backdrop = LocalUiBackdrop.current
-                val glassTokens = liquidGlassSemanticTokens()
+
                 val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                 if (duo3HomeAccount) {
                     Box {
-                        if (uiStyle != UiStyle.LiquidGlass) {
-                            val backingModifier = if (uiStyle == UiStyle.Miuix) {
-                                backdrop.chromeSurface(floating = false)
-                            } else {
-                                Modifier
-                            }
-                            Surface(
-                                modifier = Modifier
-                                    .height(statusBarTop + 8.dp + 32.dp)
-                                    .fillMaxWidth()
-                                    .then(backingModifier),
-                                color = if (uiStyle == UiStyle.Miuix && backdrop.isActive) {
-                                    androidx.compose.ui.graphics.Color.Transparent
-                                } else {
-                                    MaterialTheme.colorScheme.surface
-                                },
-                            ) { }
-                        }
+                        val backingModifier = Modifier
+                        Surface(
+                            modifier = Modifier
+                                .height(statusBarTop + 8.dp + 32.dp)
+                                .fillMaxWidth()
+                                .then(backingModifier),
+                            color = MaterialTheme.colorScheme.surface,
+                        ) { }
                         Row(
                             modifier = Modifier
                                 .testTag(HOME_TOP_ACTIONS_TAG)
@@ -537,91 +519,74 @@ fun HomeScreen(
                                 .padding(16.dp, 8.dp, 16.dp, 0.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val pillShape = RoundedCornerShape(if (uiStyle == UiStyle.Miuix) 20.dp else 32.dp)
-                            val pillGlassMod = if (uiStyle == UiStyle.LiquidGlass && backdrop.isActive) {
-                                backdrop.chromeSurface(
-                                    shape = pillShape,
-                                    tint = glassTokens.chromeTint,
-                                    floating = true,
-                                )
-                            } else {
-                                Modifier
-                            }
+                            val pillShape = RoundedCornerShape(32.dp)
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(64.dp)
-                                    .then(pillGlassMod)
                                     .testTag(HOME_SEARCH_BUTTON_TAG),
                                 shape = pillShape,
-                                color = when {
-                                    uiStyle == UiStyle.LiquidGlass && backdrop.isActive -> androidx.compose.ui.graphics.Color.Transparent
-                                    uiStyle == UiStyle.LiquidGlass -> glassTokens.contentSurface
-                                    uiStyle == UiStyle.Miuix -> MaterialTheme.colorScheme.surfaceContainer
-                                    else -> MaterialTheme.colorScheme.surfaceContainerHighest
-                                },
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
                                 onClick = {
                                     navigator.onNavigate(
                                         Search(query = ""),
                                     )
                                 },
                             ) {
-                                CompositionLocalProvider(LocalUiBackdrop provides NoOpUiBackdrop) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(start = 16.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Search,
-                                            contentDescription = "搜索",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Text(
-                                            text = "搜索",
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            modifier = Modifier.weight(1f),
-                                        )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(start = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        Icons.Default.Search,
+                                        contentDescription = "搜索",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = "搜索",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        modifier = Modifier.weight(1f),
+                                    )
 
-                                        AppIconButton(
-                                            onClick = { showAccountBottomSheet = true },
-                                            modifier = Modifier
-                                                .size(64.dp)
-                                                .testTag(HOME_ACCOUNT_BUTTON_TAG),
-                                        ) {
-                                            Box(Modifier.padding(12.dp)) {
-                                                BadgedBox(
-                                                    badge = {
-                                                        if (showUnreadBadge && unreadCount > 0) {
-                                                            Badge { }
-                                                        }
-                                                    },
-                                                ) {
-                                                    val avatarUrl = account.avatarUrl
-                                                    if (avatarUrl != null) {
-                                                        AsyncImage(
-                                                            model = avatarUrl,
-                                                            contentDescription = "账号",
-                                                            contentScale = ContentScale.Crop,
-                                                            modifier = Modifier
-                                                                .size(40.dp)
-                                                                .border(
-                                                                    0.5.dp,
-                                                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
-                                                                    CircleShape,
-                                                                ).clip(CircleShape),
-                                                        )
-                                                    } else {
-                                                        Icon(
-                                                            Icons.Default.AccountCircle,
-                                                            contentDescription = "账号",
-                                                            tint = MaterialTheme.colorScheme.onSurface,
-                                                            modifier = Modifier.size(40.dp),
-                                                        )
+                                    AppIconButton(
+                                        onClick = { showAccountBottomSheet = true },
+                                        modifier = Modifier
+                                            .size(64.dp)
+                                            .testTag(HOME_ACCOUNT_BUTTON_TAG),
+                                    ) {
+                                        Box(Modifier.padding(12.dp)) {
+                                            BadgedBox(
+                                                badge = {
+                                                    if (showUnreadBadge && unreadCount > 0) {
+                                                        Badge { }
                                                     }
+                                                },
+                                            ) {
+                                                val avatarUrl = account.avatarUrl
+                                                if (avatarUrl != null) {
+                                                    AsyncImage(
+                                                        model = avatarUrl,
+                                                        contentDescription = "账号",
+                                                        contentScale = ContentScale.Crop,
+                                                        modifier = Modifier
+                                                            .size(40.dp)
+                                                            .border(
+                                                                0.5.dp,
+                                                                MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
+                                                                CircleShape,
+                                                            ).clip(CircleShape),
+                                                    )
+                                                } else {
+                                                    Icon(
+                                                        Icons.Default.AccountCircle,
+                                                        contentDescription = "账号",
+                                                        tint = MaterialTheme.colorScheme.onSurface,
+                                                        modifier = Modifier.size(40.dp),
+                                                    )
                                                 }
                                             }
                                         }
@@ -694,11 +659,7 @@ fun HomeScreen(
             if (duo3HomeAccount && showAccountBottomSheet) {
                 MyModalBottomSheet(
                     onDismissRequest = { showAccountBottomSheet = false },
-                    containerColor = if (LocalUiStyle.current == UiStyle.Material3) {
-                        MaterialTheme.colorScheme.surfaceContainer
-                    } else {
-                        androidx.compose.material3.BottomSheetDefaults.ContainerColor
-                    },
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     AccountSettingScreen(
                         innerPadding = PaddingValues(0.dp),
@@ -1015,28 +976,15 @@ fun HomeScreen(
                     ) +
                     slideOutVertically(animationSpec = tween(durationMillis = 120)) { it / 8 },
             ) {
-                val createMenuStyle = LocalUiStyle.current
                 Column(horizontalAlignment = Alignment.End) {
                     Surface(
                         modifier = Modifier
                             .width(180.dp)
                             .testTag(HOME_CREATE_MENU_TAG),
-                        shape = when (createMenuStyle) {
-                            UiStyle.LiquidGlass -> RoundedCornerShape(18.dp)
-                            UiStyle.Miuix -> RoundedCornerShape(16.dp)
-                            UiStyle.Material3 -> RoundedCornerShape(16.dp)
-                        },
-                        color = when (createMenuStyle) {
-                            UiStyle.LiquidGlass -> MaterialTheme.colorScheme.surfaceBright
-                            UiStyle.Miuix -> top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
-                            UiStyle.Material3 -> MaterialTheme.colorScheme.surfaceContainer
-                        },
-                        border = if (createMenuStyle == UiStyle.LiquidGlass) {
-                            androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-                        } else {
-                            null
-                        },
-                        tonalElevation = if (createMenuStyle == UiStyle.Material3) 6.dp else 0.dp,
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = null,
+                        tonalElevation = 6.dp,
                         shadowElevation = 6.dp,
                     ) {
                         Column {

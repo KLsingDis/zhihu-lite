@@ -29,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,10 +39,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.github.zly2006.zhihu.theme.LocalLiquidGlassOverlay
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun CreateCollectionDialog(
@@ -64,108 +59,97 @@ fun CreateCollectionDialog(
                 }
             },
         ) {
-            val uiStyle = LocalUiStyle.current
-            CompositionLocalProvider(LocalLiquidGlassOverlay provides (uiStyle == UiStyle.LiquidGlass)) {
-                Surface(
-                    shape = when (uiStyle) {
-                        UiStyle.LiquidGlass -> RoundedCornerShape(28.dp)
-                        UiStyle.Miuix -> RoundedCornerShape(24.dp)
-                        UiStyle.Material3 -> RoundedCornerShape(16.dp)
-                    },
-                    color = when (uiStyle) {
-                        UiStyle.LiquidGlass -> MaterialTheme.colorScheme.surfaceBright
-                        UiStyle.Miuix -> MiuixTheme.colorScheme.surfaceContainer
-                        UiStyle.Material3 -> MaterialTheme.colorScheme.surface
-                    },
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .testTag(CREATE_COLLECTION_DIALOG_TAG),
+            ) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
-                        .testTag(CREATE_COLLECTION_DIALOG_TAG),
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Column(
+                    // 标题
+                    Text(
+                        text = "新建收藏夹",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+
+                    // 收藏夹名称输入框
+                    AppOutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it },
+                        label = { Text("收藏夹名称") },
+                        placeholder = { Text("请输入收藏夹名称") },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                            .testTag(CREATE_COLLECTION_TITLE_INPUT_TAG),
+                        enabled = !isSubmitting,
+                        singleLine = true,
+                    )
+
+                    // 描述输入框（可选）
+                    AppOutlinedTextField(
+                        value = description,
+                        onValueChange = { description = it },
+                        label = { Text("描述（可选）") },
+                        placeholder = { Text("请输入收藏夹描述") },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !isSubmitting,
+                        maxLines = 3,
+                    )
+
+                    var isPublic by remember { mutableStateOf(false) }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // 标题
+                        AppCheckbox(
+                            checked = isPublic,
+                            onCheckedChange = { isPublic = it },
+                            enabled = !isSubmitting,
+                        )
                         Text(
-                            text = "新建收藏夹",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
+                            text = "公开收藏夹",
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
                         )
+                    }
 
-                        // 收藏夹名称输入框
-                        AppOutlinedTextField(
-                            value = title,
-                            onValueChange = { title = it },
-                            label = { Text("收藏夹名称") },
-                            placeholder = { Text("请输入收藏夹名称") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag(CREATE_COLLECTION_TITLE_INPUT_TAG),
+                    errorMessage?.let {
+                        Text(
+                            text = it,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+
+                    // 按钮行
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        AppTextButton(
+                            onClick = onDismiss,
                             enabled = !isSubmitting,
-                            singleLine = true,
-                        )
-
-                        // 描述输入框（可选）
-                        AppOutlinedTextField(
-                            value = description,
-                            onValueChange = { description = it },
-                            label = { Text("描述（可选）") },
-                            placeholder = { Text("请输入收藏夹描述") },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = !isSubmitting,
-                            maxLines = 3,
-                        )
-
-                        var isPublic by remember { mutableStateOf(false) }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            AppCheckbox(
-                                checked = isPublic,
-                                onCheckedChange = { isPublic = it },
-                                enabled = !isSubmitting,
-                            )
-                            Text(
-                                text = "公开收藏夹",
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f),
-                            )
+                            Text("取消")
                         }
-
-                        errorMessage?.let {
-                            Text(
-                                text = it,
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-
-                        // 按钮行
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
+                        Spacer(modifier = Modifier.width(8.dp))
+                        AppButton(
+                            onClick = {
+                                if (title.isNotBlank()) {
+                                    onConfirm(title.trim(), description.trim(), isPublic)
+                                }
+                            },
+                            enabled = title.isNotBlank() && !isSubmitting,
+                            modifier = Modifier.testTag(CREATE_COLLECTION_CONFIRM_TAG),
                         ) {
-                            AppTextButton(
-                                onClick = onDismiss,
-                                enabled = !isSubmitting,
-                            ) {
-                                Text("取消")
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            AppButton(
-                                onClick = {
-                                    if (title.isNotBlank()) {
-                                        onConfirm(title.trim(), description.trim(), isPublic)
-                                    }
-                                },
-                                enabled = title.isNotBlank() && !isSubmitting,
-                                modifier = Modifier.testTag(CREATE_COLLECTION_CONFIRM_TAG),
-                            ) {
-                                Text(if (isSubmitting) "创建中…" else "创建")
-                            }
+                            Text(if (isSubmitting) "创建中…" else "创建")
                         }
                     }
                 }

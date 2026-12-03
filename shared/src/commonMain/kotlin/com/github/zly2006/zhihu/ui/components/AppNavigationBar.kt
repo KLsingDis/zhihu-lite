@@ -26,22 +26,26 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.github.zly2006.zhihu.theme.LocalUiBackdrop
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.basic.NavigationBar as MiuixNavigationBar
-import top.yukonga.miuix.kmp.basic.NavigationBarItem as MiuixNavigationBarItem
+
+/** 底部导航栏的一个 tab。 */
+class AppNavigationItem(
+    val label: String,
+    val icon: ImageVector,
+    val unselectedIcon: ImageVector = icon,
+    val selected: Boolean,
+    val tag: String,
+    val onClick: () -> Unit,
+)
 
 /**
- * 主壳底部导航栏三风格统一实现。
+ * 主壳底部导航栏。
  *
- * 所有风格均保留 `nav_tab_<destination>` 测试 tag 与相同的点击/重选语义。
+ * 保留 `nav_tab_<destination>` 测试 tag 与相同的点击/重选语义。
  */
 @Composable
 fun AppMainNavigationBar(
@@ -49,54 +53,28 @@ fun AppMainNavigationBar(
     bottomPadding: Dp,
     isDarkTheme: Boolean,
 ) {
-    when (LocalUiStyle.current) {
-        UiStyle.Material3 -> {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.height(64.dp + bottomPadding),
-            ) {
-                items.forEach { item ->
-                    NavigationBarItem(
-                        selected = item.selected,
-                        onClick = item.onClick,
-                        label = { Text(item.label) },
-                        alwaysShowLabel = true,
-                        colors = if (!isDarkTheme) {
-                            NavigationBarItemDefaults.colors().copy(
-                                selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer
-                                    .copy(alpha = 0.92f)
-                                    .compositeOver(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
-                            )
-                        } else {
-                            NavigationBarItemDefaults.colors()
-                        },
-                        icon = { Icon(item.icon, contentDescription = null) },
-                        modifier = Modifier.testTag(item.tag),
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.height(64.dp + bottomPadding),
+    ) {
+        items.forEach { item ->
+            NavigationBarItem(
+                selected = item.selected,
+                onClick = item.onClick,
+                label = { Text(item.label) },
+                alwaysShowLabel = true,
+                colors = if (!isDarkTheme) {
+                    NavigationBarItemDefaults.colors().copy(
+                        selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer
+                            .copy(alpha = 0.92f)
+                            .compositeOver(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
                     )
-                }
-            }
-        }
-        UiStyle.Miuix -> {
-            val backdrop = LocalUiBackdrop.current
-            MiuixNavigationBar(
-                modifier = Modifier
-                    .height(64.dp + bottomPadding)
-                    .then(backdrop.chromeSurface(floating = false)),
-                color = if (backdrop.isActive) Color.Transparent else MiuixTheme.colorScheme.surface,
-            ) {
-                items.forEach { item ->
-                    MiuixNavigationBarItem(
-                        selected = item.selected,
-                        onClick = item.onClick,
-                        icon = item.icon,
-                        label = item.label,
-                        modifier = Modifier.testTag(item.tag),
-                    )
-                }
-            }
-        }
-        UiStyle.LiquidGlass -> {
-            LiquidNavigationBar(items = items)
+                } else {
+                    NavigationBarItemDefaults.colors()
+                },
+                icon = { Icon(item.icon, contentDescription = null) },
+                modifier = Modifier.testTag(item.tag),
+            )
         }
     }
 }

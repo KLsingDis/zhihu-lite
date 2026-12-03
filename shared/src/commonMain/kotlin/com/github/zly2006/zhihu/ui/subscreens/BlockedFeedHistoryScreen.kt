@@ -88,7 +88,6 @@ fun BlockedFeedHistoryScreen() {
     )
 
     AppScaffold(
-        settingsAmbientBackground = true,
         topBar = {
             AppTopAppBar(
                 title = { Text("屏蔽记录") },

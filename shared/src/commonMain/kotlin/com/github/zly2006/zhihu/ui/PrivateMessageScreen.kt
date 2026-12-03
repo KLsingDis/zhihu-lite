@@ -332,11 +332,7 @@ private fun PrivateMessageBubble(
                         bottomEnd = if (incoming) 16.dp else 4.dp,
                     ),
                     color = if (incoming) {
-                        if (com.github.zly2006.zhihu.theme.LocalUiStyle.current == com.github.zly2006.zhihu.theme.UiStyle.Miuix) {
-                            top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
-                        }
+                        MaterialTheme.colorScheme.surfaceContainerLow
                     } else {
                         MaterialTheme.colorScheme.primaryContainer
                     },

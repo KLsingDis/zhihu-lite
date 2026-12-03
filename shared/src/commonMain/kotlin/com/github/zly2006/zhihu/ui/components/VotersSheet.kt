@@ -41,15 +41,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.navigation.Person
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -183,11 +180,7 @@ private fun VoterRow(
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         colors = ListItemDefaults.colors(
-            containerColor = if (LocalUiStyle.current == UiStyle.Material3) {
-                ListItemDefaults.containerColor
-            } else {
-                Color.Transparent
-            },
+            containerColor = ListItemDefaults.containerColor,
         ),
         leadingContent = {
             AsyncImage(

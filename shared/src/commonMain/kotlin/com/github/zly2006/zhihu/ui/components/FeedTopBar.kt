@@ -22,30 +22,19 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.github.zly2006.zhihu.theme.LocalUiBackdrop
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.NoOpUiBackdrop
-import com.github.zly2006.zhihu.theme.UiStyle
-import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
 
 /**
  * 时间线类页面的统一标题栏：52dp 标题行 + 可选右侧动作组。
- *
- * 三套风格共用同一套信息结构，只由风格决定材质：Material3 用 surface 底，
- * Miuix 走 `chromeSurface` 模糊，Liquid Glass 把动作组收进一块浮空玻璃胶囊。
  *
  * @param topInset 状态栏高度。调用方通常传 `innerPadding.calculateTopPadding()`，
  * 避免标题栏和系统状态栏重叠。
@@ -57,21 +46,9 @@ fun FeedTopBar(
     topInset: Dp = 0.dp,
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val uiStyle = LocalUiStyle.current
-    val backdrop = LocalUiBackdrop.current
-    val glassTokens = liquidGlassSemanticTokens()
-    val surfaceModifier = if (uiStyle == UiStyle.Miuix) {
-        backdrop.chromeSurface(floating = false)
-    } else {
-        Modifier
-    }
     Surface(
-        modifier = modifier.then(surfaceModifier),
-        color = when {
-            uiStyle == UiStyle.Miuix && backdrop.isActive -> Color.Transparent
-            uiStyle == UiStyle.LiquidGlass -> Color.Transparent
-            else -> MaterialTheme.colorScheme.surface
-        },
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.surface,
     ) {
         Row(
             modifier = Modifier
@@ -90,23 +67,11 @@ fun FeedTopBar(
                 modifier = Modifier.weight(1f),
             )
             if (actions != null) {
-                // Liquid Glass 用一整块浮空玻璃胶囊承托动作组，避免每个图标各铺一层折射。
-                val actionsModifier = if (uiStyle == UiStyle.LiquidGlass && backdrop.isActive) {
-                    backdrop.chromeSurface(
-                        shape = RoundedCornerShape(glassTokens.floatingCornerRadius),
-                        tint = glassTokens.chromeTint,
-                        floating = true,
-                    )
-                } else {
-                    Modifier
-                }
                 Row(
-                    modifier = actionsModifier,
+                    modifier = Modifier,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CompositionLocalProvider(LocalUiBackdrop provides NoOpUiBackdrop) {
-                        actions()
-                    }
+                    actions()
                 }
             }
         }

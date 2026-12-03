@@ -71,10 +71,7 @@ import com.github.zly2006.zhihu.reading.isReadingPlayerSupported
 import com.github.zly2006.zhihu.reading.loadReadingPlaybackSpeed
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
-import com.github.zly2006.zhihu.theme.LocalUiStyle
 import com.github.zly2006.zhihu.theme.ThemeManager
-import com.github.zly2006.zhihu.theme.UiStyle
-import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
 import com.github.zly2006.zhihu.ui.TtsState
 import com.github.zly2006.zhihu.ui.articleActionText
 import com.github.zly2006.zhihu.ui.articleSpeechText
@@ -166,11 +163,7 @@ fun ArticleActionsMenu(
         icon: @Composable () -> Unit,
         text: String,
         enabled: Boolean = true,
-        backgroundColor: Color = if (LocalUiStyle.current == UiStyle.LiquidGlass) {
-            liquidGlassSemanticTokens().contentSurface
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant
-        },
+        backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
         contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
         onClick: () -> Unit,
     ) {
@@ -205,11 +198,7 @@ fun ArticleActionsMenu(
         icon: ImageVector,
         text: String,
         enabled: Boolean = true,
-        backgroundColor: Color = if (LocalUiStyle.current == UiStyle.LiquidGlass) {
-            liquidGlassSemanticTokens().contentSurface
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant
-        },
+        backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
         contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
         onClick: () -> Unit,
     ) {

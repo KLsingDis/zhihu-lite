@@ -91,9 +91,7 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberSystemUrlOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.isReadingPlayerSupported
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
-import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -194,19 +192,11 @@ fun AccountSettingScreen(
     }
     val liveData by accountState
     val data = liveData
-    val uiStyle = LocalUiStyle.current
-    val glassTokens = liquidGlassSemanticTokens()
-    val isEmbeddedOverlay = com.github.zly2006.zhihu.theme.LocalLiquidGlassOverlay.current
 
     AppScaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = when {
-            isEmbeddedOverlay -> androidx.compose.ui.graphics.Color.Transparent
-            uiStyle == UiStyle.Material3 -> MaterialTheme.colorScheme.surfaceContainer
-            else -> MaterialTheme.colorScheme.surface
-        },
-        settingsAmbientBackground = !isEmbeddedOverlay,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
             modifier = Modifier
@@ -230,21 +220,7 @@ fun AccountSettingScreen(
             }
 
             if (data.login) {
-                val profileCardModifier = when (uiStyle) {
-                    UiStyle.LiquidGlass ->
-                        Modifier
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(glassTokens.formGroupCornerRadius))
-                            .background(glassTokens.contentSurface)
-                            .padding(16.dp)
-                    UiStyle.Miuix ->
-                        Modifier
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
-                            .padding(16.dp)
-                    UiStyle.Material3 -> Modifier.padding(16.dp, 0.dp, 16.dp, 16.dp)
-                }
+                val profileCardModifier = Modifier.padding(16.dp, 0.dp, 16.dp, 16.dp)
                 Row(
                     profileCardModifier
                         .testTag(ACCOUNT_SETTINGS_PROFILE_HEADER_TAG)
@@ -305,7 +281,7 @@ fun AccountSettingScreen(
                     SettingItem(
                         title = { Text("登录知乎") },
                         icon = { Icon(Icons.AutoMirrored.Filled.Login, null) },
-                        iconTileColor = glassTokens.settingIconBlue,
+                        iconTileColor = AppTokens.iconTiles.blue,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_LOGIN_ITEM_TAG),
                         onClick = {
@@ -316,31 +292,16 @@ fun AccountSettingScreen(
             }
 
             if (useDuo3HomeAccount) {
-                val shortcutOuterCorner = when (uiStyle) {
-                    UiStyle.Miuix -> 16.dp
-                    UiStyle.LiquidGlass -> glassTokens.formGroupCornerRadius
-                    UiStyle.Material3 -> 24.dp
-                }
-                val shortcutTileCorner = when (uiStyle) {
-                    UiStyle.Miuix -> 12.dp
-                    UiStyle.LiquidGlass -> 16.dp
-                    UiStyle.Material3 -> 4.dp
-                }
-                val shortcutTileBg = when (uiStyle) {
-                    UiStyle.Miuix -> MaterialTheme.colorScheme.surfaceContainer
-                    UiStyle.LiquidGlass -> glassTokens.contentSurface
-                    UiStyle.Material3 -> MaterialTheme.colorScheme.primaryContainer
-                }
-                val shortcutTileFg = when (uiStyle) {
-                    UiStyle.Material3 -> MaterialTheme.colorScheme.onPrimaryContainer
-                    else -> MaterialTheme.colorScheme.onSurface
-                }
+                val shortcutOuterCorner = 24.dp
+                val shortcutTileCorner = 4.dp
+                val shortcutTileBg = MaterialTheme.colorScheme.primaryContainer
+                val shortcutTileFg = MaterialTheme.colorScheme.onPrimaryContainer
                 Row(
                     Modifier
-                        .padding(horizontal = if (uiStyle == UiStyle.Miuix) 12.dp else 16.dp)
+                        .padding(horizontal = 16.dp)
                         .padding(top = 16.dp, bottom = 24.dp)
                         .clip(RoundedCornerShape(shortcutOuterCorner)),
-                    horizontalArrangement = Arrangement.spacedBy(if (uiStyle == UiStyle.Material3) 2.dp else 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     if (data.login) {
                         Column(
@@ -358,7 +319,7 @@ fun AccountSettingScreen(
                             Icon(
                                 Icons.Default.Bookmark,
                                 null,
-                                tint = if (uiStyle == UiStyle.LiquidGlass) glassTokens.settingIconOrange else shortcutTileFg,
+                                tint = shortcutTileFg,
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
@@ -389,7 +350,7 @@ fun AccountSettingScreen(
                             Icon(
                                 Icons.Default.Groups,
                                 null,
-                                tint = if (uiStyle == UiStyle.LiquidGlass) glassTokens.settingIconTeal else shortcutTileFg,
+                                tint = shortcutTileFg,
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
@@ -421,7 +382,7 @@ fun AccountSettingScreen(
                                 Icon(
                                     Icons.Default.Notifications,
                                     null,
-                                    tint = if (uiStyle == UiStyle.LiquidGlass) glassTokens.settingIconRed else shortcutTileFg,
+                                    tint = shortcutTileFg,
                                 )
                             }
                             Spacer(Modifier.height(4.dp))
@@ -448,7 +409,7 @@ fun AccountSettingScreen(
                                 Icon(
                                     Icons.Default.History,
                                     null,
-                                    tint = if (uiStyle == UiStyle.LiquidGlass) glassTokens.settingIconBlue else shortcutTileFg,
+                                    tint = shortcutTileFg,
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
@@ -467,7 +428,7 @@ fun AccountSettingScreen(
                         SettingItem(
                             title = { Text("查看收藏夹") },
                             icon = { Icon(Icons.Default.BookmarkBorder, null) },
-                            iconTileColor = glassTokens.settingIconOrange,
+                            iconTileColor = AppTokens.iconTiles.orange,
                             rowKind = SettingRowKind.Navigation,
                             onClick = {
                                 data.urlToken?.let { navigator.onNavigate(Collections(it)) }
@@ -477,7 +438,7 @@ fun AccountSettingScreen(
                             title = { Text("查看关注订阅") },
                             description = { Text("话题、问题、专栏和收藏夹") },
                             icon = { Icon(Icons.Default.Groups, null) },
-                            iconTileColor = glassTokens.settingIconTeal,
+                            iconTileColor = AppTokens.iconTiles.teal,
                             rowKind = SettingRowKind.Navigation,
                             modifier = Modifier.testTag(ACCOUNT_SETTINGS_SHORTCUT_SUBSCRIPTIONS_TAG),
                             onClick = {
@@ -495,23 +456,15 @@ fun AccountSettingScreen(
                 }
             }
 
-            Column(Modifier.padding(horizontal = if (uiStyle == UiStyle.Miuix) 12.dp else 16.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp)) {
                 Surface(
                     modifier = Modifier
                         .height(42.dp)
                         .testTag(ACCOUNT_SETTINGS_SEARCH_TAG),
                     shape = RoundedCornerShape(
-                        when (uiStyle) {
-                            UiStyle.Miuix -> 16.dp
-                            UiStyle.LiquidGlass -> glassTokens.formGroupCornerRadius
-                            UiStyle.Material3 -> 24.dp
-                        },
+                        24.dp,
                     ),
-                    color = when (uiStyle) {
-                        UiStyle.Miuix -> MaterialTheme.colorScheme.surfaceContainer
-                        UiStyle.LiquidGlass -> glassTokens.contentSurface
-                        UiStyle.Material3 -> MaterialTheme.colorScheme.surfaceVariant
-                    },
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                     onClick = {
                         navigator.onNavigate(Account.SettingsSearch)
                     },
@@ -545,7 +498,7 @@ fun AccountSettingScreen(
                         title = { Text("身份管理") },
                         description = { Text("创建马甲号或切换当前账号") },
                         icon = { Icon(Icons.Default.SwitchAccount, null) },
-                        iconTileColor = glassTokens.settingIconBlue,
+                        iconTileColor = AppTokens.iconTiles.blue,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_IDENTITY_MANAGEMENT_TAG),
                         onClick = { navigator.onNavigate(Account.IdentityManagement) },
@@ -556,7 +509,7 @@ fun AccountSettingScreen(
                     title = { Text("外观与阅读体验") },
                     description = { Text("主题颜色、字体大小等") },
                     icon = { Icon(Icons.Default.Palette, null) },
-                    iconTileColor = glassTokens.settingIconBlue,
+                    iconTileColor = AppTokens.iconTiles.blue,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_APPEARANCE_TAG),
                     onClick = { navigator.onNavigate(Account.AppearanceSettings()) },
@@ -567,7 +520,7 @@ fun AccountSettingScreen(
                         title = { Text("朗读与播放") },
                         description = { Text("朗读内容、播放队列与条目过渡") },
                         icon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, null) },
-                        iconTileColor = glassTokens.settingIconPurple,
+                        iconTileColor = AppTokens.iconTiles.purple,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_READING_TAG),
                         onClick = { navigator.onNavigate(Account.ReadingSettings) },
@@ -578,7 +531,7 @@ fun AccountSettingScreen(
                     title = { Text("推荐系统与内容过滤") },
                     description = { Text("推荐、智能过滤、关键词屏蔽等") },
                     icon = { Icon(Icons.Default.FilterAlt, null) },
-                    iconTileColor = glassTokens.settingIconOrange,
+                    iconTileColor = AppTokens.iconTiles.orange,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_RECOMMEND_TAG),
                     onClick = { navigator.onNavigate(Account.RecommendSettings()) },
@@ -588,7 +541,7 @@ fun AccountSettingScreen(
                     title = { Text("系统与更新") },
                     description = { Text("GitHub、更新设置等") },
                     icon = { Icon(Icons.Default.Settings, null) },
-                    iconTileColor = glassTokens.settingIconNeutral,
+                    iconTileColor = AppTokens.iconTiles.neutral,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_SYSTEM_TAG),
                     onClick = { navigator.onNavigate(Account.SystemAndUpdateSettings()) },
@@ -598,7 +551,7 @@ fun AccountSettingScreen(
                     SettingItem(
                         title = { Text("开发者选项") },
                         icon = { Icon(Icons.Default.Code, null) },
-                        iconTileColor = glassTokens.settingIconNeutral,
+                        iconTileColor = AppTokens.iconTiles.neutral,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_DEVELOPER_TAG),
                         onClick = { navigator.onNavigate(Account.DeveloperSettings) },
@@ -656,7 +609,7 @@ fun AccountSettingScreen(
                     title = { Text("GitHub 项目地址") },
                     description = { Text("https://github.com/zly2006/zhihu-plus-plus") },
                     icon = { Icon(painterResource(Res.drawable.ic_github_24dp), null) },
-                    iconTileColor = glassTokens.settingIconNeutral,
+                    iconTileColor = AppTokens.iconTiles.neutral,
                     onClick = {
                         openSystemUrl("https://github.com/zly2006/zhihu-plus-plus")
                     },
@@ -673,7 +626,7 @@ fun AccountSettingScreen(
                     title = { Text("项目协议") },
                     description = { Text("AGPL-3.0-only") },
                     icon = { Icon(painterResource(Res.drawable.ic_license_24dp), null) },
-                    iconTileColor = glassTokens.settingIconTeal,
+                    iconTileColor = AppTokens.iconTiles.teal,
                     onClick = {
                         openSystemUrl("https://github.com/zly2006/zhihu-plus-plus/blob/master/LICENSE")
                     },
@@ -689,7 +642,7 @@ fun AccountSettingScreen(
                     title = { Text("开源许可") },
                     description = { Text("查看第三方组件许可证") },
                     icon = { Icon(painterResource(Res.drawable.ic_license_24dp), null) },
-                    iconTileColor = glassTokens.settingIconBlue,
+                    iconTileColor = AppTokens.iconTiles.blue,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_LICENSES_TAG),
                     onClick = { navigator.onNavigate(Account.OpenSourceLicenses) },

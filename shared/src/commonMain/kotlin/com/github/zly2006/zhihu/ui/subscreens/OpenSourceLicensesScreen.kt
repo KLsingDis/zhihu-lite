@@ -147,7 +147,6 @@ fun OpenSourceLicensesScreen() {
     val manualLibraries = if (rememberShowFullVariantLicenses()) fullVariantManualLibraries else emptyList()
 
     AppScaffold(
-        settingsAmbientBackground = true,
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),

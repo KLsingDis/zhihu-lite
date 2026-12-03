@@ -63,8 +63,6 @@ import com.github.zly2006.zhihu.reading.ReadingTemplateField
 import com.github.zly2006.zhihu.reading.buildReadingTemplatePreview
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.saveReadingPreferences
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
 import com.github.zly2006.zhihu.ui.components.AppFilterChip
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
@@ -139,7 +137,6 @@ fun ReadingSettingsScreen() {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     AppScaffold(
-        settingsAmbientBackground = true,
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -225,20 +222,7 @@ fun ReadingSettingsScreen() {
                                 }
                                 SwitchWithIcon(
                                     checked = enabled,
-                                    onCheckedChange = if (LocalUiStyle.current != UiStyle.Material3) {
-                                        { next ->
-                                            val updated = if (next) {
-                                                preferences.enabledFields + field
-                                            } else {
-                                                preferences.enabledFields - field
-                                            }
-                                            if (updated.isNotEmpty()) {
-                                                persist(preferences.copy(enabledFields = updated))
-                                            }
-                                        }
-                                    } else {
-                                        null
-                                    },
+                                    onCheckedChange = null,
                                 )
                             }
                         },

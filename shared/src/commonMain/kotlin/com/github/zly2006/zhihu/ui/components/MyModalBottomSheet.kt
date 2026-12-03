@@ -43,10 +43,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ConsumeSwipeWithinBottomSheetBoundsNestedScrollConnection
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheetDialog
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
@@ -64,7 +64,6 @@ import androidx.compose.material3.value
 import androidx.compose.material3.verticalScaleDown
 import androidx.compose.material3.verticalScaleUp
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -97,13 +96,8 @@ import com.github.zly2006.zhihu.platform.PlatformPredictiveBackHandler
 import com.github.zly2006.zhihu.platform.exportTestTagsForUiAutomation
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
-import com.github.zly2006.zhihu.theme.LocalLiquidGlassOverlay
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
-import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.max
 import kotlin.math.min
 
@@ -132,35 +126,17 @@ fun MyModalBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val settings = rememberSettingsStore()
-    val uiStyle = LocalUiStyle.current
-    val resolvedContainerColor = when (uiStyle) {
-        UiStyle.Material3 -> containerColor
-        UiStyle.Miuix -> if (containerColor == BottomSheetDefaults.ContainerColor) {
-            MiuixTheme.colorScheme.surface
-        } else {
-            containerColor
-        }
-        UiStyle.LiquidGlass -> if (containerColor == BottomSheetDefaults.ContainerColor) {
-            liquidGlassSemanticTokens().modalCanvas
-        } else {
-            containerColor
-        }
-    }
+
+    val resolvedContainerColor = containerColor
     val bottomSheetShape = if (settings.getBoolean(DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_PREFERENCE_KEY, false)) {
         RectangleShape
-    } else if (shape == BottomSheetDefaults.ExpandedShape) {
-        when (uiStyle) {
-            UiStyle.Material3 -> shape
-            UiStyle.Miuix -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-            UiStyle.LiquidGlass -> RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-        }
     } else {
         shape
     }
     val resolvedDragHandle: (@Composable () -> Unit)? = when {
         dragHandle == null -> null
         dragHandle !== DefaultBottomSheetDragHandle -> dragHandle
-        uiStyle == UiStyle.LiquidGlass -> {
+        else -> {
             {
                 Box(
                     modifier = Modifier
@@ -168,27 +144,12 @@ fun MyModalBottomSheet(
                         .width(36.dp)
                         .height(5.dp)
                         .background(
-                            color = Color(0x558E8E93),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
                             shape = CircleShape,
                         ),
                 )
             }
         }
-        uiStyle == UiStyle.Miuix -> {
-            {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 12.dp, bottom = 8.dp)
-                        .width(40.dp)
-                        .height(4.dp)
-                        .background(
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.35f),
-                            shape = CircleShape,
-                        ),
-                )
-            }
-        }
-        else -> dragHandle
     }
     val scope = rememberCoroutineScope()
     val animateToDismiss: () -> Unit = {
@@ -242,9 +203,7 @@ fun MyModalBottomSheet(
                 dragHandle = resolvedDragHandle,
                 contentWindowInsets = contentWindowInsets,
                 content = {
-                    CompositionLocalProvider(LocalLiquidGlassOverlay provides (uiStyle == UiStyle.LiquidGlass)) {
-                        content()
-                    }
+                    content()
                 },
             )
         }

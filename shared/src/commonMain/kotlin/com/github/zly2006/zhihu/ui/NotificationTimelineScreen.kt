@@ -294,11 +294,7 @@ private fun InvitationAnswerItem(
                 .fillMaxWidth()
                 .clickable(onClick = onQuestionClick),
             shape = RoundedCornerShape(14.dp),
-            color = if (com.github.zly2006.zhihu.theme.LocalUiStyle.current == com.github.zly2006.zhihu.theme.UiStyle.Miuix) {
-                top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            },
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(Modifier.padding(14.dp)) {
                 if (rewardText.isNotBlank()) {

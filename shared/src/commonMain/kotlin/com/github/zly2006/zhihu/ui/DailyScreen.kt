@@ -201,21 +201,13 @@ fun DailyScreen(
         val datePickerState = rememberDatePickerState(
             initialSelectedDateMillis = Clock.System.now().toEpochMilliseconds(),
         )
-        val uiStyle = com.github.zly2006.zhihu.theme.LocalUiStyle.current
+
         val datePickerColors = DatePickerDefaults.colors(
-            containerColor = when (uiStyle) {
-                com.github.zly2006.zhihu.theme.UiStyle.LiquidGlass -> MaterialTheme.colorScheme.surfaceBright
-                com.github.zly2006.zhihu.theme.UiStyle.Miuix -> top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
-                com.github.zly2006.zhihu.theme.UiStyle.Material3 -> DatePickerDefaults.colors().containerColor
-            },
+            containerColor = DatePickerDefaults.colors().containerColor,
         )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
-            shape = when (uiStyle) {
-                com.github.zly2006.zhihu.theme.UiStyle.LiquidGlass -> RoundedCornerShape(28.dp)
-                com.github.zly2006.zhihu.theme.UiStyle.Miuix -> RoundedCornerShape(24.dp)
-                com.github.zly2006.zhihu.theme.UiStyle.Material3 -> DatePickerDefaults.shape
-            },
+            shape = DatePickerDefaults.shape,
             colors = datePickerColors,
             confirmButton = {
                 AppTextButton(onClick = {

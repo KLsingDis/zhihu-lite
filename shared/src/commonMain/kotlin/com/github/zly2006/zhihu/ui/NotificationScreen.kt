@@ -210,11 +210,7 @@ fun NotificationScreen() {
                     item(key = "notification_messages_divider") {
                         HorizontalDivider(
                             thickness = 8.dp,
-                            color = if (com.github.zly2006.zhihu.theme.LocalUiStyle.current == com.github.zly2006.zhihu.theme.UiStyle.Miuix) {
-                                top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerLow
-                            },
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                         )
                     }
                 },

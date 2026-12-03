@@ -125,7 +125,6 @@ fun ContentFilterSettingsScreen(
     }
 
     AppScaffold(
-        settingsAmbientBackground = true,
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {

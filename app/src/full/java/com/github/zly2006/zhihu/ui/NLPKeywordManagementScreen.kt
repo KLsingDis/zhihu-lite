@@ -47,7 +47,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,15 +61,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.nlp.ModelState
 import com.github.zly2006.zhihu.nlp.NLPService
 import com.github.zly2006.zhihu.nlp.SentenceEmbeddingManager
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCard
@@ -157,14 +153,9 @@ fun NLPKeywordManagementScreen(
     }
 
     AppScaffold(
-        enableBackdrop = false,
         contentWindowInsets = androidx.compose.foundation.layout
             .WindowInsets(0, 0, 0, 0),
-        containerColor = if (LocalUiStyle.current == UiStyle.Material3) {
-            MaterialTheme.colorScheme.background
-        } else {
-            Color.Transparent
-        },
+        containerColor = MaterialTheme.colorScheme.background,
     ) { scaffoldPadding ->
         Column(
             modifier = Modifier
@@ -645,13 +636,6 @@ fun NLPPhraseManagementTab(
         } else {
             items(blockedKeywords) { keyword ->
                 ListItem(
-                    colors = ListItemDefaults.colors(
-                        containerColor = if (LocalUiStyle.current == UiStyle.Material3) {
-                            ListItemDefaults.containerColor
-                        } else {
-                            Color.Transparent
-                        },
-                    ),
                     headlineContent = {
                         Text(
                             keyword.keyword,

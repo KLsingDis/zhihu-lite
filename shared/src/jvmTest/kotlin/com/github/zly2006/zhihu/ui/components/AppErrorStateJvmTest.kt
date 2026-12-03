@@ -19,10 +19,8 @@ package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -32,10 +30,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
-import com.github.zly2006.zhihu.theme.LocalUiStyle
 import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.theme.ThemeSnapshot
-import com.github.zly2006.zhihu.theme.UiStyle
 import com.github.zly2006.zhihu.theme.ZhihuTheme
 import com.github.zly2006.zhihu.util.HttpStatusException
 import com.github.zly2006.zhihu.util.toUserFacingError
@@ -66,8 +62,7 @@ class AppErrorStateJvmTest {
     )
 
     @Test
-    fun offlineErrorState_rendersChineseCopyAndRetryInAllThreeStyles() = runComposeUiTest {
-        var style by mutableStateOf(UiStyle.Material3)
+    fun offlineErrorState_rendersChineseCopyAndRetry() = runComposeUiTest {
         var retries by mutableIntStateOf(0)
         // 模拟断网：真实异常类型 + 真实英文消息，最终界面不允许出现英文原文
         val error = UnknownHostException("Unable to resolve host \"api.zhihu.com\"")
@@ -75,22 +70,15 @@ class AppErrorStateJvmTest {
 
         setContent {
             ZhihuTheme {
-                CompositionLocalProvider(LocalUiStyle provides style) {
-                    AppErrorState(error = error, onRetry = { retries++ })
-                }
+                AppErrorState(error = error, onRetry = { retries++ })
             }
         }
 
-        for (targetStyle in listOf(UiStyle.Material3, UiStyle.Miuix, UiStyle.LiquidGlass)) {
-            runOnIdle { style = targetStyle }
-            waitForIdle()
-
-            onNodeWithText("无法连接网络").assertIsDisplayed()
-            onNodeWithText("请检查 Wi-Fi 或移动数据是否可用，然后重试。").assertIsDisplayed()
-            // 英文原文默认折叠在详情里，主界面不能出现
-            onNodeWithText("UnknownHostException", substring = true).assertDoesNotExist()
-            onNodeWithText("重试").assertIsDisplayed()
-        }
+        onNodeWithText("无法连接网络").assertIsDisplayed()
+        onNodeWithText("请检查 Wi-Fi 或移动数据是否可用，然后重试。").assertIsDisplayed()
+        // 英文原文默认折叠在详情里，主界面不能出现
+        onNodeWithText("UnknownHostException", substring = true).assertDoesNotExist()
+        onNodeWithText("重试").assertIsDisplayed()
 
         onNodeWithText("重试").performClick()
         waitForIdle()

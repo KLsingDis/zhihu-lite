@@ -592,24 +592,10 @@ fun CommentScreen(
             }
         }
     }
-    val commentUiStyle = com.github.zly2006.zhihu.theme.LocalUiStyle.current
-    val commentGlassTokens = com.github.zly2006.zhihu.theme
-        .liquidGlassSemanticTokens()
-    val commentBackgroundColor = if (commentUiStyle == com.github.zly2006.zhihu.theme.UiStyle.LiquidGlass) {
-        commentGlassTokens.modalCanvas
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
-    val commentInputBarColor = if (commentUiStyle == com.github.zly2006.zhihu.theme.UiStyle.LiquidGlass) {
-        commentGlassTokens.contentSurface
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-    val actionChipColor = if (commentUiStyle == com.github.zly2006.zhihu.theme.UiStyle.LiquidGlass) {
-        commentGlassTokens.segmentedContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
+
+    val commentBackgroundColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val commentInputBarColor = MaterialTheme.colorScheme.surfaceContainer
+    val actionChipColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val actionChipIconColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     commentPendingDeletion?.let { target ->
@@ -964,26 +950,21 @@ fun CommentScreen(
                                     }
                                 } else {
                                     item("sorting") {
-                                        val isM3 = com.github.zly2006.zhihu.theme.LocalUiStyle.current == com.github.zly2006.zhihu.theme.UiStyle.Material3
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .then(
-                                                    if (isM3) {
-                                                        Modifier.layout { measurable, constraints ->
-                                                            val contentHeight = 32.dp.roundToPx()
-                                                            val placeable = measurable.measure(
-                                                                constraints.copy(
-                                                                    minHeight = contentHeight,
-                                                                    maxHeight = contentHeight,
-                                                                ),
-                                                            )
-                                                            layout(placeable.width, 24.dp.roundToPx()) {
-                                                                placeable.placeRelative(0, 0)
-                                                            }
+                                                    Modifier.layout { measurable, constraints ->
+                                                        val contentHeight = 32.dp.roundToPx()
+                                                        val placeable = measurable.measure(
+                                                            constraints.copy(
+                                                                minHeight = contentHeight,
+                                                                maxHeight = contentHeight,
+                                                            ),
+                                                        )
+                                                        layout(placeable.width, 24.dp.roundToPx()) {
+                                                            placeable.placeRelative(0, 0)
                                                         }
-                                                    } else {
-                                                        Modifier.padding(vertical = 2.dp)
                                                     },
                                                 ),
                                             verticalAlignment = Alignment.CenterVertically,

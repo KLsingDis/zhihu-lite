@@ -187,7 +187,6 @@ fun IdentityManagementScreen() {
         }
 
         AppScaffold(
-            settingsAmbientBackground = true,
             modifier = Modifier
                 .fillMaxSize()
                 .testTag(IDENTITY_MANAGEMENT_SCREEN_TAG)

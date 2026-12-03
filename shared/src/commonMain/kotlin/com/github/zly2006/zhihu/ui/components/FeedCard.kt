@@ -84,23 +84,17 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppFeedMetrics
 import com.github.zly2006.zhihu.theme.AppTokens
-import com.github.zly2006.zhihu.theme.LocalUiStyle
-import com.github.zly2006.zhihu.theme.UiStyle
-import com.github.zly2006.zhihu.theme.liquidGlassSemanticTokens
 import com.github.zly2006.zhihu.ui.LocalSelectedContentDestination
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FONT_SIZE
 import com.github.zly2006.zhihu.ui.subscreens.PREF_LINE_HEIGHT
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
 import com.github.zly2006.zhihu.viewmodel.QUALITY_FILTER_MODE_PREFERENCE_KEY
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 
 /**
  * 信息流卡片。
  *
- * 内容排列统一走「时间线」布局（左头像列 + 右内容列，作者在最上），三套 UI 风格只在容器材质上有区别：
- * Material3 / Liquid Glass 用分割线或卡片，Miuix 用分组卡片。
+ * 内容排列统一走「时间线」布局（左头像列 + 右内容列，作者在最上），
+ * 容器材质由 `feedCardStyle` 决定：分割线或卡片。
  *
  * 修改这个组件时要同步复核 `showFeedThumbnail`、`feedCardStyle`、`duo3_card_appearance`、
  * `duo3_card_layout` 和 `duo3_card_large_title` 对各信息流入口的影响。
@@ -168,48 +162,11 @@ fun FeedCard(
             }
         }
     }
-    val uiStyle = LocalUiStyle.current
-    val isLiquidGlass = uiStyle == UiStyle.LiquidGlass
-    val isMiuix = uiStyle == UiStyle.Miuix
-    val glassTokens = liquidGlassSemanticTokens()
+
     val metrics = AppTokens.feed
     val maxHeightModifier = if (showPinImages || duo3CardLayout) Modifier else Modifier.heightIn(max = maxHeight)
 
-    if (isMiuix) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .semantics { selected = isSelected }
-                .then(maxHeightModifier)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-        ) {
-            MiuixCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { performClick(item) },
-                cornerRadius = 16.dp,
-                colors = MiuixCardDefaults.defaultColors(
-                    color = if (isSelected) selectedContainerColor else MiuixTheme.colorScheme.surfaceContainer,
-                ),
-            ) {
-                FeedTimeline(
-                    item = item,
-                    metrics = metrics,
-                    horizontalPadding = metrics.cardPadding,
-                    verticalPadding = metrics.cardPadding,
-                    showFeedThumbnail = showFeedThumbnail,
-                    thumbnailModel = thumbnailModel,
-                    pinImages = pinImages,
-                    showMenu = showMenu,
-                    onShowMenuChange = { showMenu = it },
-                    menuItems = menuItems,
-                    authorAtBottom = duo3CardLayout,
-                    largeTitle = duo3CardLargeTitle,
-                    showSourceLabel = showSourceLabel,
-                )
-            }
-        }
-    } else if (feedCardStyle == "divider") {
+    if (feedCardStyle == "divider") {
         Column(
             modifier = modifier
                 .fillMaxWidth()
@@ -236,11 +193,7 @@ fun FeedCard(
             HorizontalDivider(
                 modifier = Modifier.padding(start = dividerInsetFor(item, horizontalPadding, metrics)),
                 thickness = metrics.hairline,
-                color = if (isLiquidGlass) {
-                    glassTokens.separator
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
+                color = MaterialTheme.colorScheme.outlineVariant,
             )
         }
     } else {
@@ -254,8 +207,6 @@ fun FeedCard(
             Card(
                 colors = if (isSelected) {
                     CardDefaults.cardColors(containerColor = selectedContainerColor)
-                } else if (isLiquidGlass) {
-                    CardDefaults.cardColors(containerColor = glassTokens.groupedSurface)
                 } else if (duo3CardAppearance) {
                     CardDefaults.cardColors().copy(
                         containerColor = MaterialTheme.colorScheme.surfaceBright,

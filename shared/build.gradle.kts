@@ -204,10 +204,6 @@ kotlin {
             implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.8.1")
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
             implementation("com.mikepenz:aboutlibraries-compose-m3:15.0.0")
-            val miuixVersion = "0.9.4"
-            implementation("top.yukonga.miuix.kmp:miuix-core:$miuixVersion")
-            implementation("top.yukonga.miuix.kmp:miuix-ui:$miuixVersion")
-            implementation("top.yukonga.miuix.kmp:miuix-blur:$miuixVersion")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

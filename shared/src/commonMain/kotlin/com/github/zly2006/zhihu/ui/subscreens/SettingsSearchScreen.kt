@@ -55,7 +55,6 @@ import com.github.zly2006.zhihu.platform.isAnswerSwipeSupported
 import com.github.zly2006.zhihu.platform.isPageTurnSupported
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
-import com.github.zly2006.zhihu.theme.UI_STYLE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.ARTICLE_USE_WEBVIEW_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_PREFERENCE_KEY
@@ -164,7 +163,6 @@ private fun notificationEntry(
 )
 
 private val settingsSearchEntries = buildList {
-    add(appearanceEntry("appearance.uiStyle", "界面风格", "在 Material 3、Miuix 与 Liquid Glass 之间实时切换。", UI_STYLE_PREFERENCE_KEY, listOf("皮肤", "主题风格", "液态玻璃", "Liquid Glass", "Miuix", "HyperOS", "Material")))
     add(appearanceEntry("appearance.nightMode", "主题模式", "切换浅色、深色或跟随系统。", "nightMode", listOf("夜间模式", "深色模式", "暗色模式", "浅色模式", "跟随系统")))
     add(appearanceEntry("appearance.dynamicColor", "使用 Material You 动态取色", "Android 12+ 根据系统壁纸取色。", "dynamicColor", listOf("动态颜色", "壁纸取色", "主题色")))
     add(appearanceEntry("appearance.landscapeListDetail", "横屏双栏布局", "控制平板和电脑横屏时是否同时显示列表与详情。", LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY, listOf("双栏", "分栏", "平板", "横屏")))
@@ -336,7 +334,6 @@ fun SettingsSearchScreen() {
     val pageTurnTarget = rememberPageTurnTarget(listState, enabled = true)
 
     AppScaffold(
-        settingsAmbientBackground = true,
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {

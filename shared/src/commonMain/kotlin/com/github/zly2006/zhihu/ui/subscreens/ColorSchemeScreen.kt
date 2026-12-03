@@ -61,7 +61,6 @@ fun ColorSchemeScreen() {
     val pageTurnTarget = rememberPageTurnTarget(scrollState, enabled = true)
 
     AppScaffold(
-        settingsAmbientBackground = true,
         modifier = Modifier.fillMaxSize(),
         topBar = {
             AppTopAppBar(

@@ -266,16 +266,7 @@ fun KeywordDetailDialog(
                 AppCard(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
-                        containerColor = when (com.github.zly2006.zhihu.theme.LocalUiStyle.current) {
-                            com.github.zly2006.zhihu.theme.UiStyle.LiquidGlass ->
-                                com.github.zly2006.zhihu.theme
-                                    .liquidGlassSemanticTokens()
-                                    .segmentedContainer
-                            com.github.zly2006.zhihu.theme.UiStyle.Miuix ->
-                                top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.secondaryContainer
-                            com.github.zly2006.zhihu.theme.UiStyle.Material3 ->
-                                MaterialTheme.colorScheme.surfaceVariant
-                        },
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     ),
                 ) {
                     Column(

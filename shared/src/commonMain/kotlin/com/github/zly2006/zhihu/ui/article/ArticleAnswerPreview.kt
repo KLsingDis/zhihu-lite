@@ -76,7 +76,6 @@ internal fun CachedAnswerPreview(cached: CachedAnswerContent, useTiqianMarkdown:
                 color = MaterialTheme.colorScheme.background,
                 shape = RectangleShape,
             ),
-        enableBackdrop = false,
         topBar = {
             Box(
                 modifier = Modifier
