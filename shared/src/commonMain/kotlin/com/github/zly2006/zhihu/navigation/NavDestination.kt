@@ -17,6 +17,7 @@
 
 package com.github.zly2006.zhihu.navigation
 
+import com.github.zly2006.zhihu.data.OfficialBadge
 import com.github.zly2006.zhihu.util.Log
 import io.ktor.http.Url
 import kotlinx.serialization.SerialName
@@ -232,6 +233,8 @@ data class Article(
     val authorUrlToken: String = "",
     val questionId: Long = 0L,
     val contentPreviewKey: String? = null,
+    val authorBadge: OfficialBadge? = null,
+    val createdAt: Long = 0L,
 ) : NavDestination {
     override fun hashCode(): Int = id.hashCode()
 
@@ -362,6 +365,8 @@ fun NavDestination.withListPreview(
     authorName: String? = null,
     avatarSrc: String? = null,
     excerpt: String? = null,
+    authorBadge: OfficialBadge? = null,
+    createdAt: Long = 0L,
 ): NavDestination = when (this) {
     is Article -> copy(
         title = this.title.takeUnless { it.isBlank() || it == "loading..." }
@@ -370,6 +375,8 @@ fun NavDestination.withListPreview(
             ?: authorName?.takeIf(String::isNotBlank) ?: this.authorName,
         avatarSrc = this.avatarSrc?.takeIf(String::isNotBlank) ?: avatarSrc?.takeIf(String::isNotBlank),
         excerpt = this.excerpt?.takeIf(String::isNotBlank) ?: excerpt?.takeIf(String::isNotBlank),
+        authorBadge = this.authorBadge ?: authorBadge,
+        createdAt = if (this.createdAt > 0L) this.createdAt else createdAt,
     )
     is Question -> copy(
         title = this.title.takeUnless { it.isBlank() || it == "loading..." }

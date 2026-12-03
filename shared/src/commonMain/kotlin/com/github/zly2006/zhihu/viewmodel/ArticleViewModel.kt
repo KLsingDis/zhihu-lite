@@ -113,7 +113,7 @@ class ArticleViewModel(
     var authorName by mutableStateOf(article.authorName.takeUnless { it == "loading..." }.orEmpty())
     var authorBio by mutableStateOf(article.authorBio.takeUnless { it == "loading..." }.orEmpty())
     var authorAvatarSrc by mutableStateOf(article.avatarSrc.orEmpty())
-    var authorBadge by mutableStateOf<OfficialBadge?>(null)
+    var authorBadge by mutableStateOf<OfficialBadge?>(article.authorBadge)
 
     // 列表预填仍待详情确认，不用于阅读进度、回答缓存或导出。
     val previewExcerpt = article.excerpt.orEmpty()
@@ -142,7 +142,7 @@ class ArticleViewModel(
         private set
     var collections = mutableStateListOf<Collection>()
     var updatedAt by mutableLongStateOf(0L)
-    var createdAt by mutableLongStateOf(0L)
+    var createdAt by mutableLongStateOf(article.createdAt)
     var ipInfo by mutableStateOf<String?>(null)
     var endorsements by mutableStateOf<List<DataHolder.AnswerEndorsementDisplay>>(emptyList())
     var topics by mutableStateOf<List<DataHolder.Topic>>(emptyList())

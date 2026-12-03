@@ -706,7 +706,9 @@ fun ArticleScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp,
                             )
-                            if (viewModel.createdAt != viewModel.updatedAt) {
+                            // 列表预填只有 createdAt；updatedAt 要等详情确认，未到时不渲染「编辑于」，
+                            // 否则会先闪出一行 1970。
+                            if (viewModel.updatedAt > 0L && viewModel.createdAt != viewModel.updatedAt) {
                                 Text(
                                     "编辑于 " + formatFullDateTime(viewModel.updatedAt),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,

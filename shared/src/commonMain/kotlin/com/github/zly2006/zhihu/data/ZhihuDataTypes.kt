@@ -127,7 +127,18 @@ val FeedDisplayItem.navDestination: NavDestination?
             ?.let { runCatching { feedNavigationJson.decodeFromString<NavDestination>(it) }.getOrNull() }
             ?: feed?.target?.navDestination
     )?.let { destination ->
-        if (isFiltered) destination else destination.withListPreview(title = title, authorName = authorName, avatarSrc = avatarSrc, excerpt = summary)
+        if (isFiltered) {
+            destination
+        } else {
+            destination.withListPreview(
+                title = title,
+                authorName = authorName,
+                avatarSrc = avatarSrc,
+                excerpt = summary,
+                authorBadge = authorBadgeV2.officialBadge(),
+                createdAt = feed?.target?.createdTime?.takeIf { it > 0L } ?: 0L,
+            )
+        }
     }
 
 fun NavDestination.toFeedDisplayItemNavDestinationJson(): String = feedNavigationJson.encodeToString<NavDestination>(this)
@@ -145,6 +156,8 @@ val Feed.Target.navDestination: NavDestination?
             authorId = author?.id.orEmpty(),
             authorUrlToken = author?.urlToken.orEmpty(),
             questionId = question.id,
+            authorBadge = author?.badgeV2.officialBadge(),
+            createdAt = createdTime.takeIf { it > 0L } ?: 0L,
         )
 
         is Feed.ArticleTarget -> Article(
@@ -157,6 +170,8 @@ val Feed.Target.navDestination: NavDestination?
             excerpt = excerpt,
             authorId = author.id,
             authorUrlToken = author.urlToken.orEmpty(),
+            authorBadge = author.badgeV2.officialBadge(),
+            createdAt = createdTime.takeIf { it > 0L } ?: 0L,
         )
 
         is Feed.PinTarget -> Pin(id = id, authorName = author.name)
