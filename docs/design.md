@@ -90,18 +90,21 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 
 不自造 spring 参数、不写死毫秒数。非交互动效（骨架呼吸、首屏渐入）用 `tween`，时长取 `AppTokens.motion`，落在 600~1200ms。
 
+页面栈转场收敛在 `ui/AppNavTransitions.kt` 一份实现里，Android / Desktop / macOS 的平台 adapter 不再自持转场代码（E11-4 前的三份 `tween(300)` 副本已删）。
+
 ### 交互映射
 
 | 交互 | 动效 |
 | --- | --- |
 | 按下 | 形状/颜色即时反馈，缩放不超过 0.96 |
 | 页面转场（进详情） | 横向 spatial spring 滑入 + effects 淡入，退出的页面同步淡出 |
+| 回答切换 | 新页从手势方向滑入 + 淡入，旧页朝反方向滑走 + 淡出；默认方向退场从「不退出」改为淡出（方向映射见 `AppNavTransitions.articleSwitchEnter/Exit`） |
 | 页面返回 | 反向 spatial spring 滑出，被返回的页面 effects 淡入 |
 | 列表项出现 | effects 淡入 + 8dp 上移，只在首屏 |
 | 下拉刷新 | 指示器跟手，松手后 effects 回弹 |
 | 底部弹层 | spatial 上滑，遮罩 effects 同步淡入 |
 | 对话框 | spatial 放大 0.9→1，与遮罩同步 |
-| Tab 切换 | 指示条 spatial 移动，内容 effects 交叉淡化 |
+| Tab 切换 | 指示条 spatial 移动，内容滑动的同时按偏移交叉淡化（`tabPagerFadeAlpha`，最低 0.7；这版 foundation 无 `PageTransition` API，手动 alpha 实现） |
 | 长文顶栏折叠 | enterAlways：下滑立即收起、上滑立即展开跟手；松手终点按手势方向 commit（上滑展开 / 下滑收起 / 近零速度就近吸附），不做「位移不足阈值弹回收起」 |
 | Snackbar | spatial 从底部滑入，可撤销 |
 | 骨架呼吸 | tween 900ms 反向无限，透明度 0.06→0.12 |

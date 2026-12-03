@@ -17,7 +17,6 @@
 
 package com.github.zly2006.zhihu.ui
 
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -26,9 +25,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -69,6 +66,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -288,8 +286,6 @@ fun ZhihuMain(
     blocklistSettingsNlpContent: @Composable (onNavigateBack: () -> Unit) -> Unit = {
         error("$platformName 暂不支持 NLP 智能屏蔽设置")
     },
-    articleEnterTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?)? = null,
-    articleExitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = null,
 ) = BoxWithConstraints(modifier = modifier.fillMaxSize()) {
     // 全项目唯一断点来源：真实布局尺寸进同一个封装，禁止在这里另比 600 / 840。
     val windowSizeClass = appWindowSizeClassOf(width = maxWidth, height = maxHeight)
@@ -326,6 +322,7 @@ fun ZhihuMain(
     // 页面转场统一读 M3 Expressive 的官方 motion spec。此前用固定 tween，
     // 连续导航时每段动画都从 0 起步，观感像「顿一下再滑」；弹簧能接住上一段速度。
     val pageSlideSpec = AppTokens.spatialSpec<IntOffset>()
+    val pageScaleSpec = AppTokens.spatialSpec<Float>()
     val pageFadeSpec = AppTokens.effectsSpec<Float>()
     val navBarSlideSpec = AppTokens.fastSpatialSpec<IntOffset>()
     // 宽屏且当前在主 tab 时用 rail 替代底栏；平台禁用主导航（macOS 自绘窗口）时也不显示。
@@ -643,18 +640,18 @@ fun ZhihuMain(
                 navController = detailNavController,
                 startDestination = EmptyDetail,
                 modifier = modifier.testTag("detail_pane"),
-                enterTransition = { slideInHorizontally(animationSpec = pageSlideSpec) { it } + fadeIn(pageFadeSpec) },
-                exitTransition = { fadeOut(pageFadeSpec) },
-                popEnterTransition = { fadeIn(pageFadeSpec) },
-                popExitTransition = { slideOutHorizontally(animationSpec = pageSlideSpec) { it } + fadeOut(pageFadeSpec) },
+                enterTransition = { navPageEnter(pageSlideSpec, pageFadeSpec) },
+                exitTransition = { navPageExit(pageFadeSpec) },
+                popEnterTransition = { navPopEnter(pageFadeSpec) },
+                popExitTransition = { navPopExit(pageSlideSpec, pageFadeSpec) },
             ) {
                 composable<EmptyDetail> {
                     EmptyDetailPane()
                 }
                 composable<Article>(
                     typeMap = mapOf(typeOf<ArticleType>() to ArticleTypeNavType),
-                    enterTransition = articleEnterTransition,
-                    exitTransition = articleExitTransition,
+                    enterTransition = { articleSwitchEnter(pageSlideSpec, pageFadeSpec) },
+                    exitTransition = { articleSwitchExit(pageSlideSpec, pageFadeSpec) },
                 ) { entry ->
                     articleContent(entry.toRoute(), entry)
                 }
@@ -837,18 +834,10 @@ fun ZhihuMain(
                                             }
                                         },
                                     startDestination = MainTabs,
-                                    enterTransition = {
-                                        slideInHorizontally(animationSpec = pageSlideSpec) { it } + fadeIn(pageFadeSpec)
-                                    },
-                                    exitTransition = {
-                                        fadeOut(pageFadeSpec)
-                                    },
-                                    popEnterTransition = {
-                                        fadeIn(pageFadeSpec)
-                                    },
-                                    popExitTransition = {
-                                        slideOutHorizontally(animationSpec = pageSlideSpec) { it } + fadeOut(pageFadeSpec)
-                                    },
+                                    enterTransition = { navPageEnter(pageSlideSpec, pageFadeSpec) },
+                                    exitTransition = { navPageExit(pageFadeSpec) },
+                                    popEnterTransition = { navPopEnter(pageFadeSpec) },
+                                    popExitTransition = { navPopExit(pageSlideSpec, pageFadeSpec) },
                                 ) {
                                     composable<MainTabs> {
                                         MainTabsPager(
@@ -881,8 +870,8 @@ fun ZhihuMain(
                                     }
                                     composable<Article>(
                                         typeMap = mapOf(typeOf<ArticleType>() to ArticleTypeNavType),
-                                        enterTransition = articleEnterTransition,
-                                        exitTransition = articleExitTransition,
+                                        enterTransition = { articleSwitchEnter(pageSlideSpec, pageFadeSpec) },
+                                        exitTransition = { articleSwitchExit(pageSlideSpec, pageFadeSpec) },
                                     ) { navEntry ->
                                         val article: Article = navEntry.toRoute()
                                         // 启用自适应导航时由 effect 转交详情栈，不创建会抢先消费一次性交接数据的临时页面。
@@ -912,10 +901,11 @@ fun ZhihuMain(
                                             if (initialState.destination.hasRoute<Search>()) {
                                                 EnterTransition.None
                                             } else {
-                                                fadeIn(animationSpec = tween(durationMillis = AppTokens.motion.base)) +
-                                                    slideInVertically(animationSpec = tween(durationMillis = AppTokens.motion.slow)) { it / 16 } +
+                                                // 搜索是浮层式覆盖：小幅下移 + 微缩放进场；曲线统一走 AppTokens spec。
+                                                fadeIn(pageFadeSpec) +
+                                                    slideInVertically(animationSpec = pageSlideSpec) { it / 16 } +
                                                     scaleIn(
-                                                        animationSpec = tween(durationMillis = AppTokens.motion.slow),
+                                                        animationSpec = pageScaleSpec,
                                                         initialScale = 0.985f,
                                                     )
                                             }
@@ -924,10 +914,10 @@ fun ZhihuMain(
                                             if (targetState.destination.hasRoute<Search>()) {
                                                 ExitTransition.None
                                             } else {
-                                                fadeOut(animationSpec = tween(durationMillis = AppTokens.motion.base)) +
-                                                    slideOutVertically(animationSpec = tween(durationMillis = AppTokens.motion.base)) { it / 20 } +
+                                                fadeOut(pageFadeSpec) +
+                                                    slideOutVertically(animationSpec = pageSlideSpec) { it / 20 } +
                                                     scaleOut(
-                                                        animationSpec = tween(durationMillis = AppTokens.motion.base),
+                                                        animationSpec = pageScaleSpec,
                                                         targetScale = 0.985f,
                                                     )
                                             }
@@ -1166,44 +1156,56 @@ private fun MainTabsPager(
         pageNestedScrollConnection = NoOpPagerNestedScrollConnection,
     ) { pageIndex ->
         val page = pages.getOrNull(pageIndex) ?: return@HorizontalPager
-        when (page) {
-            MainTabPage.HomePage -> HomeScreen(
-                scrollToTopTrigger = scrollToTopTrigger,
-                innerPadding = innerPadding,
-                showTopActions = showHomeTopActions,
-                isActive = pagerState.currentPage == pageIndex,
-            )
-            MainTabPage.FollowPage -> FollowScreen(
-                scrollToTopTrigger = scrollToTopTrigger,
-                innerPadding = innerPadding,
-                parentPagerState = pagerState,
-                isActive = pagerState.currentPage == pageIndex,
-            )
-            MainTabPage.HotListPage -> HotListScreen(
-                innerPadding = innerPadding,
-                scrollToTopTrigger = scrollToTopTrigger,
-                isActive = pagerState.currentPage == pageIndex,
-            )
-            MainTabPage.DailyPage -> DailyScreen(
-                scrollToTopTrigger = scrollToTopTrigger,
-                isActive = pagerState.currentPage == pageIndex,
-                navigationPadding = innerPadding,
-            )
-            MainTabPage.OnlineHistoryPage -> OnlineHistoryScreen(
-                scrollToTopTrigger = scrollToTopTrigger,
-                isActive = pagerState.currentPage == pageIndex,
-                navigationPadding = innerPadding,
-            )
-            MainTabPage.MyCollectionsPage -> MyCollectionsTopLevelPage(
-                scrollToTopTrigger = scrollToTopTrigger,
-                innerPadding = innerPadding,
-                collectionDirectBrowseEnabled = collectionDirectBrowseEnabled,
-                isActive = pagerState.currentPage == pageIndex,
-            )
-            MainTabPage.AccountPage -> AccountSettingScreen(
-                innerPadding = innerPadding,
-                isActive = pagerState.currentPage == pageIndex,
-            )
+        // 手动交叉淡化：这版 foundation 没有 PageTransition API（理由见 tabPagerFadeAlpha），
+        // 按滑动偏移给相邻页渐显，消除 tab 切换的纯滑动生硬感（E11-4）。
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    alpha = tabPagerFadeAlpha(
+                        pageIndex - pagerState.currentPage - pagerState.currentPageOffsetFraction,
+                    )
+                },
+        ) {
+            when (page) {
+                MainTabPage.HomePage -> HomeScreen(
+                    scrollToTopTrigger = scrollToTopTrigger,
+                    innerPadding = innerPadding,
+                    showTopActions = showHomeTopActions,
+                    isActive = pagerState.currentPage == pageIndex,
+                )
+                MainTabPage.FollowPage -> FollowScreen(
+                    scrollToTopTrigger = scrollToTopTrigger,
+                    innerPadding = innerPadding,
+                    parentPagerState = pagerState,
+                    isActive = pagerState.currentPage == pageIndex,
+                )
+                MainTabPage.HotListPage -> HotListScreen(
+                    innerPadding = innerPadding,
+                    scrollToTopTrigger = scrollToTopTrigger,
+                    isActive = pagerState.currentPage == pageIndex,
+                )
+                MainTabPage.DailyPage -> DailyScreen(
+                    scrollToTopTrigger = scrollToTopTrigger,
+                    isActive = pagerState.currentPage == pageIndex,
+                    navigationPadding = innerPadding,
+                )
+                MainTabPage.OnlineHistoryPage -> OnlineHistoryScreen(
+                    scrollToTopTrigger = scrollToTopTrigger,
+                    isActive = pagerState.currentPage == pageIndex,
+                    navigationPadding = innerPadding,
+                )
+                MainTabPage.MyCollectionsPage -> MyCollectionsTopLevelPage(
+                    scrollToTopTrigger = scrollToTopTrigger,
+                    innerPadding = innerPadding,
+                    collectionDirectBrowseEnabled = collectionDirectBrowseEnabled,
+                    isActive = pagerState.currentPage == pageIndex,
+                )
+                MainTabPage.AccountPage -> AccountSettingScreen(
+                    innerPadding = innerPadding,
+                    isActive = pagerState.currentPage == pageIndex,
+                )
+            }
         }
     }
 }
