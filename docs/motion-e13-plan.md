@@ -1,6 +1,6 @@
 # 动效体系重做方案（E12 更名 + E13 动效）
 
-状态：执行中。本文是 E12/E13 的唯一方案入口，决策记录、竞品证据、实现机制、验收口径都在这里；进度记账在 `docs/roadmap.md`。
+状态：已完成（2026-12-04）。本文是 E12/E13 的唯一方案入口，决策记录、竞品证据、实现机制、验收口径都在这里；进度记账在 `docs/roadmap.md`。执行结果见 §六，已知缺口（窄屏内容转场 gate bug）见 §八，留用户裁决。
 
 ## 〇、委托记录
 
@@ -134,6 +134,43 @@ deeplink 回 tab（L589）与 tab 列表重建校正（L606）目前是 `scrollT
 4. 真机录屏抽帧验收 tab crossfade（4.5 口径）。
 5. ff master（主 worktree `C:\Users\KLsing\Documents\chatlog\知乎M`）推 Gitee；roadmap 记验收与发版；留醒后总结。
 
+### 6.1 执行结果（2026-12-04，全部完成）
+
+**签名裁决**：liteRelease 沿用 `~/.android/debug.keystore`（env `signingKey`=keystore base64 / `keyStorePassword=android` / `keyAlias=androiddebugkey` / `keyPassword=android`）。与设备旧包同签名身份，`install -r` 覆盖成功即证明，登录态与账号数据保留。该 keystore 有效期到 2056 年，**需妥善保管**；正式自有签名线留 M6 切换（届时覆盖升级需签名迁移或卸载重装，先记录不动）。
+
+**发版记录**：GitHub Release `KLsingDis/zhihu-lite`，release id 468165256，tag `0.32.1`（沿用上游版本线，versionCode=752，自有版本线留 M6），标题「这也 0.32.1」，地址 <https://github.com/KLsingDis/zhihu-lite/releases/tag/0.32.1>。资产 `qingyue-lite.apk`（4,053,088 字节，Content-Type `application/vnd.android.package-archive`，与本机已装机验证的 APK 同源，HEAD `a032a5f2`）。body 含「## What's Changed」中文段（`extractGithubReleaseNotes` 口径）。发布后经匿名 REST GET `releases/latest` 复核：tag、资产名/类型/字节数、body UTF-8 全部正确。
+
+**装机验证**：Xiaomi 2210132C（56ab4991）覆盖安装成功；`dumpsys package` 实测 versionName=0.32.1 / versionCode=752 / flags=0x0（无 DEBUGGABLE）；启动无崩溃；账号页版本线「0.32.1 release, a032a5f」；登录态保留。证据 `Temp/opencode/rel_state.png`、`acct.png`。
+
+**真机验收（录屏抽帧，证据在 `Temp/opencode/`）**：
+
+| 项 | 结果 | 证据 |
+| --- | --- | --- |
+| 底栏点击 crossfade（4.5 口径） | PASS：~200ms 原位叠影渐变、无空间位移、无白屏；隔 2+ tab 不扫页 | `acc_crossfade`、`acc_adj` |
+| 横滑纯空间跟手 | PASS：alpha=1 无淡化，松手 pager snap | 同上录屏 |
+| 减少动效（E13-b） | PASS：`animator_duration_scale` 1→0 A/B，底栏 autoHide 滑出从 ~3–4 帧渐进（scale=1）变单帧瞬时（scale=0）；effects（crossfade）保留属设计内 | `bar_s1_hide.png` / `bar_s0_hide.png`（底部裁切 30fps 抽帧） |
+| 应用内检查更新 | PASS：发版后「系统与更新 → 检查更新」显示「已经是最新版本」，404 解除 | `upd_result.png` |
+
+**减少动效观测点裁决**：设置页 push 不可用作观测点——scale=1/0 均单帧落位（`rm_s1_push.png` / `rm_s0_push.png`），疑首组合重掉帧吞掉中间帧，非动效失效（主 NavHost enter 确为 `navPageEnter`，ZhihuMain L843）。改用**底栏 autoHide 的 `slideVertically(navBarSlideSpec)`**（两端已组合、无首组合成本）作干净观测点，A/B 通过。验收临时开启的 `autoHideBottomBar` 已恢复原值 OFF（`restored.png`），`animator_duration_scale` 已恢复 1；设备停在主页 release 包（`final_home.png`）。另记录：用户 `forceSingleColumn=ON`（与 §八 gate bug 无关，未动）。
+
+**门禁**：干净树（=a032a5f2）全门禁绿：`assembleLiteDebug` + 4×ktlint + `:shared:jvmTest` + `:app:compileLiteDebugAndroidTestKotlin` + `:desktopApp:compileKotlin`。临时日志与守卫实验代码已全部回退，提交里零残留。
+
 ## 七、执行顺序
 
 docs（本提交）→ E12 三提交逐个门禁 → E13-a（TabCrossfade + 单测 → H 收编 → 裸 spec → Coil 对称）→ E13-b（密度 + 漂移裁决）→ 每步门禁 + JVM 截图核对即删 → 真机验收 → Release 发版 → 手机装正式包 → ff master 推 Gitee → roadmap 收口 + 总结。
+
+## 八、已知缺口：窄屏内容 push/pop 无空间转场（gate bug，记录不修，留用户裁决）
+
+**现象**：手机上点信息流卡片进详情、边缘返回，内容区是硬换出（无滑动转场）；底栏 tab crossfade 与横滑不受影响。
+
+**定因**（provenance：上游 `80ba0a71`，#754 大屏分栏）：
+
+- `ZhihuMain.kt` L354 `useSecondaryContentNavigation = enableLandscapeListDetail && isListPaneContext` **缺窄屏守卫**；Android adapter 硬编码 `enableLandscapeListDetail = true`（`ZhihuMainAndroidContent.kt` L43）。
+- 于是窄屏上内容 push/pop 也走 secondary content navigation 路径：`showDetailPane=false` 时不进主 NavHost 转场，pane 直接硬换出（L756 / L1022）。日志实证 `handoff route=…MainTabs large=false enable=true … showDetailPane=false`。
+- 与用户 `forceSingleColumn=ON` 无关（该开关只影响分栏比例，不改此 gate）。
+
+**守卫实验（临时，已回退）**：L354 与 L726 两处补 `isLargeLandscape &&` 后装机录屏——内容 push/pop 回主栈，pop 恢复 ~270ms 空间滑动（`exp_push.mp4` 抽帧 ~4 帧渐进，`exp_push_frames.png` / `exp_pop_frames.png`）。证明修复候选有效。
+
+**裁决：记录不修、不阻塞发版**。理由：该 gate 属上游 #754 导航形态变更，改动影响返回栈、听读、评论 pane、共享元素与 deeplink 交接，超出 E12/E13「动效重做」委托范围；实验代码已 `git checkout --` 全部回退，发版包不含此改动。
+
+**修复候选（供醒后裁决）**：`useSecondaryContentNavigation` 与 L726 direct-reading 分支补 `isLargeLandscape` 守卫（实验已验证形态正确）；若采纳，需按导航变更口径补返回栈 / 听读 / 评论 pane / deeplink 回归验收，另立提交与里程碑。

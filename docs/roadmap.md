@@ -21,7 +21,7 @@
 | E10 | M3E 视觉全量：形状与排版切到 Expressive 官方档位，解锁 alpha 组件内置新形态；设置页单选组换 SegmentedButton | 主题根不再用旧 5 档 shapes / 上游 typography 覆盖默认；`AppTokens.shapes` 扩到 8 档并逐点重映射消费面；六屏截图核对层级与中文行长；每提交门禁三连全绿；`docs/design.md` 形状/排版表同步 | 代码与文档完成（形状 8 档 `5ee6b8a1`、双层字阶 `d4f3e30f`、主题模式/评论区样式/信息流样式单选组切 `AppSegmentedChoice` 分段按钮）；JVM 截图核对设置页分段组已过，设备端逐屏验收并入 E6 |
 | E11 | 验收体验修复：长文上滑顶栏不展开、打开回答跳动、页面转场不丝滑（顶栏 enterAlways、路由预填 + 占位 + 缓存恢复、转场收敛单一实现、卡片→文章共享元素） | 每提交门禁三连全绿（动到 androidTest 引用面加跑第四项）；视觉改动临时 JVM 截图核对后即删；核心逻辑有单测；真机观感验收并入 E6 | 已完成（`5ef35c5f` / `a8220609` / `86e64c35` / `89098d8f` / `9cffc2cd` + 真机白屏修复 `2e3c6c88`，见下文 E11 完成记录；真机三项验收通过） |
 | E12 | 更名「知乎轻阅」→「这也」：从 `feat/rename` cherry-pick 用户可见文案统一（丢品牌插画图标提交，保留围巾小狐）；包名/applicationId/发版仓库/产物前缀 `qingyue-` 不变 | 用户可见显示名全量同步（Android / 桌面 / macOS / CI / 导出模板 / 下载目录 / 浏览器扩展 / 商店元数据 / 文档）；用户可见文案零「知乎轻阅」残留（AGPL 头与技术标识不动）；每提交门禁四连全绿；`aapt2` 实测应用名 | 已完成（`099181aa` 显示名与文档 / `9cfc65a1` README/NOTICE / 本提交 macOS 残留入参，见下文 E12 完成记录） |
-| E13 | 动效体系重做：a) 底栏 tab 点击改 200ms 独立 crossfade + 邻页预组合（删空间扫页与 tabPagerFadeAlpha）、H 硬编码/裸默认 spec 收编、Coil crossfade 三端对称；b) 微交互密度补齐 + design.md 漂移裁决（含减少动效承诺） | 每提交门禁三连全绿；TabCrossfade 状态机有单测；临时 JVM 截图核对 mid-fade 后即删；真机录屏抽帧验收 crossfade 无位移无白屏；design.md 动效章与代码一致 | 未开始（方案与竞品取证见 `docs/motion-e13-plan.md`） |
+| E13 | 动效体系重做：a) 底栏 tab 点击改 200ms 独立 crossfade + 邻页预组合（删空间扫页与 tabPagerFadeAlpha）、H 硬编码/裸默认 spec 收编、Coil crossfade 三端对称；b) 微交互密度补齐 + design.md 漂移裁决（含减少动效承诺） | 每提交门禁三连全绿；TabCrossfade 状态机有单测；临时 JVM 截图核对 mid-fade 后即删；真机录屏抽帧验收 crossfade 无位移无白屏；design.md 动效章与代码一致 | 已完成（`63538641` / `195a0225` / `7a6f05be` / `a032a5f2`，真机验收与首个 Release 0.32.1 见下文 E13 完成记录；窄屏内容转场 gate bug 记录不修，见 `docs/motion-e13-plan.md` §八） |
 
 E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前代码上）；E5 在 E3 之后做，避免和组件改造互相打断。E7 只动颜色层，E8 接手结构与动效。
 
@@ -158,7 +158,7 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 遗漏修正：`cccaf2e4` 删除遥测时漏改 `macosUiDebug` 里的 `LoginScreen(..., onOpenTelemetrySettings = {})`。该模块只在 macOS 工具链下编译，Windows 上的门禁四连覆盖不到，所以没被拦下；现已移除该入参，`docs/ai-ui-design-guide.md` 的遥测设置行也一并删除。教训：改 `shared` 的 composable 签名后，要顺手 `git grep` 一下 `macosUiDebug` / `benchmark` 这类本地不构建的调用方。
 
-阻塞：首个 Release 发布前，应用内「检查更新」对新仓库 `releases/latest` 的 404 报错，属预期；发版产物前缀 `qingyue-`，由用户产物发布时经 API 创建。
+阻塞已解除（2026-12-04）：首个 Release `0.32.1` 已经 REST API 发布到 `KLsingDis/zhihu-lite`（资产 `qingyue-lite.apk`），应用内「检查更新」真机实测显示「已经是最新版本」，404 不再出现。发版与验收记录见 E13 完成记录。
 
 ### E11 的完成记录
 
@@ -214,6 +214,27 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 未验证：桌面端与 macOS 只改了构建脚本与 CI 配置，本机没有运行对应的打包任务；`macosUiDebug` 的入参修复同样只在 macOS 工具链下编译，Windows 门禁覆盖不到（改动为删除一个不存在的具名参数，不涉及逻辑）。Windows 安装目录名随 `packageName` 改变，覆盖安装行为待首次发版时确认。
 
+### E13 的完成记录
+
+分四个提交，每提交门禁全绿（`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest`，动到 androidTest 引用面加跑 `:app:compileLiteDebugAndroidTestKotlin`；收尾另跑 `:desktopApp:compileKotlin`）：
+
+| 提交 | 内容 |
+| --- | --- |
+| `63538641` | 底栏 tab 点击改 200ms 独立 crossfade + 邻页预组合（`ui/TabCrossfade.kt` 状态机 + jvmTest），删空间扫页与 `tabPagerFadeAlpha`；横滑保留纯空间跟手 |
+| `195a0225` | 全 app 动效参数收编进 `AppTokens` 语义档与官方 MotionScheme（H 硬编码、裸库默认 spec、设置页 AnimatedVisibility 补全；CommentScreen 过冲 spring 与 TwoRowsTopAppBar 库默认按豁免保留） |
+| `7a6f05be` | Coil crossfade 下沉 shared 统一 ImageLoader，三端图片淡入对称 |
+| `a032a5f2` | 减少动效最小实现（`LocalReduceMotion` 注入，spatial→snap、effects 保留；Android 读 `animator_duration_scale==0`）+ design.md 动效章漂移收口 |
+
+微交互密度审计：commonMain 20 处 `.clickable(` 逐点核对，无密度缺口（唯一 `indication=null` 为创作菜单 scrim，刻意豁免），不需补码。
+
+真机验收（Xiaomi 2210132C，录屏抽帧）：底栏点击 ~200ms crossfade 无位移无白屏 PASS、横滑跟手 PASS、减少动效 A/B PASS（观测点取底栏 autoHide 滑动；设置页 push 因首组合掉帧不可用作观测点，已注记）。临时 JVM 截图核对后用例与截图已删。
+
+发版与装机（委托范围内）：liteRelease 沿用 `~/.android/debug.keystore` 签名（与设备旧包同身份，覆盖安装保留登录态；正式签名线留 M6）；GitHub Release `0.32.1`（release id 468165256）发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,053,088 字节，contentType 符合 updater 过滤口径）；真机覆盖安装实测 versionName=0.32.1 / versionCode=752 / 无 DEBUGGABLE，启动无崩溃；应用内「检查更新」显示「已经是最新版本」。验收临时改动的用户设置（autoHideBottomBar、animator_duration_scale）均已恢复原值。
+
+已知缺口（记录不修，留用户裁决）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。守卫实验已实证修复候选有效，但属导航形态变更、超本轮委托范围，实验代码已回退。定因、证据与修复候选见 `docs/motion-e13-plan.md` §八。
+
+macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧验证留待 mac 设备（见阻塞项）。
+
 ## 二、功能轨道（M，来自 PRD）
 
 | 里程碑 | 内容 | 状态 |
@@ -257,6 +278,8 @@ M3 已落地的语义：
 | ~~无可用 Android 设备/AVD~~ 已解除：真机 Xiaomi 2210132C（56ab4991）通道打通，root sendevent 注入可用（E11 完成记录） | 剩余缺口：断网、真实错误响应、120Hz 掉帧实测仍未做 | 在真机上逐项执行并留证据 |
 | Macrobenchmark 未跑（设备已具备，API 29+ 满足） | Android 侧冷启动/帧率仍只有 JVM 数字 | 跑 `docs/perf-baseline.md` 第六节命令并落数据 |
 | 知乎官方底栏切换形态未取证（游客登录墙，用户不在无法登录） | 竞品对标表该格永久缺口（Q14=B 裁决接受） | 无（不再阻塞，docs 标未取证） |
+| 窄屏内容 push/pop 无空间转场（gate bug，上游 #754 引入） | 手机上内容页进出为硬换出；底栏 tab 与横滑不受影响 | 修复候选已实证（`isLargeLandscape` 守卫），属导航形态变更，待用户裁决后另立提交与回归验收（`docs/motion-e13-plan.md` §八） |
+| macOS 工具链本机（Windows）不可用 | E12/E13 的 macOS 侧编译与验收未做 | 在 mac 设备上跑门禁与验收 |
 
 ## 四、横切约定
 
