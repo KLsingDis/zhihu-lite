@@ -98,8 +98,7 @@ import com.github.zly2006.zhihu.viewmodel.QUALITY_FILTER_MODE_PREFERENCE_KEY
  * 内容排列统一走「时间线」布局（左头像列 + 右内容列，作者在最上），
  * 容器材质由 `feedCardStyle` 决定：分割线或卡片。
  *
- * 修改这个组件时要同步复核 `showFeedThumbnail`、`feedCardStyle`、`duo3_card_appearance`、
- * `duo3_card_layout` 和 `duo3_card_large_title` 对各信息流入口的影响。
+ * 修改这个组件时要同步复核 `showFeedThumbnail` 和 `feedCardStyle` 对各信息流入口的影响。
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -140,9 +139,6 @@ fun FeedCard(
     val feedCardStyle = remember {
         settings.getString("feedCardStyle", "divider")
     }
-    val duo3CardAppearance = remember { settings.getBoolean("duo3_card_appearance", false) }
-    val duo3CardLayout = remember { settings.getBoolean("duo3_card_layout", false) }
-    val duo3CardLargeTitle = remember { settings.getBoolean("duo3_card_large_title", true) }
     val pinImages = (item.feed?.target as? Feed.PinTarget)
         ?.content
         ?.filterIsInstance<DataHolder.Pin.ContentImage>()
@@ -166,7 +162,7 @@ fun FeedCard(
     }
 
     val metrics = AppTokens.feed
-    val maxHeightModifier = if (showPinImages || duo3CardLayout) Modifier else Modifier.heightIn(max = maxHeight)
+    val maxHeightModifier = if (showPinImages) Modifier else Modifier.heightIn(max = maxHeight)
 
     if (feedCardStyle == "divider") {
         Column(
@@ -188,8 +184,6 @@ fun FeedCard(
                 showMenu = showMenu,
                 onShowMenuChange = { showMenu = it },
                 menuItems = menuItems,
-                authorAtBottom = duo3CardLayout,
-                largeTitle = duo3CardLargeTitle,
                 showSourceLabel = showSourceLabel,
             )
             HorizontalDivider(
@@ -209,10 +203,6 @@ fun FeedCard(
             Card(
                 colors = if (isSelected) {
                     CardDefaults.cardColors(containerColor = selectedContainerColor)
-                } else if (duo3CardAppearance) {
-                    CardDefaults.cardColors().copy(
-                        containerColor = MaterialTheme.colorScheme.surfaceBright,
-                    )
                 } else {
                     CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -230,7 +220,7 @@ fun FeedCard(
                 FeedTimeline(
                     item = item,
                     metrics = metrics,
-                    horizontalPadding = if (duo3CardAppearance) 16.dp else metrics.cardPadding,
+                    horizontalPadding = metrics.cardPadding,
                     verticalPadding = metrics.cardPadding,
                     showFeedThumbnail = showFeedThumbnail,
                     thumbnailModel = thumbnailModel,
@@ -238,8 +228,6 @@ fun FeedCard(
                     showMenu = showMenu,
                     onShowMenuChange = { showMenu = it },
                     menuItems = menuItems,
-                    authorAtBottom = duo3CardLayout,
-                    largeTitle = duo3CardLargeTitle,
                     showSourceLabel = showSourceLabel,
                 )
             }
@@ -262,10 +250,7 @@ private val FeedDisplayItem.hasAuthorAvatar: Boolean
     get() = avatarSrc != null || authorName != null
 
 /**
- * 时间线条目的内容：作者行、标题、摘要 + 缩略图、想法图片。
- *
- * 默认作者在左上角；`authorAtBottom = true` 时退回「内容在前、作者在后」的旧排版，
- * 只有显式打开 `duo3_card_layout` 的用户会走到这条路径。
+ * 时间线条目的内容：作者行（头像列+作者+次要信息）、标题、摘要 + 缩略图、想法图片。
  */
 @Composable
 private fun FeedTimeline(
@@ -279,8 +264,6 @@ private fun FeedTimeline(
     showMenu: Boolean,
     onShowMenuChange: (Boolean) -> Unit,
     menuItems: @Composable ColumnScope.(dismissMenu: () -> Unit) -> Unit,
-    authorAtBottom: Boolean,
-    largeTitle: Boolean,
     showSourceLabel: Boolean,
 ) {
     val settings = rememberSettingsStore()
@@ -299,7 +282,7 @@ private fun FeedTimeline(
             FeedCardSourceLabel(
                 sourceLabel = sourceLabel,
                 modifier = Modifier.padding(
-                    start = horizontalPadding + if (authorAtBottom) 0.dp else metrics.avatarSize + metrics.avatarGap,
+                    start = horizontalPadding + metrics.avatarSize + metrics.avatarGap,
                     top = verticalPadding,
                     bottom = 2.dp,
                 ),
@@ -316,23 +299,18 @@ private fun FeedTimeline(
                 ),
             verticalAlignment = Alignment.Top,
         ) {
-            if (!authorAtBottom) {
-                FeedAuthorAvatar(item, metrics)
-            }
+            FeedAuthorAvatar(item, metrics)
             Column(modifier = Modifier.weight(1f)) {
-                if (!authorAtBottom) {
-                    FeedAuthorLine(
-                        item = item,
-                        metrics = metrics,
-                        nameStyle = authorNameStyle(),
-                        showMenu = showMenu,
-                        onShowMenuChange = onShowMenuChange,
-                        menuItems = menuItems,
-                    )
-                }
+                FeedAuthorLine(
+                    item = item,
+                    metrics = metrics,
+                    nameStyle = authorNameStyle(),
+                    showMenu = showMenu,
+                    onShowMenuChange = onShowMenuChange,
+                    menuItems = menuItems,
+                )
                 FeedTitle(
                     item = item,
-                    largeTitle = largeTitle,
                     fontSizePercent = fontSizePercent,
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -360,18 +338,6 @@ private fun FeedTimeline(
                     images = visiblePinImages,
                     modifier = Modifier.padding(top = 8.dp),
                 )
-                if (authorAtBottom) {
-                    FeedAuthorLine(
-                        item = item,
-                        metrics = metrics,
-                        nameStyle = authorNameStyle(),
-                        showMenu = showMenu,
-                        onShowMenuChange = onShowMenuChange,
-                        menuItems = menuItems,
-                        modifier = Modifier.padding(top = 8.dp),
-                        showAvatar = true,
-                    )
-                }
             }
         }
     }
@@ -444,29 +410,16 @@ private fun FeedAuthorLine(
     showMenu: Boolean,
     onShowMenuChange: (Boolean) -> Unit,
     menuItems: @Composable ColumnScope.(dismissMenu: () -> Unit) -> Unit,
-    modifier: Modifier = Modifier,
-    showAvatar: Boolean = false,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val avatarSrc = item.avatarSrc
             val authorName = item.authorName
-            if (showAvatar && avatarSrc != null && authorName != null) {
-                AsyncImage(
-                    model = avatarSrc,
-                    contentDescription = "Avatar",
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .size(20.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-            }
             if (authorName != null) {
                 Text(
                     text = authorName,
@@ -509,12 +462,10 @@ private fun FeedAuthorLine(
 @Composable
 private fun FeedTitle(
     item: FeedDisplayItem,
-    largeTitle: Boolean,
     fontSizePercent: Int,
 ) {
     if (item.title.isEmpty()) return
-    // largeTitle 只由 duo3_card_large_title 控制，默认关闭时不改动既有字号。
-    val baseSize = if (largeTitle) 19.sp else 17.sp
+    val baseSize = 17.sp
     val style = MaterialTheme.typography.titleMedium
     Text(
         text = parseEmphasizedHtmlTextWithTheme(item.title),

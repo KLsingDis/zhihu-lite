@@ -26,7 +26,7 @@ Kotlin Multiplatform + Compose Multiplatform，同一套 UI 跑 Android / 桌面
 - 改 UI / 视觉 / 动效 → `docs/design.md` + `docs/ui-redesign-x.md`，并查 `shared/src/commonMain/kotlin/com/github/zly2006/zhihu/theme/AppTokens.kt`。
 - 改导航 / 页面结构 / 设置项 → `docs/ai-ui-design-guide.md`，先读 `navigation/NavDestination.kt`。
 - 改性能相关 → `docs/engineering.md` 的“性能验收”一节，先建基线再动手。
-- 碰上游合并面 → 只改新增模块与共享组件，避开 `duo3` 分叉与平台 adapter 的历史包袱。
+- 碰上游合并面 → 只改新增模块与共享组件，避开平台 adapter 的历史包袱（`duo3` 实验组已随 E9 删除）。
 - 任务属于 `.agents/skills/` 里某个 skill 的场景 → 先读该 `SKILL.md` 再动手。
 
 ## 门禁

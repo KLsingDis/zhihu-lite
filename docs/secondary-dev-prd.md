@@ -169,7 +169,7 @@
 
 1. 扩展 `theme/AppTokens.kt`：新增全局 `spacing`（4/8/12/16/24/32）与 `radius`（8/12/16/20/28）token，Material3 与 Miuix 分支都从这里取；`Theme.kt:124`、`:211` 的默认 `Shapes()` 改为 token 派生。信息流另有 `AppFeedMetrics`，设置页另有 `AppFormMetrics`。
 2. 顶栏收敛：首页标题行、关注 TabRow、热榜三处统一到 `FeedTopBar`（52dp 标题行 + 状态栏留白 + 可选右侧动作组），保留各自业务内容（搜索/通知图标、Tab、刷新按钮）。首页默认分支为「知乎轻阅」标题 + 搜索/通知图标。
-3. `FeedCard` 重写为时间线：作者行 / 标题 / 摘要 / 缩略图按 X 的信息层级排列，`divider` 样式即时间线，`duo3_card_layout` 仅保留给自愿开启者。
+3. `FeedCard` 重写为时间线：作者行 / 标题 / 摘要 / 缩略图按 X 的信息层级排列，`divider` 样式即时间线（E9 已删除 `duo3_card_layout`，时间线为唯一卡片布局）。
 4. 设置页：`SettingItem` 行高、分组标题、分割线对齐 `AppFormMetrics`；取值行统一右对齐值与箭头，行间用统一分割线串成一张分组卡。
 5. 详情页：标题排版、作者区、正文容器留白按阅读优化；WebView 正文渲染为废弃路径，本次不投入。
 6. 新增通用骨架屏组件（基于 `ui/article/ArticleLoadingPlaceholder.kt` 的呼吸效果抽成 `AppSkeleton`），用于首页、关注、热榜、搜索首屏。
@@ -267,7 +267,7 @@
 已完成：
 
 - [x] U2.2 首页信息流：`FeedCard` 重写为时间线（`FeedTimeline` / `FeedAuthorAvatar` / `FeedAuthorLine` / `FeedTitle` / `FeedCardMenuBox` / `FeedCardSourceLabel`），三风格走同一结构、`divider` 分支即时间线；卡片底色改 `surfaceContainerLow` + `elevation = 0`，分割线 1dp `outlineVariant`，`largeTitle` 真正生效（19sp vs 17sp）。新增 `AppTokens.feed`（`AppFeedMetrics`）。
-- [x] U2.3 首页顶栏（默认分支）：删除 38dp 灰胶囊与 4dp 阴影，改为 52dp 行 + 左标题「知乎轻阅」+ 右搜索/通知 40dp 图标按钮；Liquid Glass 下两个图标共用一块浮空玻璃胶囊。既有 `HOME_*_TAG` 与通知徽标 tag 全部保留，账号面板仍只在 `duo3HomeAccount` 分支渲染，因此没有新增账号按钮。
+- [x] U2.3 首页顶栏（默认分支）：删除 38dp 灰胶囊与 4dp 阴影，改为 52dp 行 + 左标题「知乎轻阅」+ 右搜索/通知 40dp 图标按钮；Liquid Glass 下两个图标共用一块浮空玻璃胶囊。既有 `HOME_*_TAG` 与通知徽标 tag 全部保留，账号面板仍只在 `duo3HomeAccount` 分支渲染，因此没有新增账号按钮（E9 已删除该分支，账号入口回到底栏）。
 - [x] U2.4 回答页第一轮：返回键去掉灰色圆底；展开态作者名 15sp SemiBold、作者简介 13sp；赞同信息行统一 13sp 并同步预留高度；`ZhihuTwoRowsTopAppBar` 展开标题 `headlineSmall` + SemiBold、收起标题 17sp SemiBold（对齐时间线标题层级）。
 - [x] U2.5 设置页：新增 `AppTokens.form`（`AppFormMetrics`）；分组标题统一 13sp SemiBold `onSurfaceVariant`（Material3 不再用 `primary`）；单行行高收敛到约 52dp；三风格都用行间分割线串成一张分组卡（Material3 1dp 实线、玻璃/Miuix 0.5dp 发丝线），Material3 行底色改 `surfaceContainerLow`；取值行在三风格下都显示右对齐的值与箭头。
 - [x] U2.6 骨架屏与顶栏收敛：新增 `ui/components/AppSkeleton.kt` —— `rememberSkeletonAlpha()` 提供一条共享呼吸时钟（`tween(900)` 反向无限，透明度 0.06→0.12），`AppSkeleton` 在 `drawBehind` 里读 alpha（动画帧不触发重组），`FeedSkeletonList(itemCount, showAvatar)` 按 `AppFeedMetrics` 排成「头像列 + 文本列」，分割线缩进与 `FeedCard` 一致；`ArticleLoadingPlaceholder` 改为复用 `AppSkeleton`。新增 `ui/components/FeedTopBar.kt` —— 52dp 标题行 + `topInset` 状态栏留白 + 可选 `actions`，Material3 走 `surface`、Miuix 走 `chromeSurface(floating = false)`、Liquid Glass 把动作组收进浮空玻璃胶囊。首页默认分支、关注、热榜三处顶栏改为 `FeedTopBar`；关注/热榜两个子页与搜索三个分支的首屏接 `FeedSkeletonList`（仅 `items.isEmpty() && !isEnd` 时渲染，有错误时错误态优先）。
@@ -285,7 +285,7 @@
 
 - 公开分发调用知乎非公开接口，存在被平台投诉或下架的风险。
 - AIGC 规则法准确率有限，必须有样本评估与可回退开关。
-- 上游更新频繁：推荐/过滤改造集中在新增模块；UI 改造避开 `duo3` 与 Liquid Glass 分支以降低冲突面。
+- 上游更新频繁：推荐/过滤改造集中在新增模块；UI 改造集中在共享组件以降低冲突面（`duo3` 与 Liquid Glass 分支已分别随 E9、E1 删除）。
 - 共享元素转场在 Navigation Compose 2.9 + Compose 1.11 上属新 API，需在 Android 与桌面分别验证，iOS 直接回退默认转场。
 - 顶栏收敛会触及首页自绘顶栏，是本次 UI 改造冲突面最大的单点。
 - 分页末尾若服务端以 404 表示「没有更多」，`raiseForStatus()` 会把它当异常抛出并显示「内容不存在」错误态；此时列表已有内容，需要把首页错误态限制在首屏（`items.isEmpty()`）或把末尾 404 视为 `isEnd`。M1 已用 `emptyContent` 只在空列表渲染来兜住第一层，分页中的 404 仍待观察真实响应。

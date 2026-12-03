@@ -132,7 +132,7 @@ X 的观感来自"中性表面分层 + 单一强调蓝"，不是来自把界面�
 2. `docs/ui-redesign-x.md` 决策表与"不做全站只有黑白蓝"一段：仍把动态取色当默认卖点。
 3. `docs/ui-redesign-x.md` 三风格表：Material3 行写"沿用动态取色"。
 
-非颜色 6 条（E8 开场统一改）：`MotionScheme.standard()` 已换 `expressive()`；转场"共享元素"未实现；顶栏 64dp；圆角 token 与 50 处裸值；动效时长口径；"三套 UI 风格"叙述（`UiStyle` 已删，duo3 仅剩 beta 例外）。
+非颜色 6 条（E8 开场统一改）：`MotionScheme.standard()` 已换 `expressive()`；转场"共享元素"未实现；顶栏 64dp；圆角 token 与 50 处裸值；动效时长口径；"三套 UI 风格"叙述（`UiStyle` 已删；duo3 beta 例外已随 E9 整体删除）。
 
 ## 四、目标配色
 
@@ -245,7 +245,7 @@ X 的观感来自"中性表面分层 + 单一强调蓝"，不是来自把界面�
 5. 文档其余 6 处矛盾统一改写（顶栏 64dp、圆角 token、motion 口径、三风格叙述、P4/snackbar、非交互口径）。
 6. "减少动效"开关，跟随系统 `ANIMATOR_DURATION_SCALE`。
 7. 删除按压缩放要求，统一 M3 Expressive state-layer + 形状 morph。
-8. duo3 beta 保留，胶囊/药丸几何记为 beta 例外。
+8. duo3 beta 保留，胶囊/药丸几何记为 beta 例外。（E9 已删除 duo3 实验组，该例外不复存在。）
 
 ## 八、待确认（批准前请拍板）
 

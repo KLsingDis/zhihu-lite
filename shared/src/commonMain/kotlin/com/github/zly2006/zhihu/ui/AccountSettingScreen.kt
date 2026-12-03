@@ -22,7 +22,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -38,8 +37,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -64,11 +61,8 @@ import com.github.zly2006.zhihu.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.Collections
 import com.github.zly2006.zhihu.navigation.LocalNavigator
-import com.github.zly2006.zhihu.navigation.Notification
-import com.github.zly2006.zhihu.navigation.OnlineHistory
 import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.navigation.requestLoginNavigation
-import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
 import com.github.zly2006.zhihu.platform.rememberPlainTextClipboard
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberSystemUrlOpener
@@ -90,22 +84,16 @@ import com.github.zly2006.zhihu.ui.icons.Bookmark
 import com.github.zly2006.zhihu.ui.icons.Code
 import com.github.zly2006.zhihu.ui.icons.FilterAlt
 import com.github.zly2006.zhihu.ui.icons.Groups
-import com.github.zly2006.zhihu.ui.icons.History
 import com.github.zly2006.zhihu.ui.icons.Login
 import com.github.zly2006.zhihu.ui.icons.Logout
-import com.github.zly2006.zhihu.ui.icons.Notifications
 import com.github.zly2006.zhihu.ui.icons.Palette
 import com.github.zly2006.zhihu.ui.icons.QrCodeScanner
 import com.github.zly2006.zhihu.ui.icons.Search
 import com.github.zly2006.zhihu.ui.icons.Settings
 import com.github.zly2006.zhihu.ui.icons.SwitchAccount
 import com.github.zly2006.zhihu.ui.icons.VolumeUp
-import com.github.zly2006.zhihu.ui.subscreens.BOTTOM_BAR_ITEMS_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
-import com.github.zly2006.zhihu.ui.subscreens.defaultBottomBarSelectionKeys
-import com.github.zly2006.zhihu.ui.subscreens.normalizeBottomBarSelection
 import com.github.zly2006.zhihu.ui.subscreens.rememberSystemUpdateState
-import com.github.zly2006.zhihu.ui.subscreens.shouldShowAccountHistoryShortcut
 import com.github.zly2006.zhihu.util.Log
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.painterResource
@@ -118,10 +106,7 @@ const val ACCOUNT_SETTINGS_LOGIN_ITEM_TAG = "accountSettings.loginItem"
 const val ACCOUNT_SETTINGS_PROFILE_HEADER_TAG = "accountSettings.profileHeader"
 const val ACCOUNT_SETTINGS_PROFILE_NAME_TAG = "accountSettings.profileName"
 const val ACCOUNT_SETTINGS_SCAN_TAG = "accountSettings.scan"
-const val ACCOUNT_SETTINGS_SHORTCUT_COLLECTIONS_TAG = "accountSettings.shortcutCollections"
 const val ACCOUNT_SETTINGS_SHORTCUT_SUBSCRIPTIONS_TAG = "accountSettings.shortcutSubscriptions"
-const val ACCOUNT_SETTINGS_SHORTCUT_NOTIFICATION_TAG = "accountSettings.shortcutNotification"
-const val ACCOUNT_SETTINGS_SHORTCUT_HISTORY_TAG = "accountSettings.shortcutHistory"
 const val ACCOUNT_SETTINGS_APPEARANCE_TAG = "accountSettings.appearance"
 const val ACCOUNT_SETTINGS_READING_TAG = "accountSettings.reading"
 const val ACCOUNT_SETTINGS_RECOMMEND_TAG = "accountSettings.recommend"
@@ -134,19 +119,15 @@ const val ACCOUNT_SETTINGS_IDENTITY_MANAGEMENT_TAG = "accountSettings.identityMa
 /**
  * 账号与设置入口页。
  *
- * 已登录时顶部展示头像、昵称、重新登录和退出登录，Duo3 账号入口迁移开启后会额外展示收藏夹、关注订阅、通知和历史等快捷块；
+ * 已登录时顶部展示头像、昵称、重新登录和退出登录，下方保留收藏夹与关注订阅的快捷入口；
  * 未登录时只展示登录入口。下方设置区是外观、推荐过滤、系统更新、开发者选项和开源许可的统一入口，其中开发者选项通过连续点击版本号开启。
  *
- * 这个页面既可以作为底部栏 tab 展示，也可以作为主页头像弹出的账号面板内容使用，所以 [innerPadding]、[onDismissRequest] 和
- * `duo3_home_account` 相关逻辑都不能随意删除。
+ * 页面作为底部栏「账号」tab 展示，[innerPadding] 由主壳传入用于避让系统栏。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSettingScreen(
     innerPadding: PaddingValues,
-    unreadCount: Int = 0,
-    showUnreadBadge: Boolean = true,
-    onDismissRequest: () -> Unit = {},
     refreshAccountProfileOnEnter: Boolean = true,
     isActive: Boolean = true,
 ) {
@@ -163,18 +144,6 @@ fun AccountSettingScreen(
     val readingPlayerSupported = isReadingPlayerSupported
     val launchQrScanner = rememberAccountQrScanAction()
 
-    val useDuo3HomeAccount = remember { settings.getBoolean("duo3_home_account", false) }
-    val selectedBottomBarItemKeys = remember {
-        normalizeBottomBarSelection(
-            settings.getStringSet(
-                BOTTOM_BAR_ITEMS_PREFERENCE_KEY,
-                defaultBottomBarSelectionKeys(useDuo3HomeAccount, platformBottomBarItemLimit),
-            ),
-            useDuo3HomeAccount,
-            enforceMinimumSelection = true,
-            maximumSelection = platformBottomBarItemLimit,
-        )
-    }
     var isDeveloper by remember { mutableStateOf(settings.getBoolean("developer", false)) }
     var clickTimes by remember { mutableIntStateOf(0) }
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -281,166 +250,34 @@ fun AccountSettingScreen(
                 }
             }
 
-            if (useDuo3HomeAccount) {
-                val shortcutOuterCorner = 24.dp
-                val shortcutTileCorner = 4.dp
-                val shortcutTileBg = MaterialTheme.colorScheme.primaryContainer
-                val shortcutTileFg = MaterialTheme.colorScheme.onPrimaryContainer
-                Row(
-                    Modifier
-                        .padding(horizontal = 16.dp)
-                        .padding(top = 16.dp, bottom = 24.dp)
-                        .clip(RoundedCornerShape(shortcutOuterCorner)),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    if (data.login) {
-                        Column(
-                            Modifier
-                                .testTag(ACCOUNT_SETTINGS_SHORTCUT_COLLECTIONS_TAG)
-                                .weight(1f)
-                                .clip(RoundedCornerShape(shortcutTileCorner))
-                                .background(shortcutTileBg)
-                                .clickable {
-                                    data.urlToken?.let { navigator.onNavigate(Collections(it)) }
-                                }.padding(8.dp, 16.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Icon(
-                                AppIcons.Bookmark,
-                                null,
-                                tint = shortcutTileFg,
+            Spacer(Modifier.height(16.dp))
+            SettingItemGroup(dividerStyle = SettingGroupDividerStyle.IconAligned) {
+                if (data.login) {
+                    SettingItem(
+                        title = { Text("查看收藏夹") },
+                        icon = { Icon(AppIcons.Bookmark, null) },
+                        rowKind = SettingRowKind.Navigation,
+                        onClick = {
+                            data.urlToken?.let { navigator.onNavigate(Collections(it)) }
+                        },
+                    )
+                    SettingItem(
+                        title = { Text("查看关注订阅") },
+                        description = { Text("话题、问题、专栏和收藏夹") },
+                        icon = { Icon(AppIcons.Groups, null) },
+                        rowKind = SettingRowKind.Navigation,
+                        modifier = Modifier.testTag(ACCOUNT_SETTINGS_SHORTCUT_SUBSCRIPTIONS_TAG),
+                        onClick = {
+                            navigator.onNavigate(
+                                Person(
+                                    id = data.id,
+                                    urlToken = data.urlToken ?: "",
+                                    name = data.username,
+                                    jumpTo = "关注订阅",
+                                ),
                             )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                "收藏夹",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = shortcutTileFg,
-                            )
-                        }
-                        Column(
-                            Modifier
-                                .testTag(ACCOUNT_SETTINGS_SHORTCUT_SUBSCRIPTIONS_TAG)
-                                .weight(1f)
-                                .clip(RoundedCornerShape(shortcutTileCorner))
-                                .background(shortcutTileBg)
-                                .clickable {
-                                    navigator.onNavigate(
-                                        Person(
-                                            id = data.id,
-                                            urlToken = data.urlToken ?: "",
-                                            name = data.username,
-                                            jumpTo = "关注订阅",
-                                        ),
-                                    )
-                                }.padding(8.dp, 16.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Icon(
-                                AppIcons.Groups,
-                                null,
-                                tint = shortcutTileFg,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                "关注订阅",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = shortcutTileFg,
-                            )
-                        }
-                        Column(
-                            Modifier
-                                .testTag(ACCOUNT_SETTINGS_SHORTCUT_NOTIFICATION_TAG)
-                                .weight(1f)
-                                .clip(RoundedCornerShape(shortcutTileCorner))
-                                .background(shortcutTileBg)
-                                .clickable {
-                                    onDismissRequest()
-                                    navigator.onNavigate(Notification)
-                                }.padding(8.dp, 16.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            BadgedBox(
-                                badge = {
-                                    if (showUnreadBadge && unreadCount > 0) {
-                                        Badge { Text(unreadCount.toString()) }
-                                    }
-                                },
-                            ) {
-                                Icon(
-                                    AppIcons.Notifications,
-                                    null,
-                                    tint = shortcutTileFg,
-                                )
-                            }
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                "通知",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = shortcutTileFg,
-                            )
-                        }
-                        if (shouldShowAccountHistoryShortcut(useDuo3HomeAccount, selectedBottomBarItemKeys)) {
-                            Column(
-                                Modifier
-                                    .testTag(ACCOUNT_SETTINGS_SHORTCUT_HISTORY_TAG)
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(shortcutTileCorner))
-                                    .background(shortcutTileBg)
-                                    .clickable {
-                                        onDismissRequest()
-                                        navigator.onNavigateTopLevel(OnlineHistory)
-                                    }.padding(8.dp, 16.dp),
-                                verticalArrangement = Arrangement.Center,
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Icon(
-                                    AppIcons.History,
-                                    null,
-                                    tint = shortcutTileFg,
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    "浏览历史",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = shortcutTileFg,
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                Spacer(Modifier.height(16.dp))
-                SettingItemGroup(dividerStyle = SettingGroupDividerStyle.IconAligned) {
-                    if (data.login) {
-                        SettingItem(
-                            title = { Text("查看收藏夹") },
-                            icon = { Icon(AppIcons.Bookmark, null) },
-                            rowKind = SettingRowKind.Navigation,
-                            onClick = {
-                                data.urlToken?.let { navigator.onNavigate(Collections(it)) }
-                            },
-                        )
-                        SettingItem(
-                            title = { Text("查看关注订阅") },
-                            description = { Text("话题、问题、专栏和收藏夹") },
-                            icon = { Icon(AppIcons.Groups, null) },
-                            rowKind = SettingRowKind.Navigation,
-                            modifier = Modifier.testTag(ACCOUNT_SETTINGS_SHORTCUT_SUBSCRIPTIONS_TAG),
-                            onClick = {
-                                navigator.onNavigate(
-                                    Person(
-                                        id = data.id,
-                                        urlToken = data.urlToken ?: "",
-                                        name = data.username,
-                                        jumpTo = "关注订阅",
-                                    ),
-                                )
-                            },
-                        )
-                    }
+                        },
+                    )
                 }
             }
 

@@ -27,18 +27,15 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -65,9 +62,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -77,7 +72,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import com.github.zly2006.zhihu.account.ZhihuRequestProfile
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.data.Feed
@@ -123,12 +117,10 @@ import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
 import com.github.zly2006.zhihu.ui.components.FeedTopBar
-import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.feedKeywordExtractionAvailable
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
-import com.github.zly2006.zhihu.ui.icons.AccountCircle
 import com.github.zly2006.zhihu.ui.icons.Add
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowCircleUp
@@ -174,7 +166,6 @@ const val HOME_WRITE_PIN_BUTTON_TAG = "home_write_pin_button"
 const val HOME_NOTIFICATION_BUTTON_TAG = "home_notification_button"
 const val HOME_NOTIFICATION_BUTTON_CONTENT_TAG = "home_notification_button_content"
 const val HOME_NOTIFICATION_BADGE_TAG = "home_notification_badge"
-const val HOME_ACCOUNT_BUTTON_TAG = "home_account_button"
 const val HOME_FEED_LIST_TAG = "home_feed_list"
 const val HOME_ERROR_STATE_TAG = "home_error_state"
 const val HOME_OFFLINE_BANNER_TAG = "home_offline_banner"
@@ -192,9 +183,9 @@ private class HomeScreenState(
 /**
  * 首页信息流页面。
  *
- * 页面顶部承载搜索、通知、账号入口等高频操作，主体是可分页的推荐信息流，底部可按设置显示可拖动刷新 FAB。
- * 设计上首页同时响应推荐算法、Duo3 账号入口迁移、更新公告和未读通知等状态，因此 UI 改动时要同时检查
- * `recommendationMode`、`duo3_home_account`、`showRefreshFab` 和账号面板相关路径。
+ * 页面顶部承载搜索、通知等高频操作，主体是可分页的推荐信息流，底部可按设置显示可拖动刷新 FAB。
+ * 设计上首页同时响应推荐算法、更新公告和未读通知等状态，因此 UI 改动时要同时检查
+ * `recommendationMode` 和 `showRefreshFab` 相关路径。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -216,11 +207,9 @@ fun HomeScreen(
     val userMessages = rememberUserMessageSink()
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    val duo3HomeAccount = settings.getBoolean("duo3_home_account", false)
     val showRefreshFab = settings.getBoolean("showRefreshFab", true)
     val autoRefreshOnStartup = settings.getBoolean(AUTO_REFRESH_HOME_ON_STARTUP_PREFERENCE_KEY, true)
     val showUnreadBadge = notificationSettings.getUnreadBadgeEnabled()
-    var showAccountBottomSheet by remember { mutableStateOf(false) }
     var showCreateMenu by remember { mutableStateOf(false) }
     val createMenuBlurRadius by animateDpAsState(
         targetValue = if (showCreateMenu) 8.dp else 0.dp,
@@ -417,175 +406,65 @@ fun HomeScreen(
                 }
 
                 val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-                if (duo3HomeAccount) {
-                    Box {
-                        val backingModifier = Modifier
-                        Surface(
-                            modifier = Modifier
-                                .height(statusBarTop + 8.dp + 32.dp)
-                                .fillMaxWidth()
-                                .then(backingModifier),
-                            color = MaterialTheme.colorScheme.surface,
-                        ) { }
-                        Row(
-                            modifier = Modifier
-                                .testTag(HOME_TOP_ACTIONS_TAG)
-                                .fillMaxWidth()
-                                .padding(top = statusBarTop)
-                                .padding(16.dp, 8.dp, 16.dp, 0.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            val pillShape = AppTokens.pill
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(64.dp)
-                                    .testTag(HOME_SEARCH_BUTTON_TAG),
-                                shape = pillShape,
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                onClick = {
-                                    navigator.onNavigate(
-                                        Search(query = ""),
-                                    )
-                                },
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(start = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Icon(
-                                        AppIcons.Search,
-                                        contentDescription = "搜索",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Text(
-                                        text = "搜索",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        modifier = Modifier.weight(1f),
-                                    )
-
-                                    AppIconButton(
-                                        onClick = { showAccountBottomSheet = true },
-                                        modifier = Modifier
-                                            .size(64.dp)
-                                            .testTag(HOME_ACCOUNT_BUTTON_TAG),
-                                    ) {
-                                        Box(Modifier.padding(12.dp)) {
-                                            BadgedBox(
-                                                badge = {
-                                                    if (showUnreadBadge && unreadCount > 0) {
-                                                        Badge { }
-                                                    }
-                                                },
-                                            ) {
-                                                val avatarUrl = account.avatarUrl
-                                                if (avatarUrl != null) {
-                                                    AsyncImage(
-                                                        model = avatarUrl,
-                                                        contentDescription = "账号",
-                                                        contentScale = ContentScale.Crop,
-                                                        modifier = Modifier
-                                                            .size(40.dp)
-                                                            .border(
-                                                                0.5.dp,
-                                                                MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
-                                                                CircleShape,
-                                                            ).clip(CircleShape),
-                                                    )
-                                                } else {
-                                                    Icon(
-                                                        AppIcons.AccountCircle,
-                                                        contentDescription = "账号",
-                                                        tint = MaterialTheme.colorScheme.onSurface,
-                                                        modifier = Modifier.size(40.dp),
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    FeedTopBar(
-                        title = "知乎轻阅",
-                        modifier = Modifier.testTag(HOME_TOP_ACTIONS_TAG),
-                        topInset = statusBarTop,
-                    ) {
-                        AppIconButton(
-                            onClick = {
-                                navigator.onNavigate(
-                                    Search(query = ""),
-                                )
-                            },
-                            modifier = Modifier
-                                .size(40.dp)
-                                .testTag(HOME_SEARCH_BUTTON_TAG),
-                        ) {
-                            Icon(
-                                AppIcons.Search,
-                                contentDescription = "搜索",
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(20.dp),
+                FeedTopBar(
+                    title = "知乎轻阅",
+                    modifier = Modifier.testTag(HOME_TOP_ACTIONS_TAG),
+                    topInset = statusBarTop,
+                ) {
+                    AppIconButton(
+                        onClick = {
+                            navigator.onNavigate(
+                                Search(query = ""),
                             )
-                        }
+                        },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag(HOME_SEARCH_BUTTON_TAG),
+                    ) {
+                        Icon(
+                            AppIcons.Search,
+                            contentDescription = "搜索",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag(HOME_NOTIFICATION_BUTTON_TAG)
+                            .clickable(role = Role.Button) {
+                                navigator.onNavigate(Notification)
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        // 点击盒与内容盒分离，避免 IconButton 的裁剪边界截掉 BadgedBox 的 badge。
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .testTag(HOME_NOTIFICATION_BUTTON_TAG)
-                                .clickable(role = Role.Button) {
-                                    navigator.onNavigate(Notification)
-                                },
+                                .testTag(HOME_NOTIFICATION_BUTTON_CONTENT_TAG),
                             contentAlignment = Alignment.Center,
                         ) {
-                            // 点击盒与内容盒分离，避免 IconButton 的裁剪边界截掉 BadgedBox 的 badge。
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .testTag(HOME_NOTIFICATION_BUTTON_CONTENT_TAG),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                BadgedBox(
-                                    badge = {
-                                        if (showUnreadBadge && unreadCount > 0) {
-                                            Badge(modifier = Modifier.testTag(HOME_NOTIFICATION_BADGE_TAG)) {
-                                                Text("$unreadCount")
-                                            }
+                            BadgedBox(
+                                badge = {
+                                    if (showUnreadBadge && unreadCount > 0) {
+                                        Badge(modifier = Modifier.testTag(HOME_NOTIFICATION_BADGE_TAG)) {
+                                            Text("$unreadCount")
                                         }
-                                    },
-                                ) {
-                                    Icon(
-                                        AppIcons.Notifications,
-                                        contentDescription = "通知",
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    AppIcons.Notifications,
+                                    contentDescription = "通知",
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(20.dp),
+                                )
                             }
                         }
                     }
                 }
             },
         ) { scaffoldPadding ->
-            if (duo3HomeAccount && showAccountBottomSheet) {
-                MyModalBottomSheet(
-                    onDismissRequest = { showAccountBottomSheet = false },
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ) {
-                    AccountSettingScreen(
-                        innerPadding = PaddingValues(0.dp),
-                        unreadCount = unreadCount,
-                        showUnreadBadge = showUnreadBadge,
-                        onDismissRequest = { showAccountBottomSheet = false },
-                    )
-                }
-            }
-
             FeedPullToRefresh(viewModel, PaddingValues(top = scaffoldPadding.calculateTopPadding())) {
                 val obscuredPadding = PaddingValues(
                     top = scaffoldPadding.calculateTopPadding(),

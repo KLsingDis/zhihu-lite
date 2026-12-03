@@ -38,12 +38,8 @@ class ZhihuMainPreferencesTest {
     @Test
     fun defaultBottomBarSelectionMatchesNavigationMode() {
         assertEquals(
-            linkedSetOf(Home.name, Follow.name, Daily.name),
-            defaultBottomBarSelectionKeys(duo3HomeAccount = true),
-        )
-        assertEquals(
             linkedSetOf(Home.name, Follow.name, Daily.name, OnlineHistory.name, Account.name),
-            defaultBottomBarSelectionKeys(duo3HomeAccount = false),
+            defaultBottomBarSelectionKeys(),
         )
     }
 
@@ -51,37 +47,19 @@ class ZhihuMainPreferencesTest {
     fun desktopDefaultSelectionIncludesAllTopLevelDestinations() {
         assertEquals(
             linkedSetOf(Home.name, Follow.name, HotList.name, Daily.name, OnlineHistory.name, MyCollections.name, Account.name),
-            defaultBottomBarSelectionKeys(duo3HomeAccount = false, maximumSelection = null),
-        )
-        assertEquals(
-            linkedSetOf(Home.name, Follow.name, HotList.name, Daily.name, OnlineHistory.name, MyCollections.name),
-            defaultBottomBarSelectionKeys(duo3HomeAccount = true, maximumSelection = null),
+            defaultBottomBarSelectionKeys(maximumSelection = null),
         )
     }
 
     @Test
-    fun normalizeBottomBarSelectionKeepsAccountAsSeparateTabWhenHomeAccountIsOff() {
+    fun normalizeBottomBarSelectionKeepsAccountAsSeparateTab() {
         val normalized = normalizeBottomBarSelection(
             selectedKeys = linkedSetOf(Home.name, Follow.name, HotList.name, Daily.name, OnlineHistory.name),
-            duo3HomeAccount = false,
         )
 
         assertEquals(5, normalized.size)
         assertTrue(Account.name in normalized)
         assertFalse(HotList.name in normalized)
-    }
-
-    @Test
-    fun normalizeBottomBarSelectionReplacesAccountWithHomeAccountWhenEnabled() {
-        val normalized = normalizeBottomBarSelection(
-            selectedKeys = linkedSetOf(Home.name, Account.name),
-            duo3HomeAccount = true,
-            enforceMinimumSelection = true,
-        )
-
-        assertTrue(Home.name in normalized)
-        assertFalse(Account.name in normalized)
-        assertEquals(3, normalized.size)
     }
 
     @Test
@@ -99,12 +77,12 @@ class ZhihuMainPreferencesTest {
     fun normalizeBottomBarSelectionAllowsCollectionsEntry() {
         val normalized = normalizeBottomBarSelection(
             selectedKeys = linkedSetOf(Home.name, HotList.name, MyCollections.name),
-            duo3HomeAccount = true,
             enforceMinimumSelection = true,
         )
 
         assertTrue(MyCollections.name in normalized)
-        assertEquals(3, normalized.size)
+        assertTrue(Account.name in normalized)
+        assertEquals(4, normalized.size)
     }
 
     @Test

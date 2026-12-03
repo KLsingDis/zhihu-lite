@@ -102,7 +102,7 @@ data class AppFormMetrics(
 改成：一行 52dp，左边标题「知乎轻阅」`titleLarge` W700，
 右边两个 40dp 图标按钮（搜索、通知）。没有阴影、没有胶囊。
 
-不新增账号按钮：账号面板目前只在 `duo3HomeAccount` 分支渲染，加一个点了没反应的按钮比不加更糟。
+不新增账号按钮：账号入口固定在底栏账号项（`duo3HomeAccount` 实验分支已随 E9 删除，主页胶囊顶栏只保留 FeedTopBar 路径）。
 
 搜索从"占一整条的高亮框"降级为一个图标，页面立刻少一块灰色。
 搜索入口的测试 tag（`HOME_SEARCH_BUTTON_TAG`）保留在图标按钮上，现有用例不用改。
@@ -149,7 +149,7 @@ Miuix `chromeSurface(floating = false)`，Liquid Glass 把右侧动作组收进�
 | --- | --- | --- |
 | Material3 | 时间线 | 默认 X 身份色，动态取色可选；分割线用 `outlineVariant` |
 | Miuix | 时间线 | 仍是 Miuix 分组卡片的圆角与底色，内层换成时间线排列 |
-| Liquid Glass | 时间线 | 玻璃浮层保留，卡片内改成时间线（现在 `duo3CardLayout` 已强制走另一套排版） |
+| Liquid Glass | 时间线 | 玻璃浮层保留，卡片内改成时间线（原 `duo3CardLayout` 强制排版已随 E9 删除） |
 
 不新增第 4 套"极简"风格：三套已经够多了，再加一套等于把维护成本翻倍。
 
@@ -177,4 +177,4 @@ Miuix `chromeSurface(floating = false)`，Liquid Glass 把右侧动作组收进�
 2. 三套风格都套用时间线信息架构（结构统一、材质各自保留），不新增第 4 套风格。
 3. `feedCardStyle` 的 `divider` 直接重做成时间线，不新增设置项。
 4. 本轮不补图标操作栏（需要从 `raw` 解析赞/评论数），留到后续。
-5. `duo3_card_layout` 保留为 beta 开关，只影响自愿开启者。
+5. ~~`duo3_card_layout` 保留为 beta 开关，只影响自愿开启者。~~（已推翻：E9 删除 duo3 实验组，时间线为唯一卡片布局。）
