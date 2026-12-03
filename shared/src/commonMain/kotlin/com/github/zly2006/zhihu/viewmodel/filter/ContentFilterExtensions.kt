@@ -101,6 +101,7 @@ class FeedContentFilterPipeline(
     private val blockedUserDao: BlockedUserDao,
     private val blockedQuestionAuthorDao: BlockedQuestionAuthorDao,
     private val blockedTopicDao: BlockedTopicDao,
+    private val blockedContentDao: BlockedContentDao,
     private val blockedKeywordService: BlockedKeywordService,
     private val onNlpBlocked: suspend (List<FilterableContent>) -> Unit = {},
 ) {
@@ -122,6 +123,22 @@ class FeedContentFilterPipeline(
                 }
             }
             filteredContents = kept
+        }
+
+        if (settings.enableContentBlocking) {
+            val blockIndex = blockedContentDao.loadIndex()
+            if (!blockIndex.isEmpty) {
+                val kept = ArrayList<FilterableContent>(filteredContents.size)
+                filteredContents.forEach { content ->
+                    val hit = blockIndex.match(content.contentType, content.contentId, content.questionId)
+                    if (hit == null) {
+                        kept.add(content)
+                    } else {
+                        blocked.add(content to hit.reason)
+                    }
+                }
+                filteredContents = kept
+            }
         }
 
         if (settings.enableKeywordBlocking) {
@@ -498,6 +515,7 @@ data class FeedFilterSettings(
     val enableNlpBlocking: Boolean = true,
     val nlpSimilarityThreshold: Double = 0.8,
     val enableUserBlocking: Boolean = true,
+    val enableContentBlocking: Boolean = true,
     val enableTopicBlocking: Boolean = true,
     val topicBlockingThreshold: Int = 1,
     val adBlockSettings: FeedAdBlockSettings = FeedAdBlockSettings(),
@@ -511,6 +529,7 @@ fun SettingsStore.toFeedFilterSettings(): FeedFilterSettings = FeedFilterSetting
     enableNlpBlocking = getBoolean("enableNLPBlocking", true),
     nlpSimilarityThreshold = getFloat("nlpSimilarityThreshold", 0.8f).toDouble(),
     enableUserBlocking = getBoolean("enableUserBlocking", true),
+    enableContentBlocking = getBoolean("enableContentBlocking", true),
     enableTopicBlocking = getBoolean("enableTopicBlocking", true),
     topicBlockingThreshold = getInt("topicBlockingThreshold", 1),
     adBlockSettings = FeedAdBlockSettings(

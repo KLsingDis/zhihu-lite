@@ -79,6 +79,7 @@ import com.github.zly2006.zhihu.viewmodel.filter.FeedDisplayFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.ForegroundReadFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.androidKeywordSemanticMatcher
 import com.github.zly2006.zhihu.viewmodel.filter.contentFilterSettings
+import com.github.zly2006.zhihu.viewmodel.filter.filterBlockedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.buildLocalRecommendationEngine
@@ -346,6 +347,7 @@ open class SharedAndroidPaginationEnvironment(
                 blockedUserDao = filterDatabase.blockedUserDao(),
                 blockedQuestionAuthorDao = filterDatabase.blockedQuestionAuthorDao(),
                 blockedTopicDao = filterDatabase.blockedTopicDao(),
+                blockedContentDao = filterDatabase.blockedContentDao(),
                 blockedKeywordService = BlockedKeywordService(
                     keywordDao = filterDatabase.blockedKeywordDao(),
                     recordDao = filterDatabase.blockedContentRecordDao(),
@@ -360,6 +362,9 @@ open class SharedAndroidPaginationEnvironment(
             blockedFeedRecordDao = filterDatabase.blockedFeedRecordDao(),
         ).filter(items)
     }
+
+    override suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> =
+        filterBlockedDisplayItems(items, getContentFilterDatabase(context).blockedContentDao())
 
     override suspend fun recordContentInteraction(feed: Feed) {
         val settings = context.contentFilterSettings()

@@ -217,6 +217,7 @@ class FeedDisplayFilterPipelineTest {
                 blockedUserDao = fixture.database.blockedUserDao(),
                 blockedQuestionAuthorDao = fixture.database.blockedQuestionAuthorDao(),
                 blockedTopicDao = fixture.database.blockedTopicDao(),
+                blockedContentDao = fixture.database.blockedContentDao(),
                 blockedKeywordService = keywordService,
             ),
             blockedFeedRecordDao = fixture.database.blockedFeedRecordDao(),
@@ -431,6 +432,7 @@ class FeedDisplayFilterPipelineTest {
                 blockedUserDao = database.blockedUserDao(),
                 blockedQuestionAuthorDao = database.blockedQuestionAuthorDao(),
                 blockedTopicDao = database.blockedTopicDao(),
+                blockedContentDao = database.blockedContentDao(),
                 blockedKeywordService = BlockedKeywordService(
                     keywordDao = database.blockedKeywordDao(),
                     recordDao = database.blockedContentRecordDao(),

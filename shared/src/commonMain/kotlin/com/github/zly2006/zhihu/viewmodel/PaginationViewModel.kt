@@ -401,6 +401,12 @@ interface FeedDisplayEnvironment {
     suspend fun applyForegroundHomeFeedFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> = items
 
     suspend fun applyBackgroundHomeFeedFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> = items
+
+    /**
+     * 剔除用户主动屏蔽过的内容（单条内容或整个问题）。
+     * 返回新列表，顺序与原列表一致；默认不处理，方便测试环境直接复用。
+     */
+    suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> = items
 }
 
 interface HistoryEnvironment {

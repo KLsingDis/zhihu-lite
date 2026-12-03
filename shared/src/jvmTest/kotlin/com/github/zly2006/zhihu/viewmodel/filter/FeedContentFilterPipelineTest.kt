@@ -56,6 +56,7 @@ class FeedContentFilterPipelineTest {
             blockedUserDao = database.blockedUserDao(),
             blockedQuestionAuthorDao = database.blockedQuestionAuthorDao(),
             blockedTopicDao = database.blockedTopicDao(),
+            blockedContentDao = database.blockedContentDao(),
             blockedKeywordService = keywordService,
         ).filter(
             listOf(
@@ -109,6 +110,7 @@ class FeedContentFilterPipelineTest {
             blockedUserDao = database.blockedUserDao(),
             blockedQuestionAuthorDao = database.blockedQuestionAuthorDao(),
             blockedTopicDao = database.blockedTopicDao(),
+            blockedContentDao = database.blockedContentDao(),
             blockedKeywordService = keywordService,
         ).filter(
             listOf(

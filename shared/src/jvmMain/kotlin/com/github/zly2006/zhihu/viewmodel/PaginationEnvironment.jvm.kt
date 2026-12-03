@@ -50,6 +50,7 @@ import com.github.zly2006.zhihu.viewmodel.filter.ContentType
 import com.github.zly2006.zhihu.viewmodel.filter.FeedContentFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.FeedDisplayFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.ForegroundReadFilterPipeline
+import com.github.zly2006.zhihu.viewmodel.filter.filterBlockedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import com.github.zly2006.zhihu.viewmodel.filter.toFeedFilterSettings
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
@@ -253,6 +254,7 @@ class DesktopPaginationEnvironment(
                 blockedUserDao = contentFilterDb.blockedUserDao(),
                 blockedQuestionAuthorDao = contentFilterDb.blockedQuestionAuthorDao(),
                 blockedTopicDao = contentFilterDb.blockedTopicDao(),
+                blockedContentDao = contentFilterDb.blockedContentDao(),
                 blockedKeywordService = BlockedKeywordService(
                     keywordDao = contentFilterDb.blockedKeywordDao(),
                     recordDao = contentFilterDb.blockedContentRecordDao(),
@@ -262,6 +264,9 @@ class DesktopPaginationEnvironment(
             blockedFeedRecordDao = contentFilterDb.blockedFeedRecordDao(),
         ).filter(items)
     }
+
+    override suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> =
+        filterBlockedDisplayItems(items, contentFilterDb.blockedContentDao())
 
     override suspend fun recordContentInteraction(feed: Feed) {
         val settings = settingsStore.toFeedFilterSettings()

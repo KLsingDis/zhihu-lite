@@ -68,6 +68,7 @@ class LocalHomeFeedViewModel :
                 }
                 addDisplayItems(loadedItems)
                 latestLoadedDisplayItems.value = loadedItems
+                dropBlockedDisplayItems(environment)
             }
         } catch (e: Exception) {
             environment.handleLocalRecommendationFailure(e)

@@ -55,6 +55,27 @@ abstract class BaseFeedViewModel : PaginationViewModel<Feed>(typeOf<Feed>()) {
         latestLoadedDisplayItems.value = loadedItems
     }
 
+    /**
+     * 每页加载完成后按用户屏蔽名单再过一遍。
+     * 关注、热榜、搜索、问题等列表都走这里；首页自己还有一层缓存补齐的链接级过滤，这里多做一次也不会出错。
+     */
+    override suspend fun fetchFeeds(environment: PaginationEnvironment) {
+        super.fetchFeeds(environment)
+        dropBlockedDisplayItems(environment)
+    }
+
+    /** 去掉 [displayItems] 里已被用户屏蔽的内容，并同步最近一页快照。 */
+    internal suspend fun dropBlockedDisplayItems(environment: FeedDisplayEnvironment) {
+        if (displayItems.isEmpty()) return
+        val loadedItems = displayItems.toList()
+        val visibleItems = runCatching { environment.applyBlocklistFilter(loadedItems) }.getOrNull() ?: return
+        if (visibleItems.size == loadedItems.size) return
+
+        val visibleKeys = visibleItems.mapTo(HashSet(visibleItems.size)) { it.stableKey }
+        displayItems.retainAll { it.stableKey in visibleKeys }
+        latestLoadedDisplayItems.value = latestLoadedDisplayItems.value.filter { it.stableKey in visibleKeys }
+    }
+
     override fun refresh(environment: PaginationEnvironment) {
         displayItems.clear()
         super.refresh(environment)
