@@ -53,6 +53,7 @@ import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Search
 import com.github.zly2006.zhihu.navigation.Topic
+import com.github.zly2006.zhihu.platform.SettingsStore
 import com.github.zly2006.zhihu.ui.adaptive.AppWindowSizeClass
 import org.jetbrains.compose.resources.painterResource
 import zhihu.shared.generated.resources.Res
@@ -61,6 +62,32 @@ import zhihu.shared.generated.resources.ic_launcher_foreground
 internal const val LANDSCAPE_LIST_PANE_RATIO_KEY = "landscape_list_pane_ratio"
 internal const val DEFAULT_LIST_PANE_RATIO = 1f / 3f
 internal const val COMMENT_SUPPORTING_PANE_EXPANDED_KEY = "commentSupportingPaneExpanded"
+
+/** 旧「横屏双栏布局」开关，只用于一次性迁移，迁移后删除。 */
+internal const val LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY = "landscapeListDetail"
+
+/** 新开关「强制单栏」：打开后大屏也不分栏。 */
+const val FORCE_SINGLE_COLUMN_KEY = "forceSingleColumn"
+internal const val LAYOUT_PREFERENCE_MIGRATED_KEY = "layoutPreferenceMigrated"
+
+/**
+ * 读取「强制单栏」偏好，并顺手完成旧 key 的一次性迁移（Q14）。
+ *
+ * 旧 key `true` 表示用户接受自动分栏，映射为「不强制单栏」；旧 key `false` 表示用户坚持单栏，
+ * 映射为「强制单栏」。迁移完成后删除旧 key 并留下迁移标记，之后只读新 key。
+ */
+fun readForceSingleColumn(settings: SettingsStore): Boolean {
+    if (settings.getBoolean(LAYOUT_PREFERENCE_MIGRATED_KEY, false)) {
+        return settings.getBoolean(FORCE_SINGLE_COLUMN_KEY, false)
+    }
+    val oldListDetailEnabled = settings.getBoolean(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY, true)
+    val forceSingleColumn = !oldListDetailEnabled
+    settings.putBoolean(FORCE_SINGLE_COLUMN_KEY, forceSingleColumn)
+    settings.putBoolean(LAYOUT_PREFERENCE_MIGRATED_KEY, true)
+    settings.remove(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY)
+    return forceSingleColumn
+}
+
 internal val MIN_LIST_PANE_WIDTH = 320.dp
 internal val MIN_DETAIL_PANE_WIDTH = 480.dp
 
@@ -110,12 +137,12 @@ internal fun NavDestination.isListPaneDrillDownDestination(): Boolean = when (th
     else -> false
 }
 
-internal fun canShowLandscapeListDetail(
+internal fun canShowListDetail(
     enabled: Boolean,
-    preferenceEnabled: Boolean,
+    forceSingleColumn: Boolean,
     sizeClass: AppWindowSizeClass,
 ): Boolean = enabled &&
-    preferenceEnabled &&
+    !forceSingleColumn &&
     sizeClass.supportsListDetail
 
 internal fun normalizedListPaneWidth(

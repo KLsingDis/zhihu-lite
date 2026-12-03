@@ -290,9 +290,9 @@ fun ZhihuMain(
 ) = BoxWithConstraints(modifier = modifier.fillMaxSize()) {
     // 全项目唯一断点来源：真实布局尺寸进同一个封装，禁止在这里另比 600 / 840。
     val windowSizeClass = appWindowSizeClassOf(width = maxWidth, height = maxHeight)
-    val isLargeLandscape = canShowLandscapeListDetail(
+    val isLargeLandscape = canShowListDetail(
         enabled = enableLandscapeListDetail,
-        preferenceEnabled = preferenceState.landscapeListDetailEnabled,
+        forceSingleColumn = preferenceState.forceSingleColumn,
         sizeClass = windowSizeClass,
     )
     val bottomPadding = ScaffoldDefaults.contentWindowInsets.asPaddingValues().calculateBottomPadding()

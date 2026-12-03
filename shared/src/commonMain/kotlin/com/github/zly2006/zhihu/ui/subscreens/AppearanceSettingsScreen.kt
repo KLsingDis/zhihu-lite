@@ -97,6 +97,7 @@ import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_COMPACT
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_DEFAULT
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_PREFERENCE_KEY
+import com.github.zly2006.zhihu.ui.FORCE_SINGLE_COLUMN_KEY
 import com.github.zly2006.zhihu.ui.components.ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
@@ -154,7 +155,6 @@ const val START_DESTINATION_PREFERENCE_KEY = "startDestination"
 const val BOTTOM_BAR_ITEMS_PREFERENCE_KEY = "bottom_bar_items"
 const val BOTTOM_BAR_ITEM_ORDER_PREFERENCE_KEY = "bottom_bar_item_order"
 const val COLLECTION_DIRECT_BROWSE_PREFERENCE_KEY = "collectionDirectBrowse"
-const val LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY = "landscapeListDetail"
 private const val BOTTOM_BAR_ITEM_ORDER_SEPARATOR = ","
 internal val contentFontSizeLevels = (50..120 step 5).toList() + (130..200 step 10).toList()
 private val bottomBarSettingItemHeight = 64.dp
@@ -662,21 +662,21 @@ fun AppearanceSettingsScreen(
                     },
                 )
 
-                val landscapeListDetailEnabled = remember {
-                    mutableStateOf(settings.getBoolean(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY, true))
+                val forceSingleColumn = remember {
+                    mutableStateOf(settings.getBoolean(FORCE_SINGLE_COLUMN_KEY, false))
                 }
                 SettingItemWithSwitch(
                     modifier = Modifier.testTag(APPEARANCE_SETTINGS_LANDSCAPE_LIST_DETAIL_TAG),
-                    title = { Text("横屏双栏布局") },
-                    description = { Text("在平板和电脑横屏时同时显示列表与详情。手机横屏始终使用单栏。") },
-                    checked = landscapeListDetailEnabled.value,
+                    title = { Text("强制单栏") },
+                    description = { Text("大屏也始终使用单栏阅读。关闭时按窗口宽度自动切换列表 / 详情双栏。") },
+                    checked = forceSingleColumn.value,
                     onCheckedChange = {
-                        landscapeListDetailEnabled.value = it
-                        settings.putBoolean(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY, it)
+                        forceSingleColumn.value = it
+                        settings.putBoolean(FORCE_SINGLE_COLUMN_KEY, it)
                     },
-                    settingKey = LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY,
+                    settingKey = FORCE_SINGLE_COLUMN_KEY,
                     highlightedKey = settingKey,
-                    bringIntoViewRequester = requesterFor(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY),
+                    bringIntoViewRequester = requesterFor(FORCE_SINGLE_COLUMN_KEY),
                 )
             }
             // ── 阅读 ────────────────────────────────────────────────────────────

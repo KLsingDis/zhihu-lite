@@ -27,6 +27,7 @@ import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Search
 import com.github.zly2006.zhihu.navigation.Topic
+import com.github.zly2006.zhihu.platform.MapSettingsStore
 import com.github.zly2006.zhihu.ui.adaptive.SUPPORTING_PANE_WIDTH
 import com.github.zly2006.zhihu.ui.adaptive.appWindowSizeClassOf
 import kotlin.test.Test
@@ -111,35 +112,67 @@ class AdaptiveListDetailTest {
     }
 
     @Test
-    fun landscapeListDetailNeedsEnabledPreferenceAndSplitCapableWindow() {
+    fun listDetailNeedsEnabledAutoModeAndSplitCapableWindow() {
         assertTrue(
-            canShowLandscapeListDetail(
+            canShowListDetail(
                 enabled = true,
-                preferenceEnabled = true,
+                forceSingleColumn = false,
                 sizeClass = appWindowSizeClassOf(width = 1000.dp, height = 600.dp),
             ),
         )
         assertFalse(
-            canShowLandscapeListDetail(
+            canShowListDetail(
                 enabled = false,
-                preferenceEnabled = true,
+                forceSingleColumn = false,
                 sizeClass = appWindowSizeClassOf(width = 1000.dp, height = 600.dp),
             ),
         )
         assertFalse(
-            canShowLandscapeListDetail(
+            canShowListDetail(
                 enabled = true,
-                preferenceEnabled = false,
+                forceSingleColumn = true,
                 sizeClass = appWindowSizeClassOf(width = 1000.dp, height = 600.dp),
             ),
         )
         // 尺寸不达标时，开关开着也不分栏（规则由断点封装统一判断）。
         assertFalse(
-            canShowLandscapeListDetail(
+            canShowListDetail(
                 enabled = true,
-                preferenceEnabled = true,
+                forceSingleColumn = false,
                 sizeClass = appWindowSizeClassOf(width = 800.dp, height = 1280.dp),
             ),
         )
+    }
+
+    @Test
+    fun oldListDetailPreferenceMigratesToForceSingleColumn() {
+        val keptAutoSplit = MapSettingsStore(mutableMapOf<String, Any>(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY to true))
+        assertFalse(readForceSingleColumn(keptAutoSplit))
+        assertFalse(keptAutoSplit.getBoolean(FORCE_SINGLE_COLUMN_KEY, true))
+        assertTrue(keptAutoSplit.getBoolean(LAYOUT_PREFERENCE_MIGRATED_KEY, false))
+        assertFalse(keptAutoSplit.getBoolean(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY, false))
+
+        val keptSingleColumn = MapSettingsStore(mutableMapOf<String, Any>(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY to false))
+        assertTrue(readForceSingleColumn(keptSingleColumn))
+        assertTrue(keptSingleColumn.getBoolean(FORCE_SINGLE_COLUMN_KEY, false))
+    }
+
+    @Test
+    fun migratedLayoutPreferenceIsNotOverwrittenByOldKey() {
+        val settings = MapSettingsStore(
+            mutableMapOf(
+                LAYOUT_PREFERENCE_MIGRATED_KEY to true,
+                LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY to false,
+                FORCE_SINGLE_COLUMN_KEY to false,
+            ),
+        )
+        assertFalse(readForceSingleColumn(settings))
+    }
+
+    @Test
+    fun freshInstallDefaultsToAutomaticSplit() {
+        val settings = MapSettingsStore()
+        assertFalse(readForceSingleColumn(settings))
+        assertTrue(settings.getBoolean(LAYOUT_PREFERENCE_MIGRATED_KEY, false))
     }
 }
