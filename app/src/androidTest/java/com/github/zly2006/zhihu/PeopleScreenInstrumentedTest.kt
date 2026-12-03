@@ -333,7 +333,7 @@ class PeopleScreenInstrumentedTest {
             seededViewModel.officialBadge = OfficialBadge(
                 title = "优秀答主",
                 description = "英语等 5 个话题下的优秀答主",
-                iconUrl = DataHolder.ZH_PLUS_AUTHOR_BADGE_ICON,
+                iconUrl = "https://picx.zhimg.com/80-v2-offline-badge.png",
             )
             seededViewModel.officialBadgeDetails = listOf(
                 OfficialBadge("社区成就", "英语等 5 个话题下的优秀答主"),
@@ -467,16 +467,16 @@ class PeopleScreenInstrumentedTest {
         followingCount = 45,
         answerCount = itemCount,
         articlesCount = itemCount,
-        apiBadgeV2 = DataHolder.BadgeV2(
+        badgeV2 = DataHolder.BadgeV2(
             title = "优秀答主",
-            icon = DataHolder.ZH_PLUS_AUTHOR_BADGE_ICON,
+            icon = "https://picx.zhimg.com/80-v2-offline-badge.png",
             detailBadges = listOf(
                 DataHolder.BadgeV2.Badge(
                     type = "best",
                     detailType = "best_answerer",
                     title = "社区成就",
                     description = "英语等 5 个话题下的优秀答主",
-                    icon = DataHolder.ZH_PLUS_AUTHOR_BADGE_ICON,
+                    icon = "https://picx.zhimg.com/80-v2-offline-badge.png",
                     badgeStatus = "passed",
                 ),
             ),

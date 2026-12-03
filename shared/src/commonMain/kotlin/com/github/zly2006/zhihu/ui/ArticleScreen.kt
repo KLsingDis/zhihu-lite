@@ -95,7 +95,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import coil3.compose.AsyncImage
-import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.data.VoteUpState
 import com.github.zly2006.zhihu.markdown.RenderMarkdown
 import com.github.zly2006.zhihu.navigation.Article
@@ -1417,8 +1416,6 @@ fun ArticleScreen(
             showComments = showComments,
             onDismiss = { showComments = false },
             content = article,
-            isZhPlusAuthorContent = article.type == ArticleType.Answer &&
-                viewModel.authorId == DataHolder.ZH_PLUS_AUTHOR_USER_ID,
         )
     }
     VotersSheet(

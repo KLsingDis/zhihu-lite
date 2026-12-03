@@ -55,7 +55,6 @@ import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.CommentHolder
 import com.github.zly2006.zhihu.navigation.NavDestination
-import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.theme.Typography
 import com.github.zly2006.zhihu.ui.CommentScreen
 import com.github.zly2006.zhihu.ui.commentThreadKey
@@ -84,20 +83,15 @@ fun CommentScreenComponent(
     showComments: Boolean,
     onDismiss: () -> Unit,
     content: NavDestination,
-    isZhPlusAuthorContent: Boolean = false,
     presentation: CommentPresentation = CommentPresentation.BottomSheet,
     onCollapse: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val settings = rememberSettingsStore()
     val initialPendingCommentId = consumePendingCommentId(content)
     var pendingCommentId by remember(content) {
         mutableStateOf(initialPendingCommentId)
     }
     val commentsVisible = showComments || pendingCommentId != null
-    var authorCommentPolicyAcknowledged by remember {
-        mutableStateOf(settings.getBoolean(ZH_PLUS_AUTHOR_COMMENT_POLICY_ACKNOWLEDGED_KEY, false))
-    }
     val contentStateKey = content.commentThreadKey()
     var activeChildComment by rememberSaveable(contentStateKey, saver = activeChildCommentSaver) {
         mutableStateOf<CommentItem?>(null)
@@ -207,9 +201,7 @@ fun CommentScreenComponent(
                     commentInput = commentDrafts[contentStateKey].orEmpty(),
                     onCommentInputChange = { updateCommentDraft(contentStateKey, it) },
                     listState = rootListState,
-                    pageTurnEnabled =
-                        activeChildComment == null &&
-                            (authorCommentPolicyAcknowledged || !isZhPlusAuthorContent),
+                    pageTurnEnabled = activeChildComment == null,
                     onInitialChildCommentResolved = { rootComment, childComment ->
                         pendingChildComment = childComment
                         activeChildComment = rootComment
@@ -245,9 +237,7 @@ fun CommentScreenComponent(
                 commentInput = commentDrafts[contentStateKey].orEmpty(),
                 onCommentInputChange = { updateCommentDraft(contentStateKey, it) },
                 listState = rootListState,
-                pageTurnEnabled =
-                    activeChildComment == null &&
-                        (authorCommentPolicyAcknowledged || !isZhPlusAuthorContent),
+                pageTurnEnabled = activeChildComment == null,
                 showPageTurnFab = rootUsesPlatformWindow,
                 onInitialChildCommentResolved = { rootComment, childComment ->
                     pendingChildComment = childComment
@@ -286,39 +276,6 @@ fun CommentScreenComponent(
                 showPageTurnFab = childUsesPlatformWindow,
             )
         }
-    }
-
-    if (commentsVisible && isZhPlusAuthorContent && !authorCommentPolicyAcknowledged) {
-        AppAlertDialog(
-            modifier = Modifier.testTag(ZH_PLUS_AUTHOR_COMMENT_POLICY_DIALOG_TAG),
-            onDismissRequest = {},
-            title = { Text("评论区使用须知") },
-            text = {
-                Column {
-                    Text(
-                        "请勿通过知乎提交任何 Bug 反馈或功能建议。所有反馈仅在 GitHub Issues 处理；" +
-                            "不要发送到任何交流群，也不要发送到知乎++作者的回答或想法评论区。",
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "评论区只可发布与当前回答或想法相关的内容。无关内容将被无视，严重时会被直接拉黑。",
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-            },
-            confirmButton = {
-                AppTextButton(
-                    modifier = Modifier.testTag(ZH_PLUS_AUTHOR_COMMENT_POLICY_CONFIRM_TAG),
-                    onClick = {
-                        settings.putBoolean(ZH_PLUS_AUTHOR_COMMENT_POLICY_ACKNOWLEDGED_KEY, true)
-                        authorCommentPolicyAcknowledged = true
-                    },
-                ) {
-                    Text("我已知晓并确认")
-                }
-            },
-        )
     }
 }
 
@@ -380,10 +337,6 @@ private fun CommentPaneScaffold(
 
 const val COMMENT_PANE_TAG = "comment_pane"
 const val COMMENT_PANE_COLLAPSE_TAG = "comment_pane_collapse"
-
-const val ZH_PLUS_AUTHOR_COMMENT_POLICY_ACKNOWLEDGED_KEY = "zhPlusAuthorCommentPolicyAcknowledged"
-const val ZH_PLUS_AUTHOR_COMMENT_POLICY_DIALOG_TAG = "zh_plus_author_comment_policy_dialog"
-const val ZH_PLUS_AUTHOR_COMMENT_POLICY_CONFIRM_TAG = "zh_plus_author_comment_policy_confirm"
 
 private val activeChildCommentSaver = Saver<MutableState<CommentItem?>, List<String>>(
     save = { state ->
