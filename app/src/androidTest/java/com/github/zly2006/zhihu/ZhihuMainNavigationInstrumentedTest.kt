@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,9 +88,6 @@ import com.github.zly2006.zhihu.ui.FOLLOW_SCREEN_PAGER_TAG
 import com.github.zly2006.zhihu.ui.PREFERENCE_NAME
 import com.github.zly2006.zhihu.ui.QUESTION_SCREEN_LIST_TAG
 import com.github.zly2006.zhihu.ui.ZhihuMain
-import com.github.zly2006.zhihu.ui.components.LocalPageTurnDispatcher
-import com.github.zly2006.zhihu.ui.components.PageTurnCommand
-import com.github.zly2006.zhihu.ui.components.PageTurnDispatcher
 import com.github.zly2006.zhihu.ui.components.READING_QUEUE_SHEET_TAG
 import com.github.zly2006.zhihu.ui.rememberAndroidZhihuMainPreferenceState
 import com.github.zly2006.zhihu.ui.subscreens.BOTTOM_BAR_ITEMS_PREFERENCE_KEY
@@ -467,48 +463,6 @@ class ZhihuMainNavigationInstrumentedTest {
         composeRule.onNodeWithTag("collection_screen_title").assertDoesNotExist()
     }
 
-    /**
-     * Regression: 编程式翻页（Page Down 键、翻页悬浮按钮、音量键翻页）不触发“滚动时自动隐藏底部导航栏”。
-     * Fixed by: https://github.com/zly2006/zhihu-plus-plus/pull/760
-     */
-    @Test
-    fun pageTurnHidesAndRevealsBottomBarWhenAutoHideEnabled() {
-        composeRule.activity
-            .getSharedPreferences(PREFERENCE_NAME, android.content.Context.MODE_PRIVATE)
-            .edit(commit = true) {
-                putString(START_DESTINATION_PREFERENCE_KEY, Home.name)
-                putStringSet(BOTTOM_BAR_ITEMS_PREFERENCE_KEY, deterministicBottomBarItems)
-                putBoolean("duo3_home_account", false)
-                putBoolean("bottomBarTapScrollToTop", false)
-                putBoolean("autoHideBottomBar", true)
-                putBoolean(COLLECTION_DIRECT_BROWSE_PREFERENCE_KEY, false)
-            }
-        val dispatcher = PageTurnDispatcher()
-        composeRule.activity.setContent { }
-        composeRule.waitForIdle()
-        composeRule.activity.setContent {
-            ZhihuTheme {
-                CompositionLocalProvider(LocalPageTurnDispatcher provides dispatcher) {
-                    AndroidZhihuMain(navController = rememberNavController())
-                }
-            }
-        }
-        composeRule.waitForIdle()
-
-        composeRule.waitUntilTabSelected("nav_tab_home")
-        composeRule.onNodeWithTag("nav_tab_home").assertIsDisplayed()
-
-        assertTrue(dispatcher.dispatch(PageTurnCommand.PageDown))
-        composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithTag("nav_tab_home").fetchSemanticsNodes().isEmpty()
-        }
-
-        assertTrue(dispatcher.dispatch(PageTurnCommand.PageUp))
-        composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithTag("nav_tab_home").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithTag("nav_tab_home").assertIsDisplayed()
-    }
 
     private fun MainActivityComposeRule.launchZhihuMain(
         startDestination: String,

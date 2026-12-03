@@ -64,12 +64,9 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Edit
-import com.github.zly2006.zhihu.viewmodel.MobileNotificationCategory
 import com.github.zly2006.zhihu.viewmodel.NotificationTimelineViewModel
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
@@ -93,10 +90,6 @@ fun NotificationTimelineScreen(
     }
     val invitations = entryName == INVITATION_ENTRY_NAME
     val listState = rememberLazyListState()
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = MobileNotificationCategory.entries.any { it.entryName == entryName },
-    )
 
     LaunchedEffect(entryName) {
         if (viewModel.allData.isEmpty()) {
@@ -143,8 +136,7 @@ fun NotificationTimelineScreen(
                 isEnd = { viewModel.isEnd },
                 listState = listState,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .pageTurnViewportWithGuide(pageTurnTarget, paddingValues),
+                    .fillMaxSize(),
                 contentPadding = paddingValues,
                 footer = ProgressIndicatorFooter,
                 key = { it.stableId },

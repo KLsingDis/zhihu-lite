@@ -48,9 +48,7 @@ import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
 import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.viewmodel.feed.HotListViewModel
@@ -84,7 +82,6 @@ fun HotListScreen(
     val userMessages = rememberUserMessageSink()
     val settings = rememberSettingsStore()
     val listState = rememberLazyListState()
-    val pageTurnTarget = rememberPageTurnTarget(listState = listState, enabled = isActive)
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
 
     LaunchedEffect(Unit) {
@@ -139,7 +136,6 @@ fun HotListScreen(
                 listState = listState,
                 onLoadMore = { viewModel.loadMore(environment) },
                 modifier = Modifier
-                    .pageTurnViewportWithGuide(pageTurnTarget, listPadding)
                     .testTag(HOT_LIST_LIST_TAG),
                 contentPadding = listPadding,
                 isEnd = { viewModel.isEnd },

@@ -53,9 +53,6 @@ import com.github.zly2006.zhihu.ui.subscreens.APPEARANCE_SETTINGS_SCROLL_TAG
 import com.github.zly2006.zhihu.ui.subscreens.AppearanceSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.BOTTOM_BAR_ITEM_ORDER_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.COLLECTION_DIRECT_BROWSE_PREFERENCE_KEY
-import com.github.zly2006.zhihu.ui.subscreens.PREF_SHOW_CONTENT_END_MARKER
-import com.github.zly2006.zhihu.ui.subscreens.PREF_SHOW_PAGE_TURN_FAB
-import com.github.zly2006.zhihu.ui.subscreens.PREF_VOLUME_KEY_PAGE_TURN
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -131,31 +128,6 @@ class AppearanceSettingsScreenInstrumentedTest {
         waitUntilStringPreference(COMMENT_STYLE_PREFERENCE_KEY, expected = COMMENT_STYLE_DEFAULT)
     }
 
-    /**
-     * Contract: https://github.com/zly2006/zhihu-plus-plus/issues/630
-     * Introduced by: https://github.com/zly2006/zhihu-plus-plus/pull/728
-     */
-    @Test
-    fun pageTurnSettingsAreAvailableOnAndroid() {
-        composeRule.resetAppPreferences()
-        preferences
-            .edit()
-            .putBoolean(PREF_VOLUME_KEY_PAGE_TURN, true)
-            .putBoolean(PREF_SHOW_PAGE_TURN_FAB, true)
-            .commit()
-        setUpScreen(setting = PREF_SHOW_PAGE_TURN_FAB, resetPreferences = false)
-
-        waitUntilDisplayed(hasText("显示翻页悬浮按钮"))
-        composeRule.onNodeWithText("电纸书翻页").assertExists()
-        composeRule.onNodeWithText("音量键翻页").assertExists()
-        composeRule.onNodeWithText("翻页切换回答").assertExists()
-        composeRule.onNodeWithText("翻页距离").assertExists()
-        composeRule.onNodeWithText("显示翻页位置线").assertExists()
-        composeRule.onNodeWithText("显示内容结束标记").assertExists()
-        assertFalse(preferences.getBoolean(PREF_SHOW_CONTENT_END_MARKER, false))
-        assertTrue(preferences.getBoolean(PREF_VOLUME_KEY_PAGE_TURN, false))
-        assertTrue(preferences.getBoolean(PREF_SHOW_PAGE_TURN_FAB, false))
-    }
 
     private fun setUpScreen(setting: String = "", resetPreferences: Boolean = true) {
         if (resetPreferences) {

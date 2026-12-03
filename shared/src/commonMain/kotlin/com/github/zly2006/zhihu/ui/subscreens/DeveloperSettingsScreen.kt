@@ -68,8 +68,6 @@ import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.SettingItemOverall
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Visibility
@@ -106,10 +104,6 @@ fun DeveloperSettingsScreen() {
     var showCookieDialog by remember { mutableStateOf(false) }
     var showSignedRequestDialog by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
-    val pageTurnTarget = rememberPageTurnTarget(
-        scrollState = scrollState,
-        enabled = !showCookieDialog && !showSignedRequestDialog,
-    )
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
@@ -142,7 +136,6 @@ fun DeveloperSettingsScreen() {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                 .verticalScroll(scrollState)
                 .padding(innerPadding)
                 .padding(16.dp),

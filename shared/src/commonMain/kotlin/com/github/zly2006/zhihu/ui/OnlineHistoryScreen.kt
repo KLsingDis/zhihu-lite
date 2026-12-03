@@ -49,8 +49,6 @@ import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.PaginatedList
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.MoreVert
 import com.github.zly2006.zhihu.ui.topLevelReselectAction
@@ -89,10 +87,6 @@ fun OnlineHistoryScreen(
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showActionsMenu by remember { mutableStateOf(false) }
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = isActive && !showClearHistoryDialog && !showActionsMenu,
-    )
 
     LaunchedEffect(Unit) {
         if (viewModel.displayItems.isEmpty()) {
@@ -189,7 +183,6 @@ fun OnlineHistoryScreen(
             PaginatedList(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pageTurnViewportWithGuide(pageTurnTarget, listPadding)
                     .testTag("online_history_list"),
                 contentPadding = listPadding,
                 items = viewModel.displayItems,

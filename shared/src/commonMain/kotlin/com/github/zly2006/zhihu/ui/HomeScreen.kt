@@ -128,9 +128,7 @@ import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.feedKeywordExtractionAvailable
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AccountCircle
 import com.github.zly2006.zhihu.ui.icons.Add
 import com.github.zly2006.zhihu.ui.icons.AppIcons
@@ -410,15 +408,6 @@ fun HomeScreen(
     // 按关键词屏蔽对话框
     var showBlockByKeywordsDialog by remember { mutableStateOf(false) }
     var feedToBlockByKeywords by remember { mutableStateOf<Pair<String, String?>?>(null) } // 二元组内容为标题和摘要。
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = isActive &&
-            !showAccountBottomSheet &&
-            !showCreateMenu &&
-            feedAuthorBlockRequest == null &&
-            !showBlockByKeywordsDialog &&
-            (!account.login || account.hasRequiredCookie),
-    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         AppScaffold(
@@ -623,7 +612,6 @@ fun HomeScreen(
                     items = viewModel.displayItems,
                     listState = listState,
                     modifier = Modifier
-                        .pageTurnViewportWithGuide(pageTurnTarget, obscuredPadding)
                         .testTag(HOME_FEED_LIST_TAG),
                     contentPadding = PaddingValues(
                         top = obscuredPadding.calculateTopPadding() + 8.dp,

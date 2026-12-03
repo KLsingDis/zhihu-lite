@@ -99,11 +99,11 @@
 2. **rail**：新增语义组件 `AppNavigationRail`（96dp icon+label），`ZhihuMain` 按断点切换底栏 / rail。✅ 已完成（宽屏主 tab 由 rail 承担导航，底栏退出组合；rail 宽度从内容区扣除）
 3. **内容限宽**：正文 720dp 居中（`ArticleScreen`）；≥840dp 单栏列表 840dp 居中（`PaginatedList` 外层）。✅ 已完成（`Modifier.contentMaxWidth`：对外仍报满宽，只把内容收窄居中，保住滚动语义与 testTag 位置）
 4. **双栏路由补齐**：`isDetailPaneDestination()` 加 `Question` / `Person` / `Topic` / `Search`，从左侧列表打开时进右栏 NavController。✅ 已完成（右栏 NavHost 同步注册四个 route；右栏正在读文章 / 想法时，问题 / 用户 / 话题仍进左栏，保住 issue #680 的左右对照契约）
-5. **评论 supporting pane**：≥1200dp 默认展开 360dp，栏头折叠按钮，偏好写设置。✅ 已完成（第三栏用 `CommentScreenComponent` 的 `SupportingPane` 呈现，子评论在栏内切换；折叠写 `commentSupportingPaneExpanded`，正文评论按钮可重新展开；栏打开时禁用翻页）
+5. **评论 supporting pane**：≥1200dp 默认展开 360dp，栏头折叠按钮，偏好写设置。✅ 已完成（第三栏用 `CommentScreenComponent` 的 `SupportingPane` 呈现，子评论在栏内切换；折叠写 `commentSupportingPaneExpanded`，正文评论按钮可重新展开；「栏打开时禁用翻页」的联动随翻页组删除一并移除）
 6. **折叠屏避让**：`HingeInfo` 遮挡区当间距。✅ 已完成（`currentOccludingHingeWidth()` 作为分栏线最小宽度，列表计算、拖拽与浮层偏移共用同一宽度；无铰链时仍是 16dp）
 7. **设置迁移**：旧双栏 key → 「强制单栏」key（Q14 映射），设置页文案同步改。✅ 已完成（`readForceSingleColumn()` 首次读取时迁移并删除旧 key；开关改为「强制单栏」，默认关闭即自动分栏；设置搜索同步）
 8. **杂项**：`CaptureActivity` 删 portrait 锁；桌面 `Window` 默认 1280×800。✅ 已完成（扫码页横屏交给系统；JVM 桌面首启 1280×800。macOS 原生窗口默认尺寸需 Mac 环境核对，未在本机改动）
-9. **输入设备最小集**（Q6）：Esc 返回、可点元素 hover 态、右键 = 长按菜单；不做方向键遍历 / Space 翻页 / Ctrl+滚轮缩放。✅ 已完成（Esc 沿用 Compose Multiplatform 桌面 BackHandler：`BackNavigationEventInput` 把 Esc KeyDown 映射为返回，未改代码；新增 `Modifier.secondaryClickAsLongPress` 只接管鼠标次键，接入评论图片、设置页版本号、悬浮翻页按钮、图片查看器四处；翻页按钮 `indication = null`，补 `collectIsHoveredAsState()` 不透明度反馈，其余可点元素用 M3 默认 indication）
+9. **输入设备最小集**（Q6）：Esc 返回、可点元素 hover 态、右键 = 长按菜单；不做方向键遍历 / Space 翻页 / Ctrl+滚轮缩放。✅ 已完成（Esc 沿用 Compose Multiplatform 桌面 BackHandler：`BackNavigationEventInput` 把 Esc KeyDown 映射为返回，未改代码；新增 `Modifier.secondaryClickAsLongPress` 只接管鼠标次键，接入评论图片、设置页版本号、图片查看器三处（悬浮翻页按钮曾是其第四处消费者，已随翻页组删除）；其余可点元素用 M3 默认 indication）
 10. **测试**：`AdaptiveListDetailTest` 扩 600/839/840/1200 与高度 Compact 边界；18 张截图人工核对后删除用例。✅ 已完成（断点边界落在 `AppWindowSizeClassTest`：599/600、839/840、1199/1200、479/480 与铰链/限宽常量；截图核对记录见下）
 
 ### P0-10 截图核对记录

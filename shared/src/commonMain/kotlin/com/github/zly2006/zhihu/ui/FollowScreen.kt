@@ -93,10 +93,8 @@ import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberNestedHorizontalPagerConnection
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.ui.topLevelReselectAction
@@ -117,13 +115,6 @@ const val FOLLOW_RECOMMEND_LIST_TAG = "follow_recommend_list"
 const val FOLLOW_RECOMMEND_REFRESH_BUTTON_TAG = "follow_recommend_refresh_button"
 const val FOLLOW_DYNAMIC_LIST_TAG = "follow_dynamic_list"
 const val FOLLOW_DYNAMIC_REFRESH_BUTTON_TAG = "follow_dynamic_refresh_button"
-
-/** A preloaded inner page may own page-turn input only while the outer Follow page is visible. */
-internal fun isFollowPageTurnTargetActive(
-    followScreenActive: Boolean,
-    selectedPage: Int,
-    page: Int,
-): Boolean = followScreenActive && selectedPage == page
 
 /**
  * 关注顶层页的生产入口。
@@ -203,13 +194,13 @@ private fun FollowScreenContent(
             when (page) {
                 0 -> FollowRecommendScreen(
                     scrollToTopTrigger = scrollToTopTrigger,
-                    isActive = isFollowPageTurnTargetActive(isActive, pagerState.currentPage, 0),
+                    isActive = isActive && pagerState.currentPage == 0,
                     bottomPadding = bottomContentPadding,
                 )
 
                 1 -> FollowDynamicScreen(
                     scrollToTopTrigger = scrollToTopTrigger,
-                    isActive = isFollowPageTurnTargetActive(isActive, pagerState.currentPage, 1),
+                    isActive = isActive && pagerState.currentPage == 1,
                     bottomPadding = bottomContentPadding,
                 )
             }
@@ -402,10 +393,6 @@ fun FollowRecommendScreen(
     }
 
     var feedAuthorBlockRequest by remember { mutableStateOf<FeedAuthorBlockRequest?>(null) }
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = isActive && feedAuthorBlockRequest == null,
-    )
 
     Column {
         FeedPullToRefresh(viewModel, environment) {
@@ -427,7 +414,6 @@ fun FollowRecommendScreen(
                 items = viewModel.displayItems,
                 listState = listState,
                 modifier = Modifier
-                    .pageTurnViewportWithGuide(pageTurnTarget, listPadding)
                     .testTag(FOLLOW_RECOMMEND_LIST_TAG),
                 contentPadding = listPadding,
                 emptyContent = errorStateContent ?: skeletonContent,
@@ -575,10 +561,6 @@ fun FollowDynamicScreen(
     }
 
     var feedAuthorBlockRequest by remember { mutableStateOf<FeedAuthorBlockRequest?>(null) }
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = isActive && feedAuthorBlockRequest == null,
-    )
 
     Column {
         FeedPullToRefresh(viewModel, environment) {
@@ -600,7 +582,6 @@ fun FollowDynamicScreen(
                 items = viewModel.displayItems,
                 listState = listState,
                 modifier = Modifier
-                    .pageTurnViewportWithGuide(pageTurnTarget, listPadding)
                     .testTag(FOLLOW_DYNAMIC_LIST_TAG),
                 contentPadding = listPadding,
                 emptyContent = errorStateContent ?: skeletonContent,

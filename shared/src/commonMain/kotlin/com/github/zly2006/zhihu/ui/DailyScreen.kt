@@ -79,8 +79,6 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AccessTime
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.DateRange
@@ -121,10 +119,6 @@ fun DailyScreen(
     var pendingDateSelection by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = isActive && (isLiteVariant || !showDatePicker) && missingOriginStoryUrl == null,
-    )
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
     LaunchedEffect(listState, viewModel.sections) {
         currentViewingDate = resolveViewingDate(
@@ -369,7 +363,6 @@ fun DailyScreen(
                         state = listState,
                         modifier = Modifier
                             .fillMaxSize()
-                            .pageTurnViewportWithGuide(pageTurnTarget, obscuredPadding)
                             .testTag(DAILY_SCREEN_LIST_TAG),
                         contentPadding = PaddingValues(
                             top = obscuredPadding.calculateTopPadding() + 8.dp,

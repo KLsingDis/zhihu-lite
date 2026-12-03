@@ -73,8 +73,6 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.Add
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
@@ -148,10 +146,6 @@ fun IdentityManagementScreen() {
         var switchLoginAccount by remember { mutableStateOf<ZhihuSavedAccount?>(null) }
         var removeLoginAccount by remember { mutableStateOf<ZhihuSavedAccount?>(null) }
         val scrollState = rememberScrollState()
-        val pageTurnTarget = rememberPageTurnTarget(
-            scrollState = scrollState,
-            enabled = !showCreateDialog && switchTarget == null && switchLoginAccount == null && removeLoginAccount == null,
-        )
 
         suspend fun refresh() {
             if (state.switchingToAccountId != null || state.creating) return
@@ -217,7 +211,6 @@ fun IdentityManagementScreen() {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                     .verticalScroll(scrollState)
                     .padding(innerPadding)
                     .padding(vertical = 16.dp),

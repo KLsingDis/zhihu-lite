@@ -25,7 +25,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,10 +56,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -78,12 +75,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -103,13 +97,11 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
-import com.github.zly2006.zhihu.platform.isAnswerSwipeSupported
 import com.github.zly2006.zhihu.platform.isArticleHtmlExportSupported
 import com.github.zly2006.zhihu.platform.isArticleImageExportSupported
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppTokens
-import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
 import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
 import com.github.zly2006.zhihu.ui.adaptive.contentMaxWidth
 import com.github.zly2006.zhihu.ui.article.AigcFlagSheet
@@ -117,16 +109,12 @@ import com.github.zly2006.zhihu.ui.article.ArticleActionsMenu
 import com.github.zly2006.zhihu.ui.article.ArticleLoadingPlaceholder
 import com.github.zly2006.zhihu.ui.article.ArticleSummarySheet
 import com.github.zly2006.zhihu.ui.article.ArticleVideoAttachmentContent
-import com.github.zly2006.zhihu.ui.article.CachedAnswerPreview
 import com.github.zly2006.zhihu.ui.article.rememberArticleAnswerNavigationState
 import com.github.zly2006.zhihu.ui.article.rememberArticleBottomBarState
 import com.github.zly2006.zhihu.ui.article.rememberArticleTopBarState
 import com.github.zly2006.zhihu.ui.article.rememberBottomBarAvoidingBringIntoViewSpec
 import com.github.zly2006.zhihu.ui.article.voteUpActiveButtonColors
 import com.github.zly2006.zhihu.ui.article.voteUpNeutralButtonColors
-import com.github.zly2006.zhihu.ui.components.ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY
-import com.github.zly2006.zhihu.ui.components.AnswerHorizontalOverscroll
-import com.github.zly2006.zhihu.ui.components.AnswerVerticalOverscroll
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
@@ -136,18 +124,12 @@ import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
 import com.github.zly2006.zhihu.ui.components.CollectionDialogComponent
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
-import com.github.zly2006.zhihu.ui.components.ContentEndMarker
-import com.github.zly2006.zhihu.ui.components.DEFAULT_ANSWER_SWITCH_SENSITIVITY
 import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.ExportDialogComponent
-import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
 import com.github.zly2006.zhihu.ui.components.VerticalReadingProgressBar
 import com.github.zly2006.zhihu.ui.components.VotersSheet
 import com.github.zly2006.zhihu.ui.components.ZhihuTwoRowsTopAppBar
-import com.github.zly2006.zhihu.ui.components.normalizedAnswerSwitchSensitivity
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberPreferCollapsedExitUntilCollapsedScrollBehavior
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
@@ -158,8 +140,6 @@ import com.github.zly2006.zhihu.ui.icons.Comment
 import com.github.zly2006.zhihu.ui.icons.MoreVert
 import com.github.zly2006.zhihu.ui.icons.SkipNext
 import com.github.zly2006.zhihu.ui.icons.VolumeOff
-import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_PAGE_TURN_SWITCH_ANSWER
-import com.github.zly2006.zhihu.ui.subscreens.PREF_PAGE_TURN_SWITCH_ANSWER
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.util.formatFullDateTime
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
@@ -170,7 +150,6 @@ import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import zhihu.shared.generated.resources.Res
 import zhihu.shared.generated.resources.ic_vote_down_24dp
@@ -184,8 +163,8 @@ private val ScrollThresholdDp = SCROLL_THRESHOLD.dp
  * 文章/回答详情页。
  *
  * 页面负责加载知乎回答或专栏文章，展示标题、作者、正文、附件视频、评论入口、分享/复制/朗读/浏览器打开等底部操作，
- * 正文统一使用 Compose Markdown 渲染。回答页还承载同题回答切换手势和对应转场状态，因此改动时要同时关注
- * `answerSwitchMode`、`buttonSkipAnswer`、`autoHideArticleBottomBar`、`titleAutoHide` 和 `answerDoubleTapAction`。
+ * 正文统一使用 Compose Markdown 渲染。回答页还承载跳转下一个回答按钮与对应转场状态，因此改动时要同时关注
+ * `buttonSkipAnswer`、`autoHideArticleBottomBar` 和 `titleAutoHide`。
  */
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -200,7 +179,6 @@ fun ArticleScreen(
 ) {
     val navigator = LocalNavigator.current
     val readingPlayerOverlayPadding = LocalReadingPlayerOverlayPadding.current
-    val readingPlayerOverlayOffsetState = LocalReadingPlayerOverlayOffsetState.current
     val environment = rememberPaginationEnvironment(allowGuestAccess = false)
     val articleNavController = LocalArticleNavController.current
     val backStackEntry by articleNavController?.currentBackStackEntryAsState()
@@ -213,13 +191,6 @@ fun ArticleScreen(
     val autoHideArticleBottomBar by rememberObservedSetting(settings, "autoHideArticleBottomBar") {
         getBoolean("autoHideArticleBottomBar", false)
     }
-    val configuredAnswerSwitchMode by rememberObservedSetting(settings, "answerSwitchMode") {
-        getString("answerSwitchMode", "vertical")
-    }
-    val answerSwitchMode = configuredAnswerSwitchMode.takeIf { isAnswerSwipeSupported } ?: "off"
-    val answerSwitchSensitivity by rememberObservedSetting(settings, ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY) {
-        normalizedAnswerSwitchSensitivity(getFloat(ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY, DEFAULT_ANSWER_SWITCH_SENSITIVITY))
-    }
     val pinAnswerDate by rememberObservedSetting(settings, "pinAnswerDate") { getBoolean("pinAnswerDate", false) }
     val useDuo3ArticleActions by rememberObservedSetting(settings, "duo3_article_actions") {
         getBoolean("duo3_article_actions", false)
@@ -227,19 +198,6 @@ fun ArticleScreen(
     val buttonSkipAnswer by rememberObservedSetting(settings, "buttonSkipAnswer") { getBoolean("buttonSkipAnswer", true) }
     val autoHideSkipAnswerButton by rememberObservedSetting(settings, "autoHideSkipAnswerButton") {
         getBoolean("autoHideSkipAnswerButton", true)
-    }
-    var answerDoubleTapAction by rememberObservedSetting(settings, ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY) {
-        AnswerDoubleTapAction.fromPreference(
-            getString(ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY, AnswerDoubleTapAction.Ask.preferenceValue),
-        )
-    }
-    val pageTurnSwitchAnswer by rememberObservedSetting(settings, PREF_PAGE_TURN_SWITCH_ANSWER) {
-        getBoolean(PREF_PAGE_TURN_SWITCH_ANSWER, DEFAULT_PAGE_TURN_SWITCH_ANSWER)
-    }
-
-    fun saveAnswerDoubleTapAction(action: AnswerDoubleTapAction) {
-        answerDoubleTapAction = action
-        settings.putString(ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY, action.preferenceValue)
     }
     val userMessages = rememberUserMessageSink()
     val contentBlocker = rememberContentBlocker()
@@ -277,7 +235,6 @@ fun ArticleScreen(
     var showSummaryDialog by remember { mutableStateOf(false) }
     var showAigcFlagSheet by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
-    var showDoubleTapActionDialog by remember { mutableStateOf(false) }
     var showVoters by rememberSaveable(article.type, article.id) { mutableStateOf(false) }
     val topBarState = rememberArticleTopBarState(
         scrollState = scrollState,
@@ -305,51 +262,9 @@ fun ArticleScreen(
         viewModel = viewModel,
         navigator = navigator,
         navController = articleNavController,
-        answerSwitchMode = answerSwitchMode,
         readingQueueSourceId = article.readingQueueSourceId,
     )
-    val usesVerticalAnswerSwitch = article.type == ArticleType.Answer && answerSwitchMode == "vertical"
     var showSegmentComments by remember { mutableStateOf(false) }
-    val pageTurnActive = !showComments &&
-        !(commentsUseSupportingPane && commentPaneController.isOpen) &&
-        !showSegmentComments &&
-        !showCollectionDialog &&
-        !showActionsMenu &&
-        !showSummaryDialog &&
-        !showAigcFlagSheet &&
-        !showExportDialog &&
-        !showDoubleTapActionDialog &&
-        !showVoters
-    val pageTurnTarget = rememberPageTurnTarget(
-        scrollState = scrollState,
-        enabled = pageTurnActive,
-        maxScrollValue = effectiveScrollMaxValue,
-        onPageUpAtStart = (answerNavigationState::navigateToPrevious)
-            .takeIf { article.type == ArticleType.Answer && pageTurnSwitchAnswer },
-        onPageDownAtEnd = (answerNavigationState::navigateToNext)
-            .takeIf { article.type == ArticleType.Answer && pageTurnSwitchAnswer },
-    )
-    val hapticFeedback = LocalHapticFeedback.current
-    val readingPlayerOverlayRouteId = articleNavController?.currentBackStackEntry?.id
-        ?: article.readingQueueSourceId
-        ?: "${article.type}:${article.id}"
-    DisposableEffect(readingPlayerOverlayOffsetState, readingPlayerOverlayRouteId, usesVerticalAnswerSwitch) {
-        if (usesVerticalAnswerSwitch) {
-            readingPlayerOverlayOffsetState?.beginRoute(readingPlayerOverlayRouteId)
-        }
-        onDispose {
-            if (usesVerticalAnswerSwitch) {
-                readingPlayerOverlayOffsetState?.endRoute(readingPlayerOverlayRouteId)
-            }
-        }
-    }
-    val updateReadingPlayerOverlayOffset = remember(readingPlayerOverlayOffsetState, readingPlayerOverlayRouteId) {
-        { offsetPx: Float ->
-            readingPlayerOverlayOffsetState?.update(readingPlayerOverlayRouteId, offsetPx)
-            Unit
-        }
-    }
-
     LaunchedEffect(sharedData, isImmersiveMode) {
         if (sharedData != null) sharedData.isImmersiveMode = isImmersiveMode
     }
@@ -360,54 +275,6 @@ fun ArticleScreen(
             contentToken = article.id.toString(),
             contentTypeName = article.type.name.lowercase(),
         )
-    }
-
-    fun upVoteFromDoubleTap() {
-        hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-        if (viewModel.voteUpState != VoteUpState.Up) {
-            viewModel.toggleVoteUp(environment, VoteUpState.Up)
-        }
-    }
-
-    fun performAnswerDoubleTapAction(action: AnswerDoubleTapAction) {
-        when (action) {
-            AnswerDoubleTapAction.None -> Unit
-            AnswerDoubleTapAction.Ask -> showDoubleTapActionDialog = true
-            AnswerDoubleTapAction.VoteUp -> upVoteFromDoubleTap()
-            AnswerDoubleTapAction.OpenComments -> {
-                hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-                openComments()
-            }
-            AnswerDoubleTapAction.ToggleImmersive -> {
-                isImmersiveMode = !isImmersiveMode
-            }
-            AnswerDoubleTapAction.JumpToTop -> coroutineScope.launch {
-                scrollState.scrollTo(0)
-            }
-            AnswerDoubleTapAction.JumpToBottom -> coroutineScope.launch {
-                if (latestEffectiveScrollMaxValue != Int.MAX_VALUE) {
-                    scrollState.scrollTo(latestEffectiveScrollMaxValue)
-                }
-            }
-        }
-    }
-
-    fun handleAnswerDoubleTap() {
-        if (article.type != ArticleType.Answer) return
-        performAnswerDoubleTapAction(answerDoubleTapAction)
-    }
-
-    val answerDoubleTapModifier = if (
-        article.type == ArticleType.Answer &&
-        answerDoubleTapAction != AnswerDoubleTapAction.None
-    ) {
-        Modifier.pointerInput(answerDoubleTapAction) {
-            detectTapGestures(
-                onDoubleTap = { handleAnswerDoubleTap() },
-            )
-        }
-    } else {
-        Modifier
     }
 
     LaunchedEffect(scrollState) {
@@ -1187,7 +1054,6 @@ fun ArticleScreen(
                                             )
                                         }
                                     }
-                                    ContentEndMarker()
                                     Spacer(modifier = Modifier.height((16 + 36).dp))
                                 },
                             )
@@ -1196,8 +1062,7 @@ fun ArticleScreen(
                     Spacer(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(innerPadding)
-                            .pageTurnViewportWithGuide(pageTurnTarget),
+                            .padding(innerPadding),
                     )
                     // 状态栏渐变遮罩，仅 duo3 路径需要；主视觉路径不绘制。
                     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -1222,43 +1087,9 @@ fun ArticleScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .testTag("article_screen_root")
-            .then(answerDoubleTapModifier),
+            .testTag("article_screen_root"),
     ) {
-        // 根据模式渲染
-        if (article.type == ArticleType.Answer && answerSwitchMode == "vertical") {
-            AnswerVerticalOverscroll(
-                previousAnswer = nav?.previousAnswer,
-                nextAnswer = nav?.nextAnswer,
-                onNavigatePrevious = answerNavigationState::navigateToPrevious,
-                onNavigateNext = answerNavigationState::navigateToNext,
-                isAtTop = { scrollState.value == 0 },
-                isAtBottom = { scrollState.value >= effectiveScrollMaxValue },
-                scrollState = scrollState,
-                answerSwitchSensitivity = answerSwitchSensitivity,
-                onOverscrollOffsetChange = updateReadingPlayerOverlayOffset,
-            ) {
-                MainContent()
-            }
-        } else if (article.type == ArticleType.Answer && answerSwitchMode == "horizontal") {
-            AnswerHorizontalOverscroll(
-                canGoPrevious = nav?.previousAnswer != null,
-                canGoNext = nav?.nextAnswer != null,
-                onNavigatePrevious = answerNavigationState::navigateToPrevious,
-                onNavigateNext = answerNavigationState::navigateToNext,
-                previousContent = nav?.previousAnswer?.let { cached ->
-                    { CachedAnswerPreview(cached) }
-                },
-                nextContent = nav?.nextAnswer?.let { cached ->
-                    { CachedAnswerPreview(cached) }
-                },
-                answerSwitchSensitivity = answerSwitchSensitivity,
-            ) {
-                MainContent()
-            }
-        } else {
-            MainContent()
-        }
+        MainContent()
 
         VerticalReadingProgressBar(
             scrollState = scrollState,
@@ -1433,92 +1264,6 @@ fun ArticleScreen(
             navigator.onNavigate(person)
         },
     )
-    if (showDoubleTapActionDialog) {
-        MyModalBottomSheet(
-            onDismissRequest = { showDoubleTapActionDialog = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = "设置双击回答动作",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = "选择以后双击回答时默认执行的动作。选择后会立即保存到设置，你也可以稍后在设置中修改。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                AppButton(
-                    onClick = {
-                        showDoubleTapActionDialog = false
-                        saveAnswerDoubleTapAction(AnswerDoubleTapAction.None)
-                        userMessages.showMessage("已将双击回答动作设为：${AnswerDoubleTapAction.None.label}")
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("设为无操作")
-                }
-                AppButton(
-                    onClick = {
-                        showDoubleTapActionDialog = false
-                        saveAnswerDoubleTapAction(AnswerDoubleTapAction.VoteUp)
-                        upVoteFromDoubleTap()
-                        userMessages.showMessage("已将双击回答动作设为：${AnswerDoubleTapAction.VoteUp.label}")
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("设为点赞")
-                }
-                AppButton(
-                    onClick = {
-                        showDoubleTapActionDialog = false
-                        saveAnswerDoubleTapAction(AnswerDoubleTapAction.OpenComments)
-                        openComments()
-                        userMessages.showMessage("已将双击回答动作设为：${AnswerDoubleTapAction.OpenComments.label}")
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("设为打开评论区")
-                }
-                AppButton(
-                    onClick = {
-                        showDoubleTapActionDialog = false
-                        saveAnswerDoubleTapAction(AnswerDoubleTapAction.ToggleImmersive)
-                        isImmersiveMode = !isImmersiveMode
-                        userMessages.showMessage("已将双击回答动作设为：${AnswerDoubleTapAction.ToggleImmersive.label}")
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("设为开关沉浸式")
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    listOf(AnswerDoubleTapAction.JumpToTop, AnswerDoubleTapAction.JumpToBottom).forEach { action ->
-                        AppButton(
-                            onClick = {
-                                showDoubleTapActionDialog = false
-                                saveAnswerDoubleTapAction(action)
-                                performAnswerDoubleTapAction(action)
-                                userMessages.showMessage("已将双击回答动作设为：${action.label}")
-                            },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(action.label)
-                        }
-                    }
-                }
-            }
-        }
-    }
     // 导出对话框
     ExportDialogComponent(
         showDialog = showExportDialog,

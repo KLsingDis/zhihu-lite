@@ -104,9 +104,7 @@ import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.matchesContentBlockTarget
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.removeWithRestore
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
@@ -525,14 +523,9 @@ fun SearchScreen(
                 ) {
                     val shouldShowHistory = showSearchHistory.value && searchHistoryItems.isNotEmpty()
                     val shouldShowHotSearch = showHotSearch.value && hotSearchItems.isNotEmpty()
-                    val pageTurnTarget = rememberPageTurnTarget(
-                        scrollState = suggestionScrollState,
-                        enabled = !historyMoreMenuExpanded && !hotSearchMoreMenuExpanded,
-                    )
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                             .verticalScroll(suggestionScrollState)
                             .padding(innerPadding)
                             .padding(16.dp)
@@ -689,7 +682,6 @@ fun SearchScreen(
                 }
             } else if (viewModel.searchTab != SearchTab.General) {
                 val resultListState = if (viewModel.searchTab == SearchTab.Topic) topicListState else peopleListState
-                val pageTurnTarget = rememberPageTurnTarget(resultListState, enabled = true)
                 val shouldLoadMoreResults by remember(resultListState) {
                     derivedStateOf {
                         val lastVisibleIndex = resultListState.layoutInfo.visibleItemsInfo
@@ -705,8 +697,7 @@ fun SearchScreen(
                 }
                 LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .pageTurnViewportWithGuide(pageTurnTarget, innerPadding),
+                        .fillMaxSize(),
                     contentPadding = innerPadding,
                     state = resultListState,
                 ) {
@@ -787,17 +778,12 @@ fun SearchScreen(
                     }
                 }
             } else {
-                val pageTurnTarget = rememberPageTurnTarget(
-                    listState = generalListState,
-                    enabled = filterMenuExpanded.not() && feedAuthorBlockRequest == null,
-                )
                 FeedPullToRefresh(viewModel, paginationEnvironment, padding = innerPadding) {
                     PaginatedList(
                         items = viewModel.entities,
                         listState = generalListState,
                         onLoadMore = { viewModel.loadMore(paginationEnvironment) },
                         modifier = Modifier
-                            .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                             .testTag("search_general_results"),
                         contentPadding = innerPadding,
                         topContent = {

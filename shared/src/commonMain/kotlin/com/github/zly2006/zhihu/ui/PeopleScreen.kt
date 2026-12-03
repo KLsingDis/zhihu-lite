@@ -102,11 +102,8 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTab
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
 import com.github.zly2006.zhihu.ui.components.FeedCard
-import com.github.zly2006.zhihu.ui.components.PageTurnTarget
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Search
 import com.github.zly2006.zhihu.util.Log
@@ -874,10 +871,6 @@ fun PeopleScreen(
                     .testTag(PEOPLE_SCREEN_PAGER_TAG),
             ) { page ->
                 val listState = rememberLazyListState()
-                val pageTurnTarget = rememberPageTurnTarget(
-                    listState = listState,
-                    enabled = pagerState.currentPage == page,
-                )
                 when (page) {
                     0 -> {
                         // 回答
@@ -900,7 +893,6 @@ fun PeopleScreen(
                                 footer = ProgressIndicatorFooter,
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .pageTurnViewportWithGuide(pageTurnTarget)
                                     .testTag(PEOPLE_SCREEN_ANSWERS_LIST_TAG),
                                 key = { it.id },
                             ) {
@@ -937,7 +929,6 @@ fun PeopleScreen(
                                 footer = ProgressIndicatorFooter,
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .pageTurnViewportWithGuide(pageTurnTarget)
                                     .testTag(PEOPLE_SCREEN_ARTICLES_LIST_TAG),
                                 key = { it.id },
                             ) {
@@ -963,7 +954,6 @@ fun PeopleScreen(
                             footer = ProgressIndicatorFooter,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .pageTurnViewportWithGuide(pageTurnTarget)
                                 .testTag(PEOPLE_SCREEN_ACTIVITIES_LIST_TAG),
                         ) {
                             FeedCard(
@@ -985,7 +975,6 @@ fun PeopleScreen(
                             footer = ProgressIndicatorFooter,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .pageTurnViewportWithGuide(pageTurnTarget)
                                 .testTag(PEOPLE_SCREEN_COLLECTIONS_LIST_TAG),
                             key = { it.id },
                         ) { collection ->
@@ -1006,7 +995,6 @@ fun PeopleScreen(
                             footer = ProgressIndicatorFooter,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .pageTurnViewportWithGuide(pageTurnTarget)
                                 .testTag(PEOPLE_SCREEN_QUESTIONS_LIST_TAG),
                             key = { it.id },
                         ) { question ->
@@ -1027,7 +1015,6 @@ fun PeopleScreen(
                             footer = ProgressIndicatorFooter,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .pageTurnViewportWithGuide(pageTurnTarget)
                                 .testTag(PEOPLE_SCREEN_PINS_LIST_TAG),
                             key = { it.id },
                         ) { pin ->
@@ -1049,7 +1036,6 @@ fun PeopleScreen(
                             footer = ProgressIndicatorFooter,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .pageTurnViewportWithGuide(pageTurnTarget)
                                 .testTag(PEOPLE_SCREEN_COLUMNS_LIST_TAG),
                             key = { it.id },
                         ) { column ->
@@ -1070,7 +1056,6 @@ fun PeopleScreen(
                             footer = ProgressIndicatorFooter,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .pageTurnViewportWithGuide(pageTurnTarget)
                                 .testTag(PEOPLE_SCREEN_FOLLOWERS_LIST_TAG),
                             key = { it.id },
                         ) { people ->
@@ -1092,7 +1077,6 @@ fun PeopleScreen(
                             footer = ProgressIndicatorFooter,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .pageTurnViewportWithGuide(pageTurnTarget)
                                 .testTag(PEOPLE_SCREEN_FOLLOWING_LIST_TAG),
                             key = { it.id },
                         ) { people ->
@@ -1108,7 +1092,6 @@ fun PeopleScreen(
                         FollowingSubscriptionsPage(
                             viewModel = viewModel,
                             listState = listState,
-                            pageTurnTarget = pageTurnTarget,
                             onLoadMore = { subscriptionPage ->
                                 when (subscriptionPage) {
                                     0 -> viewModel.followingColumnsFeedModel.loadMore(paginationEnvironment)
@@ -1132,7 +1115,6 @@ private fun FollowingSubscriptionsPage(
     viewModel: PersonViewModel,
     onLoadMore: (Int) -> Unit,
     listState: LazyListState,
-    pageTurnTarget: PageTurnTarget,
     modifier: Modifier = Modifier,
 ) {
     var selectedPage by rememberSaveable { mutableIntStateOf(0) }
@@ -1180,7 +1162,6 @@ private fun FollowingSubscriptionsPage(
                 footer = ProgressIndicatorFooter,
                 modifier = Modifier
                     .fillMaxSize()
-                    .pageTurnViewportWithGuide(pageTurnTarget)
                     .testTag(PEOPLE_SCREEN_SUBSCRIPTIONS_LIST_TAG),
                 key = { it.id },
             ) { column ->
@@ -1198,7 +1179,6 @@ private fun FollowingSubscriptionsPage(
                 footer = ProgressIndicatorFooter,
                 modifier = Modifier
                     .fillMaxSize()
-                    .pageTurnViewportWithGuide(pageTurnTarget)
                     .testTag(PEOPLE_SCREEN_SUBSCRIPTIONS_LIST_TAG),
                 key = { it.displayId },
             ) { topic ->
@@ -1213,7 +1193,6 @@ private fun FollowingSubscriptionsPage(
                 footer = ProgressIndicatorFooter,
                 modifier = Modifier
                     .fillMaxSize()
-                    .pageTurnViewportWithGuide(pageTurnTarget)
                     .testTag(PEOPLE_SCREEN_SUBSCRIPTIONS_LIST_TAG),
                 key = { it.id },
             ) { question ->
@@ -1228,7 +1207,6 @@ private fun FollowingSubscriptionsPage(
                 footer = ProgressIndicatorFooter,
                 modifier = Modifier
                     .fillMaxSize()
-                    .pageTurnViewportWithGuide(pageTurnTarget)
                     .testTag(PEOPLE_SCREEN_SUBSCRIPTIONS_LIST_TAG),
                 key = { it.id },
             ) { collection ->

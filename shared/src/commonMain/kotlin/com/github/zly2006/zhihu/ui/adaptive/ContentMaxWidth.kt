@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.Dp
  * 单栏内容限宽（`docs/tablet-adaptation.md` P0 第 3 项）。
  *
  * 大屏上把正文 / 列表收窄到可读宽度并居中，但**不改变**调用方的布局契约：
- * 对齐、滚动、手势、`testTag` 边界、`pageTurnViewportWithGuide` 的坐标都按满宽算。
+ * 对齐、滚动、手势、`testTag` 边界都按满宽算。
  */
 
 /**
@@ -46,9 +46,9 @@ internal fun limitedContentWidth(availableWidth: Dp, maxWidth: Dp?): Dp = when {
  *
  * 与 `Modifier.widthIn` 的区别：本修饰符**对外仍报告完整可用宽度**，只在内部收窄并居中。
  *
- * 这样做的原因：`PaginatedList` 的 `modifier` 上挂着 `pageTurnViewportWithGuide`（必须包住真实滚动视口）
- * 和 `testTag`（`performScrollToIndex` 依赖它在 `LazyColumn` 节点上）。统一套一层 `Box` 会把这两者
- * 从滚动节点挪到外层，既有 instrumented test 会直接失效。这里只多一层测量，语义不变。
+ * 这样做的原因：`PaginatedList` 的 `modifier` 上挂着 `testTag`（`performScrollToIndex` 依赖它在
+ * `LazyColumn` 节点上）。统一套一层 `Box` 会把它从滚动节点挪到外层，既有 instrumented test 会直接失效。
+ * 这里只多一层测量，语义不变。
  */
 internal fun Modifier.contentMaxWidth(maxWidth: Dp?): Modifier {
     if (maxWidth == null) return this

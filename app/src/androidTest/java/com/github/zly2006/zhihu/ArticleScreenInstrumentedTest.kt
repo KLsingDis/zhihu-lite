@@ -91,15 +91,9 @@ import com.github.zly2006.zhihu.reading.ReadingQueueSourceRegistry
 import com.github.zly2006.zhihu.test.MainActivityComposeRule
 import com.github.zly2006.zhihu.test.resetAppPreferences
 import com.github.zly2006.zhihu.test.setScreenContent
-import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
 import com.github.zly2006.zhihu.ui.ArticleScreen
 import com.github.zly2006.zhihu.ui.PREFERENCE_NAME
 import com.github.zly2006.zhihu.ui.article.ArticleActionsMenu
-import com.github.zly2006.zhihu.ui.components.LocalPageTurnDispatcher
-import com.github.zly2006.zhihu.ui.components.PageTurnCommand
-import com.github.zly2006.zhihu.ui.components.PageTurnDispatcher
-import com.github.zly2006.zhihu.ui.components.PageTurnFab
-import com.github.zly2006.zhihu.ui.subscreens.PREF_SHOW_PAGE_TURN_FAB
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
@@ -136,7 +130,6 @@ class ArticleScreenInstrumentedTest {
             .putBoolean("buttonSkipAnswer", true)
             .putBoolean("autoHideSkipAnswerButton", true)
             .putBoolean("pinAnswerDate", true)
-            .putString("answerDoubleTapAction", AnswerDoubleTapAction.Ask.preferenceValue)
             .commit()
     }
 
@@ -217,63 +210,6 @@ class ArticleScreenInstrumentedTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription("更多选项").assertIsDisplayed().performClick()
         composeRule.onNodeWithText("复制链接").assertIsDisplayed()
-    }
-
-    /**
-     * Contract: https://github.com/zly2006/zhihu-plus-plus/issues/630
-     * Introduced by: https://github.com/zly2006/zhihu-plus-plus/pull/728
-     * First Page Down collapses the article title without scrolling the body; the second scrolls the body.
-     */
-    @Test
-    fun pageTurnControlsScrollTheArticle() {
-        composeRule.activity
-            .getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(PREF_SHOW_PAGE_TURN_FAB, true)
-            .commit()
-        val dispatcher = PageTurnDispatcher()
-        setArticleScreen(dispatcher)
-
-        composeRule.onNodeWithContentDescription("下翻页").assertIsDisplayed()
-        val scrollContainer = composeRule.onNode(
-            SemanticsMatcher("has vertical scroll axis") { node ->
-                node.config.contains(SemanticsProperties.VerticalScrollAxisRange)
-            },
-        )
-        val initialValue = scrollContainer
-            .fetchSemanticsNode()
-            .config[SemanticsProperties.VerticalScrollAxisRange]
-            .value()
-        val title = composeRule.onNodeWithText("离线 Article 标题")
-        val toolbarActionBottom = composeRule
-            .onNodeWithContentDescription("更多选项")
-            .fetchSemanticsNode()
-            .boundsInRoot
-            .bottom
-        assertTrue(title.fetchSemanticsNode().boundsInRoot.bottom > toolbarActionBottom)
-
-        assertTrue(dispatcher.dispatch(PageTurnCommand.PageDown))
-        composeRule.waitUntil(5_000) {
-            title.fetchSemanticsNode().boundsInRoot.bottom <= toolbarActionBottom
-        }
-        composeRule.waitForIdle()
-        assertEquals(
-            initialValue.toDouble(),
-            scrollContainer
-                .fetchSemanticsNode()
-                .config[SemanticsProperties.VerticalScrollAxisRange]
-                .value()
-                .toDouble(),
-            0.5,
-        )
-
-        assertTrue(dispatcher.dispatch(PageTurnCommand.PageDown))
-        composeRule.waitUntil(5_000) {
-            scrollContainer
-                .fetchSemanticsNode()
-                .config[SemanticsProperties.VerticalScrollAxisRange]
-                .value() > initialValue
-        }
     }
 
     /**
@@ -1564,7 +1500,7 @@ class ArticleScreenInstrumentedTest {
         assertTrue(preferences.getFloat("buttonSkipAnswer-x", Float.NaN) > rootWidth / 2)
     }
 
-    private fun setArticleScreen(pageTurnDispatcher: PageTurnDispatcher? = null) {
+    private fun setArticleScreen() {
         val viewModel = ArticleViewModel(
             article = ARTICLE,
             httpClient = null,
@@ -1589,22 +1525,10 @@ class ArticleScreenInstrumentedTest {
                 modifier = androidx.compose.ui.Modifier
                     .fillMaxSize(),
             ) { _ ->
-                if (pageTurnDispatcher == null) {
-                    ArticleScreen(
-                        article = ARTICLE,
-                        viewModel = viewModel,
-                    )
-                } else {
-                    CompositionLocalProvider(LocalPageTurnDispatcher provides pageTurnDispatcher) {
-                        Box(Modifier.fillMaxSize()) {
-                            ArticleScreen(
-                                article = ARTICLE,
-                                viewModel = viewModel,
-                            )
-                            PageTurnFab(dispatcher = pageTurnDispatcher)
-                        }
-                    }
-                }
+                ArticleScreen(
+                    article = ARTICLE,
+                    viewModel = viewModel,
+                )
             }
         }
     }

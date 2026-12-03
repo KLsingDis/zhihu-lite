@@ -186,7 +186,6 @@ fun CommentScreenComponent(
                     onCommentInputChange = { updateCommentDraft(paneChildDraftKey, it) },
                     listState = childListState,
                     initialComment = pendingChildComment,
-                    pageTurnEnabled = true,
                 )
             } else {
                 CommentScreen(
@@ -201,7 +200,6 @@ fun CommentScreenComponent(
                     commentInput = commentDrafts[contentStateKey].orEmpty(),
                     onCommentInputChange = { updateCommentDraft(contentStateKey, it) },
                     listState = rootListState,
-                    pageTurnEnabled = activeChildComment == null,
                     onInitialChildCommentResolved = { rootComment, childComment ->
                         pendingChildComment = childComment
                         activeChildComment = rootComment
@@ -237,8 +235,6 @@ fun CommentScreenComponent(
                 commentInput = commentDrafts[contentStateKey].orEmpty(),
                 onCommentInputChange = { updateCommentDraft(contentStateKey, it) },
                 listState = rootListState,
-                pageTurnEnabled = activeChildComment == null,
-                showPageTurnFab = rootUsesPlatformWindow,
                 onInitialChildCommentResolved = { rootComment, childComment ->
                     pendingChildComment = childComment
                     activeChildComment = rootComment
@@ -272,8 +268,6 @@ fun CommentScreenComponent(
                 onCommentInputChange = { updateCommentDraft(childDraftKey, it) },
                 listState = childListState,
                 initialComment = pendingChildComment,
-                pageTurnEnabled = true,
-                showPageTurnFab = childUsesPlatformWindow,
             )
         }
     }

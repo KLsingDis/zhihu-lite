@@ -41,8 +41,6 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 
@@ -58,7 +56,6 @@ fun ColorSchemeScreen() {
     val navigator = LocalNavigator.current
     val cs = MaterialTheme.colorScheme
     val scrollState = rememberScrollState()
-    val pageTurnTarget = rememberPageTurnTarget(scrollState, enabled = true)
 
     AppScaffold(
         modifier = Modifier.fillMaxSize(),
@@ -76,7 +73,6 @@ fun ColorSchemeScreen() {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                 .verticalScroll(scrollState)
                 .padding(innerPadding)
                 .padding(16.dp),

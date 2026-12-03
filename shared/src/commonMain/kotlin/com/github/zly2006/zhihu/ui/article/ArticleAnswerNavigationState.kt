@@ -18,7 +18,6 @@
 package com.github.zly2006.zhihu.ui.article
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,10 +46,7 @@ internal class ArticleAnswerNavigationState(
     private val navController: NavHostController?,
     private val coroutineScope: CoroutineScope,
     private val readingQueueSourceId: String?,
-    answerSwitchMode: String,
 ) {
-    var answerSwitchMode by mutableStateOf(answerSwitchMode)
-        internal set
     var navigatingToNextAnswer by mutableStateOf(false)
         private set
 
@@ -77,43 +73,11 @@ internal class ArticleAnswerNavigationState(
         state.pendingInitialContent = null
     }
 
-    fun navigateToPrevious() {
-        val state = switchState ?: return
-        val answerNavigator = state.navigator ?: return
-        state.answerTransitionDirection = if (answerSwitchMode == "horizontal") {
-            ArticleAnswerTransitionDirection.HORIZONTAL_PREVIOUS
-        } else {
-            ArticleAnswerTransitionDirection.VERTICAL_PREVIOUS
-        }
-        state.navigatingFromAnswerSwitch = true
-        answerNavigator.pushAnswer(viewModel.toCachedContent(sourceLabel = answerNavigator.sourceName))
-
-        val previous = answerNavigator.goToPrevious()
-        if (previous != null) {
-            state.pendingInitialContent = previous
-            state.promoteForNavigation(state.answerTransitionDirection)
-            navigate(previous.article)
-            return
-        }
-
-        state.pendingInitialContent = answerNavigator.previousAnswerPreview
-        state.promoteForNavigation(state.answerTransitionDirection)
-        coroutineScope.launch {
-            val loaded = answerNavigator.loadPrevious() ?: return@launch
-            state.pendingInitialContent = loaded
-            navigate(loaded.article)
-        }
-    }
-
     fun navigateToNext() {
         if (navigatingToNextAnswer) return
         val state = switchState ?: return
         val answerNavigator = state.navigator ?: return
-        state.answerTransitionDirection = if (answerSwitchMode == "horizontal") {
-            ArticleAnswerTransitionDirection.HORIZONTAL_NEXT
-        } else {
-            ArticleAnswerTransitionDirection.VERTICAL_NEXT
-        }
+        state.answerTransitionDirection = ArticleAnswerTransitionDirection.VERTICAL_NEXT
         state.navigatingFromAnswerSwitch = true
         answerNavigator.pushAnswer(viewModel.toCachedContent(sourceLabel = answerNavigator.sourceName))
 
@@ -153,7 +117,6 @@ internal fun rememberArticleAnswerNavigationState(
     viewModel: ArticleViewModel,
     navigator: Navigator,
     navController: NavHostController?,
-    answerSwitchMode: String,
     readingQueueSourceId: String?,
 ): ArticleAnswerNavigationState {
     val coroutineScope = rememberCoroutineScope()
@@ -165,11 +128,7 @@ internal fun rememberArticleAnswerNavigationState(
             navController = navController,
             coroutineScope = coroutineScope,
             readingQueueSourceId = readingQueueSourceId,
-            answerSwitchMode = answerSwitchMode,
         )
-    }
-    SideEffect {
-        state.answerSwitchMode = answerSwitchMode
     }
     return state
 }

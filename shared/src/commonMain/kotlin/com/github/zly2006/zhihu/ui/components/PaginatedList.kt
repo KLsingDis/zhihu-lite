@@ -38,13 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
 import com.github.zly2006.zhihu.ui.adaptive.contentMaxWidth
-import com.github.zly2006.zhihu.ui.rememberObservedSetting
-import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_SHOW_CONTENT_END_MARKER
-import com.github.zly2006.zhihu.ui.subscreens.PREF_SHOW_CONTENT_END_MARKER
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -133,10 +129,6 @@ fun <T> PaginatedList(
     emptyContent: (@Composable () -> Unit)? = null,
     itemContent: @Composable LazyItemScope.(T) -> Unit,
 ) {
-    val settings = rememberSettingsStore()
-    val showContentEndMarker by rememberObservedSetting(settings, PREF_SHOW_CONTENT_END_MARKER) {
-        getBoolean(PREF_SHOW_CONTENT_END_MARKER, DEFAULT_SHOW_CONTENT_END_MARKER)
-    }
     val shouldLoadMore by remember {
         derivedStateOf {
             val layoutInfo = listState.layoutInfo
@@ -185,25 +177,20 @@ fun <T> PaginatedList(
                 // 空列表时的占位（错误态 / 空状态），替代原来的无限转圈。
                 emptyContent()
             } else if (isEnd()) {
-                if (!showContentEndMarker) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "已经到底啦",
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "已经到底啦",
+                        textAlign = TextAlign.Center,
+                    )
                 }
             } else {
                 footer?.invoke(listState)
             }
-        }
-        if (isEnd() && items.isNotEmpty() && showContentEndMarker) {
-            pageTurnContentEndMarker()
         }
     }
 }

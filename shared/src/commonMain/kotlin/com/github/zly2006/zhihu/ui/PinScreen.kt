@@ -94,14 +94,10 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
-import com.github.zly2006.zhihu.ui.components.ContentEndMarker
-import com.github.zly2006.zhihu.ui.components.PageTurnTarget
 import com.github.zly2006.zhihu.ui.components.ShareDialog
 import com.github.zly2006.zhihu.ui.components.VotersSheet
 import com.github.zly2006.zhihu.ui.components.getShareText
 import com.github.zly2006.zhihu.ui.components.handleShareAction
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
@@ -262,15 +258,6 @@ fun PinScreen(
     var votersLoading by rememberSaveable(pin.id) { mutableStateOf(false) }
     var votersError by rememberSaveable(pin.id) { mutableStateOf<String?>(null) }
     val voters = remember(pin.id) { mutableStateListOf<DataHolder.Author>() }
-    val pageTurnActive = pinContent != null &&
-        !showComments &&
-        !(commentsUseSupportingPane && commentPaneController.isOpen) &&
-        !showVoters &&
-        !showShareDialog
-    val pageTurnTarget = rememberPageTurnTarget(
-        scrollState = scrollState,
-        enabled = pageTurnActive,
-    )
 
     fun loadMoreVoters(reset: Boolean = false) {
         if (votersLoading) return
@@ -426,7 +413,6 @@ fun PinScreen(
                         pin = loadedPin,
                         contentPadding = innerPadding,
                         scrollState = scrollState,
-                        pageTurnTarget = pageTurnTarget,
                         environment = paginationEnvironment,
                         isLiked = isLiked,
                         likeCount = likeCount,
@@ -511,7 +497,6 @@ private fun PinContent(
     pin: DataHolder.Pin,
     contentPadding: PaddingValues,
     scrollState: ScrollState,
-    pageTurnTarget: PageTurnTarget,
     environment: ZhihuApiEnvironment,
     isLiked: Boolean,
     likeCount: Int,
@@ -529,7 +514,6 @@ private fun PinContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .pageTurnViewportWithGuide(pageTurnTarget, contentPadding)
             .verticalScroll(scrollState)
             .testTag(PIN_SCREEN_SCROLL_TAG)
             .padding(contentPadding)
@@ -822,7 +806,6 @@ private fun PinContent(
                 )
             }
         }
-        ContentEndMarker()
         Spacer(modifier = Modifier.height(readingPlayerOverlayPadding))
     }
 }

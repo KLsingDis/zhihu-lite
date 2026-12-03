@@ -83,8 +83,6 @@ import com.github.zly2006.zhihu.ui.components.SettingIconPresentation
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingRowKind
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.secondaryClickAsLongPress
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowOutward
@@ -181,10 +179,6 @@ fun AccountSettingScreen(
     var clickTimes by remember { mutableIntStateOf(0) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
-    val pageTurnTarget = rememberPageTurnTarget(
-        scrollState = scrollState,
-        enabled = isActive && !showLogoutDialog,
-    )
     LaunchedEffect(isDeveloper) {
         settings.putBoolean("developer", isDeveloper)
     }
@@ -200,7 +194,6 @@ fun AccountSettingScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(ACCOUNT_SETTINGS_SCROLL_TAG)
-                .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                 .verticalScroll(scrollState)
                 .padding(innerPadding),
         ) {

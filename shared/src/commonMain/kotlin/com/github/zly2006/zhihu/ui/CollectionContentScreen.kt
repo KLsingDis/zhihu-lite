@@ -63,8 +63,6 @@ import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.MoreVert
@@ -86,12 +84,6 @@ fun CollectionContentScreen(
     val listState = rememberLazyListState()
     var showActionsMenu by remember { mutableStateOf(false) }
     var showExportOptionsDialog by remember { mutableStateOf(false) }
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = !showActionsMenu &&
-            !showExportOptionsDialog &&
-            screenViewModel.exportDialogState == null,
-    )
 
     LaunchedEffect(screenViewModel) {
         if (screenViewModel.allData.isEmpty()) {
@@ -177,8 +169,7 @@ fun CollectionContentScreen(
             environment = collectionEnvironment,
             collectionId = collectionId,
             modifier = Modifier
-                .fillMaxSize()
-                .pageTurnViewportWithGuide(pageTurnTarget, innerPadding),
+                .fillMaxSize(),
             contentPadding = innerPadding,
             listState = listState,
             tagPrefix = "collection_content",

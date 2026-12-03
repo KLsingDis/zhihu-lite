@@ -80,21 +80,16 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.MyCollections
 import com.github.zly2006.zhihu.navigation.OnlineHistory
 import com.github.zly2006.zhihu.navigation.TopLevelDestination
-import com.github.zly2006.zhihu.platform.isAnswerSwipeSupported
-import com.github.zly2006.zhihu.platform.isPageTurnSupported
 import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.theme.ThemeMode
-import com.github.zly2006.zhihu.ui.ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY
-import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_COMPACT
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_DEFAULT
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.FORCE_SINGLE_COLUMN_KEY
-import com.github.zly2006.zhihu.ui.components.ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
@@ -105,17 +100,11 @@ import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppSlider
 import com.github.zly2006.zhihu.ui.components.ColorPickerDialog
-import com.github.zly2006.zhihu.ui.components.DEFAULT_ANSWER_SWITCH_SENSITIVITY
 import com.github.zly2006.zhihu.ui.components.DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_PREFERENCE_KEY
-import com.github.zly2006.zhihu.ui.components.MAX_ANSWER_SWITCH_SENSITIVITY
-import com.github.zly2006.zhihu.ui.components.MIN_ANSWER_SWITCH_SENSITIVITY
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingItemOverall
 import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
-import com.github.zly2006.zhihu.ui.components.normalizedAnswerSwitchSensitivity
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
@@ -131,20 +120,8 @@ const val PREF_LINE_HEIGHT = "contentLineHeight"
 const val PREF_BLOCK_SPACING = "contentBlockSpacing"
 const val PREF_FAB_OPACITY = "fabOpacity"
 const val DEFAULT_FAB_OPACITY = 100
-const val PREF_PAGE_TURN_PERCENT = "pageTurnPercent"
-const val DEFAULT_PAGE_TURN_PERCENT = 90
-const val PREF_PAGE_TURN_SWITCH_ANSWER = "pageTurnSwitchAnswer"
-const val DEFAULT_PAGE_TURN_SWITCH_ANSWER = true
-const val PREF_SHOW_PAGE_TURN_FAB = "showPageTurnFab"
-const val PREF_SHOW_PAGE_TURN_GUIDE = "showPageTurnGuide"
-const val DEFAULT_SHOW_PAGE_TURN_GUIDE = false
-const val PREF_SHOW_CONTENT_END_MARKER = "showContentEndMarker"
-const val DEFAULT_SHOW_CONTENT_END_MARKER = false
-const val PREF_VOLUME_KEY_PAGE_TURN = "volumeKeyPageTurn"
 const val APPEARANCE_SETTINGS_SCROLL_TAG = "appearanceSettings.scroll"
 const val APPEARANCE_SETTINGS_START_DESTINATION_TAG = "appearanceSettings.startDestination"
-const val APPEARANCE_SETTINGS_ANSWER_DOUBLE_TAP_TAG = "appearanceSettings.answerDoubleTap"
-const val APPEARANCE_SETTINGS_ANSWER_SWITCH_SENSITIVITY_TAG = "appearanceSettings.answerSwitchSensitivity"
 const val APPEARANCE_SETTINGS_BOTTOM_BAR_SECTION_KEY = "appearanceSettings.bottomBarSection"
 const val APPEARANCE_SETTINGS_COLLECTION_DIRECT_BROWSE_TAG = "appearanceSettings.collectionDirectBrowse"
 const val APPEARANCE_SETTINGS_DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_TAG = "appearanceSettings.disableBottomSheetRoundedCorners"
@@ -310,7 +287,6 @@ fun AppearanceSettingsScreen(
     val userMessages = rememberUserMessageSink()
 
     val scrollState = rememberScrollState()
-    val pageTurnTarget = rememberPageTurnTarget(scrollState, enabled = true)
     val navigator = LocalNavigator.current
 
     val bringIntoViewRequesters = remember { mutableStateMapOf<String, BringIntoViewRequester>() }
@@ -384,7 +360,6 @@ fun AppearanceSettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                 .verticalScroll(scrollState)
                 .testTag(APPEARANCE_SETTINGS_SCROLL_TAG)
                 .padding(innerPadding)
@@ -920,152 +895,6 @@ fun AppearanceSettingsScreen(
                     highlightedKey = settingKey,
                     bringIntoViewRequester = requesterFor("pinAnswerDate"),
                 )
-
-                var answerSwitchExpanded by remember { mutableStateOf(false) }
-                val answerSwitchMode = remember {
-                    mutableStateOf(settings.getString("answerSwitchMode", "vertical"))
-                }
-                val answerSwitchOptions = listOf(
-                    "off" to "关闭",
-                    "vertical" to "上下滑动",
-                    "horizontal" to "左右滑动",
-                )
-                if (isAnswerSwipeSupported) {
-                    SettingItem(
-                        title = { Text("回答切换手势") },
-                        description = { Text("在回答页面通过手势切换同一问题下的其他回答。") },
-                        settingKey = "answerSwitchMode",
-                        highlightedKey = settingKey,
-                        bringIntoViewRequester = requesterFor("answerSwitchMode"),
-                        endAction = {
-                            ExposedDropdownMenuBox(
-                                expanded = answerSwitchExpanded,
-                                onExpandedChange = { answerSwitchExpanded = it },
-                            ) {
-                                AppOutlinedTextField(
-                                    value = answerSwitchOptions.find { it.first == answerSwitchMode.value }?.second ?: "上下滑动切换",
-                                    onValueChange = {},
-                                    readOnly = true,
-                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = answerSwitchExpanded) },
-                                    modifier = Modifier
-                                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                                        .width(160.dp),
-                                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                                )
-                                AppExposedDropdownMenu(
-                                    expanded = answerSwitchExpanded,
-                                    onDismissRequest = { answerSwitchExpanded = false },
-                                ) {
-                                    answerSwitchOptions.forEach { (mode, label) ->
-                                        AppDropdownMenuItem(
-                                            text = { Text(label) },
-                                            onClick = {
-                                                answerSwitchMode.value = mode
-                                                settings.putString("answerSwitchMode", mode)
-                                                answerSwitchExpanded = false
-                                                userMessages.showShortMessage("已设置为：$label")
-                                            },
-                                        )
-                                    }
-                                }
-                            }
-                        },
-                    )
-                }
-
-                var answerSwitchSensitivity by remember {
-                    mutableStateOf(
-                        normalizedAnswerSwitchSensitivity(
-                            settings.getFloat(
-                                ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY,
-                                DEFAULT_ANSWER_SWITCH_SENSITIVITY,
-                            ),
-                        ),
-                    )
-                }
-                AnimatedVisibility(isAnswerSwipeSupported && answerSwitchMode.value != "off") {
-                    SettingItem(
-                        title = { Text("回答切换灵敏度") },
-                        description = {
-                            Text("当前 ${(answerSwitchSensitivity * 10).roundToInt() / 10f}x，数值越高，滑动越短；同时作用于上下和左右切换。")
-                        },
-                        settingKey = ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY,
-                        highlightedKey = settingKey,
-                        bringIntoViewRequester = requesterFor(ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY),
-                        bottomAction = {
-                            AppSlider(
-                                value = answerSwitchSensitivity,
-                                onValueChange = {
-                                    val sensitivity = (it * 10).roundToInt() / 10f
-                                    answerSwitchSensitivity = sensitivity
-                                    settings.putFloat(ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY, sensitivity)
-                                },
-                                valueRange = MIN_ANSWER_SWITCH_SENSITIVITY..MAX_ANSWER_SWITCH_SENSITIVITY,
-                                steps = 24,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 8.dp)
-                                    .testTag(APPEARANCE_SETTINGS_ANSWER_SWITCH_SENSITIVITY_TAG),
-                            )
-                        },
-                    )
-                }
-
-                var answerDoubleTapExpanded by remember { mutableStateOf(false) }
-                val answerDoubleTapAction = remember {
-                    mutableStateOf(
-                        AnswerDoubleTapAction.fromPreference(
-                            settings.getString(
-                                ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
-                                AnswerDoubleTapAction.Ask.preferenceValue,
-                            ),
-                        ),
-                    )
-                }
-                SettingItem(
-                    title = { Text("双击回答动作") },
-                    description = { Text("双击回答正文时执行的动作。默认弹窗询问。") },
-                    settingKey = ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
-                    highlightedKey = settingKey,
-                    bringIntoViewRequester = requesterFor(ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY),
-                    endAction = {
-                        ExposedDropdownMenuBox(
-                            expanded = answerDoubleTapExpanded,
-                            onExpandedChange = { answerDoubleTapExpanded = it },
-                        ) {
-                            AppOutlinedTextField(
-                                value = answerDoubleTapAction.value.label,
-                                onValueChange = {},
-                                readOnly = true,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = answerDoubleTapExpanded) },
-                                modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                                    .width(160.dp)
-                                    .testTag(APPEARANCE_SETTINGS_ANSWER_DOUBLE_TAP_TAG),
-                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                            )
-                            AppExposedDropdownMenu(
-                                expanded = answerDoubleTapExpanded,
-                                onDismissRequest = { answerDoubleTapExpanded = false },
-                            ) {
-                                AnswerDoubleTapAction.entries.forEach { action ->
-                                    AppDropdownMenuItem(
-                                        text = { Text(action.label) },
-                                        onClick = {
-                                            answerDoubleTapAction.value = action
-                                            settings.putString(
-                                                ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
-                                                action.preferenceValue,
-                                            )
-                                            answerDoubleTapExpanded = false
-                                            userMessages.showShortMessage("已设置为：${action.label}")
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    },
-                )
             }
 
             // ── 底部导航栏 ──────────────────────────────────────────────────────
@@ -1331,128 +1160,6 @@ fun AppearanceSettingsScreen(
                         settings.putBoolean("autoHideBottomBar", it)
                     },
                 )
-            }
-
-            if (isPageTurnSupported) {
-                SettingItemGroup(
-                    title = "电纸书翻页",
-                    header = {
-                        Text(
-                            "在内容列表、正文、评论区和设置等可滚动页面生效，私聊除外。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
-                    },
-                ) {
-                    var volumeKeyPageTurn by remember {
-                        mutableStateOf(settings.getBoolean(PREF_VOLUME_KEY_PAGE_TURN, false))
-                    }
-                    SettingItemWithSwitch(
-                        title = { Text("音量键翻页") },
-                        description = { Text("短按翻页，长按跳到顶部或底部。") },
-                        checked = volumeKeyPageTurn,
-                        onCheckedChange = {
-                            volumeKeyPageTurn = it
-                            settings.putBoolean(PREF_VOLUME_KEY_PAGE_TURN, it)
-                        },
-                        settingKey = PREF_VOLUME_KEY_PAGE_TURN,
-                        highlightedKey = settingKey,
-                        bringIntoViewRequester = requesterFor(PREF_VOLUME_KEY_PAGE_TURN),
-                    )
-
-                    var pageTurnSwitchAnswer by remember {
-                        mutableStateOf(settings.getBoolean(PREF_PAGE_TURN_SWITCH_ANSWER, DEFAULT_PAGE_TURN_SWITCH_ANSWER))
-                    }
-                    SettingItemWithSwitch(
-                        title = { Text("翻页切换回答") },
-                        description = { Text("默认开启。在回答顶部继续上翻进入上一个回答，在底部继续下翻进入下一个回答。") },
-                        checked = pageTurnSwitchAnswer,
-                        onCheckedChange = {
-                            pageTurnSwitchAnswer = it
-                            settings.putBoolean(PREF_PAGE_TURN_SWITCH_ANSWER, it)
-                        },
-                        settingKey = PREF_PAGE_TURN_SWITCH_ANSWER,
-                        highlightedKey = settingKey,
-                        bringIntoViewRequester = requesterFor(PREF_PAGE_TURN_SWITCH_ANSWER),
-                    )
-
-                    var showPageTurnFab by remember {
-                        mutableStateOf(settings.getBoolean(PREF_SHOW_PAGE_TURN_FAB, false))
-                    }
-                    SettingItemWithSwitch(
-                        title = { Text("显示翻页悬浮按钮") },
-                        description = { Text("只在支持翻页的可滚动页面显示。") },
-                        checked = showPageTurnFab,
-                        onCheckedChange = {
-                            showPageTurnFab = it
-                            settings.putBoolean(PREF_SHOW_PAGE_TURN_FAB, it)
-                        },
-                        settingKey = PREF_SHOW_PAGE_TURN_FAB,
-                        highlightedKey = settingKey,
-                        bringIntoViewRequester = requesterFor(PREF_SHOW_PAGE_TURN_FAB),
-                    )
-
-                    var pageTurnPercent by remember {
-                        mutableIntStateOf(settings.getInt(PREF_PAGE_TURN_PERCENT, DEFAULT_PAGE_TURN_PERCENT))
-                    }
-                    SettingItem(
-                        title = { Text("翻页距离") },
-                        description = { Text("每次滚动可见区域的 $pageTurnPercent%。") },
-                        bottomAction = {
-                            AppSlider(
-                                value = pageTurnPercent.toFloat(),
-                                onValueChange = {
-                                    pageTurnPercent = (it / 5).roundToInt() * 5
-                                    settings.putInt(PREF_PAGE_TURN_PERCENT, pageTurnPercent)
-                                },
-                                valueRange = 50f..100f,
-                                steps = 9,
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                            )
-                        },
-                        settingKey = PREF_PAGE_TURN_PERCENT,
-                        highlightedKey = settingKey,
-                        bringIntoViewRequester = requesterFor(PREF_PAGE_TURN_PERCENT),
-                    )
-
-                    var showGuide by remember {
-                        mutableStateOf(settings.getBoolean(PREF_SHOW_PAGE_TURN_GUIDE, DEFAULT_SHOW_PAGE_TURN_GUIDE))
-                    }
-                    SettingItemWithSwitch(
-                        title = { Text("显示翻页位置线") },
-                        description = { Text("翻页后标记上一页与下一页的重叠位置。") },
-                        checked = showGuide,
-                        onCheckedChange = {
-                            showGuide = it
-                            settings.putBoolean(PREF_SHOW_PAGE_TURN_GUIDE, it)
-                        },
-                        settingKey = PREF_SHOW_PAGE_TURN_GUIDE,
-                        highlightedKey = settingKey,
-                        bringIntoViewRequester = requesterFor(PREF_SHOW_PAGE_TURN_GUIDE),
-                    )
-
-                    var showContentEndMarker by remember {
-                        mutableStateOf(
-                            settings.getBoolean(
-                                PREF_SHOW_CONTENT_END_MARKER,
-                                DEFAULT_SHOW_CONTENT_END_MARKER,
-                            ),
-                        )
-                    }
-                    SettingItemWithSwitch(
-                        title = { Text("显示内容结束标记") },
-                        description = { Text("方便电纸书用户确定内容结束了，再向下翻页将跳转下一个内容或无效果。") },
-                        checked = showContentEndMarker,
-                        onCheckedChange = {
-                            showContentEndMarker = it
-                            settings.putBoolean(PREF_SHOW_CONTENT_END_MARKER, it)
-                        },
-                        settingKey = PREF_SHOW_CONTENT_END_MARKER,
-                        highlightedKey = settingKey,
-                        bringIntoViewRequester = requesterFor(PREF_SHOW_CONTENT_END_MARKER),
-                    )
-                }
             }
 
             // ── 交互 ────────────────────────────────────────────────────────────

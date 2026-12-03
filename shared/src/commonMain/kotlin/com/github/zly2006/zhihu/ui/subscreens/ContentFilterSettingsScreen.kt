@@ -72,8 +72,6 @@ import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowRight
@@ -118,7 +116,6 @@ fun ContentFilterSettingsScreen(
     val highlightedSetting = setting.orEmpty()
 
     val scrollState = rememberScrollState()
-    val pageTurnTarget = rememberPageTurnTarget(scrollState, enabled = true)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     LaunchedEffect(highlightedSetting) {
@@ -157,7 +154,6 @@ fun ContentFilterSettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                 .verticalScroll(scrollState)
                 .testTag("contentFilterSettings:scroll")
                 .padding(innerPadding)

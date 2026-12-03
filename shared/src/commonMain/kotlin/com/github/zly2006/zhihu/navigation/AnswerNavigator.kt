@@ -185,8 +185,7 @@ abstract class AnswerNavigator(
     open suspend fun prefetchPrevious(currentArticleId: Long) = Unit
 
     /**
-     * 从来源加载上一个回答（非历史），在 [currentAnswerIndex] == 0（即 [goToPrevious] 返回 null）时由
-     * navigateToPrevious 调用。
+     * 从来源加载上一个回答（非历史），在 [currentAnswerIndex] == 0（即 [goToPrevious] 返回 null）时调用。
      * 加载成功后将内容插入 history 开头（index 0），返回内容以供 pendingInitialContent。
      * 默认实现返回 null（问题导航器无此能力）。
      */

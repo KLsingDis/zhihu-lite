@@ -69,7 +69,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -320,7 +319,6 @@ fun ZhihuMain(
     var showReadingQueue by remember { mutableStateOf(false) }
     var isReadingPlayerExpandedByUser by remember { mutableStateOf(false) }
     var readingPlayerHeightPx by remember { mutableIntStateOf(0) }
-    val readingPlayerOverlayOffsetState = remember { ReadingPlayerOverlayOffsetState() }
     val density = LocalDensity.current
     val currentOnMainTabDestinationChange by rememberUpdatedState(onCurrentMainTabDestinationChange)
 
@@ -433,7 +431,6 @@ fun ZhihuMain(
         if (!readingPlayerState.hasSession) {
             showReadingQueue = false
             isReadingPlayerExpandedByUser = false
-            readingPlayerOverlayOffsetState.resetOffset()
         }
     }
     var previousReadingItemKey by remember { mutableStateOf(readingPlayerState.currentItem?.key) }
@@ -452,7 +449,6 @@ fun ZhihuMain(
         navEntry?.destination?.hasRoute<Article>() == true
     LaunchedEffect(navEntry) {
         isReadingPlayerExpandedByUser = false
-        if (!isOnArticle) readingPlayerOverlayOffsetState.clearRoute()
     }
     var wasOnArticle by remember { mutableStateOf(false) }
     if (!isOnArticle && wasOnArticle) {
@@ -643,7 +639,6 @@ fun ZhihuMain(
             ),
             LocalSelectedContentDestination provides selectedContentDestination,
             LocalReadingPlayerOverlayPadding provides readingPlayerOverlayPadding,
-            LocalReadingPlayerOverlayOffsetState provides readingPlayerOverlayOffsetState,
         ) {
             NavHost(
                 navController = detailNavController,
@@ -807,7 +802,6 @@ fun ZhihuMain(
                                     onNavigateTopLevel = ::navigateTopLevel,
                                 ),
                                 LocalReadingPlayerOverlayPadding provides readingPlayerOverlayPadding,
-                                LocalReadingPlayerOverlayOffsetState provides readingPlayerOverlayOffsetState,
                                 LocalSelectedContentDestination provides selectedContentDestination,
                             ) {
                                 NavHost(
@@ -1090,10 +1084,7 @@ fun ZhihuMain(
                         if (!isOnReadingDetail) isReadingPlayerExpandedByUser = false
                     },
                     modifier = Modifier
-                        .onSizeChanged { readingPlayerHeightPx = it.height }
-                        .graphicsLayer {
-                            translationY = readingPlayerOverlayOffsetState.verticalOffsetPx
-                        },
+                        .onSizeChanged { readingPlayerHeightPx = it.height },
                 )
             }
 

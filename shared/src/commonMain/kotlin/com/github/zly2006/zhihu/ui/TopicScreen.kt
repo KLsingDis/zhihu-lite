@@ -92,8 +92,6 @@ import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.ShareDialog
 import com.github.zly2006.zhihu.ui.components.getShareText
 import com.github.zly2006.zhihu.ui.components.handleShareAction
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
@@ -437,7 +435,6 @@ fun TopicScreen(topic: Topic) {
     var isIntroductionExpanded by rememberSaveable(topic.id) { mutableStateOf(false) }
     val viewModel: TopicViewModel = viewModel(key = "topic_${topic.id}_${topic.section}") { TopicViewModel(topic.id) }
     val listState = rememberLazyListState()
-    val pageTurnTarget = rememberPageTurnTarget(listState = listState, enabled = !showShareDialog)
 
     LaunchedEffect(topic.id, topic.section) {
         viewModel.initializeSection(topic.section)
@@ -474,8 +471,7 @@ fun TopicScreen(topic: Topic) {
             key = FeedDisplayItem::stableKey,
             listState = listState,
             modifier = Modifier
-                .fillMaxSize()
-                .pageTurnViewportWithGuide(pageTurnTarget, padding),
+                .fillMaxSize(),
             contentPadding = PaddingValues(
                 top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding() + 24.dp,

@@ -68,8 +68,6 @@ import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
 import com.github.zly2006.zhihu.ui.components.SwitchWithIcon
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
@@ -101,7 +99,6 @@ private val queueLimitPresets = listOf(5, 10, 20)
 @Composable
 fun ReadingSettingsScreen() {
     val scrollState = rememberScrollState()
-    val pageTurnTarget = rememberPageTurnTarget(scrollState, enabled = true)
     val navigator = LocalNavigator.current
     val settings = rememberSettingsStore()
     var preferences by remember { mutableStateOf(loadReadingPreferences(settings)) }
@@ -168,7 +165,6 @@ fun ReadingSettingsScreen() {
                 .fillMaxSize()
                 .consumeWindowInsets(innerPadding)
                 .imePadding()
-                .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                 .verticalScroll(scrollState)
                 .testTag(READING_SETTINGS_SCROLL_TAG)
                 .padding(innerPadding)

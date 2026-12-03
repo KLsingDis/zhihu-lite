@@ -52,8 +52,6 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
-import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
-import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Delete
@@ -82,10 +80,6 @@ fun BlockedFeedHistoryScreen() {
     val records by dao.observeAll().collectAsState(initial = emptyList())
     var showClearDialog by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = !showClearDialog,
-    )
 
     AppScaffold(
         topBar = {
@@ -119,7 +113,6 @@ fun BlockedFeedHistoryScreen() {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                     .testTag("blocked_feed_history_list"),
                 contentPadding = innerPadding,
                 state = listState,
