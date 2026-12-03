@@ -120,6 +120,8 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
+import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
+import com.github.zly2006.zhihu.ui.adaptive.contentMaxWidth
 import com.github.zly2006.zhihu.ui.article.AigcFlagSheet
 import com.github.zly2006.zhihu.ui.article.ArticleActionsMenu
 import com.github.zly2006.zhihu.ui.article.ArticleLoadingPlaceholder
@@ -934,6 +936,8 @@ fun ArticleScreen(
                     Column(
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
+                            // 大屏正文限宽 720dp 居中（M7 P0-3）；手机宽度不足时原样铺满。
+                            .contentMaxWidth(LocalAppWindowSizeClass.current.articleMaxWidth)
                             .verticalScroll(scrollState)
                             .padding(innerPadding)
                             .padding(top = 8.dp),

@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
+import com.github.zly2006.zhihu.ui.adaptive.contentMaxWidth
 import com.github.zly2006.zhihu.ui.rememberObservedSetting
 import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_SHOW_CONTENT_END_MARKER
 import com.github.zly2006.zhihu.ui.subscreens.PREF_SHOW_CONTENT_END_MARKER
@@ -158,7 +160,8 @@ fun <T> PaginatedList(
 
     LazyColumn(
         state = listState,
-        modifier = modifier,
+        // 大屏单栏列表限宽 840dp 居中（M7 P0-3）；窄屏与双栏列表本身窄于阈值时原样铺满。
+        modifier = modifier.contentMaxWidth(LocalAppWindowSizeClass.current.singlePaneMaxWidth),
         contentPadding = contentPadding,
         reverseLayout = reverseLayout,
     ) {
