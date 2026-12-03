@@ -128,7 +128,7 @@ import com.github.zly2006.zhihu.ui.components.VerticalReadingProgressBar
 import com.github.zly2006.zhihu.ui.components.VotersSheet
 import com.github.zly2006.zhihu.ui.components.ZhihuTwoRowsTopAppBar
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
-import com.github.zly2006.zhihu.ui.components.rememberPreferCollapsedExitUntilCollapsedScrollBehavior
+import com.github.zly2006.zhihu.ui.components.rememberEnterAlwaysScrollBehavior
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Block
@@ -307,7 +307,7 @@ fun ArticleScreen(
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun MainContent() {
-        val scrollBehavior = rememberPreferCollapsedExitUntilCollapsedScrollBehavior()
+        val scrollBehavior = rememberEnterAlwaysScrollBehavior()
         // 记录历史最大滚动范围，避免顶栏展开/收起时 maxValue 短暂变化导致 scrollBehavior 抖动。
         var scrollStateMaxValue by remember { mutableIntStateOf(0) }
         LaunchedEffect(scrollState) {

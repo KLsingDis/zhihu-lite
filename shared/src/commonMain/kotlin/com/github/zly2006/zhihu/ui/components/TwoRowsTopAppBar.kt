@@ -112,10 +112,6 @@ fun ZhihuTwoRowsTopAppBar(
     colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    val snapToCollapsedThresholdPx = with(LocalDensity.current) {
-        PreferCollapsedSnapDistance.roundToPx().toFloat()
-    }
-
     val styledModifier = modifier
     val resolvedColors = colors
     // 标题对齐时间线的层级：展开 24sp 半粗，收起 17sp 半粗，正文交给页面内容。
@@ -161,36 +157,34 @@ fun ZhihuTwoRowsTopAppBar(
         windowInsets = windowInsets,
         colors = resolvedColors,
         scrollBehavior = scrollBehavior,
-        snapToCollapsedThresholdPx = snapToCollapsedThresholdPx,
     )
 }
 
+/**
+ * 两行折叠顶栏的滚动行为：上滑立即展开（enterAlways），下滑立即收起。
+ *
+ * 与库内 `TopAppBarDefaults.enterAlwaysScrollBehavior`（实现类是 private，无法直接复用两行栏的
+ * settle 通道）的两点差异：
+ * - 松手终点按手势方向 commit——上滑惯性展开、下滑惯性收起、慢速松手就近，
+ *   不再使用旧的「位移不足 35dp 一律弹回收起」规则（该规则会让小幅上滑看起来"顶栏回不来"）；
+ * - heightOffset 直接走 [TopAppBarState] 的 setter 钳制（[heightOffsetLimit, 0f]），overscroll 不会把顶栏推出屏幕。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun rememberPreferCollapsedExitUntilCollapsedScrollBehavior(
+fun rememberEnterAlwaysScrollBehavior(
     state: TopAppBarState = rememberTopAppBarState(),
     canScroll: () -> Boolean = { true },
 ): TopAppBarScrollBehavior {
-    val defaultBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+    val defaultBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
         state = state,
         canScroll = canScroll,
     )
-    val snapToCollapsedThresholdPx = with(LocalDensity.current) {
-        PreferCollapsedSnapDistance.roundToPx().toFloat()
-    }
-    return remember(
-        state,
-        canScroll,
-        defaultBehavior.snapAnimationSpec,
-        defaultBehavior.flingAnimationSpec,
-        snapToCollapsedThresholdPx,
-    ) {
-        PreferCollapsedExitUntilCollapsedScrollBehavior(
+    return remember(state, canScroll, defaultBehavior.snapAnimationSpec, defaultBehavior.flingAnimationSpec) {
+        EnterAlwaysScrollBehavior(
             state = state,
             snapAnimationSpec = defaultBehavior.snapAnimationSpec,
             flingAnimationSpec = defaultBehavior.flingAnimationSpec,
             canScroll = canScroll,
-            snapToCollapsedThresholdPx = snapToCollapsedThresholdPx,
         )
     }
 }
@@ -216,7 +210,6 @@ private fun TwoRowsTopAppBar(
     windowInsets: WindowInsets,
     colors: TopAppBarColors,
     scrollBehavior: TopAppBarScrollBehavior?,
-    snapToCollapsedThresholdPx: Float,
 ) {
     require(collapsedHeight.isSpecified && collapsedHeight.isFinite) {
         "The collapsedHeight is expected to be specified and finite"
@@ -266,7 +259,6 @@ private fun TwoRowsTopAppBar(
                         velocity,
                         scrollBehavior.flingAnimationSpec,
                         scrollBehavior.snapAnimationSpec,
-                        snapToCollapsedThresholdPx,
                     )
                 },
             )
@@ -346,12 +338,11 @@ private fun Modifier.adjustHeightOffsetLimit(scrollBehavior: TopAppBarScrollBeha
     } ?: this
 
 @OptIn(ExperimentalMaterial3Api::class)
-private class PreferCollapsedExitUntilCollapsedScrollBehavior(
+private class EnterAlwaysScrollBehavior(
     override val state: TopAppBarState,
     override val snapAnimationSpec: AnimationSpec<Float>?,
     override val flingAnimationSpec: DecayAnimationSpec<Float>?,
     val canScroll: () -> Boolean,
-    val snapToCollapsedThresholdPx: Float,
 ) : TopAppBarScrollBehavior {
     override val isPinned: Boolean = false
     override var nestedScrollConnection =
@@ -360,8 +351,10 @@ private class PreferCollapsedExitUntilCollapsedScrollBehavior(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                if (!canScroll() || available.y > 0f) return Offset.Zero
+                if (!canScroll()) return Offset.Zero
 
+                // 上滑（available.y > 0）在这里直接吃掉手势用于展开顶栏，跟手；
+                // heightOffset 由 state setter 钳制在 [heightOffsetLimit, 0f]，不会溢出屏幕。
                 val prevHeightOffset = state.heightOffset
                 state.heightOffset += available.y
                 return if (prevHeightOffset != state.heightOffset) {
@@ -378,18 +371,8 @@ private class PreferCollapsedExitUntilCollapsedScrollBehavior(
             ): Offset {
                 if (!canScroll()) return Offset.Zero
                 state.contentOffset += consumed.y
-
-                if (available.y < 0f || consumed.y < 0f) {
-                    val oldHeightOffset = state.heightOffset
-                    state.heightOffset += consumed.y
-                    return Offset(0f, state.heightOffset - oldHeightOffset)
-                }
-
-                if (available.y > 0f) {
-                    val oldHeightOffset = state.heightOffset
-                    state.heightOffset += available.y
-                    return Offset(0f, state.heightOffset - oldHeightOffset)
-                }
+                // 正文自己消费掉的滚动量让顶栏同步跟随（例如惯性阶段），与库内 enterAlways 一致。
+                state.heightOffset += consumed.y
                 return Offset.Zero
             }
 
@@ -397,7 +380,10 @@ private class PreferCollapsedExitUntilCollapsedScrollBehavior(
                 consumed: Velocity,
                 available: Velocity,
             ): Velocity {
-                if (available.y > 0) {
+                if (
+                    available.y > 0f &&
+                    (state.heightOffset == 0f || state.heightOffset == state.heightOffsetLimit)
+                ) {
                     state.contentOffset = 0f
                 }
                 val superConsumed = super.onPostFling(consumed, available)
@@ -407,7 +393,6 @@ private class PreferCollapsedExitUntilCollapsedScrollBehavior(
                         available.y,
                         flingAnimationSpec,
                         snapAnimationSpec,
-                        snapToCollapsedThresholdPx,
                     )
             }
         }
@@ -683,7 +668,6 @@ private suspend fun settleAppBar(
     velocity: Float,
     flingAnimationSpec: DecayAnimationSpec<Float>?,
     snapAnimationSpec: AnimationSpec<Float>?,
-    snapToCollapsedThresholdPx: Float,
 ): Velocity {
     if (state.collapsedFraction < 0.01f || state.collapsedFraction == 1f) {
         return Velocity.Zero
@@ -706,10 +690,12 @@ private suspend fun settleAppBar(
     if (snapAnimationSpec != null) {
         if (state.heightOffset < 0 && state.heightOffset > state.heightOffsetLimit) {
             AnimationState(initialValue = state.heightOffset).animateTo(
-                if (shouldSnapToCollapsed(state, snapToCollapsedThresholdPx)) {
-                    state.heightOffsetLimit
-                } else {
-                    0f
+                // 终点按手势方向 commit：上滑展开、下滑收起；慢速松手（近零速度）就近吸附。
+                targetValue = when {
+                    velocity > 1f -> 0f
+                    velocity < -1f -> state.heightOffsetLimit
+                    state.collapsedFraction < 0.5f -> 0f
+                    else -> state.heightOffsetLimit
                 },
                 animationSpec = snapAnimationSpec,
             ) {
@@ -721,17 +707,6 @@ private suspend fun settleAppBar(
     return Velocity(0f, remainingVelocity)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-private fun shouldSnapToCollapsed(
-    state: TopAppBarState,
-    snapToCollapsedThresholdPx: Float,
-): Boolean {
-    val halfCollapsibleHeightPx = abs(state.heightOffsetLimit) * 0.5f
-    val thresholdPx = minOf(snapToCollapsedThresholdPx, halfCollapsibleHeightPx)
-    return abs(state.heightOffset) >= thresholdPx
-}
-
-private val PreferCollapsedSnapDistance = 35.dp
 private val TopTitleAlphaEasing = CubicBezierEasing(.8f, 0f, .8f, .15f)
 private val TopAppBarHorizontalPadding = 4.dp
 private val TopAppBarTitleInset = 16.dp - TopAppBarHorizontalPadding

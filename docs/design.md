@@ -102,6 +102,7 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 | 底部弹层 | spatial 上滑，遮罩 effects 同步淡入 |
 | 对话框 | spatial 放大 0.9→1，与遮罩同步 |
 | Tab 切换 | 指示条 spatial 移动，内容 effects 交叉淡化 |
+| 长文顶栏折叠 | enterAlways：下滑立即收起、上滑立即展开跟手；松手终点按手势方向 commit（上滑展开 / 下滑收起 / 近零速度就近吸附），不做「位移不足阈值弹回收起」 |
 | Snackbar | spatial 从底部滑入，可撤销 |
 | 骨架呼吸 | tween 900ms 反向无限，透明度 0.06→0.12 |
 
