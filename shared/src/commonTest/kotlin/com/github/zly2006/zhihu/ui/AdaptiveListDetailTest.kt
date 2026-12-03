@@ -24,6 +24,7 @@ import com.github.zly2006.zhihu.navigation.CommentHolder
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Search
+import com.github.zly2006.zhihu.ui.adaptive.appWindowSizeClassOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -48,32 +49,34 @@ class AdaptiveListDetailTest {
     }
 
     @Test
-    fun landscapeListDetailNeedsEnabledPreferenceAndTabletOrDesktopCapability() {
+    fun landscapeListDetailNeedsEnabledPreferenceAndSplitCapableWindow() {
         assertTrue(
             canShowLandscapeListDetail(
                 enabled = true,
-                deviceSupportsListDetail = true,
                 preferenceEnabled = true,
-                width = 1000.dp,
-                height = 600.dp,
+                sizeClass = appWindowSizeClassOf(width = 1000.dp, height = 600.dp),
+            ),
+        )
+        assertFalse(
+            canShowLandscapeListDetail(
+                enabled = false,
+                preferenceEnabled = true,
+                sizeClass = appWindowSizeClassOf(width = 1000.dp, height = 600.dp),
             ),
         )
         assertFalse(
             canShowLandscapeListDetail(
                 enabled = true,
-                deviceSupportsListDetail = false,
-                preferenceEnabled = true,
-                width = 1000.dp,
-                height = 600.dp,
-            ),
-        )
-        assertFalse(
-            canShowLandscapeListDetail(
-                enabled = true,
-                deviceSupportsListDetail = true,
                 preferenceEnabled = false,
-                width = 1000.dp,
-                height = 600.dp,
+                sizeClass = appWindowSizeClassOf(width = 1000.dp, height = 600.dp),
+            ),
+        )
+        // 尺寸不达标时，开关开着也不分栏（规则由断点封装统一判断）。
+        assertFalse(
+            canShowLandscapeListDetail(
+                enabled = true,
+                preferenceEnabled = true,
+                sizeClass = appWindowSizeClassOf(width = 800.dp, height = 1280.dp),
             ),
         )
     }

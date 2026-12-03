@@ -145,6 +145,8 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
 import com.github.zly2006.zhihu.reading.saveReadingPlaybackSpeed
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
+import com.github.zly2006.zhihu.ui.adaptive.appWindowSizeClassOf
 import com.github.zly2006.zhihu.ui.components.AppMainNavigationBar
 import com.github.zly2006.zhihu.ui.components.AppNavigationBarHeight
 import com.github.zly2006.zhihu.ui.components.AppNavigationItem
@@ -217,7 +219,6 @@ fun ZhihuMain(
     navigate: (NavDestination) -> Unit,
     navigateContent: (NavDestination, NavHostController) -> Unit = { destination, _ -> navigate(destination) },
     enableLandscapeListDetail: Boolean = false,
-    isListDetailCapable: Boolean = true,
     setCurrentMainTabOpenFrom: (String?) -> Unit,
     consumeMainTabNavigationTarget: (TopLevelDestination) -> Unit,
     preferenceState: ZhihuMainPreferenceState,
@@ -235,12 +236,12 @@ fun ZhihuMain(
     articleExitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = null,
 ) = BoxWithConstraints(modifier = modifier.fillMaxSize()) {
     val containerWidth = maxWidth
+    // 全项目唯一断点来源：真实布局尺寸进同一个封装，禁止在这里另比 600 / 840。
+    val windowSizeClass = appWindowSizeClassOf(width = maxWidth, height = maxHeight)
     val isLargeLandscape = canShowLandscapeListDetail(
         enabled = enableLandscapeListDetail,
-        deviceSupportsListDetail = isListDetailCapable,
         preferenceEnabled = preferenceState.landscapeListDetailEnabled,
-        width = containerWidth,
-        height = maxHeight,
+        sizeClass = windowSizeClass,
     )
     val bottomPadding = ScaffoldDefaults.contentWindowInsets.asPaddingValues().calculateBottomPadding()
     val duo3HomeAccount = preferenceState.duo3HomeAccount
@@ -561,373 +562,375 @@ fun ZhihuMain(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        val listPaneWidth = if (showListDetail) {
-            normalizedListPaneWidth(containerWidth, listPaneRatio)
-        } else {
-            containerWidth
-        }
-        val listPaneModifier = if (showListDetail) {
-            Modifier.width(listPaneWidth).fillMaxHeight().align(Alignment.CenterStart)
-        } else {
-            Modifier.fillMaxSize()
-        }
-        LaunchedEffect(navEntry, isLargeLandscape, hasOpenSecondaryDetail, isListPaneContext) {
-            val directReadingDestination = navEntry.readingDestinationOrNull()?.takeIf { it.isDetailPaneDestination() }
-            if (enableLandscapeListDetail && directReadingDestination != null) {
-                navController.popBackStack()
-                if (navController.currentBackStackEntry == null) navController.navigate(MainTabs)
-                detailOwnerEntryId = navController.currentBackStackEntry?.id
-                detailNavController.popBackStack(detailNavController.graph.startDestinationId, inclusive = false)
-                // 平台入口已经处理历史、评论交接等副作用，这里只转移页面归属。
-                detailNavController.navigate(directReadingDestination)
+    CompositionLocalProvider(LocalAppWindowSizeClass provides windowSizeClass) {
+        Box(Modifier.fillMaxSize()) {
+            val listPaneWidth = if (showListDetail) {
+                normalizedListPaneWidth(containerWidth, listPaneRatio)
+            } else {
+                containerWidth
             }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize(),
-        ) {
-            if (showListDetail || !showDetailPane) {
-                paneStateHolder.SaveableStateProvider("list") {
-                    AppScaffold(
-                        modifier = listPaneModifier
-                            .testTag("list_pane")
-                            .nestedScroll(bottomBarScrollConnection),
-                        bottomBar = {
-                            if (showMainNavigationBar && navEntry != null) {
-                                // 页面切换时重置底部导航栏可见状态
-                                LaunchedEffect(navEntry) { isBottomBarVisible = true }
-                                val currentBottomDestination = mainTabPages
-                                    .getOrNull(mainPagerState.targetPage)
-                                    ?.bottomDestination
-                                AnimatedVisibility(
-                                    visible = showMainNavigation && (!autoHideBottomBar || isBottomBarVisible),
-                                    enter = slideInVertically(tween(AppTokens.motion.base)) { it },
-                                    exit = slideOutVertically(tween(AppTokens.motion.base)) { it },
-                                ) {
-                                    AppMainNavigationBar(
-                                        items = bottomBarItems.map { (destination, label, icon) ->
-                                            val selected = currentBottomDestination?.let { it::class == destination::class } == true
-                                            val unselectedIcon = when (destination) {
-                                                Home -> Icons.Outlined.Home
-                                                Follow -> Icons.Outlined.Group
-                                                HotList -> Icons.Outlined.Whatshot
-                                                Daily -> Icons.Outlined.Newspaper
-                                                OnlineHistory -> Icons.Outlined.History
-                                                MyCollections -> Icons.Outlined.Bookmarks
-                                                Account -> Icons.Outlined.ManageAccounts
-                                                else -> icon
-                                            }
-                                            AppNavigationItem(
-                                                label = label,
-                                                icon = icon,
-                                                unselectedIcon = unselectedIcon,
-                                                selected = selected,
-                                                tag = "nav_tab_${destination.name.lowercase()}",
-                                                onClick = {
-                                                    isReadingPlayerExpandedByUser = false
-                                                    if (!selected) {
-                                                        navigateTopLevel(destination)
-                                                    } else if (tapToScrollToTopEnabled) {
-                                                        scrollToTopTrigger++
-                                                    }
-                                                },
-                                            )
-                                        },
-                                        bottomPadding = bottomPadding,
-                                    )
-                                }
-                            }
-                        },
-                    ) { scaffoldPadding ->
-                        // 底部栏不透明，外层统一裁剪底部可见区域，子页面只消费剩余内边距。
-                        val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
-                        val innerPadding = PaddingValues(
-                            start = scaffoldPadding.calculateStartPadding(layoutDirection),
-                            top = scaffoldPadding.calculateTopPadding(),
-                            end = scaffoldPadding.calculateEndPadding(layoutDirection),
-                        )
-                        CompositionLocalProvider(
-                            LocalLifecycleOwner provides listLifecycleOwner,
-                            LocalArticleNavController provides navController,
-                            LocalNavigator provides Navigator(
-                                onNavigate = { destination ->
-                                    if (
-                                        useSecondaryContentNavigation &&
-                                        (
-                                            destination.isDetailPaneDestination() ||
-                                                (showListDetail && currentMainTabDestination == Account && destination.isAccountDetailDestination())
-                                        )
+            val listPaneModifier = if (showListDetail) {
+                Modifier.width(listPaneWidth).fillMaxHeight().align(Alignment.CenterStart)
+            } else {
+                Modifier.fillMaxSize()
+            }
+            LaunchedEffect(navEntry, isLargeLandscape, hasOpenSecondaryDetail, isListPaneContext) {
+                val directReadingDestination = navEntry.readingDestinationOrNull()?.takeIf { it.isDetailPaneDestination() }
+                if (enableLandscapeListDetail && directReadingDestination != null) {
+                    navController.popBackStack()
+                    if (navController.currentBackStackEntry == null) navController.navigate(MainTabs)
+                    detailOwnerEntryId = navController.currentBackStackEntry?.id
+                    detailNavController.popBackStack(detailNavController.graph.startDestinationId, inclusive = false)
+                    // 平台入口已经处理历史、评论交接等副作用，这里只转移页面归属。
+                    detailNavController.navigate(directReadingDestination)
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+            ) {
+                if (showListDetail || !showDetailPane) {
+                    paneStateHolder.SaveableStateProvider("list") {
+                        AppScaffold(
+                            modifier = listPaneModifier
+                                .testTag("list_pane")
+                                .nestedScroll(bottomBarScrollConnection),
+                            bottomBar = {
+                                if (showMainNavigationBar && navEntry != null) {
+                                    // 页面切换时重置底部导航栏可见状态
+                                    LaunchedEffect(navEntry) { isBottomBarVisible = true }
+                                    val currentBottomDestination = mainTabPages
+                                        .getOrNull(mainPagerState.targetPage)
+                                        ?.bottomDestination
+                                    AnimatedVisibility(
+                                        visible = showMainNavigation && (!autoHideBottomBar || isBottomBarVisible),
+                                        enter = slideInVertically(tween(AppTokens.motion.base)) { it },
+                                        exit = slideOutVertically(tween(AppTokens.motion.base)) { it },
                                     ) {
-                                        openListDetail(destination)
-                                    } else {
-                                        navigate(destination)
-                                    }
-                                },
-                                onNavigateBack = navController::popBackStack,
-                                onNavigateTopLevel = ::navigateTopLevel,
-                            ),
-                            LocalReadingPlayerOverlayPadding provides readingPlayerOverlayPadding,
-                            LocalReadingPlayerOverlayOffsetState provides readingPlayerOverlayOffsetState,
-                            LocalSelectedContentDestination provides selectedContentDestination,
-                        ) {
-                            NavHost(
-                                navController,
-                                modifier = Modifier
-                                    .then(
-                                        Modifier.padding(bottom = scaffoldPadding.calculateBottomPadding()),
-                                    ).pointerInput(Unit) {
-                                        while (true) {
-                                            awaitPointerEventScope {
-                                                awaitFirstDown(
-                                                    requireUnconsumed = false,
-                                                    pass = PointerEventPass.Initial,
+                                        AppMainNavigationBar(
+                                            items = bottomBarItems.map { (destination, label, icon) ->
+                                                val selected = currentBottomDestination?.let { it::class == destination::class } == true
+                                                val unselectedIcon = when (destination) {
+                                                    Home -> Icons.Outlined.Home
+                                                    Follow -> Icons.Outlined.Group
+                                                    HotList -> Icons.Outlined.Whatshot
+                                                    Daily -> Icons.Outlined.Newspaper
+                                                    OnlineHistory -> Icons.Outlined.History
+                                                    MyCollections -> Icons.Outlined.Bookmarks
+                                                    Account -> Icons.Outlined.ManageAccounts
+                                                    else -> icon
+                                                }
+                                                AppNavigationItem(
+                                                    label = label,
+                                                    icon = icon,
+                                                    unselectedIcon = unselectedIcon,
+                                                    selected = selected,
+                                                    tag = "nav_tab_${destination.name.lowercase()}",
+                                                    onClick = {
+                                                        isReadingPlayerExpandedByUser = false
+                                                        if (!selected) {
+                                                            navigateTopLevel(destination)
+                                                        } else if (tapToScrollToTopEnabled) {
+                                                            scrollToTopTrigger++
+                                                        }
+                                                    },
                                                 )
-                                                while (
-                                                    awaitPointerEvent(PointerEventPass.Final)
-                                                        .changes
-                                                        .any { it.pressed }
-                                                ) {
-                                                    // 等手势完成后再重组，避免取消同一次背景点击或滚动。
+                                            },
+                                            bottomPadding = bottomPadding,
+                                        )
+                                    }
+                                }
+                            },
+                        ) { scaffoldPadding ->
+                            // 底部栏不透明，外层统一裁剪底部可见区域，子页面只消费剩余内边距。
+                            val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
+                            val innerPadding = PaddingValues(
+                                start = scaffoldPadding.calculateStartPadding(layoutDirection),
+                                top = scaffoldPadding.calculateTopPadding(),
+                                end = scaffoldPadding.calculateEndPadding(layoutDirection),
+                            )
+                            CompositionLocalProvider(
+                                LocalLifecycleOwner provides listLifecycleOwner,
+                                LocalArticleNavController provides navController,
+                                LocalNavigator provides Navigator(
+                                    onNavigate = { destination ->
+                                        if (
+                                            useSecondaryContentNavigation &&
+                                            (
+                                                destination.isDetailPaneDestination() ||
+                                                    (showListDetail && currentMainTabDestination == Account && destination.isAccountDetailDestination())
+                                            )
+                                        ) {
+                                            openListDetail(destination)
+                                        } else {
+                                            navigate(destination)
+                                        }
+                                    },
+                                    onNavigateBack = navController::popBackStack,
+                                    onNavigateTopLevel = ::navigateTopLevel,
+                                ),
+                                LocalReadingPlayerOverlayPadding provides readingPlayerOverlayPadding,
+                                LocalReadingPlayerOverlayOffsetState provides readingPlayerOverlayOffsetState,
+                                LocalSelectedContentDestination provides selectedContentDestination,
+                            ) {
+                                NavHost(
+                                    navController,
+                                    modifier = Modifier
+                                        .then(
+                                            Modifier.padding(bottom = scaffoldPadding.calculateBottomPadding()),
+                                        ).pointerInput(Unit) {
+                                            while (true) {
+                                                awaitPointerEventScope {
+                                                    awaitFirstDown(
+                                                        requireUnconsumed = false,
+                                                        pass = PointerEventPass.Initial,
+                                                    )
+                                                    while (
+                                                        awaitPointerEvent(PointerEventPass.Final)
+                                                            .changes
+                                                            .any { it.pressed }
+                                                    ) {
+                                                        // 等手势完成后再重组，避免取消同一次背景点击或滚动。
+                                                    }
+                                                }
+                                                if (shouldCompactPlayerOnBackgroundInteraction) {
+                                                    delay(100)
+                                                    isReadingPlayerExpandedByUser = false
                                                 }
                                             }
-                                            if (shouldCompactPlayerOnBackgroundInteraction) {
-                                                delay(100)
-                                                isReadingPlayerExpandedByUser = false
-                                            }
-                                        }
-                                    },
-                                startDestination = MainTabs,
-                                enterTransition = {
-                                    slideInHorizontally(tween(AppTokens.motion.slow)) { it }
-                                },
-                                exitTransition = {
-                                    ExitTransition.None
-                                },
-                                popEnterTransition = {
-                                    EnterTransition.None
-                                },
-                                popExitTransition = {
-                                    slideOutHorizontally(tween(AppTokens.motion.slow)) { it } + fadeOut(tween(AppTokens.motion.slow))
-                                },
-                            ) {
-                                composable<MainTabs> {
-                                    MainTabsPager(
-                                        pagerState = mainPagerState,
-                                        pages = mainTabPages,
-                                        scrollToTopTrigger = scrollToTopTrigger,
-                                        innerPadding = innerPadding,
-                                        collectionDirectBrowseEnabled = collectionDirectBrowseEnabled,
-                                        showHomeTopActions = showHomeTopActions,
-                                    )
-                                }
-                                composable<Login> {
-                                    LoginScreen(
-                                        onLoginComplete = { navController.popBackStack() },
-                                        onOpenTelemetrySettings = {
-                                            navController.navigate(Account.SystemAndUpdateSettings("allowTelemetry"))
                                         },
-                                    )
-                                }
-                                composable<Question> { navEntry ->
-                                    val question: Question = navEntry.toRoute()
-                                    QuestionScreen(question)
-                                }
-                                composable<Topic> { navEntry ->
-                                    TopicScreen(navEntry.toRoute())
-                                }
-                                composable<WriteAnswer> { navEntry ->
-                                    val args: WriteAnswer = navEntry.toRoute()
-                                    WriteAnswerScreen(args)
-                                }
-                                composable<WritePin> { navEntry ->
-                                    WritePinScreen(navEntry.toRoute())
-                                }
-                                composable<Article>(
-                                    typeMap = mapOf(typeOf<ArticleType>() to ArticleTypeNavType),
-                                    enterTransition = articleEnterTransition,
-                                    exitTransition = articleExitTransition,
-                                ) { navEntry ->
-                                    val article: Article = navEntry.toRoute()
-                                    // 启用自适应导航时由 effect 转交详情栈，不创建会抢先消费一次性交接数据的临时页面。
-                                    if (!enableLandscapeListDetail) articleContent(article, navEntry)
-                                }
-                                composable<HotList> {
-                                    HotListScreen(innerPadding)
-                                }
-                                composable<Follow> {
-                                    FollowScreen(
-                                        scrollToTopTrigger = scrollToTopTrigger,
-                                        innerPadding = innerPadding,
-                                        parentPagerState = mainPagerState,
-                                    )
-                                }
-                                composable<Daily> {
-                                    DailyScreen()
-                                }
-                                composable<OnlineHistory> {
-                                    OnlineHistoryScreen()
-                                }
-                                composable<Account> {
-                                    AccountSettingScreen(innerPadding)
-                                }
-                                composable<Search>(
+                                    startDestination = MainTabs,
                                     enterTransition = {
-                                        if (initialState.destination.hasRoute<Search>()) {
-                                            EnterTransition.None
-                                        } else {
-                                            fadeIn(animationSpec = tween(durationMillis = AppTokens.motion.base)) +
-                                                slideInVertically(animationSpec = tween(durationMillis = AppTokens.motion.slow)) { it / 16 } +
-                                                scaleIn(
-                                                    animationSpec = tween(durationMillis = AppTokens.motion.slow),
-                                                    initialScale = 0.985f,
-                                                )
-                                        }
+                                        slideInHorizontally(tween(AppTokens.motion.slow)) { it }
+                                    },
+                                    exitTransition = {
+                                        ExitTransition.None
+                                    },
+                                    popEnterTransition = {
+                                        EnterTransition.None
                                     },
                                     popExitTransition = {
-                                        if (targetState.destination.hasRoute<Search>()) {
-                                            ExitTransition.None
-                                        } else {
-                                            fadeOut(animationSpec = tween(durationMillis = AppTokens.motion.base)) +
-                                                slideOutVertically(animationSpec = tween(durationMillis = AppTokens.motion.base)) { it / 20 } +
-                                                scaleOut(
-                                                    animationSpec = tween(durationMillis = AppTokens.motion.base),
-                                                    targetScale = 0.985f,
-                                                )
-                                        }
+                                        slideOutHorizontally(tween(AppTokens.motion.slow)) { it } + fadeOut(tween(AppTokens.motion.slow))
                                     },
-                                ) { navEntry ->
-                                    val search: Search = navEntry.toRoute()
-                                    SearchScreen(search)
-                                }
-                                composable<Collections> { navEntry ->
-                                    val data: Collections = navEntry.toRoute()
-                                    CollectionScreen(
-                                        urlToken = data.userToken,
-                                        contentPadding = innerPadding,
-                                    )
-                                }
-                                composable<CollectionContent> { navEntry ->
-                                    val content: CollectionContent = navEntry.toRoute()
-                                    CollectionContentScreen(content.collectionId)
-                                }
-                                composable<Person> { navEntry ->
-                                    val person: Person = navEntry.toRoute()
-                                    PeopleScreen(person)
-                                }
-                                composable<Pin> { navEntry ->
-                                    val pin: Pin = navEntry.toRoute()
-                                    if (!enableLandscapeListDetail) PinScreen(pin)
-                                }
-                                accountSettings(reloadBottomBarPreferences, blocklistSettingsNlpContent)
-                                composable<Notification> {
-                                    NotificationScreen()
-                                }
-                                composable<Notification.Entry> { navEntry ->
-                                    val entry: Notification.Entry = navEntry.toRoute()
-                                    NotificationTimelineScreen(entry.entryName, entry.title)
-                                }
-                                composable<Notification.Invitations> {
-                                    NotificationTimelineScreen("invite", "邀请回答")
-                                }
-                                composable<Notification.Message> { navEntry ->
-                                    PrivateMessageScreen(navEntry.toRoute())
-                                }
-                                composable<Notification.NotificationSettings> { navEntry ->
-                                    NotificationSettingsScreen(
-                                        setting = navEntry.toRoute<Notification.NotificationSettings>().setting,
-                                    )
-                                }
-                                composable<SentenceSimilarityTest> {
-                                    sentenceSimilarityContent()
+                                ) {
+                                    composable<MainTabs> {
+                                        MainTabsPager(
+                                            pagerState = mainPagerState,
+                                            pages = mainTabPages,
+                                            scrollToTopTrigger = scrollToTopTrigger,
+                                            innerPadding = innerPadding,
+                                            collectionDirectBrowseEnabled = collectionDirectBrowseEnabled,
+                                            showHomeTopActions = showHomeTopActions,
+                                        )
+                                    }
+                                    composable<Login> {
+                                        LoginScreen(
+                                            onLoginComplete = { navController.popBackStack() },
+                                            onOpenTelemetrySettings = {
+                                                navController.navigate(Account.SystemAndUpdateSettings("allowTelemetry"))
+                                            },
+                                        )
+                                    }
+                                    composable<Question> { navEntry ->
+                                        val question: Question = navEntry.toRoute()
+                                        QuestionScreen(question)
+                                    }
+                                    composable<Topic> { navEntry ->
+                                        TopicScreen(navEntry.toRoute())
+                                    }
+                                    composable<WriteAnswer> { navEntry ->
+                                        val args: WriteAnswer = navEntry.toRoute()
+                                        WriteAnswerScreen(args)
+                                    }
+                                    composable<WritePin> { navEntry ->
+                                        WritePinScreen(navEntry.toRoute())
+                                    }
+                                    composable<Article>(
+                                        typeMap = mapOf(typeOf<ArticleType>() to ArticleTypeNavType),
+                                        enterTransition = articleEnterTransition,
+                                        exitTransition = articleExitTransition,
+                                    ) { navEntry ->
+                                        val article: Article = navEntry.toRoute()
+                                        // 启用自适应导航时由 effect 转交详情栈，不创建会抢先消费一次性交接数据的临时页面。
+                                        if (!enableLandscapeListDetail) articleContent(article, navEntry)
+                                    }
+                                    composable<HotList> {
+                                        HotListScreen(innerPadding)
+                                    }
+                                    composable<Follow> {
+                                        FollowScreen(
+                                            scrollToTopTrigger = scrollToTopTrigger,
+                                            innerPadding = innerPadding,
+                                            parentPagerState = mainPagerState,
+                                        )
+                                    }
+                                    composable<Daily> {
+                                        DailyScreen()
+                                    }
+                                    composable<OnlineHistory> {
+                                        OnlineHistoryScreen()
+                                    }
+                                    composable<Account> {
+                                        AccountSettingScreen(innerPadding)
+                                    }
+                                    composable<Search>(
+                                        enterTransition = {
+                                            if (initialState.destination.hasRoute<Search>()) {
+                                                EnterTransition.None
+                                            } else {
+                                                fadeIn(animationSpec = tween(durationMillis = AppTokens.motion.base)) +
+                                                    slideInVertically(animationSpec = tween(durationMillis = AppTokens.motion.slow)) { it / 16 } +
+                                                    scaleIn(
+                                                        animationSpec = tween(durationMillis = AppTokens.motion.slow),
+                                                        initialScale = 0.985f,
+                                                    )
+                                            }
+                                        },
+                                        popExitTransition = {
+                                            if (targetState.destination.hasRoute<Search>()) {
+                                                ExitTransition.None
+                                            } else {
+                                                fadeOut(animationSpec = tween(durationMillis = AppTokens.motion.base)) +
+                                                    slideOutVertically(animationSpec = tween(durationMillis = AppTokens.motion.base)) { it / 20 } +
+                                                    scaleOut(
+                                                        animationSpec = tween(durationMillis = AppTokens.motion.base),
+                                                        targetScale = 0.985f,
+                                                    )
+                                            }
+                                        },
+                                    ) { navEntry ->
+                                        val search: Search = navEntry.toRoute()
+                                        SearchScreen(search)
+                                    }
+                                    composable<Collections> { navEntry ->
+                                        val data: Collections = navEntry.toRoute()
+                                        CollectionScreen(
+                                            urlToken = data.userToken,
+                                            contentPadding = innerPadding,
+                                        )
+                                    }
+                                    composable<CollectionContent> { navEntry ->
+                                        val content: CollectionContent = navEntry.toRoute()
+                                        CollectionContentScreen(content.collectionId)
+                                    }
+                                    composable<Person> { navEntry ->
+                                        val person: Person = navEntry.toRoute()
+                                        PeopleScreen(person)
+                                    }
+                                    composable<Pin> { navEntry ->
+                                        val pin: Pin = navEntry.toRoute()
+                                        if (!enableLandscapeListDetail) PinScreen(pin)
+                                    }
+                                    accountSettings(reloadBottomBarPreferences, blocklistSettingsNlpContent)
+                                    composable<Notification> {
+                                        NotificationScreen()
+                                    }
+                                    composable<Notification.Entry> { navEntry ->
+                                        val entry: Notification.Entry = navEntry.toRoute()
+                                        NotificationTimelineScreen(entry.entryName, entry.title)
+                                    }
+                                    composable<Notification.Invitations> {
+                                        NotificationTimelineScreen("invite", "邀请回答")
+                                    }
+                                    composable<Notification.Message> { navEntry ->
+                                        PrivateMessageScreen(navEntry.toRoute())
+                                    }
+                                    composable<Notification.NotificationSettings> { navEntry ->
+                                        NotificationSettingsScreen(
+                                            setting = navEntry.toRoute<Notification.NotificationSettings>().setting,
+                                        )
+                                    }
+                                    composable<SentenceSimilarityTest> {
+                                        sentenceSimilarityContent()
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            if (showListDetail || showDetailPane || detailEntry == null) {
-                paneStateHolder.SaveableStateProvider("detail") {
-                    // 尺寸变化只调整同一宿主的布局；隐藏时保存整个导航子树，独立弹窗也随页面离开组合。
-                    Row(if (showListDetail || showDetailPane) Modifier.fillMaxSize() else Modifier.size(0.dp)) {
-                        if (showListDetail) {
-                            Spacer(Modifier.width(listPaneWidth))
-                            ListDetailDivider(
-                                onDrag = { deltaPx ->
-                                    val usableWidthPx = with(density) {
-                                        (containerWidth - LIST_DETAIL_DIVIDER_WIDTH).toPx()
-                                    }
-                                    if (usableWidthPx > 0f) {
-                                        listPaneRatio = (listPaneRatio + deltaPx / usableWidthPx).coerceIn(0f, 1f)
-                                    }
-                                },
-                                onAdjustBy = { ratioDelta ->
-                                    listPaneRatio = (listPaneRatio + ratioDelta).coerceIn(0f, 1f)
-                                },
-                                onDragStopped = {
-                                    val normalizedWidth = normalizedListPaneWidth(containerWidth, listPaneRatio)
-                                    listPaneRatio = normalizedWidth.value /
-                                        (containerWidth - LIST_DETAIL_DIVIDER_WIDTH).value
-                                    settings.putFloat(LANDSCAPE_LIST_PANE_RATIO_KEY, listPaneRatio)
-                                },
-                            )
+                if (showListDetail || showDetailPane || detailEntry == null) {
+                    paneStateHolder.SaveableStateProvider("detail") {
+                        // 尺寸变化只调整同一宿主的布局；隐藏时保存整个导航子树，独立弹窗也随页面离开组合。
+                        Row(if (showListDetail || showDetailPane) Modifier.fillMaxSize() else Modifier.size(0.dp)) {
+                            if (showListDetail) {
+                                Spacer(Modifier.width(listPaneWidth))
+                                ListDetailDivider(
+                                    onDrag = { deltaPx ->
+                                        val usableWidthPx = with(density) {
+                                            (containerWidth - LIST_DETAIL_DIVIDER_WIDTH).toPx()
+                                        }
+                                        if (usableWidthPx > 0f) {
+                                            listPaneRatio = (listPaneRatio + deltaPx / usableWidthPx).coerceIn(0f, 1f)
+                                        }
+                                    },
+                                    onAdjustBy = { ratioDelta ->
+                                        listPaneRatio = (listPaneRatio + ratioDelta).coerceIn(0f, 1f)
+                                    },
+                                    onDragStopped = {
+                                        val normalizedWidth = normalizedListPaneWidth(containerWidth, listPaneRatio)
+                                        listPaneRatio = normalizedWidth.value /
+                                            (containerWidth - LIST_DETAIL_DIVIDER_WIDTH).value
+                                        settings.putFloat(LANDSCAPE_LIST_PANE_RATIO_KEY, listPaneRatio)
+                                    },
+                                )
+                            }
+                            DetailPane(Modifier.weight(1f).fillMaxSize())
                         }
-                        DetailPane(Modifier.weight(1f).fillMaxSize())
                     }
                 }
             }
-        }
 
-        AnimatedVisibility(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(
-                    start = if (showListDetail && showDetailPane) listPaneWidth + LIST_DETAIL_DIVIDER_WIDTH else 0.dp,
-                    bottom = bottomPadding + 16.dp + if (
-                        !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
-                    ) {
-                        AppNavigationBarHeight
-                    } else {
-                        0.dp
-                    },
-                ).fillMaxWidth(),
-            visible = isReadingPlayerExpanded,
-            enter = fadeIn(tween(AppTokens.motion.base)) + scaleIn(tween(AppTokens.motion.base), initialScale = 0.92f),
-            exit = fadeOut(tween(AppTokens.motion.fast)) + scaleOut(tween(AppTokens.motion.fast), targetScale = 0.92f),
-        ) {
-            ReadingPlayerBar(
-                state = readingPlayerState,
-                onPrevious = readingPlayer::playPrevious,
-                onTogglePlayPause = readingPlayer::togglePlayPause,
-                onNext = readingPlayer::playNext,
-                onStop = readingPlayer::stop,
-                onOpenQueue = { showReadingQueue = true },
-                onPlaybackSpeedChange = { speed ->
-                    saveReadingPlaybackSpeed(settings, speed)
-                    readingPlayer.setPlaybackSpeed(speed)
-                },
-                onBackgroundInteraction = {
-                    if (!isOnReadingDetail) isReadingPlayerExpandedByUser = false
-                },
+            AnimatedVisibility(
                 modifier = Modifier
-                    .onSizeChanged { readingPlayerHeightPx = it.height }
-                    .graphicsLayer {
-                        translationY = readingPlayerOverlayOffsetState.verticalOffsetPx
-                    },
-            )
-        }
-
-        AnimatedVisibility(
-            visible = readingPlayerState.hasSession && !isReadingPlayerExpanded,
-            enter = fadeIn(tween(AppTokens.motion.base)),
-            exit = fadeOut(tween(AppTokens.motion.fast)),
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                CompactReadingPlayerButton(
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        start = if (showListDetail && showDetailPane) listPaneWidth + LIST_DETAIL_DIVIDER_WIDTH else 0.dp,
+                        bottom = bottomPadding + 16.dp + if (
+                            !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
+                        ) {
+                            AppNavigationBarHeight
+                        } else {
+                            0.dp
+                        },
+                    ).fillMaxWidth(),
+                visible = isReadingPlayerExpanded,
+                enter = fadeIn(tween(AppTokens.motion.base)) + scaleIn(tween(AppTokens.motion.base), initialScale = 0.92f),
+                exit = fadeOut(tween(AppTokens.motion.fast)) + scaleOut(tween(AppTokens.motion.fast), targetScale = 0.92f),
+            ) {
+                ReadingPlayerBar(
                     state = readingPlayerState,
-                    onExpand = { isReadingPlayerExpandedByUser = true },
+                    onPrevious = readingPlayer::playPrevious,
+                    onTogglePlayPause = readingPlayer::togglePlayPause,
+                    onNext = readingPlayer::playNext,
+                    onStop = readingPlayer::stop,
+                    onOpenQueue = { showReadingQueue = true },
+                    onPlaybackSpeedChange = { speed ->
+                        saveReadingPlaybackSpeed(settings, speed)
+                        readingPlayer.setPlaybackSpeed(speed)
+                    },
+                    onBackgroundInteraction = {
+                        if (!isOnReadingDetail) isReadingPlayerExpandedByUser = false
+                    },
+                    modifier = Modifier
+                        .onSizeChanged { readingPlayerHeightPx = it.height }
+                        .graphicsLayer {
+                            translationY = readingPlayerOverlayOffsetState.verticalOffsetPx
+                        },
                 )
+            }
+
+            AnimatedVisibility(
+                visible = readingPlayerState.hasSession && !isReadingPlayerExpanded,
+                enter = fadeIn(tween(AppTokens.motion.base)),
+                exit = fadeOut(tween(AppTokens.motion.fast)),
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    CompactReadingPlayerButton(
+                        state = readingPlayerState,
+                        onExpand = { isReadingPlayerExpandedByUser = true },
+                    )
+                }
             }
         }
     }

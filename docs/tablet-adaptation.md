@@ -80,7 +80,9 @@
 
 ## 六、断点规则（定稿）
 
-唯一来源是 `currentWindowAdaptiveInfo()`；项目内只允许一个封装文件读它，其他代码一律读封装结果。
+唯一来源是 `ui/adaptive/AppWindowSizeClass.kt`（读 `LocalWindowInfo.current.containerDpSize` 取真实容器尺寸，铰链读 `currentWindowAdaptiveInfoV2()`）；项目内只允许这个封装读窗口尺寸，其他代码一律读 `LocalAppWindowSizeClass`。
+
+> 备注：`currentWindowAdaptiveInfo()` / `currentWindowDpSize()` 已标记弃用，落地时改用 `LocalWindowInfo.containerDpSize` + `currentWindowAdaptiveInfoV2()`。断点阈值仍按本表计算，不跟随库的档位下界，因为 `WindowSizeClass.minWidthDp` 是档位下界（Expanded 恒为 840），拿它比「宽 > 高」会在竖屏平板上判错。
 
 | 规则 | 条件 |
 | --- | --- |
@@ -93,7 +95,7 @@
 
 ## 七、P0 实现拆分
 
-1. **断点封装**：一个文件读 `currentWindowAdaptiveInfo()`，输出宽度档、高度档、是否折叠铰链；删除 `ZhihuMainAndroidContent` 的 600dp `isTablet` 判定。
+1. **断点封装**：一个文件读 `LocalWindowInfo.containerDpSize`（铰链用 `currentWindowAdaptiveInfoV2()`），输出宽度档、高度档、是否折叠铰链；删除 `ZhihuMainAndroidContent` 的 600dp `isTablet` 判定。✅ 已完成
 2. **rail**：新增语义组件 `AppNavigationRail`（96dp icon+label），`ZhihuMain` 按断点切换底栏 / rail。
 3. **内容限宽**：正文 720dp 居中（`ArticleScreen`）；≥840dp 单栏列表 840dp 居中（`PaginatedList` 外层）。
 4. **双栏路由补齐**：`isDetailPaneDestination()` 加 `Question` / `Person` / `Topic` / `Search`，导航进右栏 NavController。

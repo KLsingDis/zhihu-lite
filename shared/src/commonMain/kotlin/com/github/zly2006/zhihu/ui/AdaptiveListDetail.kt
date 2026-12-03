@@ -49,6 +49,7 @@ import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.CommentHolder
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Pin
+import com.github.zly2006.zhihu.ui.adaptive.AppWindowSizeClass
 import org.jetbrains.compose.resources.painterResource
 import zhihu.shared.generated.resources.Res
 import zhihu.shared.generated.resources.ic_launcher_foreground
@@ -69,15 +70,11 @@ internal fun NavDestination.isDetailPaneDestination(): Boolean = when (this) {
 
 internal fun canShowLandscapeListDetail(
     enabled: Boolean,
-    deviceSupportsListDetail: Boolean,
     preferenceEnabled: Boolean,
-    width: Dp,
-    height: Dp,
+    sizeClass: AppWindowSizeClass,
 ): Boolean = enabled &&
-    deviceSupportsListDetail &&
     preferenceEnabled &&
-    width >= 840.dp &&
-    width > height
+    sizeClass.supportsListDetail
 
 internal fun normalizedListPaneWidth(
     availableWidth: Dp,
