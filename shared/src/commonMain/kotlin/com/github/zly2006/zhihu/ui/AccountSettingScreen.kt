@@ -91,7 +91,6 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberSystemUrlOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.isReadingPlayerSupported
-import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -282,7 +281,6 @@ fun AccountSettingScreen(
                     SettingItem(
                         title = { Text("登录知乎") },
                         icon = { Icon(Icons.AutoMirrored.Filled.Login, null) },
-                        iconTileColor = AppTokens.iconTiles.blue,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_LOGIN_ITEM_TAG),
                         onClick = {
@@ -429,7 +427,6 @@ fun AccountSettingScreen(
                         SettingItem(
                             title = { Text("查看收藏夹") },
                             icon = { Icon(Icons.Default.BookmarkBorder, null) },
-                            iconTileColor = AppTokens.iconTiles.orange,
                             rowKind = SettingRowKind.Navigation,
                             onClick = {
                                 data.urlToken?.let { navigator.onNavigate(Collections(it)) }
@@ -439,7 +436,6 @@ fun AccountSettingScreen(
                             title = { Text("查看关注订阅") },
                             description = { Text("话题、问题、专栏和收藏夹") },
                             icon = { Icon(Icons.Default.Groups, null) },
-                            iconTileColor = AppTokens.iconTiles.teal,
                             rowKind = SettingRowKind.Navigation,
                             modifier = Modifier.testTag(ACCOUNT_SETTINGS_SHORTCUT_SUBSCRIPTIONS_TAG),
                             onClick = {
@@ -499,7 +495,6 @@ fun AccountSettingScreen(
                         title = { Text("身份管理") },
                         description = { Text("创建马甲号或切换当前账号") },
                         icon = { Icon(Icons.Default.SwitchAccount, null) },
-                        iconTileColor = AppTokens.iconTiles.blue,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_IDENTITY_MANAGEMENT_TAG),
                         onClick = { navigator.onNavigate(Account.IdentityManagement) },
@@ -510,7 +505,6 @@ fun AccountSettingScreen(
                     title = { Text("外观与阅读体验") },
                     description = { Text("主题颜色、字体大小等") },
                     icon = { Icon(Icons.Default.Palette, null) },
-                    iconTileColor = AppTokens.iconTiles.blue,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_APPEARANCE_TAG),
                     onClick = { navigator.onNavigate(Account.AppearanceSettings()) },
@@ -521,7 +515,6 @@ fun AccountSettingScreen(
                         title = { Text("朗读与播放") },
                         description = { Text("朗读内容、播放队列与条目过渡") },
                         icon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, null) },
-                        iconTileColor = AppTokens.iconTiles.purple,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_READING_TAG),
                         onClick = { navigator.onNavigate(Account.ReadingSettings) },
@@ -532,7 +525,6 @@ fun AccountSettingScreen(
                     title = { Text("推荐系统与内容过滤") },
                     description = { Text("推荐、智能过滤、关键词屏蔽等") },
                     icon = { Icon(Icons.Default.FilterAlt, null) },
-                    iconTileColor = AppTokens.iconTiles.orange,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_RECOMMEND_TAG),
                     onClick = { navigator.onNavigate(Account.RecommendSettings()) },
@@ -542,7 +534,6 @@ fun AccountSettingScreen(
                     title = { Text("系统与更新") },
                     description = { Text("GitHub、更新设置等") },
                     icon = { Icon(Icons.Default.Settings, null) },
-                    iconTileColor = AppTokens.iconTiles.neutral,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_SYSTEM_TAG),
                     onClick = { navigator.onNavigate(Account.SystemAndUpdateSettings()) },
@@ -552,7 +543,6 @@ fun AccountSettingScreen(
                     SettingItem(
                         title = { Text("开发者选项") },
                         icon = { Icon(Icons.Default.Code, null) },
-                        iconTileColor = AppTokens.iconTiles.neutral,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_DEVELOPER_TAG),
                         onClick = { navigator.onNavigate(Account.DeveloperSettings) },
@@ -614,7 +604,6 @@ fun AccountSettingScreen(
                     title = { Text("GitHub 项目地址") },
                     description = { Text("https://github.com/zly2006/zhihu-plus-plus") },
                     icon = { Icon(painterResource(Res.drawable.ic_github_24dp), null) },
-                    iconTileColor = AppTokens.iconTiles.neutral,
                     onClick = {
                         openSystemUrl("https://github.com/zly2006/zhihu-plus-plus")
                     },
@@ -631,7 +620,6 @@ fun AccountSettingScreen(
                     title = { Text("项目协议") },
                     description = { Text("AGPL-3.0-only") },
                     icon = { Icon(painterResource(Res.drawable.ic_license_24dp), null) },
-                    iconTileColor = AppTokens.iconTiles.teal,
                     onClick = {
                         openSystemUrl("https://github.com/zly2006/zhihu-plus-plus/blob/master/LICENSE")
                     },
@@ -647,7 +635,6 @@ fun AccountSettingScreen(
                     title = { Text("开源许可") },
                     description = { Text("查看第三方组件许可证") },
                     icon = { Icon(painterResource(Res.drawable.ic_license_24dp), null) },
-                    iconTileColor = AppTokens.iconTiles.blue,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_LICENSES_TAG),
                     onClick = { navigator.onNavigate(Account.OpenSourceLicenses) },

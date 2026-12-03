@@ -445,7 +445,7 @@ fun AppearanceSettingsScreen(
 
                 SettingItemWithSwitch(
                     title = { Text("使用 Material You 动态取色") },
-                    description = { Text("根据系统壁纸自动提取主题色（Android 12+ 可用）。\n关闭后可以自己设定主题颜色。") },
+                    description = { Text("默认使用应用自带的 X 蓝色板。开启后跟随系统壁纸自动取色（Android 12+ 可用）。") },
                     checked = useDynamicColor,
                     onCheckedChange = {
                         ThemeManager.setUseDynamicColor(it)

@@ -34,10 +34,10 @@ private val DarkColorScheme = xColorScheme(dark = true)
 private val LightColorScheme = xColorScheme(dark = false)
 
 /**
- * 由 X 调色板派生的完整 Material3 配色。
+ * 由 X 调色板派生的完整 Material3 配色，也是应用的默认身份配色。
  *
- * 只在拿不到平台动态取色时使用（桌面端、Android 11 及以下，或用户关闭动态取色），
- * 因此必须覆盖全部角色；只改 primary 会让次要容器、错误色等回落到 Material 默认的
+ * 用户主动开启动态取色时由系统壁纸色覆盖；用户自选其它种子色时改走 `Fidelity` 派生。
+ * 必须覆盖全部角色；只改 primary 会让次要容器、错误色等回落到 Material 默认的
  * 紫色基线，暗色下表现为「背景明明是黑的，卡片和按钮却泛紫」。
  */
 private fun xColorScheme(dark: Boolean): ColorScheme = if (dark) {
@@ -53,21 +53,22 @@ private fun xColorScheme(dark: Boolean): ColorScheme = if (dark) {
         onSecondaryContainer = XTextDim,
         tertiary = XLikePink,
         onTertiary = Color.White,
-        tertiaryContainer = Color(0xFF4A0F28),
-        onTertiaryContainer = Color(0xFFFBD3E2),
+        tertiaryContainer = XTertiaryContainerDim,
+        onTertiaryContainer = XOnTertiaryContainerDim,
         background = XBackgroundDim,
         onBackground = XTextDim,
         surface = XBackgroundDim,
         onSurface = XTextDim,
         surfaceVariant = XSurfaceContainerDim,
         onSurfaceVariant = XTextSecondaryDim,
-        surfaceTint = XBlue,
+        // X 的卡片只靠灰阶分层，不叠加主色着色（M3 tonal elevation 会往表面叠蓝）。
+        surfaceTint = XBackgroundDim,
         inverseSurface = XTextDim,
         inverseOnSurface = XTextLight,
         error = XRedDim,
-        onError = Color(0xFF3A0A0F),
-        errorContainer = Color(0xFF5C1319),
-        onErrorContainer = Color(0xFFFBD3D6),
+        onError = XOnErrorDim,
+        errorContainer = XErrorContainerDim,
+        onErrorContainer = XOnErrorContainerDim,
         outline = XOutlineDim,
         outlineVariant = XDividerDim,
         scrim = Color.Black,
@@ -85,28 +86,28 @@ private fun xColorScheme(dark: Boolean): ColorScheme = if (dark) {
         onPrimary = Color.White,
         primaryContainer = XBlueContainerLight,
         onPrimaryContainer = XBlueOnContainerLight,
-        inversePrimary = Color(0xFF7CC7F7),
+        inversePrimary = XInversePrimaryLight,
         secondary = XTextSecondaryLight,
         onSecondary = Color.White,
         secondaryContainer = XSurfaceContainerHighLight,
         onSecondaryContainer = XTextLight,
         tertiary = XLikePink,
         onTertiary = Color.White,
-        tertiaryContainer = Color(0xFFFCE0EC),
-        onTertiaryContainer = Color(0xFF5C0A2E),
+        tertiaryContainer = XTertiaryContainerLight,
+        onTertiaryContainer = XOnTertiaryContainerLight,
         background = XBackgroundLight,
         onBackground = XTextLight,
         surface = XBackgroundLight,
         onSurface = XTextLight,
         surfaceVariant = XSurfaceContainerLowLight,
         onSurfaceVariant = XTextSecondaryLight,
-        surfaceTint = XBlue,
+        surfaceTint = XBackgroundLight,
         inverseSurface = XTextLight,
         inverseOnSurface = XSurfaceContainerLowLight,
         error = XRedLight,
         onError = Color.White,
-        errorContainer = Color(0xFFFDE8EA),
-        onErrorContainer = Color(0xFF8B0F18),
+        errorContainer = XErrorContainerLight,
+        onErrorContainer = XOnErrorContainerLight,
         outline = XOutlineLight,
         outlineVariant = XDividerLight,
         scrim = Color.Black,
@@ -181,6 +182,30 @@ private fun ColorScheme.withBackground(background: Color): ColorScheme {
     )
 }
 
+/**
+ * 动态取色只接管强调族，中性层恒用 X 灰阶。
+ *
+ * Material You 的 Monet 会把 `background` / `surface*` / `outline*` 一起染上壁纸色相，
+ * 结果是「用户换了壁纸，信息流的灰阶也跟着泛色」，X 的分层观感随之消失。这里只取
+ * 动态配色的 primary / secondary / tertiary 及其容器与前景色，其余角色（含 error）
+ * 全部保留 [base] —— 中性层与语义色不随壁纸变化。
+ */
+internal fun mergeDynamicAccents(dynamic: ColorScheme, base: ColorScheme): ColorScheme = base.copy(
+    primary = dynamic.primary,
+    onPrimary = dynamic.onPrimary,
+    primaryContainer = dynamic.primaryContainer,
+    onPrimaryContainer = dynamic.onPrimaryContainer,
+    inversePrimary = dynamic.inversePrimary,
+    secondary = dynamic.secondary,
+    onSecondary = dynamic.onSecondary,
+    secondaryContainer = dynamic.secondaryContainer,
+    onSecondaryContainer = dynamic.onSecondaryContainer,
+    tertiary = dynamic.tertiary,
+    onTertiary = dynamic.onTertiary,
+    tertiaryContainer = dynamic.tertiaryContainer,
+    onTertiaryContainer = dynamic.onTertiaryContainer,
+)
+
 @Composable
 fun ZhihuTheme(
     content: @Composable () -> Unit,
@@ -199,14 +224,20 @@ private fun ZhihuMaterialTheme(
     content: @Composable () -> Unit,
 ) {
     val useDynamicColor = ThemeManager.getUseDynamicColor()
+    val customColor = ThemeManager.getCustomColor()
     val customBackgroundColor = ThemeManager.getBackgroundColor()
     val platformDynamicColorScheme = platformDynamicColorScheme(darkTheme)
 
     val baseColorScheme = when {
-        useDynamicColor && platformDynamicColorScheme != null -> platformDynamicColorScheme
+        // 动态取色只让强调族跟壁纸，中性层仍是 X 灰阶，避免信息流表面被壁纸色污染。
+        useDynamicColor && platformDynamicColorScheme != null ->
+            mergeDynamicAccents(platformDynamicColorScheme, if (darkTheme) DarkColorScheme else LightColorScheme)
+        // 默认身份色直接用 X 手工调好的完整调色板，保留 X 的中性表面（#15202B 等）；
+        // 只有用户自选了其它种子色时才按 Fidelity 派生，避免把 X 蓝洗成灰蓝。
+        !useDynamicColor && customColor == XBlue -> if (darkTheme) DarkColorScheme else LightColorScheme
         !useDynamicColor -> {
             dynamicColorScheme(
-                seedColor = ThemeManager.getCustomColor(),
+                seedColor = customColor,
                 isDark = darkTheme,
                 isAmoled = false,
                 // Fidelity 保留用户所选色相的饱和度；TonalSpot 会把 X 蓝洗成灰蓝，

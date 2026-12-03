@@ -62,6 +62,15 @@ object AndroidThemeSettings {
 
     private fun readSnapshot(context: Context): ThemeSnapshot {
         val settings = context.settings
+        // 旧版本把默认种子色 / 默认暗色背景写进偏好并跨升级保留，升级后会继续渲染
+        // 旧 Material 蓝。只迁移"恰好等于旧默认值"的键，用户真正自选过的颜色不动；
+        // 迁移后再读到的就是新默认值，因此天然只发生一次。
+        if (settings.getInt("customThemeColor", 0) == LEGACY_DEFAULT_CUSTOM_COLOR) {
+            settings.putInt("customThemeColor", 0xFF1D9BF0.toInt())
+        }
+        if (settings.getInt("backgroundColorDark", 0) == LEGACY_DEFAULT_BACKGROUND_DARK) {
+            settings.putInt("backgroundColorDark", 0xFF15202B.toInt())
+        }
         val themeModeValue = settings.getString("themeMode", ThemeMode.SYSTEM.name)
         val themeMode = try {
             ThemeMode.valueOf(themeModeValue)
@@ -69,7 +78,7 @@ object AndroidThemeSettings {
             ThemeMode.SYSTEM
         }
         return ThemeSnapshot(
-            useDynamicColor = settings.getBoolean("useDynamicColor", true),
+            useDynamicColor = settings.getBoolean("useDynamicColor", false),
             customColor = settings.getInt("customThemeColor", 0xFF1D9BF0.toInt()),
             backgroundColorLight = settings.getInt("backgroundColorLight", 0xFFFFFFFF.toInt()),
             backgroundColorDark = settings.getInt("backgroundColorDark", 0xFF15202B.toInt()),

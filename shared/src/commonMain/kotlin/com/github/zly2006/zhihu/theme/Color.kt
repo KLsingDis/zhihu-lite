@@ -36,6 +36,14 @@ val XBlueDim = Color(0xFF1A8CD8)
 /** X 的「喜欢」粉，只用于第三强调色。 */
 val XLikePink = Color(0xFFF91880)
 
+// 语义色：与主题种子色无关，亮暗同一色值，只表达状态。
+
+/** 成功 / 进行中，例如朗读。 */
+val XSuccess = Color(0xFF00BA7C)
+
+/** 收藏、警告一类需要独立于主色的暖色强调。 */
+val XWarning = Color(0xFFFF7A00)
+
 // 浅色
 
 val XBackgroundLight = Color(0xFFFFFFFF)
@@ -50,6 +58,11 @@ val XDividerLight = Color(0xFFEFF3F4)
 val XRedLight = Color(0xFFF4212E)
 val XBlueContainerLight = Color(0xFFD7EEFC)
 val XBlueOnContainerLight = Color(0xFF0A3D5C)
+val XInversePrimaryLight = Color(0xFF7CC7F7)
+val XTertiaryContainerLight = Color(0xFFFCE0EC)
+val XOnTertiaryContainerLight = Color(0xFF5C0A2E)
+val XErrorContainerLight = Color(0xFFFDE8EA)
+val XOnErrorContainerLight = Color(0xFF8B0F18)
 
 // 暗色（X dim）
 
@@ -66,6 +79,11 @@ val XDividerDim = Color(0xFF38444D)
 val XRedDim = Color(0xFFFF5C67)
 val XBlueContainerDim = Color(0xFF0B3A55)
 val XBlueOnContainerDim = Color(0xFFCFE9FB)
+val XOnErrorDim = Color(0xFF3A0A0F)
+val XTertiaryContainerDim = Color(0xFF4A0F28)
+val XOnTertiaryContainerDim = Color(0xFFFBD3E2)
+val XErrorContainerDim = Color(0xFF5C1319)
+val XOnErrorContainerDim = Color(0xFFFBD3D6)
 
 // 暗色（纯黑 / lights-out），层高沿用 X 的固定灰阶
 

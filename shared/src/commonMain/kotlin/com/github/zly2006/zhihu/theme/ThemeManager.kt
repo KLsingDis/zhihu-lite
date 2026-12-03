@@ -24,8 +24,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.github.zly2006.zhihu.theme.ThemeMode
 
+/** 旧版本遗留的默认种子色，仅用于一次性迁移判断。 */
+internal const val LEGACY_DEFAULT_CUSTOM_COLOR: Int = 0xFF2196F3.toInt()
+
+/** 旧版本遗留的默认暗色背景，仅用于一次性迁移判断。 */
+internal const val LEGACY_DEFAULT_BACKGROUND_DARK: Int = 0xFF121212.toInt()
+
 data class ThemeSnapshot(
-    val useDynamicColor: Boolean = true,
+    // X 配色是应用身份色，默认取 X 蓝派生；动态取色改成用户主动开启的选项。
+    val useDynamicColor: Boolean = false,
     val customColor: Int = 0xFF1D9BF0.toInt(),
     val backgroundColorLight: Int = 0xFFFFFFFF.toInt(),
     val backgroundColorDark: Int = 0xFF15202B.toInt(),
@@ -33,7 +40,7 @@ data class ThemeSnapshot(
 )
 
 object ThemeManager {
-    private val useDynamicColor = mutableStateOf(true)
+    private val useDynamicColor = mutableStateOf(false)
     private val customColorInt = mutableIntStateOf(0xFF1D9BF0.toInt())
     private val backgroundColorLight = mutableIntStateOf(0xFFFFFFFF.toInt())
     private val backgroundColorDark = mutableIntStateOf(0xFF15202B.toInt())

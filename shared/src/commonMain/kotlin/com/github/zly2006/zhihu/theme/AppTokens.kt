@@ -28,55 +28,25 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/**
+ * 语义色：表达状态而不是品牌。刻意不跟随种子色 / 动态取色，亮暗同一色值，
+ * 避免「用户换主题后错误色变成绿色」这类失控。
+ */
 @Immutable
-data class AppColors(
-    val primary: Color,
-    val onPrimary: Color,
-    val primaryContainer: Color,
-    val onPrimaryContainer: Color,
-    val secondary: Color,
-    val secondaryContainer: Color,
-    val onSecondaryContainer: Color,
-    val background: Color,
-    val surface: Color,
-    val surfaceContainer: Color,
-    val surfaceContainerHigh: Color,
-    val surfaceContainerLow: Color,
-    val surfaceVariant: Color,
-    val onSurface: Color,
-    val onSurfaceVariant: Color,
-    val outline: Color,
-    val outlineVariant: Color,
-    val error: Color,
-    val onError: Color,
-)
-
-@Immutable
-data class AppText(
-    val headlineSmall: TextStyle,
-    val titleLarge: TextStyle,
-    val titleMedium: TextStyle,
-    val titleSmall: TextStyle,
-    val bodyLarge: TextStyle,
-    val bodyMedium: TextStyle,
-    val bodySmall: TextStyle,
-    val labelLarge: TextStyle,
-    val labelMedium: TextStyle,
-    val labelSmall: TextStyle,
-)
-
-@Immutable
-data class AppIconTiles(
-    val blue: Color = Color(0xFF007AFF),
-    val teal: Color = Color(0xFF30B0C7),
-    val orange: Color = Color(0xFFFF9500),
-    val purple: Color = Color(0xFFAF52DE),
-    val red: Color = Color(0xFFFF3B30),
-    val neutral: Color = Color(0xFF8E8E93),
+data class AppSemanticColors(
+    val success: Color = XSuccess,
+    val onSuccess: Color = Color.White,
+    val danger: Color = XRedLight,
+    val onDanger: Color = Color.White,
+    val bookmark: Color = XWarning,
+    val onBookmark: Color = Color.White,
+    val like: Color = XLikePink,
+    val onLike: Color = Color.White,
+    val warning: Color = XWarning,
+    val onWarning: Color = Color.White,
 )
 
 /**
@@ -189,14 +159,14 @@ object AppTokens {
     /** 全局圆角阶梯。 */
     val radius: AppRadius = AppRadius()
 
+    /** 语义色：成功、危险、收藏、喜欢等状态固定色。 */
+    val semantic: AppSemanticColors = AppSemanticColors()
+
     /** 信息流条目尺寸（头像、行距、分割线缩进等）。 */
     val feed: AppFeedMetrics = AppFeedMetrics()
 
     /** 分组表单尺寸（设置页行高、分组标题、分割线）。 */
     val form: AppFormMetrics = AppFormMetrics()
-
-    /** 设置页图标底色，六色固定，不随主题切换。 */
-    val iconTiles: AppIconTiles = AppIconTiles()
 
     /** 动效时长阶梯，仅供非交互动画与显式时长使用。 */
     val motion: AppMotion = AppMotion()
@@ -233,49 +203,4 @@ object AppTokens {
     @ReadOnlyComposable
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     fun <T> effectsSpec(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.defaultEffectsSpec()
-
-    val colors: AppColors
-        @Composable @ReadOnlyComposable
-        get() {
-            val cs = MaterialTheme.colorScheme
-            return AppColors(
-                primary = cs.primary,
-                onPrimary = cs.onPrimary,
-                primaryContainer = cs.primaryContainer,
-                onPrimaryContainer = cs.onPrimaryContainer,
-                secondary = cs.secondary,
-                secondaryContainer = cs.secondaryContainer,
-                onSecondaryContainer = cs.onSecondaryContainer,
-                background = cs.background,
-                surface = cs.surface,
-                surfaceContainer = cs.surfaceContainer,
-                surfaceContainerHigh = cs.surfaceContainerHigh,
-                surfaceContainerLow = cs.surfaceContainerLow,
-                surfaceVariant = cs.surfaceVariant,
-                onSurface = cs.onSurface,
-                onSurfaceVariant = cs.onSurfaceVariant,
-                outline = cs.outline,
-                outlineVariant = cs.outlineVariant,
-                error = cs.error,
-                onError = cs.onError,
-            )
-        }
-
-    val text: AppText
-        @Composable @ReadOnlyComposable
-        get() {
-            val ty = MaterialTheme.typography
-            return AppText(
-                headlineSmall = ty.headlineSmall,
-                titleLarge = ty.titleLarge,
-                titleMedium = ty.titleMedium,
-                titleSmall = ty.titleSmall,
-                bodyLarge = ty.bodyLarge,
-                bodyMedium = ty.bodyMedium,
-                bodySmall = ty.bodySmall,
-                labelLarge = ty.labelLarge,
-                labelMedium = ty.labelMedium,
-                labelSmall = ty.labelSmall,
-            )
-        }
 }
