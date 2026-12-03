@@ -56,16 +56,19 @@
 
 Expressive 的"软"来自大圆角和连续曲率，不来自阴影。
 
+输入框例外：用 `AppTokens.radius.field`（16dp），介于菜单与卡片之间。全圆不是阶梯里的一档，从 `AppTokens.pill` 取 `CircleShape`。
+
 ## 四、动效
 
 ### 供给
 
-Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `MotionScheme`：
+Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `MotionScheme.standard()`：
 
-- **spatial**（位移、形变、尺寸变化）：用 `MotionScheme.standard().defaultSpatialSpec()`
-- **effects**（淡入淡出、颜色、透明度）：用 `MotionScheme.standard().defaultEffectsSpec()`
+- **spatial**（位移、形变、尺寸变化）：用 `AppTokens.spatial`（= `MotionScheme.defaultSpatialSpec()`）
+- **effects**（淡入淡出、颜色、透明度）：用 `AppTokens.effects`（= `MotionScheme.defaultEffectsSpec()`）
+- 列表项入列、指示条跟手这类要更快的位移用 `AppTokens.fastSpatial`
 
-不自造 spring 参数、不写死毫秒数。非交互动效（骨架呼吸、首屏渐入）用 `tween`，时长落在 600~1200ms。
+不自造 spring 参数、不写死毫秒数。非交互动效（骨架呼吸、首屏渐入）用 `tween`，时长取 `AppTokens.motion`，落在 600~1200ms。
 
 ### 交互映射
 

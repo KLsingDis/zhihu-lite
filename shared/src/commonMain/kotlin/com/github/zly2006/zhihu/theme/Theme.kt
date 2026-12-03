@@ -18,7 +18,9 @@
 package com.github.zly2006.zhihu.theme
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -190,6 +192,7 @@ fun ZhihuTheme(
     ZhihuMaterialTheme(darkTheme = darkTheme, content = content)
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ZhihuMaterialTheme(
     darkTheme: Boolean,
@@ -217,8 +220,12 @@ private fun ZhihuMaterialTheme(
 
     val colorScheme = baseColorScheme.withBackground(customBackgroundColor)
 
-    MaterialTheme(
+    // 根节点换成 Expressive 主题：注入 MotionScheme.standard()，组件的官方
+    // 动效（弹层、按钮状态、指示条）自动走弹簧曲线。AppTokens.spatial /
+    // effects 也从这里取同一份 spec，业务代码不自己拼 spring 参数。
+    MaterialExpressiveTheme(
         colorScheme = colorScheme,
+        motionScheme = MotionScheme.standard(),
         typography = Typography,
         shapes = AppTokens.shapes,
         content = content,

@@ -17,13 +17,17 @@
 
 package com.github.zly2006.zhihu.theme
 
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -89,19 +93,47 @@ data class AppSpacing(
     val xl: Dp = 32.dp,
 )
 
-/** 全局圆角阶梯，M3 `Shapes` 由它派生。 */
+/**
+ * 全局圆角阶梯，M3 `Shapes` 由它派生。
+ *
+ * Expressive 的"软"来自大圆角，所以档位比早期版本整体收紧一档：
+ * 徽标 4、缩略图 8、菜单 12、卡片/弹层 20、大对话框 28。
+ * 输入框单独用 [field]，按钮/胶囊/头像一律走 `AppTokens.pill`（全圆）。
+ */
 @Immutable
 data class AppRadius(
-    val xs: Dp = 8.dp,
-    val sm: Dp = 12.dp,
-    val md: Dp = 16.dp,
+    val xs: Dp = 4.dp,
+    val sm: Dp = 8.dp,
+    val md: Dp = 12.dp,
     val lg: Dp = 20.dp,
     val xl: Dp = 28.dp,
+    /** 输入框圆角。比 `md` 大一级，比卡片小一级，和 M3 文本域观感一致。 */
+    val field: Dp = 16.dp,
+)
+
+/**
+ * 动效时长阶梯（毫秒）。
+ *
+ * 只用于非交互动画（骨架呼吸、首屏渐入）与需要显式时长的可组合项；
+ * 交互式位移/形变不要用这里的数字，走 [AppMotion.spatial] 读官方 `MotionScheme`。
+ */
+@Immutable
+data class AppMotion(
+    /** 即时反馈：按下高亮、涟漪。 */
+    val instant: Int = 50,
+    /** 小范围状态切换：图标切换、指示条。 */
+    val fast: Int = 150,
+    /** 常规过渡：淡入淡出、颜色。 */
+    val base: Int = 200,
+    /** 页面级过渡：弹层、对话框。 */
+    val slow: Int = 300,
+    /** 环境动画：骨架呼吸、轮播驻留。 */
+    val ambient: Int = 900,
 )
 
 /**
  * 信息流条目的尺寸。取值参考 X（Twitter）的时间线：左头像列 + 右内容列，
- * 分割线只铺内容列宽。三套 UI 风格共用同一套间距，风格只决定材质。
+ * 分割线只铺内容列宽。信息流、关注、热榜、搜索共用同一套间距。
  */
 @Immutable
 data class AppFeedMetrics(
@@ -162,6 +194,12 @@ object AppTokens {
     /** 设置页图标底色，六色固定，不随主题切换。 */
     val iconTiles: AppIconTiles = AppIconTiles()
 
+    /** 动效时长阶梯，仅供非交互动画与显式时长使用。 */
+    val motion: AppMotion = AppMotion()
+
+    /** 全圆形状：按钮、胶囊、筛选 chip、头像。 */
+    val pill: Shape = CircleShape
+
     /** Material3 的 `Shapes`，全部由 [radius] 派生。 */
     val shapes: Shapes = Shapes(
         extraSmall = RoundedCornerShape(radius.xs),
@@ -170,6 +208,29 @@ object AppTokens {
         large = RoundedCornerShape(radius.lg),
         extraLarge = RoundedCornerShape(radius.xl),
     )
+
+    /**
+     * 位移/形变/尺寸变化的官方 spring。
+     *
+     * 读根节点的 `MotionScheme`，不自己拼 spring 参数；`MaterialExpressiveTheme`
+     * 会把 `MotionScheme.standard()` 注入 `LocalMotionScheme`。
+     */
+    val spatial: FiniteAnimationSpec<Float>
+        @Composable @ReadOnlyComposable
+        @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+        get() = MaterialTheme.motionScheme.defaultSpatialSpec()
+
+    /** 更快的位移 spring，用于列表项入列、指示条跟手。 */
+    val fastSpatial: FiniteAnimationSpec<Float>
+        @Composable @ReadOnlyComposable
+        @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+        get() = MaterialTheme.motionScheme.fastSpatialSpec()
+
+    /** 淡入淡出、颜色、透明度的官方 effects spec。 */
+    val effects: FiniteAnimationSpec<Float>
+        @Composable @ReadOnlyComposable
+        @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+        get() = MaterialTheme.motionScheme.defaultEffectsSpec()
 
     val colors: AppColors
         @Composable @ReadOnlyComposable

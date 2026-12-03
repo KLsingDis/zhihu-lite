@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | E0 | 收尾：暗色层叠、主题色、X 调色板 | 门禁全绿，文档同步 | 已完成（`8c156b71`） |
 | E1 | 收敛为单一 Material 3 Expressive 外观：删除 Miuix 与 Liquid Glass、`UiStyle` 抽象、风格设置项与相关依赖 | 全库无 `UiStyle` / `Miuix` / `LiquidGlass` 引用；`assembleLiteDebug` 通过；设置页无风格选择；启动无残留偏好读取 | 已完成 |
-| E2 | Expressive 基座：`MaterialExpressiveTheme` + 全局 `MotionScheme`、形状档位、动效 token | `AppTokens` 有 motion 与 shape 档位；主题根换成 Expressive；无非 token 的裸时长与裸圆角（新增代码） | 未开始 |
+| E2 | Expressive 基座：`MaterialExpressiveTheme` + 全局 `MotionScheme`、形状档位、动效 token | `AppTokens` 有 motion 与 shape 档位；主题根换成 Expressive；无非 token 的裸时长与裸圆角（新增代码） | 已完成 |
 | E3 | 组件改造：信息流卡片、设置页、顶栏、底栏、按钮、对话框、弹层的 Expressive 形态与动效 | 首页/关注/热榜/搜索/设置/详情六处视觉核对通过；每个可点元素有按下反馈 | 未开始 |
 | E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 未开始 |
 | E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 未开始 |
@@ -36,6 +36,15 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 保留并改写：所有 `when (uiStyle)` 分支收敛到 Material3 分支；语义组件签名不变，内部实现单一化。
 
 完成记录：删除 8 个 `liquidglass` 文件与 `LiquidControls` / `LiquidToolbar` / `AppleSurfaceButton`；`UiStyle`、`LocalUiStyle`、`LocalUiBackdrop`、`NoOpUiBackdrop`、`settingsAmbientBackground` 及其平台实现全部移除；miuix 依赖与 12 个文件里的 import 清理；`AppScaffold` / `AppTopBar` / `AppNavigationBar` 直通 M3；`jvmTest` 里针对三风格的用例删除或改为单次渲染。
+
+### E2 的完成记录
+
+- `AppTokens` 新增 `AppMotion`（instant 50 / fast 150 / base 200 / slow 300 / ambient 900 毫秒）与 `AppTokens.motion`，只给非交互动画和显式时长用。
+- `AppRadius` 对齐设计文档：4 / 8 / 12 / 20 / 28，另加输入框专用的 `field = 16dp`；`AppTokens.pill` 提供全圆形状给按钮、胶囊、chip、头像。
+- `AppTokens.spatial` / `fastSpatial` / `effects` 直接读 `MaterialTheme.motionScheme`，业务代码不自己拼 spring 参数。
+- 主题根从 `MaterialTheme` 换成 `MaterialExpressiveTheme(colorScheme, MotionScheme.standard(), shapes, Typography)`。
+- 门禁：`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest` 全绿；视觉核对仍待设备（见阻塞项）。
+
 
 ## 二、功能轨道（M，来自 PRD）
 
