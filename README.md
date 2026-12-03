@@ -1,140 +1,83 @@
-# Zhihu++：注重隐私、互联网个人权利和无广告的知乎客户端
+# 这也
 
-[![GitHub release](https://img.shields.io/github/v/release/zly2006/zhihu-plus-plus)](https://github.com/zly2006/zhihu-plus-plus/releases)
+第三方知乎客户端，基于开源项目 [Zhihu++](https://github.com/zly2006/zhihu-plus-plus) 二次开发。
+过滤广告与推广内容，界面按 Material 3 Expressive 重新设计，支持明暗主题，并对平板与宽屏做了初步适配。
 
-本项目还不够完善，欢迎PR。
+> 「这也」是独立维护的修改版，与知乎官方无关，也不代表上游作者。详见[免责声明](#免责声明)。
 
-Zhihu++独创本地推荐算法，把内容推荐完全放在本地进行，为您提供和筛选高质量内容。
-本地推荐算法完全独立于知乎算法，依赖爬虫运行，可以自由定制各种推荐权重，保证看到自己想看的内容。
-我相信，这点绵薄之力可以帮助广大用户从大公司的手中夺回本该属于我们的权利——选择自己的生活，不被算法奴役的权利。
+## 下载
 
-知乎客户端，Android 为主，并提供实验性桌面版。去广告，去推广软文，去推销带货，去盐选专栏。
+安装包发布在 [GitHub Releases](https://github.com/KLsingDis/zhihu-lite/releases)，应用内的「检查更新」读取的也是这里。
 
-支持手机端/网页端/混合等多种推荐方案。
+| 版本 | 说明 |
+| --- | --- |
+| Lite | 体积更小。 |
+| Full | 包含上游的端侧智能内容过滤（基于本地 AI 模型），体积更大。 |
 
-可以设置屏蔽词、AI屏蔽回答、屏蔽用户、屏蔽话题，也支持搜索筛选、沉浸式阅读、AIGC 标记和内容创作。
+Android 直接安装 APK。桌面端（Windows、Linux）与 macOS 版本由 CI 构建，是否随版本提供安装包以 Releases 页面为准。
 
-## 应用截图
+## 截图
+
+下图为上游 Zhihu++ 的界面，只用来说明功能范围。「这也」的信息流、顶栏与设置页已经重新设计，实际外观以应用为准。
 
 | 首页 | 关注 | 日报 | 个人主页 | 文章 |
 | --- | --- | --- | --- | --- |
 | ![首页截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/1_home.jpg) | ![关注截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/2_follow.jpg) | ![日报截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/3_daily.jpg) | ![个人主页截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/4_people.jpg) | ![文章截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/5_article.jpg) |
 
-<div style="  display: flex; flex-flow: column; max-width: 520px; margin: auto; align-items: center" align="center">
-  <img height="320" alt="知乎++在老年机上都能流畅运行" src="https://github.com/user-attachments/assets/e85e899c-d899-4309-8382-2a2aee25a1f9" />
-  <div>
-    知乎++在老年机上都能流畅运行 photo by @zeky
-  </div>
-</div>
+## 功能
 
+- **浏览**：首页推荐、关注、热榜、知乎日报、搜索；回答、文章、想法、问题页与个人主页。
+- **评论与通知**：查看和回复评论、点赞；查看通知。
+- **阅读**：朗读内容、LaTeX 公式渲染、调节字号；回答页可跳转到下一个回答。
+- **导出**：导出为 PDF、图片、Markdown 或 HTML，支持导出整个收藏夹。
+- **屏蔽**：屏蔽词（支持正则）、屏蔽用户与话题、按类型隐藏内容、「不感兴趣」；已屏蔽的内容可以在设置里查看和恢复。
+- **在电脑打开**：把当前内容发送到私密收藏夹，再用浏览器扩展在电脑上打开（[说明](docs/open-on-pc.md)）。
+- **外观**：明暗主题，可选动态取色。
+- **登录**：手机验证码登录、扫码登录、手动填写 Cookie。
 
-## 下载
+## 与上游的差异
 
-告别知乎 110MB+ 的 Android 客户端，Lite APK 只要不到 4 MB！
+「这也」沿用 Zhihu++ 的账号、网络与数据层，改动集中在界面和内容控制：
 
-[点我下载](https://github.com/zly2006/zhihu-plus-plus/releases)
+- 信息流改为单列时间线，首页、关注、热榜共用统一顶栏，加载时显示骨架屏。
+- 界面统一为 Material 3 Expressive 风格与 X 配色；外观设置只保留明暗模式、动态取色与字号。
+- 新增内容级屏蔽：可屏蔽单条内容、按类型隐藏、标记「不感兴趣」，并能在设置里查看和恢复。
+- 平板、折叠屏与桌面宽屏下使用侧边导航与双栏布局。
+- 网络与解析错误改为中文提示，并区分离线、无内容等状态。
+- 删除了上游的匿名遥测、社区入口、公告与徽章、翻页手势和多种界面风格，正文不再使用 WebView 渲染。
+- 界面图标改用 [Phosphor Icons](https://phosphoricons.com/)。
 
-[下载最新开发版本](https://github.com/zly2006/zhihu-plus-plus/releases/tag/nightly)
+## 隐私
 
-桌面版提供 Windows MSI 安装包与 Linux AppImage（均内置 Java 运行时，下载安装即可使用，无需另外安装 Java），macOS 提供 arm64 原生应用。
+- **账号数据保存在本机**，不上传到任何第三方服务器。
+- **网络请求主要发往知乎**：内容、图片和账号操作都通过知乎的接口完成。
+- **检查更新时会访问 GitHub**，只查询最新版本号，不包含账号信息。
+- **两项数据发送默认关闭**：「AIGC 标记」投票和崩溃报告都需要在设置里主动开启。开启后，相关数据会发送到上游作者的服务器 `aigc-vote.ai.fintechedu.cn`；不开启就不会发送。
+- **公式字体按需下载**：渲染 LaTeX 公式时，字体会从公共镜像站下载，请求不包含账号信息。
+- **没有使用统计**：上游的匿名遥测已删除。
 
-> 关于Full和Lite两个版本的说明：
-> Full版本包含了一个onnx框架，可以在端侧进行离线AI推理，支持基于LLM embedding的智能内容过滤功能，
-> 这实际上主要是本人对端侧AI的技术尝试，实际功能还有很多没开发的，比如人本地知识库（懒）；
-> Lite版本不支持智能内容过滤，但体积更小，性能更好。您可以根据自己的需求选择下载哪个版本。
+## 构建
 
-## 路线图
+需要 JDK 与 Android SDK。本项目在本机使用 JDK 21 验证。
 
-### 已经实现的功能
+```bash
+./gradlew assembleLiteDebug                                   # Android 调试包
+./gradlew :desktopApp:packageReleaseDistributionForCurrentOS # 当前系统的桌面安装包
+./gradlew :macosApp:packageReleaseMacosApp                    # macOS 应用，需在 macOS 上执行
+```
 
-- 登录与账号
-  - 支持手机验证码登录
-  - 支持通过扫码在电脑端登录
-  - 支持手动设置 Cookie 登录
-- 信息流与推荐
-  - 首页推荐支持 Web / 安卓 / 本地 / 混合模式
-  - 支持切换 **登录状态 / 非登录状态** 下的推荐，防止信息茧房
-  - 支持关注页（推荐/动态，可显示动态来源说明）、热榜、知乎日报、搜索（含热搜、历史、排序/类型/时间筛选）
-  - 支持智能内容过滤、质量过滤、反向屏蔽、过滤统计与屏蔽记录
-  - **支持屏蔽知乎盐选付费内容**
-- 内容浏览
-  - 阅读回答
-  - 阅读文章
-  - 浏览问题详情页（排序、关注、日志、分享、评论）
-  - 浏览想法（Pin）详情页（点赞、评论、分享、话题、投票）
-  - 浏览收藏夹及收藏夹内容
-  - 支持「在电脑打开」：发送到私密收藏夹，用浏览器扩展直接打开最新一条（[说明](docs/open-on-pc.md)）
-  - 在用户主页内搜索 TA 的创作
-  - 历史记录（在线历史 + 本地历史，支持删除）
-  - 展示知乎官方认证徽章
-  - 应用内播放知乎视频
-- 阅读
-  - 朗读内容（听文章 / 听回答）
-  - 回答页长按保存图片 **无水印**
-  - 回答切换手势（上下/左右切换）与”下一个回答”按钮
-  - 沉浸式阅读，可隐藏回答区干扰元素
-  - AI 总结内容
-  - **导出内容**（PDF / 图片 / Markdown / HTML）
-  - **支持导出整个收藏夹**
-  - 内容划线高亮
-  - 图片查看器支持动图（GIF）与多图滑动切换
-  - 数学公式渲染（LaTeX，字体动态下载）
-  - 支持调节正文段间距
-  - 可拖动滚动条、上划/下划自动隐藏/显示操作按钮
-- 内容创作
-  - Android 端支持写回答、编辑已有回答、保存草稿和发布回答
-  - 写回答支持 Markdown 编辑、预览和插入图片
-- 社区互动
-  - 支持查看个人主页（含关注订阅板块）、关注/拉黑用户、屏蔽推荐
-  - 支持查看回答赞同者列表，以及关注的人赞同
-  - 评论区（含子评论、回复、点赞、按时间排序）
-  - 通知（支持分类、红点设置、全部标记已读、自动标记已读与通知筛选）
-  - 可记名标记疑似 AIGC 内容，并查看有效标记和投票人
-  - 表情包
-    - 经典表情`[惊喜]` <img src="misc/emojis/emoji_1114211280118018048.png" height="18" style="diSplay:inline"> 强势回归！
-- 屏蔽系统
-  - 屏蔽词（支持正则表达式）
-  - NLP 屏蔽词（基于 LLM embedding 和向量相似度匹配，仅 full 版本可用）
-  - 屏蔽用户（含评论、问题回答等场景）
-  - 屏蔽话题（含想法流）
-  - **导出屏蔽词** & **导入屏蔽词**（支持跨设备迁移）
-  - 屏蔽历史记录
-- 其他
-  - 基于 Kotlin Multiplatform 共享核心代码，支持 Android 与实验性桌面端
-  - 支持 zse96 v2 签名算法（可以调用 99% 的网页端 API）
-  - 支持模拟安卓端 API 调用
-  - 支持 Deep Link 与剪贴板链接识别跳转
-  - 支持二维码扫码结果展示和复制，可用于提取网址、Wi-Fi 密码等信息
-  - 主界面支持横滑切换标签页
-  - 防沉迷提醒
-  - 支持自定义初始页面
-  - 双击操作快速 **点赞** 或 **打开评论区**
-  - 点击底部导航栏回到顶部/刷新
+开发流程与提交前检查见 [AGENTS.md](AGENTS.md) 和 [docs/engineering.md](docs/engineering.md)。
 
-### 遥测
+## 致谢
 
-若您同意（可以在设置关闭），本应用会收集一些匿名的数据，用来统计使用量。您可以随时拒绝遥测，这不影响任何功能的使用。我们收集的数据如下：
+「这也」基于 [Zhihu++](https://github.com/zly2006/zhihu-plus-plus) 开发，大部分功能来自上游。感谢上游作者 [zly2006](https://github.com/zly2006)，以及所有为 Zhihu++ 贡献过代码和反馈的开发者与用户。
 
-- 应用启动次数
-- 应用启动时间
-- 您的IP地址
-- 经过SHA256匿名化后的知乎账号ID（如果您登录了的话）
+## 许可证
 
-除此之外，我们不会收集任何其他数据，包括但不限于您的浏览记录、推荐算法的输入输出、屏蔽词列表等。
+本作品以 [GNU Affero General Public License v3.0](LICENSE) 发布，与上游相同。所基于的上游版本和版权信息见 [NOTICE](NOTICE)。
 
-### See Also
+## 免责声明
 
-如果对其他知乎客户端感兴趣，这些客户端都不需要你root即可使用，也欢迎尝试：
-
-- [Hydrogen](https://github.com/zhihulite/Hydrogen)
-- [Zhihu--](https://github.com/huamurui/zhihu-minus-minus) （极早期开发阶段，功能尚有欠缺）
-- [Zhihu++ swift版（iOS）](https://github.com/kangyun1994/zhihu-plus-plus-swift)
-- [Zhihu++ HMOS （鸿蒙版）](https://github.com/zhuoyi233/zhihu-plus-plus-HMOS)
-
-注意：这里的所有项目与知乎++无关，在此列出不代表其实得到了知乎++的支持或背书。
-
-## 贡献者
-
-感谢所有为 Zhihu++ 做出贡献的开发者与用户，正是你们让这个项目持续变得更好。
-
-[![Contributors](https://ghcontrib.pages.dev/image?repo=zly2006/zhihu-plus-plus)](https://github.com/zly2006/zhihu-plus-plus/graphs/contributors)
+- 本项目是第三方客户端，与知乎（北京智者天下科技有限公司）无关联，未获其授权或背书。「知乎」是其权利人的商标。
+- 本项目独立维护，与上游作者没有隶属关系，上游作者不为本项目提供支持。
+- 使用本项目带来的后果由使用者自行承担。
