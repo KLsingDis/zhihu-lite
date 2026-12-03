@@ -24,6 +24,7 @@ import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -315,15 +316,21 @@ private fun PageTurnButton(
     color: Color,
     iconTint: Color,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val hovered by interactionSource.collectIsHoveredAsState()
+    // 这组悬浮按钮主动关掉了 ripple，hover 时用不透明度变化补上键鼠反馈。
+    val containerColor = if (hovered) color.copy(alpha = (color.alpha + 0.15f).coerceAtMost(1f)) else color
     Surface(
         shape = CircleShape,
-        color = color,
-        modifier = Modifier.size(size).combinedClickable(
-            onClick = onClick,
-            onLongClick = onLongClick,
-            indication = null,
-            interactionSource = remember { MutableInteractionSource() },
-        ),
+        color = containerColor,
+        modifier = Modifier
+            .size(size)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                indication = null,
+                interactionSource = interactionSource,
+            ).secondaryClickAsLongPress { onLongClick() },
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             Icon(icon, contentDescription = description, tint = iconTint)

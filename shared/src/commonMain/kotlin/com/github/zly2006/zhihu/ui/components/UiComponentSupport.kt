@@ -284,7 +284,11 @@ fun OpenImagePreviewContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color.Black)
+            .secondaryClickAsLongPress { offset ->
+                menuOffset = offset
+                showMenu = true
+            },
     ) {
         // 禁用图片查看器自带的震动反馈，保持长按菜单手感稳定。
         CompositionLocalProvider(LocalHapticFeedback provides NoopHapticFeedback) {

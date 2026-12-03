@@ -172,6 +172,7 @@ import com.github.zly2006.zhihu.ui.components.pageTurnContentEndMarker
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.replaceSelection
+import com.github.zly2006.zhihu.ui.components.secondaryClickAsLongPress
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FONT_SIZE
 import com.github.zly2006.zhihu.ui.subscreens.PREF_LINE_HEIGHT
 import com.github.zly2006.zhihu.util.twoDigitString
@@ -402,10 +403,11 @@ private fun ClickableImageWithMenu(
     }
 
     Box(
-        modifier = modifier.combinedClickable(
-            onClick = { handleAction(CommentImageMenuAction.Open) },
-            onLongClick = { showContextMenu = true },
-        ),
+        modifier = modifier
+            .combinedClickable(
+                onClick = { handleAction(CommentImageMenuAction.Open) },
+                onLongClick = { showContextMenu = true },
+            ).secondaryClickAsLongPress { showContextMenu = true },
     ) {
         AsyncImage(
             model = imageUrl,

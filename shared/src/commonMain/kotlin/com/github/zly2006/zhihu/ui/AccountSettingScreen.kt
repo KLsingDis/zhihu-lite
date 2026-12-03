@@ -103,6 +103,7 @@ import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingRowKind
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.components.secondaryClickAsLongPress
 import com.github.zly2006.zhihu.ui.subscreens.BOTTOM_BAR_ITEMS_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
 import com.github.zly2006.zhihu.ui.subscreens.defaultBottomBarSelectionKeys
@@ -589,21 +590,25 @@ fun AccountSettingScreen(
                                 .size(32.dp),
                         )
                     },
-                    modifier = Modifier.combinedClickable(
-                        enabled = true,
-                        onClick = {
-                            clickTimes++
-                            if (clickTimes == 5) {
-                                clickTimes = 0
-                                isDeveloper = true
-                                userMessages.showShortMessage("You are now a developer")
-                            }
-                        },
-                        onLongClick = {
+                    modifier = Modifier
+                        .combinedClickable(
+                            enabled = true,
+                            onClick = {
+                                clickTimes++
+                                if (clickTimes == 5) {
+                                    clickTimes = 0
+                                    isDeveloper = true
+                                    userMessages.showShortMessage("You are now a developer")
+                                }
+                            },
+                            onLongClick = {
+                                copyPlainText("version", versionInfo)
+                                userMessages.showShortMessage("已复制版本号")
+                            },
+                        ).secondaryClickAsLongPress {
                             copyPlainText("version", versionInfo)
                             userMessages.showShortMessage("已复制版本号")
                         },
-                    ),
                 )
                 SettingItem(
                     title = { Text("GitHub 项目地址") },
