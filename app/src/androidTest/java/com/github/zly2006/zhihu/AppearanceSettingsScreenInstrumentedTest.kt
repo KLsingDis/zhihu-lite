@@ -118,12 +118,11 @@ class AppearanceSettingsScreenInstrumentedTest {
     fun commentStyleSettingSwitchesBetweenDefaultAndCompact() {
         setUpScreen(setting = COMMENT_STYLE_PREFERENCE_KEY)
 
-        scrollUntilTagDisplayed(APPEARANCE_SETTINGS_COMMENT_STYLE_TAG)
-        composeRule.onNodeWithTag(APPEARANCE_SETTINGS_COMMENT_STYLE_TAG).performClick()
+        // 评论区样式是 M3E 单选分段组（E10），选项直接可见，不再经过下拉展开。
+        scrollUntilTagDisplayed("${APPEARANCE_SETTINGS_COMMENT_STYLE_TAG}_$COMMENT_STYLE_COMPACT")
         composeRule.onNodeWithTag("${APPEARANCE_SETTINGS_COMMENT_STYLE_TAG}_$COMMENT_STYLE_COMPACT").performClick()
         waitUntilStringPreference(COMMENT_STYLE_PREFERENCE_KEY, expected = COMMENT_STYLE_COMPACT)
 
-        composeRule.onNodeWithTag(APPEARANCE_SETTINGS_COMMENT_STYLE_TAG).performClick()
         composeRule.onNodeWithTag("${APPEARANCE_SETTINGS_COMMENT_STYLE_TAG}_$COMMENT_STYLE_DEFAULT").performClick()
         waitUntilStringPreference(COMMENT_STYLE_PREFERENCE_KEY, expected = COMMENT_STYLE_DEFAULT)
     }

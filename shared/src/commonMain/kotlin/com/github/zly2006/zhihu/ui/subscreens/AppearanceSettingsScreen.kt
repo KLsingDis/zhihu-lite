@@ -33,7 +33,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -54,7 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -83,9 +81,9 @@ import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
-import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
+import com.github.zly2006.zhihu.ui.components.AppSegmentedChoice
 import com.github.zly2006.zhihu.ui.components.AppSlider
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
@@ -330,41 +328,26 @@ fun AppearanceSettingsScreen(
                     highlightedKey = settingKey,
                     bringIntoViewRequester = requesterFor("nightMode"),
                     bottomAction = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        ) {
-                            val themeModes = listOf(
+                        AppSegmentedChoice(
+                            options = listOf(
                                 ThemeMode.SYSTEM to "自动",
                                 ThemeMode.LIGHT to "亮色",
                                 ThemeMode.DARK to "暗色",
-                            )
-                            themeModes.forEach { (mode, label) ->
-                                val isSelected = currentThemeMode == mode
-                                AppOutlinedButton(
-                                    onClick = {
-                                        ThemeManager.setThemeMode(mode)
-                                        settings.putString("themeMode", mode.name)
-                                        userMessages.showShortMessage("已切换到$label")
-                                    },
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        containerColor = if (isSelected) {
-                                            MaterialTheme.colorScheme.primaryContainer
-                                        } else {
-                                            Color.Transparent
-                                        },
-                                        contentColor = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        },
-                                    ),
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Text(label)
+                            ),
+                            selected = currentThemeMode,
+                            onSelect = { mode ->
+                                ThemeManager.setThemeMode(mode)
+                                settings.putString("themeMode", mode.name)
+                                val label = when (mode) {
+                                    ThemeMode.SYSTEM -> "自动"
+                                    ThemeMode.LIGHT -> "亮色"
+                                    ThemeMode.DARK -> "暗色"
                                 }
-                            }
-                        }
+                                userMessages.showShortMessage("已切换到$label")
+                            },
+                            modifier = Modifier.padding(top = 8.dp),
+                            tagFor = { "appearanceSettings:themeMode:$it" },
+                        )
                     },
                 )
 
@@ -382,7 +365,6 @@ fun AppearanceSettingsScreen(
                     bringIntoViewRequester = requesterFor("dynamicColor"),
                 )
 
-                var commentStyleExpanded by remember { mutableStateOf(false) }
                 val commentStyle = remember {
                     mutableStateOf(settings.getString(COMMENT_STYLE_PREFERENCE_KEY, COMMENT_STYLE_DEFAULT))
                 }
@@ -396,40 +378,19 @@ fun AppearanceSettingsScreen(
                     settingKey = COMMENT_STYLE_PREFERENCE_KEY,
                     highlightedKey = settingKey,
                     bringIntoViewRequester = requesterFor(COMMENT_STYLE_PREFERENCE_KEY),
-                    endAction = {
-                        ExposedDropdownMenuBox(
-                            expanded = commentStyleExpanded,
-                            onExpandedChange = { commentStyleExpanded = it },
-                        ) {
-                            AppOutlinedTextField(
-                                value = commentStyleOptions.find { it.first == commentStyle.value }?.second ?: "默认",
-                                onValueChange = {},
-                                readOnly = true,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = commentStyleExpanded) },
-                                modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                                    .width(140.dp)
-                                    .testTag(APPEARANCE_SETTINGS_COMMENT_STYLE_TAG),
-                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                            )
-                            AppExposedDropdownMenu(
-                                expanded = commentStyleExpanded,
-                                onDismissRequest = { commentStyleExpanded = false },
-                            ) {
-                                commentStyleOptions.forEach { (mode, label) ->
-                                    AppDropdownMenuItem(
-                                        text = { Text(label) },
-                                        modifier = Modifier.testTag("${APPEARANCE_SETTINGS_COMMENT_STYLE_TAG}_$mode"),
-                                        onClick = {
-                                            commentStyle.value = mode
-                                            settings.putString(COMMENT_STYLE_PREFERENCE_KEY, mode)
-                                            commentStyleExpanded = false
-                                            userMessages.showShortMessage("已设置为：$label")
-                                        },
-                                    )
-                                }
-                            }
-                        }
+                    bottomAction = {
+                        AppSegmentedChoice(
+                            options = commentStyleOptions,
+                            selected = commentStyle.value,
+                            onSelect = { mode ->
+                                commentStyle.value = mode
+                                settings.putString(COMMENT_STYLE_PREFERENCE_KEY, mode)
+                                val label = commentStyleOptions.first { it.first == mode }.second
+                                userMessages.showShortMessage("已设置为：$label")
+                            },
+                            modifier = Modifier.padding(top = 8.dp),
+                            tagFor = { "${APPEARANCE_SETTINGS_COMMENT_STYLE_TAG}_$it" },
+                        )
                     },
                 )
 
@@ -567,7 +528,6 @@ fun AppearanceSettingsScreen(
                     bringIntoViewRequester = requesterFor("showRefreshFab"),
                 )
 
-                var feedCardStyleExpanded by remember { mutableStateOf(false) }
                 val feedCardStyle = remember {
                     mutableStateOf(settings.getString("feedCardStyle", "divider"))
                 }
@@ -581,38 +541,19 @@ fun AppearanceSettingsScreen(
                     settingKey = "feedCardStyle",
                     highlightedKey = settingKey,
                     bringIntoViewRequester = requesterFor("feedCardStyle"),
-                    endAction = {
-                        ExposedDropdownMenuBox(
-                            expanded = feedCardStyleExpanded,
-                            onExpandedChange = { feedCardStyleExpanded = it },
-                        ) {
-                            AppOutlinedTextField(
-                                value = feedCardStyleOptions.find { it.first == feedCardStyle.value }?.second ?: "卡片样式",
-                                onValueChange = {},
-                                readOnly = true,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = feedCardStyleExpanded) },
-                                modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                                    .width(160.dp),
-                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                            )
-                            AppExposedDropdownMenu(
-                                expanded = feedCardStyleExpanded,
-                                onDismissRequest = { feedCardStyleExpanded = false },
-                            ) {
-                                feedCardStyleOptions.forEach { (mode, label) ->
-                                    AppDropdownMenuItem(
-                                        text = { Text(label) },
-                                        onClick = {
-                                            feedCardStyle.value = mode
-                                            settings.putString("feedCardStyle", mode)
-                                            feedCardStyleExpanded = false
-                                            userMessages.showShortMessage("已设置为：$label")
-                                        },
-                                    )
-                                }
-                            }
-                        }
+                    bottomAction = {
+                        AppSegmentedChoice(
+                            options = feedCardStyleOptions,
+                            selected = feedCardStyle.value,
+                            onSelect = { mode ->
+                                feedCardStyle.value = mode
+                                settings.putString("feedCardStyle", mode)
+                                val label = feedCardStyleOptions.first { it.first == mode }.second
+                                userMessages.showShortMessage("已设置为：$label")
+                            },
+                            modifier = Modifier.padding(top = 8.dp),
+                            tagFor = { "appearanceSettings:feedCardStyle:$it" },
+                        )
                     },
                 )
             }

@@ -131,7 +131,9 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 
 业务页面只用 `ui/components/` 下的语义组件：
 
-`AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`FeedTopBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider`、`AppCard`、`AppTextField`、`AppPrimaryTabRow`、`AppAlertDialog` / `AppDropdownMenu`、`MyModalBottomSheet`、`SettingItem*`、`FeedCard`、`AppSkeleton`、`AppErrorState`、`AppOfflineBanner`。
+`AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`FeedTopBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider` / `AppSegmentedChoice`、`AppCard`、`AppTextField`、`AppPrimaryTabRow`、`AppAlertDialog` / `AppDropdownMenu`、`MyModalBottomSheet`、`SettingItem*`、`FeedCard`、`AppSkeleton`、`AppErrorState`、`AppOfflineBanner`。
+
+设置类 2~4 项互斥单选一律用 `AppSegmentedChoice`（M3 Expressive 段形：`AppRadius.sm` 8dp 段角、选中项 secondaryContainer 底 + `labelLargeEmphasized`，不带勾选图标——勾选是多选语义）。下拉框只保留给选项集合动态或 5 项以上的场景（如应用启动默认页）。
 
 ### 图标
 
