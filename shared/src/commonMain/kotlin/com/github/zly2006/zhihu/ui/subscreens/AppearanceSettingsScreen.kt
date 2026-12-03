@@ -646,9 +646,10 @@ fun AppearanceSettingsScreen(
                         title = "选择背景颜色",
                         initialColor = backgroundColor,
                         presetColors = listOfNotNull(
-                            Color(if (currentIsDarkTheme) 0xFF121212.toInt() else 0xFFFFFFFF.toInt()),
+                            // X 的 dim 暗色 / 纯白，再补当前卡片层色与纯黑。
+                            Color(if (currentIsDarkTheme) 0xFF15202B.toInt() else 0xFFFFFFFF.toInt()),
                             MaterialTheme.colorScheme.surfaceContainer,
-                            if (ThemeManager.isDarkTheme()) Color.Black else null,
+                            if (currentIsDarkTheme) Color.Black else null,
                         ),
                         onDismiss = { showBackgroundColorPicker = false },
                         onColorSelected = { color ->

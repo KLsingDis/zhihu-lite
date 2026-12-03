@@ -19,10 +19,59 @@ package com.github.zly2006.zhihu.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+/*
+ * X（Twitter）调色板。
+ *
+ * 应用身份色是 X 蓝 [XBlue]，链接、按钮、选中态都从它派生；浅色 / dim 暗色 / 纯黑
+ * 三档各自成组。未开启 Material You 动态取色时（桌面端、Android 11 及以下，或用户
+ * 主动关闭），Material3 兜底配色由这组常量派生，不再回落到 Material 默认的紫色基线。
+ */
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+/** X 身份蓝（浅色与暗色同一色值）。 */
+val XBlue = Color(0xFF1D9BF0)
+
+/** X 蓝的深一档，用于浅色下的反色强调。 */
+val XBlueDim = Color(0xFF1A8CD8)
+
+/** X 的「喜欢」粉，只用于第三强调色。 */
+val XLikePink = Color(0xFFF91880)
+
+// 浅色
+
+val XBackgroundLight = Color(0xFFFFFFFF)
+val XSurfaceContainerLowLight = Color(0xFFF7F9F9)
+val XSurfaceContainerLight = Color(0xFFF2F5F6)
+val XSurfaceContainerHighLight = Color(0xFFECF0F1)
+val XSurfaceContainerHighestLight = Color(0xFFE6EBED)
+val XTextLight = Color(0xFF0F1419)
+val XTextSecondaryLight = Color(0xFF536471)
+val XOutlineLight = Color(0xFFCFD9DE)
+val XDividerLight = Color(0xFFEFF3F4)
+val XRedLight = Color(0xFFF4212E)
+val XBlueContainerLight = Color(0xFFD7EEFC)
+val XBlueOnContainerLight = Color(0xFF0A3D5C)
+
+// 暗色（X dim）
+
+val XBackgroundDim = Color(0xFF15202B)
+val XSurfaceContainerLowestDim = Color(0xFF101A24)
+val XSurfaceContainerLowDim = Color(0xFF1A242F)
+val XSurfaceContainerDim = Color(0xFF1E2732)
+val XSurfaceContainerHighDim = Color(0xFF263340)
+val XSurfaceContainerHighestDim = Color(0xFF2C3A48)
+val XTextDim = Color(0xFFF7F9F9)
+val XTextSecondaryDim = Color(0xFF8B98A5)
+val XOutlineDim = Color(0xFF6B7A88)
+val XDividerDim = Color(0xFF38444D)
+val XRedDim = Color(0xFFFF5C67)
+val XBlueContainerDim = Color(0xFF0B3A55)
+val XBlueOnContainerDim = Color(0xFFCFE9FB)
+
+// 暗色（纯黑 / lights-out），层高沿用 X 的固定灰阶
+
+val XSurfaceContainerLowestLightsOut = Color(0xFF000000)
+val XSurfaceContainerLowLightsOut = Color(0xFF16181C)
+val XSurfaceContainerLightsOut = Color(0xFF1C1F23)
+val XSurfaceContainerHighLightsOut = Color(0xFF22262B)
+val XSurfaceContainerHighestLightsOut = Color(0xFF2A2E33)
+val XDividerLightsOut = Color(0xFF2F3336)

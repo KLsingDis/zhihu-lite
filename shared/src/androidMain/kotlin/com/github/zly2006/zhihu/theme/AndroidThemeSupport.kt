@@ -78,9 +78,9 @@ object AndroidThemeSettings {
         )
         return ThemeSnapshot(
             useDynamicColor = settings.getBoolean("useDynamicColor", true),
-            customColor = settings.getInt("customThemeColor", 0xFF2196F3.toInt()),
+            customColor = settings.getInt("customThemeColor", 0xFF1D9BF0.toInt()),
             backgroundColorLight = settings.getInt("backgroundColorLight", 0xFFFFFFFF.toInt()),
-            backgroundColorDark = settings.getInt("backgroundColorDark", 0xFF121212.toInt()),
+            backgroundColorDark = settings.getInt("backgroundColorDark", 0xFF15202B.toInt()),
             themeMode = themeMode,
             uiStyle = uiStyle,
         )

@@ -30,30 +30,165 @@ import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
+import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
-)
+private val DarkColorScheme = xColorScheme(dark = true)
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-)
+private val LightColorScheme = xColorScheme(dark = false)
+
+/**
+ * 由 X 调色板派生的完整 Material3 配色。
+ *
+ * 只在拿不到平台动态取色时使用（桌面端、Android 11 及以下，或用户关闭动态取色），
+ * 因此必须覆盖全部角色；只改 primary 会让次要容器、错误色等回落到 Material 默认的
+ * 紫色基线，暗色下表现为「背景明明是黑的，卡片和按钮却泛紫」。
+ */
+private fun xColorScheme(dark: Boolean): ColorScheme = if (dark) {
+    darkColorScheme(
+        primary = XBlue,
+        onPrimary = Color.White,
+        primaryContainer = XBlueContainerDim,
+        onPrimaryContainer = XBlueOnContainerDim,
+        inversePrimary = XBlueDim,
+        secondary = XTextSecondaryDim,
+        onSecondary = XBackgroundDim,
+        secondaryContainer = XSurfaceContainerHighDim,
+        onSecondaryContainer = XTextDim,
+        tertiary = XLikePink,
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFF4A0F28),
+        onTertiaryContainer = Color(0xFFFBD3E2),
+        background = XBackgroundDim,
+        onBackground = XTextDim,
+        surface = XBackgroundDim,
+        onSurface = XTextDim,
+        surfaceVariant = XSurfaceContainerDim,
+        onSurfaceVariant = XTextSecondaryDim,
+        surfaceTint = XBlue,
+        inverseSurface = XTextDim,
+        inverseOnSurface = XTextLight,
+        error = XRedDim,
+        onError = Color(0xFF3A0A0F),
+        errorContainer = Color(0xFF5C1319),
+        onErrorContainer = Color(0xFFFBD3D6),
+        outline = XOutlineDim,
+        outlineVariant = XDividerDim,
+        scrim = Color.Black,
+        surfaceBright = XSurfaceContainerHighestDim,
+        surfaceDim = XSurfaceContainerLowestDim,
+        surfaceContainer = XSurfaceContainerDim,
+        surfaceContainerHigh = XSurfaceContainerHighDim,
+        surfaceContainerHighest = XSurfaceContainerHighestDim,
+        surfaceContainerLow = XSurfaceContainerLowDim,
+        surfaceContainerLowest = XSurfaceContainerLowestDim,
+    )
+} else {
+    lightColorScheme(
+        primary = XBlue,
+        onPrimary = Color.White,
+        primaryContainer = XBlueContainerLight,
+        onPrimaryContainer = XBlueOnContainerLight,
+        inversePrimary = Color(0xFF7CC7F7),
+        secondary = XTextSecondaryLight,
+        onSecondary = Color.White,
+        secondaryContainer = XSurfaceContainerHighLight,
+        onSecondaryContainer = XTextLight,
+        tertiary = XLikePink,
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFFCE0EC),
+        onTertiaryContainer = Color(0xFF5C0A2E),
+        background = XBackgroundLight,
+        onBackground = XTextLight,
+        surface = XBackgroundLight,
+        onSurface = XTextLight,
+        surfaceVariant = XSurfaceContainerLowLight,
+        onSurfaceVariant = XTextSecondaryLight,
+        surfaceTint = XBlue,
+        inverseSurface = XTextLight,
+        inverseOnSurface = XSurfaceContainerLowLight,
+        error = XRedLight,
+        onError = Color.White,
+        errorContainer = Color(0xFFFDE8EA),
+        onErrorContainer = Color(0xFF8B0F18),
+        outline = XOutlineLight,
+        outlineVariant = XDividerLight,
+        scrim = Color.Black,
+        surfaceBright = XBackgroundLight,
+        surfaceDim = XSurfaceContainerHighestLight,
+        surfaceContainer = XSurfaceContainerLight,
+        surfaceContainerHigh = XSurfaceContainerHighLight,
+        surfaceContainerHighest = XSurfaceContainerHighestLight,
+        surfaceContainerLow = XSurfaceContainerLowLight,
+        surfaceContainerLowest = XBackgroundLight,
+    )
+}
+
+/**
+ * 用用户选择的背景色重算整个层叠体系。
+ *
+ * 只替换 `background` / `surface` 会让 `surfaceContainer*`、`outlineVariant` 仍停在原
+ * 配色的中性色上：暗色下把背景改成纯黑后，卡片仍是一片泛紫的灰，分割线也还是原来的
+ * 色阶。这里按 M3 的层叠关系从新背景色重新推导，层级越靠上混入 `onSurface` 越多
+ * （亮色变深、暗色变亮）；`onSurface` 本身也跟随背景明暗翻转，避免选了浅色背景还在用白字。
+ *
+ * 纯黑不能按比例推导：`onSurface` 是近白色时，4% 的混合在纯黑上只有个位数通道差，
+ * 卡片会直接融进背景。X 的纯黑模式本来就用一组固定的灰阶，这里直接采用。
+ */
+private fun ColorScheme.withBackground(background: Color): ColorScheme {
+    if (background == this.background) return this
+    if (background.luminance() < 0.003f) {
+        return copy(
+            background = background,
+            onBackground = XTextDim,
+            surface = background,
+            onSurface = XTextDim,
+            surfaceBright = XSurfaceContainerHighestLightsOut,
+            surfaceDim = background,
+            surfaceContainerLowest = XSurfaceContainerLowestLightsOut,
+            surfaceContainerLow = XSurfaceContainerLowLightsOut,
+            surfaceContainer = XSurfaceContainerLightsOut,
+            surfaceContainerHigh = XSurfaceContainerHighLightsOut,
+            surfaceContainerHighest = XSurfaceContainerHighestLightsOut,
+            surfaceVariant = XSurfaceContainerLightsOut,
+            onSurfaceVariant = XTextSecondaryDim,
+            outline = XOutlineDim,
+            outlineVariant = XDividerLightsOut,
+        )
+    }
+    val onBackground = if (background.luminance() > 0.5f) XTextLight else XTextDim
+
+    // 逐通道混合，不用 Compose 的 lerp：它走 Oklab，在深色端会把 4%~13% 的层级差
+    // 压到几乎不可见（#15202B 上测得的卡片只比背景亮 7）。
+    fun mix(from: Color, to: Color, fraction: Float): Color = Color(
+        red = from.red + (to.red - from.red) * fraction,
+        green = from.green + (to.green - from.green) * fraction,
+        blue = from.blue + (to.blue - from.blue) * fraction,
+        alpha = 1f,
+    )
+    return copy(
+        background = background,
+        onBackground = onBackground,
+        surface = background,
+        onSurface = onBackground,
+        surfaceBright = if (background.luminance() > 0.5f) background else mix(background, onBackground, 0.10f),
+        surfaceDim = background,
+        surfaceContainerLowest = background,
+        surfaceContainerLow = mix(background, onBackground, 0.04f),
+        surfaceContainer = mix(background, onBackground, 0.07f),
+        surfaceContainerHigh = mix(background, onBackground, 0.10f),
+        surfaceContainerHighest = mix(background, onBackground, 0.13f),
+        surfaceVariant = mix(background, onBackground, 0.05f),
+        onSurfaceVariant = mix(onBackground, background, 0.35f),
+        outline = mix(background, onBackground, 0.35f),
+        outlineVariant = mix(background, onBackground, if (background.luminance() > 0.5f) 0.07f else 0.12f),
+    )
+}
 
 @Composable
 fun ZhihuTheme(
@@ -106,16 +241,16 @@ private fun ZhihuMaterialTheme(
                 seedColor = ThemeManager.getCustomColor(),
                 isDark = darkTheme,
                 isAmoled = false,
+                // Fidelity 保留用户所选色相的饱和度；TonalSpot 会把 X 蓝洗成灰蓝，
+                // 用户选了主题色却看不出主题色。
+                style = PaletteStyle.Fidelity,
             )
         }
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
 
-    val colorScheme = baseColorScheme.copy(
-        background = customBackgroundColor,
-        surface = customBackgroundColor,
-    )
+    val colorScheme = baseColorScheme.withBackground(customBackgroundColor)
 
     MaterialTheme(
         colorScheme = colorScheme,

@@ -26,18 +26,18 @@ import com.github.zly2006.zhihu.theme.ThemeMode
 
 data class ThemeSnapshot(
     val useDynamicColor: Boolean = true,
-    val customColor: Int = 0xFF2196F3.toInt(),
+    val customColor: Int = 0xFF1D9BF0.toInt(),
     val backgroundColorLight: Int = 0xFFFFFFFF.toInt(),
-    val backgroundColorDark: Int = 0xFF121212.toInt(),
+    val backgroundColorDark: Int = 0xFF15202B.toInt(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val uiStyle: UiStyle = UiStyle.Material3,
 )
 
 object ThemeManager {
     private val useDynamicColor = mutableStateOf(true)
-    private val customColorInt = mutableIntStateOf(0xFF2196F3.toInt())
+    private val customColorInt = mutableIntStateOf(0xFF1D9BF0.toInt())
     private val backgroundColorLight = mutableIntStateOf(0xFFFFFFFF.toInt())
-    private val backgroundColorDark = mutableIntStateOf(0xFF121212.toInt())
+    private val backgroundColorDark = mutableIntStateOf(0xFF15202B.toInt())
     private val themeMode = mutableStateOf(ThemeMode.SYSTEM)
     private val uiStyle = mutableStateOf(UiStyle.Material3)
     private var uiStyleInitialized = false

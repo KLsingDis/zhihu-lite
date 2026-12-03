@@ -272,7 +272,9 @@
 - [x] U2.5 设置页：新增 `AppTokens.form`（`AppFormMetrics`）；分组标题统一 13sp SemiBold `onSurfaceVariant`（Material3 不再用 `primary`）；单行行高收敛到约 52dp；三风格都用行间分割线串成一张分组卡（Material3 1dp 实线、玻璃/Miuix 0.5dp 发丝线），Material3 行底色改 `surfaceContainerLow`；取值行在三风格下都显示右对齐的值与箭头。
 - [x] U2.6 骨架屏与顶栏收敛：新增 `ui/components/AppSkeleton.kt` —— `rememberSkeletonAlpha()` 提供一条共享呼吸时钟（`tween(900)` 反向无限，透明度 0.06→0.12），`AppSkeleton` 在 `drawBehind` 里读 alpha（动画帧不触发重组），`FeedSkeletonList(itemCount, showAvatar)` 按 `AppFeedMetrics` 排成「头像列 + 文本列」，分割线缩进与 `FeedCard` 一致；`ArticleLoadingPlaceholder` 改为复用 `AppSkeleton`。新增 `ui/components/FeedTopBar.kt` —— 52dp 标题行 + `topInset` 状态栏留白 + 可选 `actions`，Material3 走 `surface`、Miuix 走 `chromeSurface(floating = false)`、Liquid Glass 把动作组收进浮空玻璃胶囊。首页默认分支、关注、热榜三处顶栏改为 `FeedTopBar`；关注/热榜两个子页与搜索三个分支的首屏接 `FeedSkeletonList`（仅 `items.isEmpty() && !isEnd` 时渲染，有错误时错误态优先）。
 
-验证：`assembleLiteDebug` 成功；`:shared:jvmTest` 105 suites / 466 tests 全过；4 个 ktlint source set 全绿。视觉核对用临时 JVM 截图用例（三风格 × 设置页 / 首页 / 回答页；骨架屏与顶栏单独渲染 Material3 / Miuix 两档），核对后已删除；JVM 上 Liquid Glass 会降级成 Material3，玻璃材质仍需设备核对。
+- [x] U2.7 暗色与主题色校正：`theme/Color.kt` 换成 X 调色板（`XBlue = #1D9BF0` + dim / lights-out 三组灰阶）；`Theme.kt` 的 `withBackground()` 改为逐通道 sRGB 混合（Compose `lerp` 走 Oklab，深色端把 4%~13% 的层差压到不可见），纯黑背景直接套 X 固定灰阶，`outlineVariant` 按背景明暗取 0.07/0.12，自定义色改用 `PaletteStyle.Fidelity`（TonalSpot 会把 X 蓝洗成 `#31628D` 灰蓝）；默认 seed 改 `#1D9BF0`、默认暗色背景改 `#15202B`，背景预设与取色器首选同步到 X 蓝。
+
+验证：`assembleLiteDebug` 成功；`:shared:jvmTest` 105 suites / 466 tests 全过；4 个 ktlint source set 全绿。视觉核对用临时 JVM 截图用例（三风格 × 设置页 / 首页 / 回答页；骨架屏与顶栏单独渲染 Material3 / Miuix 两档；暗色单独核对 dim / 纯黑 / 自定义背景三档），核对后已删除；JVM 上 Liquid Glass 会降级成 Material3，玻璃材质仍需设备核对。
 
 未完成：
 
