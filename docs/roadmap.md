@@ -15,8 +15,10 @@
 | E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 进行中（JVM 基线与 Macrobenchmark 模块均就绪，见 `docs/perf-baseline.md`；设备运行并入 E6） |
 | E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 已完成（净删 2024 行，见下文 E5 完成记录；功能清单回归受设备阻塞，见 E6） |
 | E6 | 设备级验证 | 真机或 AVD 上验证断网、真实错误、滚动掉帧、动效终点 | 阻塞 |
+| E7 | 配色统一为 X：默认直出 X 调色板、语义色收口、动态取色降为可选 | 默认亮暗均为 X 身份色；状态色只走 `AppTokens.semantic`；六页亮暗截图签核 | 代码与文档完成（`1cda8a8e` / `034b35ec` / E7-3），待六页亮暗截图签核 |
+| E8 | UI 一致性治理：页面脚手架接入、共享转场、圆角/字号收口、动效开关与文档剩余矛盾 | 见 `docs/ui-x-consistency-review.md` 第七节 | 未开始 |
 
-E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前代码上）；E5 在 E3 之后做，避免和组件改造互相打断。
+E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前代码上）；E5 在 E3 之后做，避免和组件改造互相打断。E7 只动颜色层，E8 接手结构与动效。
 
 ### E4 的性能口径
 
@@ -88,6 +90,22 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 删除项残留核对：`LegacyLocalHistoryScreen`、`feed.HistoryViewModel`、`navigation.History`、`toRoute<History>`、`ARTICLE_USE_WEBVIEW_PREFERENCE_KEY`、`tiqian` 在代码与配置中引用数均为 0。
 
 未闭环：出口标准中的“功能清单回归通过”需要真实设备逐项走一遍（登录、正文、历史、导出、lite/full 双变体），受设备阻塞，并入 E6。
+
+### E7 的完成记录
+
+配色统一为 X，只动颜色层；形状与动效留给 E8。审阅与方案见 `docs/ui-x-consistency-review.md`。
+
+| 提交 | 内容 | 文件 | 增/删 |
+| --- | --- | --- | --- |
+| `1cda8a8e` | 默认配色改为 X 调色板：`xColorScheme` 直出、`mergeDynamicAccents` 只并强调族、`surfaceTint` 改背景色、新增 `AppTokens.semantic`、删零调用 `AppTokens.colors/text/iconTiles`、动态取色默认关 + 旧默认值一次性迁移 | 9 | +231 / −139 |
+| `034b35ec` | 收藏/朗读/投票等 9 处硬编码色收口到语义 token，删 4 处 `harmonize` 与两个转发函数，`White/Gray/Black` 改语义角色或 `scrim`，`FeedCard` 补 1dp `outlineVariant` 发丝边 | 9 | +43 / −53 |
+| E7-3 | 三份文档同步：默认 X 直出 / 动态取色可选且只接管强调族 / 语义色表 / roadmap 挂账 | 4 | — |
+
+三个提交均通过门禁三连（`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest`）。`ThemeColorSchemeTest` 覆盖强调族合并，断言亮暗两组下中性层不随种子色变化。
+
+豁免（不属违规，已在方案里登记）：`theme/Color.kt` 调色板常量、认证徽章表、取色器与背景预设、`ColorSchemeScreen` 调试页、内容层遮罩白字、看图器纯黑、单测 fixture。
+
+未闭环：六页（首页 / 关注 / 热榜 / 搜索 / 设置 / 详情）亮暗截图需在真机上抓取并交用户签核，之后 E7 才能标完成。
 
 ## 二、功能轨道（M，来自 PRD）
 
