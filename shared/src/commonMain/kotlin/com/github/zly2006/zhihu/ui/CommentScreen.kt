@@ -761,7 +761,7 @@ fun CommentScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .align(Alignment.BottomCenter),
-            shape = RoundedCornerShape(topStart = AppTokens.radius.xl, topEnd = AppTokens.radius.xl),
+            shape = RoundedCornerShape(topStart = AppTokens.radius.xlInc, topEnd = AppTokens.radius.xlInc),
             color = commentBackgroundColor,
         ) {
             Column(

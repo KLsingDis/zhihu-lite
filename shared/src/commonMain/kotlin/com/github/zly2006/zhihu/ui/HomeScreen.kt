@@ -696,7 +696,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .width(180.dp)
                             .testTag(HOME_CREATE_MENU_TAG),
-                        shape = AppTokens.shapes.large,
+                        shape = AppTokens.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         border = null,
                         tonalElevation = 6.dp,

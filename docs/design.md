@@ -55,20 +55,23 @@
 
 ## 三、形状
 
-统一从 `AppTokens.shapes` 取，禁止写裸 `RoundedCornerShape(16.dp)`。
+统一从 `AppTokens.shapes` 取，禁止写裸 `RoundedCornerShape(16.dp)`。档位与 Material 3 Expressive 官方 8 档一致。
 
 | 档 | 圆角 | 用在哪 |
 | --- | --- | --- |
 | extraSmall | 4dp | 徽标、小标签 |
 | small | 8dp | 输入框内元素、缩略图 |
 | medium | 12dp | 小卡片、菜单项 |
-| large | 20dp | 信息流卡片、分组卡、弹层 |
-| extraLarge | 28dp | 底部弹层、大对话框 |
+| large | 16dp | 信息流卡片、分组卡、浮层工具条 |
+| extraLarge | 20dp | 弹层、对话框 |
+| largeIncreased | 24dp | 大对话框、底部弹层 |
+| extraLargeIncreased | 28dp | 全屏浮层顶部、评论面板顶角 |
+| extraExtraLarge | 32dp | 特大型沉浸式容器 |
 | full | 50% | 按钮、胶囊、筛选 chip、头像 |
 
 Expressive 的"软"来自大圆角和连续曲率，不来自阴影。
 
-输入框例外：用 `AppTokens.radius.field`（16dp），介于菜单与卡片之间。全圆不是阶梯里的一档，从 `AppTokens.pill` 取 `CircleShape`。
+输入框用 `AppTokens.radius.field`（16dp，与 `large` 同值的独立语义位），和 Expressive 文本域观感一致。全圆不是阶梯里的一档，从 `AppTokens.pill` 取 `CircleShape`。
 
 ## 四、动效
 

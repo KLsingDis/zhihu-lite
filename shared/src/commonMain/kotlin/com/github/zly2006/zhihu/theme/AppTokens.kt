@@ -75,9 +75,12 @@ data class AppRadius(
     val xs: Dp = 4.dp,
     val sm: Dp = 8.dp,
     val md: Dp = 12.dp,
-    val lg: Dp = 20.dp,
-    val xl: Dp = 28.dp,
-    /** 输入框圆角。比 `md` 大一级，比卡片小一级，和 M3 文本域观感一致。 */
+    val lg: Dp = 16.dp,
+    val xl: Dp = 20.dp,
+    val lgInc: Dp = 24.dp,
+    val xlInc: Dp = 28.dp,
+    val xxl: Dp = 32.dp,
+    /** 输入框圆角。独立语义位，数值与 [lg] 同档；Expressive 文本域观感就是 16dp。 */
     val field: Dp = 16.dp,
 )
 
@@ -174,13 +177,17 @@ object AppTokens {
     /** 全圆形状：按钮、胶囊、筛选 chip、头像。 */
     val pill: Shape = CircleShape
 
-    /** Material3 的 `Shapes`，全部由 [radius] 派生。 */
+    /** Material3 的 `Shapes`，档位与 Material 3 Expressive 官方 8 档一致，全部由 [radius] 派生。 */
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     val shapes: Shapes = Shapes(
         extraSmall = RoundedCornerShape(radius.xs),
         small = RoundedCornerShape(radius.sm),
         medium = RoundedCornerShape(radius.md),
         large = RoundedCornerShape(radius.lg),
         extraLarge = RoundedCornerShape(radius.xl),
+        largeIncreased = RoundedCornerShape(radius.lgInc),
+        extraLargeIncreased = RoundedCornerShape(radius.xlInc),
+        extraExtraLarge = RoundedCornerShape(radius.xxl),
     )
 
     /**

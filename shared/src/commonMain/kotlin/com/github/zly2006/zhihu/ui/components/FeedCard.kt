@@ -211,7 +211,7 @@ fun FeedCard(
                 shape = AppTokens.shapes.large,
                 modifier = Modifier
                     .fillMaxWidth()
-                    // X 的卡片靠 1dp 发丝边和底色分层，不加阴影；圆角与几何保持不变。
+                    // X 的卡片靠 1dp 发丝边和底色分层，不加阴影；卡片圆角跟 Expressive 档位（16dp）。
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, AppTokens.shapes.large)
                     .clickable { performClick(item) },
                 // 时间线要靠留白和细线分层，不用阴影；卡片样式用底色区分层级。
