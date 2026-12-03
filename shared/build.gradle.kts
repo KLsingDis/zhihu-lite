@@ -180,7 +180,6 @@ kotlin {
             implementation("org.jetbrains.compose.material3.adaptive:adaptive:1.3.0")
             implementation("org.jetbrains.compose.material3.adaptive:adaptive-layout:1.3.0")
             implementation("org.jetbrains.compose.material3.adaptive:adaptive-navigation:1.3.0")
-            implementation(compose.materialIconsExtended)
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation("io.coil-kt.coil3:coil-compose:3.5.0")

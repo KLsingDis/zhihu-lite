@@ -20,8 +20,6 @@ package com.github.zly2006.zhihu.ui
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -53,6 +51,8 @@ import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.MoreVert
 import com.github.zly2006.zhihu.ui.topLevelReselectAction
 import com.github.zly2006.zhihu.viewmodel.feed.OnlineHistoryViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
@@ -133,7 +133,7 @@ fun OnlineHistoryScreen(
                         onClick = { showActionsMenu = true },
                     ) {
                         Icon(
-                            Icons.Filled.MoreVert,
+                            AppIcons.MoreVert,
                             contentDescription = "更多选项",
                         )
 

@@ -26,9 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -63,6 +60,9 @@ import com.github.zly2006.zhihu.theme.Typography
 import com.github.zly2006.zhihu.ui.CommentScreen
 import com.github.zly2006.zhihu.ui.commentThreadKey
 import com.github.zly2006.zhihu.ui.consumePendingCommentId
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowRight
 import com.github.zly2006.zhihu.viewmodel.CommentItem
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -358,9 +358,9 @@ private fun CommentPaneScaffold(
                 ) {
                     Icon(
                         imageVector = if (showsChild) {
-                            Icons.AutoMirrored.Filled.ArrowBack
+                            AppIcons.ArrowBack
                         } else {
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight
+                            AppIcons.KeyboardArrowRight
                         },
                         contentDescription = if (showsChild) "返回评论列表" else "收起评论",
                     )

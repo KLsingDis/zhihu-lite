@@ -42,10 +42,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.SentimentSatisfied
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -90,6 +86,10 @@ import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.Send
+import com.github.zly2006.zhihu.ui.icons.SentimentSatisfied
 import com.github.zly2006.zhihu.util.formatFullDateTime
 import com.github.zly2006.zhihu.util.formatRelativeTime
 import com.github.zly2006.zhihu.viewmodel.PrivateMessageViewModel
@@ -159,7 +159,7 @@ fun PrivateMessageScreen(destination: Notification.Message) {
                 },
                 navigationIcon = {
                     AppIconButton(onClick = navigator.onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -193,7 +193,7 @@ fun PrivateMessageScreen(destination: Notification.Message) {
                     )
                     AppIconButton(onClick = {}, enabled = false) {
                         Icon(
-                            Icons.Outlined.SentimentSatisfied,
+                            AppIcons.SentimentSatisfied,
                             contentDescription = "表情（暂不可用）",
                             tint = MaterialTheme.colorScheme.outline,
                         )
@@ -214,7 +214,7 @@ fun PrivateMessageScreen(destination: Notification.Message) {
                         modifier = Modifier.testTag("private_message_send"),
                     ) {
                         Icon(
-                            Icons.AutoMirrored.Outlined.Send,
+                            AppIcons.Send,
                             contentDescription = "发送",
                         )
                     }

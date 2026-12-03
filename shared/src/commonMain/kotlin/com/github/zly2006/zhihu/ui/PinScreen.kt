@@ -35,13 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Comment
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -110,6 +103,14 @@ import com.github.zly2006.zhihu.ui.components.handleShareAction
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.Comment
+import com.github.zly2006.zhihu.ui.icons.Pause
+import com.github.zly2006.zhihu.ui.icons.Share
+import com.github.zly2006.zhihu.ui.icons.ThumbUp
+import com.github.zly2006.zhihu.ui.icons.ThumbUpFill
+import com.github.zly2006.zhihu.ui.icons.VolumeUp
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.util.jsonObject
 import com.github.zly2006.zhihu.util.twoDigitString
@@ -132,7 +133,6 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.putJsonArray
 import kotlin.time.Instant
-import androidx.compose.material.icons.outlined.ThumbUp as OutlinedThumbUp
 
 const val PIN_SCREEN_BACK_BUTTON_TAG = "pin_screen_back_button"
 const val PIN_SCREEN_SHARE_BUTTON_TAG = "pin_screen_share_button"
@@ -322,7 +322,7 @@ fun PinScreen(
                         onClick = navigator.onNavigateBack,
                         modifier = Modifier.testTag(PIN_SCREEN_BACK_BUTTON_TAG),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 actions = {
@@ -363,11 +363,11 @@ fun PinScreen(
                                 strokeWidth = 2.dp,
                             )
                             isCurrentReadingItem && readingPlayerState.isActivelyPlaying -> Icon(
-                                Icons.Default.Pause,
+                                AppIcons.Pause,
                                 contentDescription = "暂停朗读",
                             )
                             else -> Icon(
-                                Icons.AutoMirrored.Filled.VolumeUp,
+                                AppIcons.VolumeUp,
                                 contentDescription = if (isCurrentReadingItem) "继续朗读" else "开始连续朗读",
                             )
                         }
@@ -383,7 +383,7 @@ fun PinScreen(
                         },
                         modifier = Modifier.testTag(PIN_SCREEN_SHARE_BUTTON_TAG),
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = "分享")
+                        Icon(AppIcons.Share, contentDescription = "分享")
                     }
                 },
             )
@@ -769,7 +769,7 @@ private fun PinContent(
                 modifier = Modifier.testTag(PIN_SCREEN_LIKE_BUTTON_TAG),
             ) {
                 Icon(
-                    if (isLiked) Icons.Filled.ThumbUp else Icons.Outlined.OutlinedThumbUp,
+                    if (isLiked) AppIcons.ThumbUpFill else AppIcons.ThumbUp,
                     contentDescription = "赞",
                     modifier = Modifier.size(20.dp),
                 )
@@ -785,7 +785,7 @@ private fun PinContent(
                 modifier = Modifier.testTag(PIN_SCREEN_COMMENT_BUTTON_TAG),
             ) {
                 Icon(
-                    Icons.AutoMirrored.Filled.Comment,
+                    AppIcons.Comment,
                     contentDescription = "评论",
                     modifier = Modifier.size(20.dp),
                 )

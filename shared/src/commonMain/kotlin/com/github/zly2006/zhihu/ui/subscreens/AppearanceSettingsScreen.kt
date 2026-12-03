@@ -37,10 +37,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -120,6 +116,10 @@ import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
 import com.github.zly2006.zhihu.ui.components.normalizedAnswerSwitchSensitivity
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowUp
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -370,7 +370,7 @@ fun AppearanceSettingsScreen(
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -1274,14 +1274,14 @@ fun AppearanceSettingsScreen(
                                                 enabled = selectedIndex > 0,
                                                 modifier = Modifier.testTag("appearanceSettings:bottomBar:moveUp:$key"),
                                             ) {
-                                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "上移$label")
+                                                Icon(AppIcons.KeyboardArrowUp, contentDescription = "上移$label")
                                             }
                                             AppIconButton(
                                                 onClick = { moveBottomBarItem(key, 1) },
                                                 enabled = selectedIndex in 0 until selectedBottomBarItemKeys.value.lastIndex,
                                                 modifier = Modifier.testTag("appearanceSettings:bottomBar:moveDown:$key"),
                                             ) {
-                                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "下移$label")
+                                                Icon(AppIcons.KeyboardArrowDown, contentDescription = "下移$label")
                                             }
                                         }
                                     }

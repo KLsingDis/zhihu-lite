@@ -32,16 +32,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Comment
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MarkChatRead
-import androidx.compose.material.icons.filled.PersonAddAlt1
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.ContactPage
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -89,6 +79,16 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.Bookmark
+import com.github.zly2006.zhihu.ui.icons.Comment
+import com.github.zly2006.zhihu.ui.icons.ContactPage
+import com.github.zly2006.zhihu.ui.icons.Favorite
+import com.github.zly2006.zhihu.ui.icons.MarkChatRead
+import com.github.zly2006.zhihu.ui.icons.Notifications
+import com.github.zly2006.zhihu.ui.icons.PersonAddAlt1
+import com.github.zly2006.zhihu.ui.icons.Settings
 import com.github.zly2006.zhihu.util.formatRelativeTime
 import com.github.zly2006.zhihu.viewmodel.MobileNotificationCategory
 import com.github.zly2006.zhihu.viewmodel.NotificationEnvironment
@@ -133,7 +133,7 @@ fun NotificationScreen() {
                 title = { Text("消息") },
                 navigationIcon = {
                     AppIconButton(onClick = navigator.onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 actions = {
@@ -147,11 +147,11 @@ fun NotificationScreen() {
                                 }
                             }
                         }) {
-                            Icon(Icons.Default.MarkChatRead, contentDescription = "已读")
+                            Icon(AppIcons.MarkChatRead, contentDescription = "已读")
                         }
                     }
                     AppIconButton(onClick = { navigator.onNavigate(Notification.NotificationSettings()) }) {
-                        Icon(Icons.Default.Settings, contentDescription = "设置")
+                        Icon(AppIcons.Settings, contentDescription = "设置")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -300,7 +300,7 @@ private fun NotificationInvitationRow(
             contentColor = MaterialTheme.colorScheme.onPrimary,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.ContactPage, contentDescription = null, modifier = Modifier.size(28.dp))
+                Icon(AppIcons.ContactPage, contentDescription = null, modifier = Modifier.size(28.dp))
             }
         }
         Spacer(Modifier.width(14.dp))
@@ -360,7 +360,7 @@ private fun NotificationConversationRow(
                 color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Notifications, contentDescription = null)
+                    Icon(AppIcons.Notifications, contentDescription = null)
                 }
             }
         }
@@ -547,10 +547,10 @@ fun NotificationItemView(
 }
 
 private fun MobileNotificationCategory.homeIcon(): ImageVector = when (this) {
-    MobileNotificationCategory.Comment -> Icons.AutoMirrored.Outlined.Comment
-    MobileNotificationCategory.Like -> Icons.Filled.Favorite
-    MobileNotificationCategory.Favorite -> Icons.Filled.Bookmark
-    MobileNotificationCategory.Follow -> Icons.Filled.PersonAddAlt1
+    MobileNotificationCategory.Comment -> AppIcons.Comment
+    MobileNotificationCategory.Like -> AppIcons.Favorite
+    MobileNotificationCategory.Favorite -> AppIcons.Bookmark
+    MobileNotificationCategory.Follow -> AppIcons.PersonAddAlt1
 }
 
 internal fun MobileNotificationTimelineItem.displayTitle(): String =

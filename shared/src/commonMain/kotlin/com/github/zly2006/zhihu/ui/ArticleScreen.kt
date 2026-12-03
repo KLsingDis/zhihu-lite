@@ -49,15 +49,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Comment
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -162,6 +153,15 @@ import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberPreferCollapsedExitUntilCollapsedScrollBehavior
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.Block
+import com.github.zly2006.zhihu.ui.icons.Bookmark
+import com.github.zly2006.zhihu.ui.icons.BookmarkFill
+import com.github.zly2006.zhihu.ui.icons.Comment
+import com.github.zly2006.zhihu.ui.icons.MoreVert
+import com.github.zly2006.zhihu.ui.icons.SkipNext
+import com.github.zly2006.zhihu.ui.icons.VolumeOff
 import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_PAGE_TURN_SWITCH_ANSWER
 import com.github.zly2006.zhihu.ui.subscreens.PREF_PAGE_TURN_SWITCH_ANSWER
 import com.github.zly2006.zhihu.util.formatCompactCount
@@ -489,7 +489,7 @@ fun ArticleScreen(
                                         }
                                     },
                                 ) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                                    Icon(AppIcons.ArrowBack, contentDescription = "返回")
                                 }
                             },
                             actions = {
@@ -498,7 +498,7 @@ fun ArticleScreen(
                                         onClick = { showActionsMenu = true },
                                     ) {
                                         Icon(
-                                            Icons.Filled.MoreVert,
+                                            AppIcons.MoreVert,
                                             contentDescription = "更多选项",
                                         )
                                     }
@@ -641,7 +641,7 @@ fun ArticleScreen(
                                         enabled = viewModel.authorId.isNotBlank(),
                                     ) {
                                         Icon(
-                                            Icons.Filled.Block,
+                                            AppIcons.Block,
                                             contentDescription = "屏蔽该作者",
                                             modifier = Modifier.size(if (expanded) 20.dp else 16.dp),
                                         )
@@ -753,14 +753,14 @@ fun ArticleScreen(
                                             contentColor = if (viewModel.isFavorited) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
                                         ),
                                     ) {
-                                        Icon(if (viewModel.isFavorited) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, contentDescription = "收藏")
+                                        Icon(if (viewModel.isFavorited) AppIcons.BookmarkFill else AppIcons.Bookmark, contentDescription = "收藏")
                                     }
                                     AppButton(
                                         onClick = { openComments() },
                                         contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
                                         colors = voteUpNeutralButtonColors(),
                                     ) {
-                                        Icon(Icons.AutoMirrored.Filled.Comment, contentDescription = "评论")
+                                        Icon(AppIcons.Comment, contentDescription = "评论")
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(text = "${viewModel.commentCount}")
                                     }
@@ -773,7 +773,7 @@ fun ArticleScreen(
                                         ),
                                     ) {
                                         Icon(
-                                            Icons.Filled.MoreVert,
+                                            AppIcons.MoreVert,
                                             contentDescription = "更多选项",
                                         )
                                     }
@@ -902,7 +902,7 @@ fun ArticleScreen(
                                         ),
                                     ) {
                                         Icon(
-                                            if (viewModel.isFavorited) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                                            if (viewModel.isFavorited) AppIcons.BookmarkFill else AppIcons.Bookmark,
                                             contentDescription = "收藏",
                                         )
                                     }
@@ -921,7 +921,7 @@ fun ArticleScreen(
                                                 contentColor = Color.White,
                                             ),
                                         ) {
-                                            Icon(Icons.AutoMirrored.Filled.VolumeOff, contentDescription = "停止朗读")
+                                            Icon(AppIcons.VolumeOff, contentDescription = "停止朗读")
                                         }
                                     }
 
@@ -933,7 +933,7 @@ fun ArticleScreen(
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                         ),
                                     ) {
-                                        Icon(Icons.AutoMirrored.Filled.Comment, contentDescription = "评论")
+                                        Icon(AppIcons.Comment, contentDescription = "评论")
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(text = "${viewModel.commentCount}", style = MaterialTheme.typography.titleMedium)
                                     }
@@ -1309,7 +1309,7 @@ fun ArticleScreen(
                 if (answerNavigationState.navigatingToNextAnswer) {
                     AppCircularProgressIndicator(modifier = Modifier.size(30.dp))
                 } else {
-                    Icon(Icons.Filled.SkipNext, contentDescription = "下一个回答")
+                    Icon(AppIcons.SkipNext, contentDescription = "下一个回答")
                 }
             }
         }
@@ -1376,7 +1376,7 @@ fun ArticleScreen(
     if (showBlockAuthorDialog) {
         AppAlertDialog(
             onDismissRequest = { showBlockAuthorDialog = false },
-            icon = { Icon(Icons.Filled.Block, contentDescription = null) },
+            icon = { Icon(AppIcons.Block, contentDescription = null) },
             title = { Text("屏蔽该作者") },
             text = { Text("将屏蔽「${viewModel.authorName}」发布的内容，可在设置中取消屏蔽。") },
             confirmButton = {

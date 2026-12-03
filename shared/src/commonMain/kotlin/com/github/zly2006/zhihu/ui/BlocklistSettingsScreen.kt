@@ -33,11 +33,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -75,6 +70,11 @@ import com.github.zly2006.zhihu.ui.components.AppPrimaryTabRow
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTab
 import com.github.zly2006.zhihu.ui.components.AppTextButton
+import com.github.zly2006.zhihu.ui.icons.Add
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.Close
+import com.github.zly2006.zhihu.ui.icons.Delete
+import com.github.zly2006.zhihu.ui.icons.Search
 import com.github.zly2006.zhihu.ui.subscreens.formatBlockedTime
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedContent
@@ -231,7 +231,7 @@ fun BlocklistSettingsScreen(
                         }
                     },
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "添加")
+                    Icon(AppIcons.Add, contentDescription = "添加")
                 }
             }
         },
@@ -687,7 +687,7 @@ fun BlockedKeywordsList(
                                 onClick = { onDeleteKeyword(keyword) },
                             ) {
                                 Icon(
-                                    Icons.Default.Delete,
+                                    AppIcons.Delete,
                                     contentDescription = "删除",
                                     tint = MaterialTheme.colorScheme.error,
                                 )
@@ -783,7 +783,7 @@ private fun <T> BlockedPeopleList(
                                 onClick = { onDelete(user) },
                             ) {
                                 Icon(
-                                    Icons.Default.Delete,
+                                    AppIcons.Delete,
                                     contentDescription = "删除",
                                     tint = MaterialTheme.colorScheme.error,
                                 )
@@ -1011,7 +1011,7 @@ fun BlockedTopicsList(
                                 onClick = { onDeleteTopic(topic) },
                             ) {
                                 Icon(
-                                    Icons.Default.Delete,
+                                    AppIcons.Delete,
                                     contentDescription = "删除",
                                     tint = MaterialTheme.colorScheme.error,
                                 )
@@ -1095,11 +1095,11 @@ fun BlockedContentsList(
                 .testTag(BlocklistSettingsTestTags.BLOCKED_CONTENT_SEARCH),
             label = { Text("搜索标题或作者") },
             singleLine = true,
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
             trailingIcon = if (searchQuery.isNotEmpty()) {
                 {
                     AppIconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Default.Close, contentDescription = "清空搜索")
+                        Icon(AppIcons.Close, contentDescription = "清空搜索")
                     }
                 }
             } else {
@@ -1151,7 +1151,7 @@ fun BlockedContentsList(
                                 onClick = { onDeleteContent(content) },
                             ) {
                                 Icon(
-                                    Icons.Default.Delete,
+                                    AppIcons.Delete,
                                     contentDescription = "取消屏蔽",
                                     tint = MaterialTheme.colorScheme.error,
                                 )

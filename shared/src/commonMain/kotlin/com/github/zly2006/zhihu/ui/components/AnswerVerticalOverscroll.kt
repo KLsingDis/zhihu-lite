@@ -39,9 +39,6 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,6 +73,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowDownward
+import com.github.zly2006.zhihu.ui.icons.ArrowUpward
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel.CachedAnswerContent
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -329,7 +329,7 @@ fun AnswerVerticalOverscroll(
                 excerpt = previousAnswer.title,
                 avatarUrl = previousAnswer.authorAvatarUrl,
                 label = "${previousAnswer.sourceLabel}的上一个回答",
-                icon = Icons.Filled.ArrowUpward,
+                icon = AppIcons.ArrowUpward,
                 isTriggered = overscrollOffset.value >= triggerThresholdPx,
                 progress = progress,
                 modifier = Modifier
@@ -347,7 +347,7 @@ fun AnswerVerticalOverscroll(
                 excerpt = nextAnswer.title,
                 avatarUrl = nextAnswer.authorAvatarUrl,
                 label = "${nextAnswer.sourceLabel}的下一个回答",
-                icon = Icons.Filled.ArrowDownward,
+                icon = AppIcons.ArrowDownward,
                 isTriggered = abs(overscrollOffset.value) >= triggerThresholdPx,
                 progress = progress,
                 reverseLayout = true,

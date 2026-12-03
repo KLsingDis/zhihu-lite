@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -50,6 +48,8 @@ import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.decodeHomeFeedStartupSnapshot
 import com.github.zly2006.zhihu.ui.encodeHomeFeedStartupSnapshot
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.Home
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlText
 import java.io.File
 import kotlin.test.Test
@@ -188,7 +188,7 @@ class JvmPerfBaselineTest {
                             items = labels.mapIndexed { index, label ->
                                 AppNavigationItem(
                                     label = label,
-                                    icon = Icons.Filled.Home,
+                                    icon = AppIcons.Home,
                                     selected = index == 0,
                                     tag = "nav_tab_$index",
                                     onClick = {},
@@ -202,7 +202,7 @@ class JvmPerfBaselineTest {
                                 NavigationBarItem(
                                     selected = index == 0,
                                     onClick = {},
-                                    icon = { Icon(Icons.Filled.Home, contentDescription = null) },
+                                    icon = { Icon(AppIcons.Home, contentDescription = null) },
                                     label = { Text(label) },
                                 )
                             }
@@ -247,7 +247,7 @@ class JvmPerfBaselineTest {
                                     items = listOf(
                                         AppNavigationItem(
                                             label = "首页",
-                                            icon = Icons.Filled.Home,
+                                            icon = AppIcons.Home,
                                             selected = true,
                                             tag = "nav_tab_home",
                                             onClick = {},
@@ -302,7 +302,7 @@ class JvmPerfBaselineTest {
                             items = listOf(
                                 AppNavigationItem(
                                     label = "首页",
-                                    icon = Icons.Filled.Home,
+                                    icon = AppIcons.Home,
                                     selected = true,
                                     tag = "nav_tab_home",
                                     onClick = {},

@@ -25,10 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -62,6 +58,10 @@ import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.icons.Add
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.Delete
 import com.github.zly2006.zhihu.viewmodel.CollectionsViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import kotlinx.coroutines.launch
@@ -114,7 +114,7 @@ fun CollectionScreen(
                             onClick = navigator.onNavigateBack,
                             modifier = Modifier.testTag(COLLECTION_SCREEN_BACK_BUTTON_TAG),
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                            Icon(AppIcons.ArrowBack, contentDescription = "返回")
                         }
                     }
                 },
@@ -135,7 +135,7 @@ fun CollectionScreen(
                     .padding(bottom = (contentPadding.calculateBottomPadding() - innerSystemBottom).coerceAtLeast(0.dp))
                     .testTag(COLLECTION_SCREEN_CREATE_BUTTON_TAG),
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "新建收藏夹")
+                Icon(AppIcons.Add, contentDescription = "新建收藏夹")
             }
         },
     ) { innerPadding ->
@@ -193,7 +193,7 @@ fun CollectionScreen(
                             modifier = Modifier.testTag("collection_screen_delete_button_${collection.id}"),
                         ) {
                             Icon(
-                                Icons.Filled.Delete,
+                                AppIcons.Delete,
                                 contentDescription = "删除${collection.title}",
                                 tint = MaterialTheme.colorScheme.error,
                             )

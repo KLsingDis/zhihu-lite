@@ -28,19 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Comment
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FilterCenterFocus
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.GetApp
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -82,6 +69,19 @@ import com.github.zly2006.zhihu.ui.components.ContentBlockTarget
 import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
 import com.github.zly2006.zhihu.ui.components.ShareAction
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.Block
+import com.github.zly2006.zhihu.ui.icons.Comment
+import com.github.zly2006.zhihu.ui.icons.ContentCopy
+import com.github.zly2006.zhihu.ui.icons.DesktopWindows
+import com.github.zly2006.zhihu.ui.icons.Edit
+import com.github.zly2006.zhihu.ui.icons.FilterCenterFocus
+import com.github.zly2006.zhihu.ui.icons.Flag
+import com.github.zly2006.zhihu.ui.icons.GetApp
+import com.github.zly2006.zhihu.ui.icons.Share
+import com.github.zly2006.zhihu.ui.icons.VisibilityOff
+import com.github.zly2006.zhihu.ui.icons.VolumeOff
+import com.github.zly2006.zhihu.ui.icons.VolumeUp
 import com.github.zly2006.zhihu.ui.rememberArticleBrowserOpener
 import com.github.zly2006.zhihu.ui.rememberArticleSpeechToggler
 import com.github.zly2006.zhihu.ui.rememberArticleTtsState
@@ -266,7 +266,7 @@ fun ArticleActionsMenu(
             viewModel.questionId > 0
         ) {
             MenuActionButton(
-                icon = Icons.Filled.Edit,
+                icon = AppIcons.Edit,
                 text = "编辑回答",
                 onClick = {
                     onDismissRequest()
@@ -285,7 +285,7 @@ fun ArticleActionsMenu(
             icon = {
                 if (isReadingPlayerSupported && hasReadingSession) {
                     Icon(
-                        Icons.AutoMirrored.Filled.VolumeOff,
+                        AppIcons.VolumeOff,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -298,9 +298,9 @@ fun ArticleActionsMenu(
 
                         else -> Icon(
                             if (!isReadingPlayerSupported && ttsState.isSpeaking) {
-                                Icons.AutoMirrored.Filled.VolumeOff
+                                AppIcons.VolumeOff
                             } else {
-                                Icons.AutoMirrored.Filled.VolumeUp
+                                AppIcons.VolumeUp
                             },
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -412,7 +412,7 @@ fun ArticleActionsMenu(
 
         Spacer(modifier = Modifier.height(12.dp))
         MenuActionButton(
-            icon = Icons.Filled.Share,
+            icon = AppIcons.Share,
             text = "分享",
             onClick = {
                 onDismissRequest()
@@ -426,7 +426,7 @@ fun ArticleActionsMenu(
 
         Spacer(modifier = Modifier.height(12.dp))
         MenuActionButton(
-            icon = Icons.AutoMirrored.Filled.Comment,
+            icon = AppIcons.Comment,
             text = "总结本文",
             onClick = {
                 onDismissRequest()
@@ -436,7 +436,7 @@ fun ArticleActionsMenu(
 
         Spacer(modifier = Modifier.height(12.dp))
         MenuActionButton(
-            icon = Icons.Filled.Flag,
+            icon = AppIcons.Flag,
             text = "标记疑似 AIGC",
             onClick = {
                 onDismissRequest()
@@ -446,7 +446,7 @@ fun ArticleActionsMenu(
 
         Spacer(modifier = Modifier.height(12.dp))
         MenuActionButton(
-            icon = Icons.Filled.ContentCopy,
+            icon = AppIcons.ContentCopy,
             text = "复制链接",
             onClick = {
                 onDismissRequest()
@@ -460,7 +460,7 @@ fun ArticleActionsMenu(
 
         Spacer(modifier = Modifier.height(12.dp))
         MenuActionButton(
-            icon = Icons.Filled.FilterCenterFocus,
+            icon = AppIcons.FilterCenterFocus,
             text = "进入沉浸式",
             onClick = {
                 onDismissRequest()
@@ -470,7 +470,7 @@ fun ArticleActionsMenu(
 
         Spacer(modifier = Modifier.height(12.dp))
         MenuActionButton(
-            icon = Icons.Filled.GetApp,
+            icon = AppIcons.GetApp,
             text = "导出文章 (Markdown、图片、HTML、PDF)",
             onClick = {
                 onDismissRequest()
@@ -480,7 +480,7 @@ fun ArticleActionsMenu(
 
         Spacer(modifier = Modifier.height(12.dp))
         MenuActionButton(
-            icon = Icons.Filled.Share,
+            icon = AppIcons.Share,
             text = "分享 Markdown 正文",
             onClick = {
                 onDismissRequest()
@@ -490,7 +490,7 @@ fun ArticleActionsMenu(
 
         Spacer(modifier = Modifier.height(12.dp))
         MenuActionButton(
-            icon = Icons.Outlined.DesktopWindows,
+            icon = AppIcons.DesktopWindows,
             text = "在电脑打开",
             onClick = {
                 coroutineScope.launch {
@@ -503,7 +503,7 @@ fun ArticleActionsMenu(
         blockTargets.forEach { target ->
             Spacer(modifier = Modifier.height(12.dp))
             MenuActionButton(
-                icon = Icons.Filled.Block,
+                icon = AppIcons.Block,
                 text = target.menuLabel,
                 onClick = {
                     onDismissRequest()
@@ -514,7 +514,7 @@ fun ArticleActionsMenu(
         if (onNotInterested != null && blockTargets.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
             MenuActionButton(
-                icon = Icons.Filled.VisibilityOff,
+                icon = AppIcons.VisibilityOff,
                 text = "不感兴趣",
                 onClick = {
                     onDismissRequest()

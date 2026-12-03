@@ -30,10 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -76,6 +72,10 @@ import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.SettingItemOverall
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.Visibility
+import com.github.zly2006.zhihu.ui.icons.VisibilityOff
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.launch
@@ -130,7 +130,7 @@ fun DeveloperSettingsScreen() {
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -329,7 +329,7 @@ fun DeveloperSettingsScreen() {
                         trailingIcon = {
                             AppIconButton(onClick = { showCookieText = !showCookieText }) {
                                 Icon(
-                                    imageVector = if (showCookieText) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    imageVector = if (showCookieText) AppIcons.Visibility else AppIcons.VisibilityOff,
                                     contentDescription = if (showCookieText) "隐藏" else "显示",
                                 )
                             }

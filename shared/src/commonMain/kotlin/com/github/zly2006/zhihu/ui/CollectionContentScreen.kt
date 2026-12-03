@@ -27,9 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -68,6 +65,9 @@ import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.MoreVert
 import com.github.zly2006.zhihu.util.formatFullDateTime
 import com.github.zly2006.zhihu.viewmodel.CollectionContentEnvironment
 import com.github.zly2006.zhihu.viewmodel.CollectionContentViewModel
@@ -122,7 +122,7 @@ fun CollectionContentScreen(
                         onClick = navigator.onNavigateBack,
                         modifier = Modifier.testTag("collection_content_back_button"),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 actions = {
@@ -132,7 +132,7 @@ fun CollectionContentScreen(
                             enabled = screenViewModel.exportDialogState?.isCompleted != false,
                             modifier = Modifier.testTag("collection_content_more_button"),
                         ) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "更多")
+                            Icon(AppIcons.MoreVert, contentDescription = "更多")
                         }
                         AppDropdownMenu(
                             expanded = showActionsMenu,

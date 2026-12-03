@@ -39,13 +39,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -115,6 +108,13 @@ import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.removeWithRestore
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.Close
+import com.github.zly2006.zhihu.ui.icons.FilterList
+import com.github.zly2006.zhihu.ui.icons.MoreVert
+import com.github.zly2006.zhihu.ui.icons.Refresh
+import com.github.zly2006.zhihu.ui.icons.Search
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.feed.SearchContentType
@@ -291,7 +291,7 @@ fun SearchScreen(
                     .size(40.dp)
                     .testTag("search_history_more_button"),
             ) {
-                Icon(Icons.Default.MoreVert, contentDescription = "更多", modifier = Modifier.size(18.dp))
+                Icon(AppIcons.MoreVert, contentDescription = "更多", modifier = Modifier.size(18.dp))
                 AppDropdownMenu(
                     expanded = historyMoreMenuExpanded,
                     onDismissRequest = { historyMoreMenuExpanded = false },
@@ -371,7 +371,7 @@ fun SearchScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
-                                        Icons.Default.Search,
+                                        AppIcons.Search,
                                         contentDescription = "搜索",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp),
@@ -415,7 +415,7 @@ fun SearchScreen(
                                                 .testTag("search_clear_button"),
                                         ) {
                                             Icon(
-                                                Icons.Default.Clear,
+                                                AppIcons.Close,
                                                 contentDescription = "清除",
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp),
@@ -431,7 +431,7 @@ fun SearchScreen(
                             onClick = navigator.onNavigateBack,
                             modifier = Modifier.testTag("search_back_button"),
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                            Icon(AppIcons.ArrowBack, contentDescription = "返回")
                         }
                     },
                     actions = {
@@ -441,7 +441,7 @@ fun SearchScreen(
                                 enabled = search.query.isNotEmpty(),
                                 modifier = Modifier.testTag("search_filter_button"),
                             ) {
-                                Icon(Icons.Default.FilterList, contentDescription = "筛选搜索结果")
+                                Icon(AppIcons.FilterList, contentDescription = "筛选搜索结果")
                             }
                             SearchFilterMenu(
                                 expanded = filterMenuExpanded,
@@ -494,7 +494,7 @@ fun SearchScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(
-                                    Icons.Default.Search,
+                                    AppIcons.Search,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
@@ -552,7 +552,7 @@ fun SearchScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
-                                        Icons.Default.Search,
+                                        AppIcons.Search,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier
@@ -593,7 +593,7 @@ fun SearchScreen(
                                             .size(40.dp)
                                             .testTag("search_hot_refresh_button"),
                                     ) {
-                                        Icon(Icons.Default.Refresh, contentDescription = "刷新热搜", modifier = Modifier.size(18.dp))
+                                        Icon(AppIcons.Refresh, contentDescription = "刷新热搜", modifier = Modifier.size(18.dp))
                                     }
                                     Spacer(modifier = Modifier.width(4.dp))
                                     AppIconButton(
@@ -602,7 +602,7 @@ fun SearchScreen(
                                             .size(40.dp)
                                             .testTag("search_hot_more_button"),
                                     ) {
-                                        Icon(Icons.Default.MoreVert, contentDescription = "更多", modifier = Modifier.size(18.dp))
+                                        Icon(AppIcons.MoreVert, contentDescription = "更多", modifier = Modifier.size(18.dp))
                                         AppDropdownMenu(
                                             expanded = hotSearchMoreMenuExpanded,
                                             onDismissRequest = { hotSearchMoreMenuExpanded = false },
@@ -873,7 +873,7 @@ fun SearchScreen(
                             if (viewModel.isLoading) {
                                 AppCircularProgressIndicator(modifier = Modifier.size(36.dp))
                             } else {
-                                Icon(Icons.Default.Refresh, contentDescription = "刷新")
+                                Icon(AppIcons.Refresh, contentDescription = "刷新")
                             }
                         }
                     }

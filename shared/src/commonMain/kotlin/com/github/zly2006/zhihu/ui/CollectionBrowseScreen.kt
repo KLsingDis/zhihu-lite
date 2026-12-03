@@ -25,14 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -67,6 +59,14 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.Check
+import com.github.zly2006.zhihu.ui.icons.Delete
+import com.github.zly2006.zhihu.ui.icons.Folder
+import com.github.zly2006.zhihu.ui.icons.FormatListBulleted
+import com.github.zly2006.zhihu.ui.icons.Refresh
+import com.github.zly2006.zhihu.ui.icons.Shuffle
 import com.github.zly2006.zhihu.viewmodel.CollectionContentEnvironment
 import com.github.zly2006.zhihu.viewmodel.CollectionContentViewModel
 import com.github.zly2006.zhihu.viewmodel.CollectionsViewModel
@@ -210,7 +210,7 @@ fun CollectionBrowseScreen(
                             onClick = navigator.onNavigateBack,
                             modifier = Modifier.testTag(COLLECTION_BROWSE_BACK_BUTTON_TAG),
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                            Icon(AppIcons.ArrowBack, contentDescription = "返回")
                         }
                     }
                 },
@@ -221,7 +221,7 @@ fun CollectionBrowseScreen(
                             enabled = collections.isNotEmpty(),
                             modifier = Modifier.testTag(COLLECTION_BROWSE_FOLDER_SWITCH_BUTTON_TAG),
                         ) {
-                            Icon(Icons.Filled.Folder, contentDescription = "切换收藏夹")
+                            Icon(AppIcons.Folder, contentDescription = "切换收藏夹")
                         }
                         AppDropdownMenu(
                             expanded = folderMenuExpanded,
@@ -234,7 +234,7 @@ fun CollectionBrowseScreen(
                                     trailingIcon = {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             if (collection.id == selectedCollectionId) {
-                                                Icon(Icons.Filled.Check, contentDescription = null)
+                                                Icon(AppIcons.Check, contentDescription = null)
                                             }
                                             if (!collection.isDefault) {
                                                 AppIconButton(
@@ -249,7 +249,7 @@ fun CollectionBrowseScreen(
                                                     ),
                                                 ) {
                                                     Icon(
-                                                        Icons.Filled.Delete,
+                                                        AppIcons.Delete,
                                                         contentDescription = "删除${collection.title}",
                                                     )
                                                 }
@@ -280,9 +280,9 @@ fun CollectionBrowseScreen(
                     ) {
                         Icon(
                             imageVector = if (randomMode) {
-                                Icons.Filled.Shuffle
+                                AppIcons.Shuffle
                             } else {
-                                Icons.AutoMirrored.Filled.FormatListBulleted
+                                AppIcons.FormatListBulleted
                             },
                             contentDescription = if (randomMode) {
                                 "当前为随机模式，点击切换为顺序模式"
@@ -387,7 +387,7 @@ fun CollectionBrowseScreen(
                             if (contentViewModel.isLoading) {
                                 AppCircularProgressIndicator(modifier = Modifier.size(30.dp))
                             } else {
-                                Icon(Icons.Filled.Refresh, contentDescription = "重新随机加载")
+                                Icon(AppIcons.Refresh, contentDescription = "重新随机加载")
                             }
                         }
                     }

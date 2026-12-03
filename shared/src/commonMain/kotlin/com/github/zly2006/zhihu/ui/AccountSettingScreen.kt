@@ -38,23 +38,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.ArrowOutward
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.FilterAlt
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SwitchAccount
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -104,6 +87,22 @@ import com.github.zly2006.zhihu.ui.components.SettingRowKind
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.secondaryClickAsLongPress
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowOutward
+import com.github.zly2006.zhihu.ui.icons.Bookmark
+import com.github.zly2006.zhihu.ui.icons.Code
+import com.github.zly2006.zhihu.ui.icons.FilterAlt
+import com.github.zly2006.zhihu.ui.icons.Groups
+import com.github.zly2006.zhihu.ui.icons.History
+import com.github.zly2006.zhihu.ui.icons.Login
+import com.github.zly2006.zhihu.ui.icons.Logout
+import com.github.zly2006.zhihu.ui.icons.Notifications
+import com.github.zly2006.zhihu.ui.icons.Palette
+import com.github.zly2006.zhihu.ui.icons.QrCodeScanner
+import com.github.zly2006.zhihu.ui.icons.Search
+import com.github.zly2006.zhihu.ui.icons.Settings
+import com.github.zly2006.zhihu.ui.icons.SwitchAccount
+import com.github.zly2006.zhihu.ui.icons.VolumeUp
 import com.github.zly2006.zhihu.ui.subscreens.BOTTOM_BAR_ITEMS_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
 import com.github.zly2006.zhihu.ui.subscreens.defaultBottomBarSelectionKeys
@@ -256,7 +255,7 @@ fun AccountSettingScreen(
                             onClick = launchQrScanner,
                             modifier = Modifier.size(40.dp).testTag(ACCOUNT_SETTINGS_SCAN_TAG),
                         ) {
-                            Icon(Icons.Default.QrCodeScanner, contentDescription = "扫码登录")
+                            Icon(AppIcons.QrCodeScanner, contentDescription = "扫码登录")
                         }
                         Spacer(Modifier.width(8.dp))
                     }
@@ -271,7 +270,7 @@ fun AccountSettingScreen(
                         ),
                     ) {
                         Icon(
-                            Icons.AutoMirrored.Filled.Logout,
+                            AppIcons.Logout,
                             contentDescription = "退出登录",
                             modifier = Modifier.size(24.dp),
                         )
@@ -281,7 +280,7 @@ fun AccountSettingScreen(
                 SettingItemGroup(dividerStyle = SettingGroupDividerStyle.IconAligned) {
                     SettingItem(
                         title = { Text("登录知乎") },
-                        icon = { Icon(Icons.AutoMirrored.Filled.Login, null) },
+                        icon = { Icon(AppIcons.Login, null) },
                         iconTileColor = AppTokens.iconTiles.blue,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_LOGIN_ITEM_TAG),
@@ -318,7 +317,7 @@ fun AccountSettingScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Icon(
-                                Icons.Default.Bookmark,
+                                AppIcons.Bookmark,
                                 null,
                                 tint = shortcutTileFg,
                             )
@@ -349,7 +348,7 @@ fun AccountSettingScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Icon(
-                                Icons.Default.Groups,
+                                AppIcons.Groups,
                                 null,
                                 tint = shortcutTileFg,
                             )
@@ -381,7 +380,7 @@ fun AccountSettingScreen(
                                 },
                             ) {
                                 Icon(
-                                    Icons.Default.Notifications,
+                                    AppIcons.Notifications,
                                     null,
                                     tint = shortcutTileFg,
                                 )
@@ -408,7 +407,7 @@ fun AccountSettingScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Icon(
-                                    Icons.Default.History,
+                                    AppIcons.History,
                                     null,
                                     tint = shortcutTileFg,
                                 )
@@ -428,7 +427,7 @@ fun AccountSettingScreen(
                     if (data.login) {
                         SettingItem(
                             title = { Text("查看收藏夹") },
-                            icon = { Icon(Icons.Default.BookmarkBorder, null) },
+                            icon = { Icon(AppIcons.Bookmark, null) },
                             iconTileColor = AppTokens.iconTiles.orange,
                             rowKind = SettingRowKind.Navigation,
                             onClick = {
@@ -438,7 +437,7 @@ fun AccountSettingScreen(
                         SettingItem(
                             title = { Text("查看关注订阅") },
                             description = { Text("话题、问题、专栏和收藏夹") },
-                            icon = { Icon(Icons.Default.Groups, null) },
+                            icon = { Icon(AppIcons.Groups, null) },
                             iconTileColor = AppTokens.iconTiles.teal,
                             rowKind = SettingRowKind.Navigation,
                             modifier = Modifier.testTag(ACCOUNT_SETTINGS_SHORTCUT_SUBSCRIPTIONS_TAG),
@@ -477,7 +476,7 @@ fun AccountSettingScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            Icons.Default.Search,
+                            AppIcons.Search,
                             contentDescription = "搜索",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -498,7 +497,7 @@ fun AccountSettingScreen(
                     SettingItem(
                         title = { Text("身份管理") },
                         description = { Text("创建马甲号或切换当前账号") },
-                        icon = { Icon(Icons.Default.SwitchAccount, null) },
+                        icon = { Icon(AppIcons.SwitchAccount, null) },
                         iconTileColor = AppTokens.iconTiles.blue,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_IDENTITY_MANAGEMENT_TAG),
@@ -509,7 +508,7 @@ fun AccountSettingScreen(
                 SettingItem(
                     title = { Text("外观与阅读体验") },
                     description = { Text("主题颜色、字体大小等") },
-                    icon = { Icon(Icons.Default.Palette, null) },
+                    icon = { Icon(AppIcons.Palette, null) },
                     iconTileColor = AppTokens.iconTiles.blue,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_APPEARANCE_TAG),
@@ -520,7 +519,7 @@ fun AccountSettingScreen(
                     SettingItem(
                         title = { Text("朗读与播放") },
                         description = { Text("朗读内容、播放队列与条目过渡") },
-                        icon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, null) },
+                        icon = { Icon(AppIcons.VolumeUp, null) },
                         iconTileColor = AppTokens.iconTiles.purple,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_READING_TAG),
@@ -531,7 +530,7 @@ fun AccountSettingScreen(
                 SettingItem(
                     title = { Text("推荐系统与内容过滤") },
                     description = { Text("推荐、智能过滤、关键词屏蔽等") },
-                    icon = { Icon(Icons.Default.FilterAlt, null) },
+                    icon = { Icon(AppIcons.FilterAlt, null) },
                     iconTileColor = AppTokens.iconTiles.orange,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_RECOMMEND_TAG),
@@ -541,7 +540,7 @@ fun AccountSettingScreen(
                 SettingItem(
                     title = { Text("系统与更新") },
                     description = { Text("GitHub、更新设置等") },
-                    icon = { Icon(Icons.Default.Settings, null) },
+                    icon = { Icon(AppIcons.Settings, null) },
                     iconTileColor = AppTokens.iconTiles.neutral,
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_SYSTEM_TAG),
@@ -551,7 +550,7 @@ fun AccountSettingScreen(
                 AnimatedVisibility(isDeveloper) {
                     SettingItem(
                         title = { Text("开发者选项") },
-                        icon = { Icon(Icons.Default.Code, null) },
+                        icon = { Icon(AppIcons.Code, null) },
                         iconTileColor = AppTokens.iconTiles.neutral,
                         rowKind = SettingRowKind.Navigation,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_DEVELOPER_TAG),
@@ -620,7 +619,7 @@ fun AccountSettingScreen(
                     },
                     endAction = {
                         Icon(
-                            Icons.Default.ArrowOutward,
+                            AppIcons.ArrowOutward,
                             null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -637,7 +636,7 @@ fun AccountSettingScreen(
                     },
                     endAction = {
                         Icon(
-                            Icons.Default.ArrowOutward,
+                            AppIcons.ArrowOutward,
                             null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -38,10 +38,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -64,6 +60,10 @@ import com.github.zly2006.zhihu.platform.PlainTextClipboard
 import com.github.zly2006.zhihu.platform.SettingsStore
 import com.github.zly2006.zhihu.platform.UserMessageSink
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ContentCopy
+import com.github.zly2006.zhihu.ui.icons.Settings
+import com.github.zly2006.zhihu.ui.icons.Share
 
 /**
  * 通用分享弹窗内容。
@@ -132,7 +132,7 @@ fun ShareDialogContent(
                         }
 
                         MenuActionButton(
-                            icon = Icons.Filled.Share,
+                            icon = AppIcons.Share,
                             text = "分享",
                             onClick = onShareClick,
                         )
@@ -140,7 +140,7 @@ fun ShareDialogContent(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         MenuActionButton(
-                            icon = Icons.Filled.ContentCopy,
+                            icon = AppIcons.ContentCopy,
                             text = "复制链接",
                             onClick = onCopyClick,
                         )
@@ -148,7 +148,7 @@ fun ShareDialogContent(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         MenuActionButton(
-                            icon = Icons.Filled.Settings,
+                            icon = AppIcons.Settings,
                             text = "分享设置",
                             onClick = onSettingsClick,
                         )

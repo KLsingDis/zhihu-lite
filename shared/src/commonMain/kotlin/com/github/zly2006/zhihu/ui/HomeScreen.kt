@@ -46,18 +46,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowCircleUp
-import androidx.compose.material.icons.filled.CopyAll
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.MarkUnreadChatAlt
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -149,6 +137,18 @@ import com.github.zly2006.zhihu.ui.components.feedKeywordExtractionAvailable
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.icons.AccountCircle
+import com.github.zly2006.zhihu.ui.icons.Add
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowCircleUp
+import com.github.zly2006.zhihu.ui.icons.CopyAll
+import com.github.zly2006.zhihu.ui.icons.Edit
+import com.github.zly2006.zhihu.ui.icons.Flag
+import com.github.zly2006.zhihu.ui.icons.HelpOutline
+import com.github.zly2006.zhihu.ui.icons.MarkUnreadChatAlt
+import com.github.zly2006.zhihu.ui.icons.Notifications
+import com.github.zly2006.zhihu.ui.icons.Refresh
+import com.github.zly2006.zhihu.ui.icons.Search
 import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_FAB_OPACITY
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FAB_OPACITY
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
@@ -544,7 +544,7 @@ fun HomeScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
-                                        Icons.Default.Search,
+                                        AppIcons.Search,
                                         contentDescription = "搜索",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -586,7 +586,7 @@ fun HomeScreen(
                                                     )
                                                 } else {
                                                     Icon(
-                                                        Icons.Default.AccountCircle,
+                                                        AppIcons.AccountCircle,
                                                         contentDescription = "账号",
                                                         tint = MaterialTheme.colorScheme.onSurface,
                                                         modifier = Modifier.size(40.dp),
@@ -616,7 +616,7 @@ fun HomeScreen(
                                 .testTag(HOME_SEARCH_BUTTON_TAG),
                         ) {
                             Icon(
-                                Icons.Default.Search,
+                                AppIcons.Search,
                                 contentDescription = "搜索",
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp),
@@ -648,7 +648,7 @@ fun HomeScreen(
                                     },
                                 ) {
                                     Icon(
-                                        Icons.Default.Notifications,
+                                        AppIcons.Notifications,
                                         contentDescription = "通知",
                                         tint = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(20.dp),
@@ -727,7 +727,7 @@ fun HomeScreen(
                             AnnouncementCard(
                                 visible = availableUpdate != null && dismissedUpdateVersion != availableUpdate.version,
                                 title = "发现新版本：${availableUpdate?.version}${if (availableUpdate?.isNightly == true) " (Nightly)" else ""}",
-                                leadingIcon = { Icon(Icons.Default.ArrowCircleUp, contentDescription = null) },
+                                leadingIcon = { Icon(AppIcons.ArrowCircleUp, contentDescription = null) },
                                 accept = { Text("查看更新") },
                                 onAccept = {
                                     navigator.onNavigate(Account.SystemAndUpdateSettings())
@@ -752,7 +752,7 @@ fun HomeScreen(
                                         modifier = Modifier.testTag(homeOnlineNotificationTag(notification.uuid)),
                                         visible = true,
                                         title = notification.title,
-                                        leadingIcon = { Icon(Icons.Default.Notifications, contentDescription = null) },
+                                        leadingIcon = { Icon(AppIcons.Notifications, contentDescription = null) },
                                         content = notification.content,
                                         accept = notification.accept?.let { accept ->
                                             { Text(accept.text) }
@@ -785,7 +785,7 @@ fun HomeScreen(
                                     } else {
                                         "知乎++新动态"
                                     },
-                                    leadingIcon = { Icon(Icons.Default.Flag, contentDescription = null) },
+                                    leadingIcon = { Icon(AppIcons.Flag, contentDescription = null) },
                                     content = buildString {
                                         append(announcement.title)
                                         val details = buildList {
@@ -919,7 +919,7 @@ fun HomeScreen(
                             preferenceName = "copyAll",
                             bottomAvoidance = readingPlayerOverlayPadding,
                         ) {
-                            Icon(Icons.Default.CopyAll, contentDescription = "复制")
+                            Icon(AppIcons.CopyAll, contentDescription = "复制")
                         }
                     }
                     DraggableRefreshButton(
@@ -930,7 +930,7 @@ fun HomeScreen(
                         if (viewModel.isLoading) {
                             AppCircularProgressIndicator(modifier = Modifier.size(30.dp))
                         } else {
-                            Icon(Icons.Default.Refresh, contentDescription = "刷新")
+                            Icon(AppIcons.Refresh, contentDescription = "刷新")
                         }
                     }
                 }
@@ -997,7 +997,7 @@ fun HomeScreen(
                                 modifier = Modifier.testTag(HOME_WRITE_QUESTION_BUTTON_TAG),
                                 text = { Text("提问题") },
                                 leadingIcon = {
-                                    Icon(Icons.AutoMirrored.Default.HelpOutline, contentDescription = null)
+                                    Icon(AppIcons.HelpOutline, contentDescription = null)
                                 },
                                 onClick = {
                                     showCreateMenu = false
@@ -1008,7 +1008,7 @@ fun HomeScreen(
                                 modifier = Modifier.testTag(HOME_WRITE_ANSWER_BUTTON_TAG),
                                 text = { Text("写回答") },
                                 leadingIcon = {
-                                    Icon(Icons.Default.Edit, contentDescription = null)
+                                    Icon(AppIcons.Edit, contentDescription = null)
                                 },
                                 onClick = {
                                     showCreateMenu = false
@@ -1019,7 +1019,7 @@ fun HomeScreen(
                                 modifier = Modifier.testTag(HOME_WRITE_PIN_BUTTON_TAG),
                                 text = { Text("发想法") },
                                 leadingIcon = {
-                                    Icon(Icons.Default.MarkUnreadChatAlt, contentDescription = null)
+                                    Icon(AppIcons.MarkUnreadChatAlt, contentDescription = null)
                                 },
                                 onClick = {
                                     showCreateMenu = false
@@ -1046,7 +1046,7 @@ fun HomeScreen(
                     FloatingActionButtonDefaults.elevation()
                 },
             ) {
-                Icon(Icons.Default.Add, contentDescription = "创作")
+                Icon(AppIcons.Add, contentDescription = "创作")
             }
         }
     }

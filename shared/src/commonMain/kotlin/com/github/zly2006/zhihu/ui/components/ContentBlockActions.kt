@@ -17,9 +17,6 @@
 
 package com.github.zly2006.zhihu.ui.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +27,9 @@ import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.data.FeedDisplayItem
 import com.github.zly2006.zhihu.data.target
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.Block
+import com.github.zly2006.zhihu.ui.icons.VisibilityOff
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedContent
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedUser
@@ -426,7 +426,7 @@ fun ContentBlockMenuItems(
         AppDropdownMenuItem(
             text = { Text("不感兴趣") },
             leadingIcon = {
-                Icon(Icons.Filled.VisibilityOff, contentDescription = null)
+                Icon(AppIcons.VisibilityOff, contentDescription = null)
             },
             onClick = {
                 dismissMenu()
@@ -438,7 +438,7 @@ fun ContentBlockMenuItems(
         AppDropdownMenuItem(
             text = { Text(target.menuLabel) },
             leadingIcon = {
-                Icon(Icons.Filled.Block, contentDescription = null)
+                Icon(AppIcons.Block, contentDescription = null)
             },
             onClick = {
                 dismissMenu()

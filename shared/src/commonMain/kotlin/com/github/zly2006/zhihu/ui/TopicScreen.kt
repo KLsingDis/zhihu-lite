@@ -36,11 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -100,6 +95,11 @@ import com.github.zly2006.zhihu.ui.components.handleShareAction
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowUp
+import com.github.zly2006.zhihu.ui.icons.Share
 import com.github.zly2006.zhihu.util.raiseForStatus
 import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
@@ -452,7 +452,7 @@ fun TopicScreen(topic: Topic) {
                 title = { Text(viewModel.detail?.name?.ifBlank { topic.name } ?: topic.name.ifBlank { "话题" }) },
                 navigationIcon = {
                     AppIconButton(onClick = navigator.onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 actions = {
@@ -462,7 +462,7 @@ fun TopicScreen(topic: Topic) {
                             val loadedTopic = topic.copy(name = viewModel.detail?.name ?: topic.name)
                             handleShareAction(loadedTopic, settings, executeShareAction) { showShareDialog = true }
                         },
-                    ) { Icon(Icons.Default.Share, contentDescription = "分享") }
+                    ) { Icon(AppIcons.Share, contentDescription = "分享") }
                 },
             )
         },
@@ -714,7 +714,7 @@ private fun TopicIntroduction(
                         .testTag(TOPIC_INTRODUCTION_TOGGLE_TAG),
             ) {
                 Icon(
-                    imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    imageVector = if (isExpanded) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown,
                     contentDescription = null,
                 )
                 Spacer(Modifier.width(4.dp))

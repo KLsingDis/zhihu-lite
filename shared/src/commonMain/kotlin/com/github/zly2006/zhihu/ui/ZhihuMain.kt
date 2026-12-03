@@ -50,21 +50,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.ManageAccounts
-import androidx.compose.material.icons.filled.Newspaper
-import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.ManageAccounts
-import androidx.compose.material.icons.outlined.Newspaper
-import androidx.compose.material.icons.outlined.Whatshot
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -166,6 +151,21 @@ import com.github.zly2006.zhihu.ui.components.ReadingPlayerBar
 import com.github.zly2006.zhihu.ui.components.ReadingQueueSheet
 import com.github.zly2006.zhihu.ui.components.UndoMessageHost
 import com.github.zly2006.zhihu.ui.components.UndoMessageHostState
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.Bookmarks
+import com.github.zly2006.zhihu.ui.icons.BookmarksFill
+import com.github.zly2006.zhihu.ui.icons.Group
+import com.github.zly2006.zhihu.ui.icons.GroupFill
+import com.github.zly2006.zhihu.ui.icons.History
+import com.github.zly2006.zhihu.ui.icons.HistoryFill
+import com.github.zly2006.zhihu.ui.icons.Home
+import com.github.zly2006.zhihu.ui.icons.HomeFill
+import com.github.zly2006.zhihu.ui.icons.ManageAccounts
+import com.github.zly2006.zhihu.ui.icons.ManageAccountsFill
+import com.github.zly2006.zhihu.ui.icons.Newspaper
+import com.github.zly2006.zhihu.ui.icons.NewspaperFill
+import com.github.zly2006.zhihu.ui.icons.Whatshot
+import com.github.zly2006.zhihu.ui.icons.WhatshotFill
 import com.github.zly2006.zhihu.ui.subscreens.AppearanceSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.BlockedFeedHistoryScreen
 import com.github.zly2006.zhihu.ui.subscreens.ColorSchemeScreen
@@ -224,13 +224,13 @@ private fun mainNavigationItems(
             label = label,
             icon = icon,
             unselectedIcon = when (destination) {
-                Home -> Icons.Outlined.Home
-                Follow -> Icons.Outlined.Group
-                HotList -> Icons.Outlined.Whatshot
-                Daily -> Icons.Outlined.Newspaper
-                OnlineHistory -> Icons.Outlined.History
-                MyCollections -> Icons.Outlined.Bookmarks
-                Account -> Icons.Outlined.ManageAccounts
+                Home -> AppIcons.Home
+                Follow -> AppIcons.Group
+                HotList -> AppIcons.Whatshot
+                Daily -> AppIcons.Newspaper
+                OnlineHistory -> AppIcons.History
+                MyCollections -> AppIcons.Bookmarks
+                Account -> AppIcons.ManageAccounts
                 else -> icon
             },
             selected = selected,
@@ -487,13 +487,13 @@ fun ZhihuMain(
         (!autoHideBottomBar || isBottomBarVisible)
 
     val allBottomBarItems = listOf(
-        Triple(Home, "主页", Icons.Filled.Home),
-        Triple(Follow, "关注", Icons.Filled.Group),
-        Triple(HotList, "热榜", Icons.Filled.Whatshot),
-        Triple(Daily, "日报", Icons.Filled.Newspaper),
-        Triple(OnlineHistory, "历史", Icons.Filled.History),
-        Triple(MyCollections, "收藏夹", Icons.Filled.Bookmarks),
-        Triple(Account, "账号", Icons.Filled.ManageAccounts),
+        Triple(Home, "主页", AppIcons.HomeFill),
+        Triple(Follow, "关注", AppIcons.GroupFill),
+        Triple(HotList, "热榜", AppIcons.WhatshotFill),
+        Triple(Daily, "日报", AppIcons.NewspaperFill),
+        Triple(OnlineHistory, "历史", AppIcons.HistoryFill),
+        Triple(MyCollections, "收藏夹", AppIcons.BookmarksFill),
+        Triple(Account, "账号", AppIcons.ManageAccountsFill),
     )
     val bottomBarItems = selectedBottomBarItemKeys.mapNotNull { key ->
         allBottomBarItems.firstOrNull { it.first.name == key }

@@ -57,14 +57,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -108,6 +100,14 @@ import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.util.enableEdgeToEdgeCompat
 import kotlinx.coroutines.delay
 import kotlin.math.abs
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.Pause
+import com.github.zly2006.zhihu.ui.icons.PlayArrow
+import com.github.zly2006.zhihu.ui.icons.CameraAlt
+import com.github.zly2006.zhihu.ui.icons.LockOpen
+import com.github.zly2006.zhihu.ui.icons.Download
+import com.github.zly2006.zhihu.ui.icons.Lock
 
 class VideoPlayerActivity : ComponentActivity() {
     private var player: MediaPlayer? = null
@@ -220,7 +220,7 @@ private fun PortraitOverlay(toolbarColor: Color, onBack: () -> Unit) {
     val c = if (toolbarColor.luminance() > 0.5f) Color.Black else Color.White
     TopAppBar(
         title = { Text("视频播放", color = c) },
-        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = c) } },
+        navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, "返回", tint = c) } },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = toolbarColor, navigationIconContentColor = c, titleContentColor = c),
         modifier = Modifier.statusBarsPadding(),
     )
@@ -230,7 +230,7 @@ private fun PortraitOverlay(toolbarColor: Color, onBack: () -> Unit) {
 private fun LandscapeOverlay(onBack: () -> Unit) {
     Surface(onClick = onBack, modifier = Modifier.padding(12.dp).size(40.dp), shape = CircleShape, color = Color.Black.copy(alpha = 0.5f)) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = Color.White, modifier = Modifier.size(24.dp))
+            Icon(AppIcons.ArrowBack, "返回", tint = Color.White, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -490,7 +490,7 @@ private fun VideoPlayerView(
                             val p = mediaPlayer ?: return@IconButton
                             if (p.isPlaying) p.pause() else resumeOrRestart()
                         }, modifier = Modifier.size(36.dp)) {
-                            Icon(if (isPlayingState.value) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlayingState.value) "暂停" else "播放", tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(if (isPlayingState.value) AppIcons.Pause else AppIcons.PlayArrow, if (isPlayingState.value) "暂停" else "播放", tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         Text("${formatTime(currentPosition)} / ${formatTime(duration)}", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
                         IconButton(onClick = {
@@ -521,14 +521,14 @@ private fun VideoPlayerView(
                                 }
                             }.start()
                         }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Default.CameraAlt, "截图", tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(AppIcons.CameraAlt, "截图", tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         IconButton(onClick = {
                             screenLocked = true
                             controlsVisible = false
                             lockHintVisible = true
                         }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Default.LockOpen, "锁定", tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(AppIcons.LockOpen, "锁定", tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         IconButton(onClick = {
                             val dm = ctx.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
@@ -540,7 +540,7 @@ private fun VideoPlayerView(
                             )
                             Toast.makeText(ctx, "开始下载", Toast.LENGTH_SHORT).show()
                         }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Default.Download, "下载", tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(AppIcons.Download, "下载", tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         var speedMenuExpanded by remember { mutableStateOf(false) }
                         Box {
@@ -576,7 +576,7 @@ private fun VideoPlayerView(
                 controlsVisible = true
                 lockHintVisible = false
             }, shape = CircleShape, color = Color.Black.copy(alpha = 0.45f), modifier = Modifier.size(40.dp)) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Lock, "解锁", tint = Color(0xFF4CAF50), modifier = Modifier.size(20.dp)) }
+                Box(contentAlignment = Alignment.Center) { Icon(AppIcons.Lock, "解锁", tint = Color(0xFF4CAF50), modifier = Modifier.size(20.dp)) }
             }
         }
 

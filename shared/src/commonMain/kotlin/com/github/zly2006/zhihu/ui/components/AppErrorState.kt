@@ -27,11 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,13 +43,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.CloudOff
+import com.github.zly2006.zhihu.ui.icons.ErrorOutline
+import com.github.zly2006.zhihu.ui.icons.Refresh
+import com.github.zly2006.zhihu.ui.icons.WifiOff
 import com.github.zly2006.zhihu.util.UserFacingError
 import com.github.zly2006.zhihu.util.UserFacingErrorKind
 
 private fun UserFacingErrorKind.icon(): ImageVector = when (this) {
-    UserFacingErrorKind.NoNetwork, UserFacingErrorKind.Timeout -> Icons.Outlined.WifiOff
-    UserFacingErrorKind.BadResponse, UserFacingErrorKind.Parse -> Icons.Outlined.CloudOff
-    else -> Icons.Outlined.ErrorOutline
+    UserFacingErrorKind.NoNetwork, UserFacingErrorKind.Timeout -> AppIcons.WifiOff
+    UserFacingErrorKind.BadResponse, UserFacingErrorKind.Parse -> AppIcons.CloudOff
+    else -> AppIcons.ErrorOutline
 }
 
 /**
@@ -112,7 +112,7 @@ fun AppErrorState(
             Spacer(Modifier.height(AppTokens.spacing.lg))
             AppFilledTonalButton(onClick = onRetry) {
                 Icon(
-                    imageVector = Icons.Outlined.Refresh,
+                    imageVector = AppIcons.Refresh,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )

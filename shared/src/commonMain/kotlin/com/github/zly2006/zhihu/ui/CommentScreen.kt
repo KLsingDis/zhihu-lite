@@ -62,19 +62,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Reply
-import androidx.compose.material.icons.automirrored.outlined.Comment
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -173,6 +160,19 @@ import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.replaceSelection
 import com.github.zly2006.zhihu.ui.components.secondaryClickAsLongPress
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.Archive
+import com.github.zly2006.zhihu.ui.icons.Check
+import com.github.zly2006.zhihu.ui.icons.Close
+import com.github.zly2006.zhihu.ui.icons.Comment
+import com.github.zly2006.zhihu.ui.icons.Delete
+import com.github.zly2006.zhihu.ui.icons.Keyboard
+import com.github.zly2006.zhihu.ui.icons.MoreVert
+import com.github.zly2006.zhihu.ui.icons.Reply
+import com.github.zly2006.zhihu.ui.icons.Send
+import com.github.zly2006.zhihu.ui.icons.SentimentSatisfied
+import com.github.zly2006.zhihu.ui.icons.ThumbUp
+import com.github.zly2006.zhihu.ui.icons.ThumbUpFill
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FONT_SIZE
 import com.github.zly2006.zhihu.ui.subscreens.PREF_LINE_HEIGHT
 import com.github.zly2006.zhihu.util.twoDigitString
@@ -234,8 +234,8 @@ fun SwipeToReplyContainer(
     modifier: Modifier = Modifier,
     onArchive: (() -> Unit)? = null, // 向右滑触发，传 null 则禁向右滑
     onReply: (() -> Unit)? = null, // 向左滑触发，传 null 则禁向左滑
-    archiveIcon: ImageVector = Icons.Default.Archive,
-    replyIcon: ImageVector = Icons.AutoMirrored.Filled.Reply,
+    archiveIcon: ImageVector = AppIcons.Archive,
+    replyIcon: ImageVector = AppIcons.Reply,
     content: @Composable () -> Unit,
 ) {
     val offsetX = remember { Animatable(0f) }
@@ -903,7 +903,7 @@ fun CommentScreen(
                                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                                             ) {
                                                 Icon(
-                                                    Icons.AutoMirrored.Outlined.Comment,
+                                                    AppIcons.Comment,
                                                     contentDescription = "查看子评论",
                                                     modifier = Modifier.size(16.dp),
                                                     tint = actionChipIconColor,
@@ -1119,7 +1119,7 @@ fun CommentScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
-                                        Icons.AutoMirrored.Filled.Reply,
+                                        AppIcons.Reply,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1138,7 +1138,7 @@ fun CommentScreen(
                                             .testTag(COMMENT_CANCEL_REPLY_TAG),
                                     ) {
                                         Icon(
-                                            Icons.Default.Close,
+                                            AppIcons.Close,
                                             contentDescription = "取消回复",
                                             modifier = Modifier.size(16.dp),
                                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1173,9 +1173,9 @@ fun CommentScreen(
                             ) {
                                 Icon(
                                     imageVector = if (showEmojiPicker) {
-                                        Icons.Outlined.Keyboard
+                                        AppIcons.Keyboard
                                     } else {
-                                        Icons.Outlined.EmojiEmotions
+                                        AppIcons.SentimentSatisfied
                                     },
                                     contentDescription = if (showEmojiPicker) {
                                         "切换到键盘"
@@ -1285,7 +1285,7 @@ fun CommentScreen(
                                                     text = { Text(label) },
                                                     leadingIcon = {
                                                         if (defaultSyncToPin == value) {
-                                                            Icon(Icons.Default.Check, contentDescription = "已选择")
+                                                            Icon(AppIcons.Check, contentDescription = "已选择")
                                                         } else {
                                                             Spacer(Modifier.size(24.dp))
                                                         }
@@ -1413,7 +1413,7 @@ private fun CommentSendIconButton(
             )
         } else {
             Icon(
-                Icons.AutoMirrored.Outlined.Send,
+                AppIcons.Send,
                 contentDescription = "发送评论",
                 tint = if (hasText) {
                     MaterialTheme.colorScheme.primary
@@ -1629,7 +1629,7 @@ private fun CommentItem(
                             .testTag("comment_more_button_${commentData.id}"),
                     ) {
                         Icon(
-                            Icons.Default.MoreVert,
+                            AppIcons.MoreVert,
                             contentDescription = "更多操作",
                             modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1644,7 +1644,7 @@ private fun CommentItem(
                             text = { Text("删除", color = MaterialTheme.colorScheme.error) },
                             leadingIcon = {
                                 Icon(
-                                    Icons.Default.Delete,
+                                    AppIcons.Delete,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.error,
                                 )
@@ -1672,7 +1672,7 @@ private fun CommentItem(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Icon(
-                        Icons.AutoMirrored.Outlined.Comment,
+                        AppIcons.Comment,
                         contentDescription = "回复",
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1702,9 +1702,9 @@ private fun CommentItem(
                 Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     if (isLiked) {
-                        Icons.Filled.ThumbUp
+                        AppIcons.ThumbUpFill
                     } else {
-                        Icons.Outlined.ThumbUp
+                        AppIcons.ThumbUp
                     },
                     contentDescription = "点赞",
                     modifier = Modifier.size(16.dp),

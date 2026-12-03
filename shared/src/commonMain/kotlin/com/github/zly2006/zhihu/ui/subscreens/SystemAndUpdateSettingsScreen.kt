@@ -31,11 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowOutward
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -84,6 +79,11 @@ import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.ArrowOutward
+import com.github.zly2006.zhihu.ui.icons.Visibility
+import com.github.zly2006.zhihu.ui.icons.VisibilityOff
 import com.github.zly2006.zhihu.util.ContinuousUsageReminderPolicy
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -134,7 +134,7 @@ fun SystemAndUpdateSettingsScreen(
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -236,7 +236,7 @@ fun SystemAndUpdateSettingsScreen(
                                     ) {
                                         Text("查看完整更新日志")
                                         Icon(
-                                            Icons.Default.ArrowOutward,
+                                            AppIcons.ArrowOutward,
                                             null,
                                             Modifier.size(20.dp),
                                         )
@@ -340,7 +340,7 @@ fun SystemAndUpdateSettingsScreen(
                             trailingIcon = {
                                 AppIconButton(onClick = { showGithubToken = !showGithubToken }) {
                                     Icon(
-                                        imageVector = if (showGithubToken) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                        imageVector = if (showGithubToken) AppIcons.Visibility else AppIcons.VisibilityOff,
                                         contentDescription = null,
                                     )
                                 }
@@ -523,7 +523,7 @@ fun SystemAndUpdateSettingsScreen(
                     icon = { Icon(painterResource(Res.drawable.ic_discord_24dp), null) },
                     endAction = {
                         Icon(
-                            Icons.Default.ArrowOutward,
+                            AppIcons.ArrowOutward,
                             null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -537,7 +537,7 @@ fun SystemAndUpdateSettingsScreen(
                     icon = { Icon(painterResource(Res.drawable.ic_telegram_24dp), null) },
                     endAction = {
                         Icon(
-                            Icons.Default.ArrowOutward,
+                            AppIcons.ArrowOutward,
                             null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -551,7 +551,7 @@ fun SystemAndUpdateSettingsScreen(
                     icon = { Icon(painterResource(Res.drawable.ic_github_24dp), null) },
                     endAction = {
                         Icon(
-                            Icons.Default.ArrowOutward,
+                            AppIcons.ArrowOutward,
                             null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

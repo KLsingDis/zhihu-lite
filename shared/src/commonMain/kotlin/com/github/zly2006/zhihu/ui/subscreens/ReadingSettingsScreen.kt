@@ -31,10 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -74,6 +70,10 @@ import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
 import com.github.zly2006.zhihu.ui.components.SwitchWithIcon
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowUp
 
 const val READING_SETTINGS_SCROLL_TAG = "readingSettings.scroll"
 const val READING_SETTINGS_FIELD_TAG_PREFIX = "readingSettings.field."
@@ -153,7 +153,7 @@ fun ReadingSettingsScreen() {
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors().copy(
@@ -211,14 +211,14 @@ fun ReadingSettingsScreen() {
                                     enabled = index > 0,
                                     modifier = Modifier.testTag(READING_SETTINGS_FIELD_MOVE_UP_TAG_PREFIX + field.name),
                                 ) {
-                                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "上移${field.displayName}")
+                                    Icon(AppIcons.KeyboardArrowUp, contentDescription = "上移${field.displayName}")
                                 }
                                 AppIconButton(
                                     onClick = { moveField(field, 1) },
                                     enabled = index < preferences.fieldOrder.lastIndex,
                                     modifier = Modifier.testTag(READING_SETTINGS_FIELD_MOVE_DOWN_TAG_PREFIX + field.name),
                                 ) {
-                                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "下移${field.displayName}")
+                                    Icon(AppIcons.KeyboardArrowDown, contentDescription = "下移${field.displayName}")
                                 }
                                 SwitchWithIcon(
                                     checked = enabled,

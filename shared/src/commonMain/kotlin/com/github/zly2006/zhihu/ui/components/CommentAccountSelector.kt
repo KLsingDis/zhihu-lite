@@ -26,10 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -64,6 +60,10 @@ import com.github.zly2006.zhihu.account.createAccountHttpClient
 import com.github.zly2006.zhihu.account.identitySuccessBody
 import com.github.zly2006.zhihu.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.data.ZhihuJson
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.Check
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
+import com.github.zly2006.zhihu.ui.icons.Person
 import io.ktor.client.request.get
 import kotlinx.coroutines.CancellationException
 
@@ -174,7 +174,7 @@ internal fun CommentAccountSelector(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             CommentAccountAvatar(selectedAvatar)
-            Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(AppIcons.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
         }
         AppExposedDropdownMenu(
             expanded = expanded,
@@ -195,7 +195,7 @@ internal fun CommentAccountSelector(
                     text = { Text(identity.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { CommentAccountAvatar(identity.avatarUrl) },
                     trailingIcon = {
-                        if (identity.id == selectedId) Icon(Icons.Default.Check, contentDescription = "当前发送账号")
+                        if (identity.id == selectedId) Icon(AppIcons.Check, contentDescription = "当前发送账号")
                     },
                     enabled = enabled,
                     modifier = Modifier.testTag("comment_account_${identity.id}"),
@@ -239,7 +239,7 @@ private fun CommentAccountAvatar(avatarUrl: String?) {
         contentAlignment = Alignment.Center,
     ) {
         if (avatarUrl.isNullOrBlank()) {
-            Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(AppIcons.Person, contentDescription = null, modifier = Modifier.size(18.dp))
         } else {
             AsyncImage(
                 model = avatarUrl,

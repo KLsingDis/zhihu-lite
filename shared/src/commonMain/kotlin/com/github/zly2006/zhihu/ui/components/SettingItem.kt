@@ -36,9 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +68,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.Check
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowRight
 import com.github.zly2006.zhihu.util.ProvideContentColorTextStyle
 import kotlinx.coroutines.delay
 
@@ -379,7 +379,7 @@ fun SwitchWithIcon(
             // 只在开启时画对勾；关闭态不画图标，避免「×」被读成「不可用」。
             if (checked) {
                 Icon(
-                    imageVector = Icons.Filled.Check,
+                    imageVector = AppIcons.Check,
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
                     tint = if (enabled) {
@@ -588,7 +588,7 @@ fun SettingItem(
                     }
                     if (showTrailingChevron) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            imageVector = AppIcons.KeyboardArrowRight,
                             contentDescription = "打开",
                             tint = MaterialTheme.colorScheme.outline,
                         )
