@@ -85,8 +85,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -148,6 +146,8 @@ import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
+import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
+import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
@@ -631,103 +631,59 @@ fun HomeScreen(
                         }
                     }
                 } else {
-                    val topBarSurfaceModifier = when (uiStyle) {
-                        UiStyle.Miuix -> backdrop.chromeSurface(floating = false)
-                        else -> Modifier
-                    }
-                    Surface(
-                        modifier = topBarSurfaceModifier,
-                        color = when {
-                            uiStyle == UiStyle.Miuix && backdrop.isActive -> androidx.compose.ui.graphics.Color.Transparent
-                            uiStyle == UiStyle.LiquidGlass -> androidx.compose.ui.graphics.Color.Transparent
-                            else -> MaterialTheme.colorScheme.surface
-                        },
+                    FeedTopBar(
+                        title = "知乎轻阅",
+                        modifier = Modifier.testTag(HOME_TOP_ACTIONS_TAG),
+                        topInset = statusBarTop,
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .testTag(HOME_TOP_ACTIONS_TAG)
-                                .fillMaxWidth()
-                                .padding(top = statusBarTop)
-                                .height(52.dp)
-                                .padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "知乎轻阅",
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            // 动作组：Liquid Glass 用一整块浮空玻璃胶囊承托，避免每个图标各铺一层折射。
-                            val actionsModifier = if (uiStyle == UiStyle.LiquidGlass && backdrop.isActive) {
-                                backdrop.chromeSurface(
-                                    shape = RoundedCornerShape(glassTokens.floatingCornerRadius),
-                                    tint = glassTokens.chromeTint,
-                                    floating = true,
+                        AppIconButton(
+                            onClick = {
+                                navigator.onNavigate(
+                                    Search(query = ""),
                                 )
-                            } else {
-                                Modifier
-                            }
-                            Row(
-                                modifier = actionsModifier,
-                                verticalAlignment = Alignment.CenterVertically,
+                            },
+                            modifier = Modifier
+                                .size(40.dp)
+                                .testTag(HOME_SEARCH_BUTTON_TAG),
+                        ) {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = "搜索",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .testTag(HOME_NOTIFICATION_BUTTON_TAG)
+                                .clickable(role = Role.Button) {
+                                    navigator.onNavigate(Notification)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            // 点击盒与内容盒分离，避免 IconButton 的裁剪边界截掉 BadgedBox 的 badge。
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .testTag(HOME_NOTIFICATION_BUTTON_CONTENT_TAG),
+                                contentAlignment = Alignment.Center,
                             ) {
-                                CompositionLocalProvider(LocalUiBackdrop provides NoOpUiBackdrop) {
-                                    AppIconButton(
-                                        onClick = {
-                                            navigator.onNavigate(
-                                                Search(query = ""),
-                                            )
-                                        },
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .testTag(HOME_SEARCH_BUTTON_TAG),
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Search,
-                                            contentDescription = "搜索",
-                                            tint = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.size(20.dp),
-                                        )
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .testTag(HOME_NOTIFICATION_BUTTON_TAG)
-                                            .clickable(role = Role.Button) {
-                                                navigator.onNavigate(Notification)
-                                            },
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        // 点击盒与内容盒分离，避免 IconButton 的裁剪边界截掉 BadgedBox 的 badge。
-                                        Box(
-                                            modifier = Modifier
-                                                .size(40.dp)
-                                                .testTag(HOME_NOTIFICATION_BUTTON_CONTENT_TAG),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            BadgedBox(
-                                                badge = {
-                                                    if (showUnreadBadge && unreadCount > 0) {
-                                                        Badge(modifier = Modifier.testTag(HOME_NOTIFICATION_BADGE_TAG)) {
-                                                            Text("$unreadCount")
-                                                        }
-                                                    }
-                                                },
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.Notifications,
-                                                    contentDescription = "通知",
-                                                    tint = MaterialTheme.colorScheme.onSurface,
-                                                    modifier = Modifier.size(20.dp),
-                                                )
+                                BadgedBox(
+                                    badge = {
+                                        if (showUnreadBadge && unreadCount > 0) {
+                                            Badge(modifier = Modifier.testTag(HOME_NOTIFICATION_BADGE_TAG)) {
+                                                Text("$unreadCount")
                                             }
                                         }
-                                    }
+                                    },
+                                ) {
+                                    Icon(
+                                        Icons.Default.Notifications,
+                                        contentDescription = "通知",
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.size(20.dp),
+                                    )
                                 }
                             }
                         }
@@ -767,6 +723,11 @@ fun HomeScreen(
                         )
                     }
                 }
+                val skeletonContent: (@Composable () -> Unit)? = if (!viewModel.isEnd) {
+                    { FeedSkeletonList() }
+                } else {
+                    null
+                }
                 PaginatedList(
                     items = viewModel.displayItems,
                     listState = listState,
@@ -780,7 +741,7 @@ fun HomeScreen(
                     onLoadMore = { viewModel.loadMore(paginationEnvironment) },
                     footer = ProgressIndicatorFooter,
                     key = { item -> item.stableKey },
-                    emptyContent = errorStateContent,
+                    emptyContent = errorStateContent ?: skeletonContent,
                     topContent = {
                         val bannerError = viewModel.userFacingError
                         if (bannerError != null && bannerError.isConnectivityIssue && viewModel.displayItems.isNotEmpty()) {

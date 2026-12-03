@@ -41,9 +41,12 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
+import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
+import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
+import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
@@ -109,17 +112,36 @@ fun HotListScreen(
     }
 
     Column {
-        FeedPullToRefresh(viewModel, environment, padding = innerPadding) {
+        FeedTopBar(
+            title = "热榜",
+            topInset = innerPadding.calculateTopPadding(),
+        )
+        val listPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding())
+        FeedPullToRefresh(viewModel, environment) {
+            val errorStateContent: (@Composable () -> Unit)? = viewModel.userFacingError?.let { error ->
+                {
+                    AppErrorState(
+                        error = error,
+                        onRetry = { viewModel.refresh(environment) },
+                    )
+                }
+            }
+            val skeletonContent: (@Composable () -> Unit)? = if (!viewModel.isEnd) {
+                { FeedSkeletonList(showAvatar = false) }
+            } else {
+                null
+            }
             PaginatedList(
                 items = viewModel.displayItems,
                 listState = listState,
                 onLoadMore = { viewModel.loadMore(environment) },
                 modifier = Modifier
-                    .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
+                    .pageTurnViewportWithGuide(pageTurnTarget, listPadding)
                     .testTag(HOT_LIST_LIST_TAG),
-                contentPadding = innerPadding,
+                contentPadding = listPadding,
                 isEnd = { viewModel.isEnd },
                 footer = ProgressIndicatorFooter,
+                emptyContent = errorStateContent ?: skeletonContent,
             ) { item ->
                 FeedCard(
                     item,

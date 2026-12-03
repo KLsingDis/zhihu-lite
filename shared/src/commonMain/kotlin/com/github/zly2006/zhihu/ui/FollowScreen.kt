@@ -80,6 +80,7 @@ import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.ui.TopLevelReselectAction
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
+import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppPrimaryTabRow
 import com.github.zly2006.zhihu.ui.components.AppTab
 import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
@@ -88,6 +89,8 @@ import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
+import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
+import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
@@ -165,8 +168,13 @@ private fun FollowScreenContent(
         viewModel.selectedTabIndex = pagerState.currentPage
     }
 
+    val topContentPadding = innerPadding.calculateTopPadding()
     val bottomContentPadding = innerPadding.calculateBottomPadding()
     Column {
+        FeedTopBar(
+            title = "关注",
+            topInset = topContentPadding,
+        )
         FollowTabRow(
             pagerState = pagerState,
             selectedTabIndex = pagerState.currentPage,
@@ -176,10 +184,6 @@ private fun FollowScreenContent(
                     pagerState.animateScrollToPage(index)
                 }
             },
-            modifier = Modifier
-                .padding(
-                    top = innerPadding.calculateTopPadding(),
-                ),
         )
 
         HorizontalPager(
@@ -403,6 +407,19 @@ fun FollowRecommendScreen(
     Column {
         FeedPullToRefresh(viewModel, environment) {
             val listPadding = PaddingValues(bottom = bottomPadding)
+            val errorStateContent: (@Composable () -> Unit)? = viewModel.userFacingError?.let { error ->
+                {
+                    AppErrorState(
+                        error = error,
+                        onRetry = { viewModel.refresh(environment) },
+                    )
+                }
+            }
+            val skeletonContent: (@Composable () -> Unit)? = if (!viewModel.isEnd) {
+                { FeedSkeletonList() }
+            } else {
+                null
+            }
             PaginatedList(
                 items = viewModel.displayItems,
                 listState = listState,
@@ -410,6 +427,7 @@ fun FollowRecommendScreen(
                     .pageTurnViewportWithGuide(pageTurnTarget, listPadding)
                     .testTag(FOLLOW_RECOMMEND_LIST_TAG),
                 contentPadding = listPadding,
+                emptyContent = errorStateContent ?: skeletonContent,
                 topContent = {
                     item {
                         FollowingUsersRow()
@@ -560,6 +578,19 @@ fun FollowDynamicScreen(
     Column {
         FeedPullToRefresh(viewModel, environment) {
             val listPadding = PaddingValues(bottom = bottomPadding)
+            val errorStateContent: (@Composable () -> Unit)? = viewModel.userFacingError?.let { error ->
+                {
+                    AppErrorState(
+                        error = error,
+                        onRetry = { viewModel.refresh(environment) },
+                    )
+                }
+            }
+            val skeletonContent: (@Composable () -> Unit)? = if (!viewModel.isEnd) {
+                { FeedSkeletonList() }
+            } else {
+                null
+            }
             PaginatedList(
                 items = viewModel.displayItems,
                 listState = listState,
@@ -567,6 +598,7 @@ fun FollowDynamicScreen(
                     .pageTurnViewportWithGuide(pageTurnTarget, listPadding)
                     .testTag(FOLLOW_DYNAMIC_LIST_TAG),
                 contentPadding = listPadding,
+                emptyContent = errorStateContent ?: skeletonContent,
                 onLoadMore = { viewModel.loadMore(environment) },
                 topContent = {
                     item {

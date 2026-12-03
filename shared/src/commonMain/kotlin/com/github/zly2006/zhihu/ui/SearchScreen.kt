@@ -113,6 +113,7 @@ import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
+import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
@@ -741,6 +742,11 @@ fun SearchScreen(
                     contentPadding = innerPadding,
                     state = resultListState,
                 ) {
+                    if (viewModel.entities.isEmpty() && !viewModel.isEnd && viewModel.errorMessage == null) {
+                        item(key = "search_result_skeleton") {
+                            FeedSkeletonList()
+                        }
+                    }
                     items(viewModel.entities, key = SearchEntity::id) { result ->
                         when (result) {
                             is SearchEntity.Topic -> {
@@ -843,6 +849,11 @@ fun SearchScreen(
                         },
                         footer = ProgressIndicatorFooter,
                         key = SearchEntity::id,
+                        emptyContent = if (!viewModel.isEnd) {
+                            { FeedSkeletonList(itemCount = 4) }
+                        } else {
+                            null
+                        },
                     ) { result ->
                         when (result) {
                             is SearchEntity.Content -> FeedCard(
