@@ -1,0 +1,508 @@
+{
+  "source": {
+    "name": "Phosphor Icons",
+    "repo": "https://github.com/phosphor-icons/core",
+    "version": "2.1.1",
+    "license": "MIT"
+  },
+  "categories": {
+    "navigation": "NavigationIcons.kt",
+    "editAction": "EditActionIcons.kt",
+    "findAction": "FindActionIcons.kt",
+    "reaction": "ReactionIcons.kt",
+    "people": "PeopleIcons.kt",
+    "format": "FormatIcons.kt",
+    "code": "CodeIcons.kt",
+    "media": "MediaIcons.kt",
+    "status": "StatusIcons.kt"
+  },
+  "icons": [
+    {
+      "material": "ArrowBack",
+      "phosphor": "arrow-left",
+      "category": "navigation"
+    },
+    {
+      "material": "ArrowUpward",
+      "phosphor": "arrow-up",
+      "category": "navigation"
+    },
+    {
+      "material": "ArrowForward",
+      "phosphor": "arrow-right",
+      "category": "navigation"
+    },
+    {
+      "material": "ArrowDownward",
+      "phosphor": "arrow-down",
+      "category": "navigation"
+    },
+    {
+      "material": "ArrowOutward",
+      "phosphor": "arrow-up-right",
+      "category": "navigation"
+    },
+    {
+      "material": "ArrowCircleUp",
+      "phosphor": "arrow-circle-up",
+      "category": "navigation"
+    },
+    {
+      "material": "KeyboardArrowDown",
+      "phosphor": "caret-down",
+      "category": "navigation"
+    },
+    {
+      "material": "KeyboardArrowUp",
+      "phosphor": "caret-up",
+      "category": "navigation"
+    },
+    {
+      "material": "KeyboardArrowRight",
+      "phosphor": "caret-right",
+      "category": "navigation"
+    },
+    {
+      "material": "Reply",
+      "phosphor": "arrow-bend-up-left",
+      "category": "navigation"
+    },
+    {
+      "material": "Add",
+      "phosphor": "plus",
+      "category": "editAction"
+    },
+    {
+      "material": "Delete",
+      "phosphor": "trash",
+      "category": "editAction"
+    },
+    {
+      "material": "Refresh",
+      "phosphor": "arrows-clockwise",
+      "category": "findAction"
+    },
+    {
+      "material": "Check",
+      "phosphor": "check",
+      "category": "findAction"
+    },
+    {
+      "material": "Close",
+      "phosphor": "x",
+      "category": "findAction"
+    },
+    {
+      "material": "Edit",
+      "phosphor": "pencil-simple",
+      "category": "editAction"
+    },
+    {
+      "material": "ContentCopy",
+      "phosphor": "copy",
+      "category": "editAction"
+    },
+    {
+      "material": "CopyAll",
+      "phosphor": "copy-simple",
+      "category": "editAction"
+    },
+    {
+      "material": "Save",
+      "phosphor": "floppy-disk",
+      "category": "editAction"
+    },
+    {
+      "material": "Search",
+      "phosphor": "magnifying-glass",
+      "category": "findAction"
+    },
+    {
+      "material": "Settings",
+      "phosphor": "gear",
+      "category": "findAction"
+    },
+    {
+      "material": "Share",
+      "phosphor": "share-network",
+      "category": "editAction"
+    },
+    {
+      "material": "Send",
+      "phosphor": "paper-plane-tilt",
+      "category": "editAction"
+    },
+    {
+      "material": "Download",
+      "phosphor": "download",
+      "category": "editAction"
+    },
+    {
+      "material": "GetApp",
+      "phosphor": "download-simple",
+      "category": "editAction"
+    },
+    {
+      "material": "Login",
+      "phosphor": "sign-in",
+      "category": "editAction"
+    },
+    {
+      "material": "Logout",
+      "phosphor": "sign-out",
+      "category": "editAction"
+    },
+    {
+      "material": "FilterList",
+      "phosphor": "funnel-simple",
+      "category": "findAction"
+    },
+    {
+      "material": "FilterAlt",
+      "phosphor": "funnel",
+      "category": "findAction"
+    },
+    {
+      "material": "FilterCenterFocus",
+      "phosphor": "crosshair",
+      "category": "findAction"
+    },
+    {
+      "material": "MoreVert",
+      "phosphor": "dots-three-vertical",
+      "category": "findAction"
+    },
+    {
+      "material": "Comment",
+      "phosphor": "chat-circle",
+      "category": "reaction"
+    },
+    {
+      "material": "ChatBubbleOutline",
+      "phosphor": "chat-teardrop",
+      "category": "reaction"
+    },
+    {
+      "material": "MarkUnreadChatAlt",
+      "phosphor": "chat-circle-dots",
+      "category": "reaction"
+    },
+    {
+      "material": "MarkChatRead",
+      "phosphor": "check-circle",
+      "category": "reaction"
+    },
+    {
+      "material": "ThumbUp",
+      "phosphor": "thumbs-up",
+      "category": "reaction",
+      "fill": true
+    },
+    {
+      "material": "Bookmark",
+      "phosphor": "bookmark-simple",
+      "category": "reaction",
+      "fill": true
+    },
+    {
+      "material": "Favorite",
+      "phosphor": "heart",
+      "category": "reaction",
+      "fill": true
+    },
+    {
+      "material": "Notifications",
+      "phosphor": "bell",
+      "category": "reaction",
+      "fill": true
+    },
+    {
+      "material": "Person",
+      "phosphor": "user",
+      "category": "people"
+    },
+    {
+      "material": "PersonAddAlt1",
+      "phosphor": "user-plus",
+      "category": "people"
+    },
+    {
+      "material": "AccountCircle",
+      "phosphor": "user-circle",
+      "category": "people"
+    },
+    {
+      "material": "ManageAccounts",
+      "phosphor": "user-circle-gear",
+      "category": "people",
+      "fill": true
+    },
+    {
+      "material": "SwitchAccount",
+      "phosphor": "user-switch",
+      "category": "people"
+    },
+    {
+      "material": "Group",
+      "phosphor": "users",
+      "category": "people",
+      "fill": true
+    },
+    {
+      "material": "Groups",
+      "phosphor": "users-three",
+      "category": "people"
+    },
+    {
+      "material": "Image",
+      "phosphor": "image",
+      "category": "format"
+    },
+    {
+      "material": "PictureAsPdf",
+      "phosphor": "file-pdf",
+      "category": "format"
+    },
+    {
+      "material": "Newspaper",
+      "phosphor": "newspaper",
+      "category": "format",
+      "fill": true
+    },
+    {
+      "material": "Folder",
+      "phosphor": "folder",
+      "category": "format"
+    },
+    {
+      "material": "Tag",
+      "phosphor": "tag",
+      "category": "format"
+    },
+    {
+      "material": "Archive",
+      "phosphor": "archive",
+      "category": "format"
+    },
+    {
+      "material": "Bookmarks",
+      "phosphor": "bookmarks",
+      "category": "format",
+      "fill": true
+    },
+    {
+      "material": "History",
+      "phosphor": "clock-counter-clockwise",
+      "category": "format",
+      "fill": true
+    },
+    {
+      "material": "AccessTime",
+      "phosphor": "clock",
+      "category": "format"
+    },
+    {
+      "material": "DateRange",
+      "phosphor": "calendar-blank",
+      "category": "format"
+    },
+    {
+      "material": "ContactPage",
+      "phosphor": "address-book",
+      "category": "format"
+    },
+    {
+      "material": "DataObject",
+      "phosphor": "brackets-curly",
+      "category": "code"
+    },
+    {
+      "material": "Code",
+      "phosphor": "code",
+      "category": "code"
+    },
+    {
+      "material": "Palette",
+      "phosphor": "palette",
+      "category": "code"
+    },
+    {
+      "material": "Memory",
+      "phosphor": "cpu",
+      "category": "code"
+    },
+    {
+      "material": "Speed",
+      "phosphor": "gauge",
+      "category": "code"
+    },
+    {
+      "material": "Keyboard",
+      "phosphor": "keyboard",
+      "category": "code"
+    },
+    {
+      "material": "DesktopWindows",
+      "phosphor": "monitor",
+      "category": "code"
+    },
+    {
+      "material": "FormatListBulleted",
+      "phosphor": "list-bullets",
+      "category": "code"
+    },
+    {
+      "material": "PlayArrow",
+      "phosphor": "play",
+      "category": "media"
+    },
+    {
+      "material": "Pause",
+      "phosphor": "pause",
+      "category": "media"
+    },
+    {
+      "material": "PauseCircle",
+      "phosphor": "pause-circle",
+      "category": "media"
+    },
+    {
+      "material": "Stop",
+      "phosphor": "stop",
+      "category": "media"
+    },
+    {
+      "material": "SkipNext",
+      "phosphor": "skip-forward",
+      "category": "media"
+    },
+    {
+      "material": "SkipPrevious",
+      "phosphor": "skip-back",
+      "category": "media"
+    },
+    {
+      "material": "VolumeUp",
+      "phosphor": "speaker-high",
+      "category": "media"
+    },
+    {
+      "material": "VolumeOff",
+      "phosphor": "speaker-slash",
+      "category": "media"
+    },
+    {
+      "material": "QueueMusic",
+      "phosphor": "queue",
+      "category": "media"
+    },
+    {
+      "material": "Shuffle",
+      "phosphor": "shuffle",
+      "category": "media"
+    },
+    {
+      "material": "GraphicEq",
+      "phosphor": "waveform",
+      "category": "media"
+    },
+    {
+      "material": "Headphones",
+      "phosphor": "headphones",
+      "category": "media"
+    },
+    {
+      "material": "CameraAlt",
+      "phosphor": "camera",
+      "category": "media"
+    },
+    {
+      "material": "SentimentSatisfied",
+      "phosphor": "smiley",
+      "category": "media"
+    },
+    {
+      "material": "Whatshot",
+      "phosphor": "flame",
+      "category": "media",
+      "fill": true
+    },
+    {
+      "material": "Home",
+      "phosphor": "house",
+      "category": "status",
+      "fill": true
+    },
+    {
+      "material": "Block",
+      "phosphor": "prohibit",
+      "category": "status"
+    },
+    {
+      "material": "Visibility",
+      "phosphor": "eye",
+      "category": "status"
+    },
+    {
+      "material": "VisibilityOff",
+      "phosphor": "eye-slash",
+      "category": "status"
+    },
+    {
+      "material": "Info",
+      "phosphor": "info",
+      "category": "status"
+    },
+    {
+      "material": "Lock",
+      "phosphor": "lock",
+      "category": "status"
+    },
+    {
+      "material": "LockOpen",
+      "phosphor": "lock-open",
+      "category": "status"
+    },
+    {
+      "material": "CloudOff",
+      "phosphor": "cloud-slash",
+      "category": "status"
+    },
+    {
+      "material": "WifiOff",
+      "phosphor": "wifi-slash",
+      "category": "status"
+    },
+    {
+      "material": "ErrorOutline",
+      "phosphor": "warning-circle",
+      "category": "status"
+    },
+    {
+      "material": "HelpOutline",
+      "phosphor": "question",
+      "category": "status"
+    },
+    {
+      "material": "Flag",
+      "phosphor": "flag",
+      "category": "status"
+    },
+    {
+      "material": "QrCodeScanner",
+      "phosphor": "qr-code",
+      "category": "status"
+    }
+  ],
+  "aliases": {
+    "BookmarkBorder": "Bookmark",
+    "FavoriteBorder": "Favorite",
+    "OutlinedThumbUp": "ThumbUp",
+    "ExpandMore": "KeyboardArrowDown",
+    "ExpandLess": "KeyboardArrowUp",
+    "ArrowDropDown": "KeyboardArrowDown",
+    "Clear": "Close",
+    "DeleteOutline": "Delete",
+    "EmojiEmotions": "SentimentSatisfied"
+  }
+}
