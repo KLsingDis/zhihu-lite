@@ -77,6 +77,7 @@ import com.github.zly2006.zhihu.data.prepareNavigation
 import com.github.zly2006.zhihu.data.sourceLabel
 import com.github.zly2006.zhihu.data.target
 import com.github.zly2006.zhihu.navigation.Account
+import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.platform.UserMessageDuration
@@ -85,8 +86,11 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppFeedMetrics
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.LocalSelectedContentDestination
+import com.github.zly2006.zhihu.ui.articleSharedAvatarKey
+import com.github.zly2006.zhihu.ui.articleSharedTitleKey
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.MoreVert
+import com.github.zly2006.zhihu.ui.sharedFeedElement
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FONT_SIZE
 import com.github.zly2006.zhihu.ui.subscreens.PREF_LINE_HEIGHT
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
@@ -272,6 +276,11 @@ private fun FeedTimeline(
     val sourceLabel = item.feed?.sourceLabel.takeUnless { item.isFiltered }
     val visiblePinImages = pinImages.takeIf { showFeedThumbnail && !item.isFiltered }.orEmpty()
     val thumbnail = thumbnailModel?.takeIf { showFeedThumbnail && !item.isFiltered }
+    // E11-5 共享元素键：目标为 Article 的条目才挂接；navDestination 每次访问都
+    // 解码 JSON，键按 item 记忆一次。与文章页 articleShared*Key 同一推导口径。
+    val sharedArticle = remember(item) { item.navDestination as? Article }
+    val sharedTitleKey = sharedArticle?.let(::articleSharedTitleKey)
+    val sharedAvatarKey = sharedArticle?.let(::articleSharedAvatarKey)
     val bodyStyle = MaterialTheme.typography.bodyMedium.copy(
         fontSize = 15.sp * fontSizePercent / 100,
         lineHeight = 15.sp * fontSizePercent / 100 * lineHeightPercent / 100,
@@ -299,7 +308,7 @@ private fun FeedTimeline(
                 ),
             verticalAlignment = Alignment.Top,
         ) {
-            FeedAuthorAvatar(item, metrics)
+            FeedAuthorAvatar(item, metrics, sharedAvatarKey)
             Column(modifier = Modifier.weight(1f)) {
                 FeedAuthorLine(
                     item = item,
@@ -312,6 +321,7 @@ private fun FeedTimeline(
                 FeedTitle(
                     item = item,
                     fontSizePercent = fontSizePercent,
+                    sharedKey = sharedTitleKey,
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -358,15 +368,18 @@ private fun metaStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
 private fun FeedAuthorAvatar(
     item: FeedDisplayItem,
     metrics: AppFeedMetrics,
+    sharedKey: String? = null,
 ) {
     val avatarSrc = item.avatarSrc
     val authorName = item.authorName
     // 头像列永远占位：加载失败或没有头像时退回首字底色块，
     // 否则正文会向左跳一格，列表看起来忽宽忽窄。
+    // 首字回退态不挂共享元素：文章页对应位置是网络头像，两者互变会飞一块色块过去。
     Box(
         modifier = Modifier
             .padding(end = metrics.avatarGap)
-            .size(metrics.avatarSize),
+            .size(metrics.avatarSize)
+            .sharedFeedElement(sharedKey.takeIf { avatarSrc != null && authorName != null }),
         contentAlignment = Alignment.Center,
     ) {
         if (avatarSrc != null && authorName != null) {
@@ -463,6 +476,7 @@ private fun FeedAuthorLine(
 private fun FeedTitle(
     item: FeedDisplayItem,
     fontSizePercent: Int,
+    sharedKey: String? = null,
 ) {
     if (item.title.isEmpty()) return
     val baseSize = 17.sp
@@ -477,7 +491,9 @@ private fun FeedTitle(
         maxLines = 2,
         color = MaterialTheme.colorScheme.onSurface,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
+        modifier = Modifier
+            .padding(top = 2.dp, bottom = 4.dp)
+            .sharedFeedElement(sharedKey, crossFade = true),
     )
 }
 

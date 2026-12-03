@@ -372,7 +372,9 @@ fun ArticleScreen(
                                                 } else {
                                                     it
                                                 }
-                                            },
+                                            }
+                                            // E11-5：与卡片标题交叉淡化互变（同键两端必须同为 sharedBounds）。
+                                            .sharedFeedElement(articleSharedTitleKey(article), crossFade = true),
                                         maxLines = if (expanded) Int.MAX_VALUE else 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -401,7 +403,9 @@ fun ArticleScreen(
                                             contentDescription = "作者头像",
                                             modifier = Modifier
                                                 .size(if (expanded) 40.dp else 20.dp)
-                                                .clip(CircleShape),
+                                                .clip(CircleShape)
+                                                // E11-5：与卡片头像 hero 缩放互变（两端同为 sharedElement）。
+                                                .sharedFeedElement(articleSharedAvatarKey(article)),
                                         )
                                     } else {
                                         if (viewModel.isLoading) {

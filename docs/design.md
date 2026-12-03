@@ -92,12 +92,15 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 
 页面栈转场收敛在 `ui/AppNavTransitions.kt` 一份实现里，Android / Desktop / macOS 的平台 adapter 不再自持转场代码（E11-4 前的三份 `tween(300)` 副本已删）。
 
+卡片→文章的共享元素收敛在 `ui/AppSharedTransition.kt`：`SharedTransitionLayout` 只罩列表 NavHost，作用域与可见性经 `LocalSharedTransitionScope` / `LocalNavAnimatedVisibilityScope` 注入；共享键由 `Article(type, id)` 派生（`articleSharedTitleKey` / `articleSharedAvatarKey`），不能用 `navDestinationJson`（文章页重序列化不保证一致，且 `navDestination` getter 每次访问都解码 JSON，键必须 `remember(item)`）。大屏分栏的详情栏在作用域外，自动退化为普通转场，不需要额外开关。
+
 ### 交互映射
 
 | 交互 | 动效 |
 | --- | --- |
 | 按下 | 形状/颜色即时反馈，缩放不超过 0.96 |
 | 页面转场（进详情） | 横向 spatial spring 滑入 + effects 淡入，退出的页面同步淡出 |
+| 卡片→文章共享元素 | 标题 `sharedBounds` 交叉淡化（文本不拉伸）、作者头像 `sharedElement` hero 缩放；两端类型必须一致，卡片头像为首字回退块时不挂键（色块不飞向网络头像），无匹配伙伴的页面照常普通转场 |
 | 回答切换 | 新页从手势方向滑入 + 淡入，旧页朝反方向滑走 + 淡出；默认方向退场从「不退出」改为淡出（方向映射见 `AppNavTransitions.articleSwitchEnter/Exit`） |
 | 页面返回 | 反向 spatial spring 滑出，被返回的页面 effects 淡入 |
 | 列表项出现 | effects 淡入 + 8dp 上移，只在首屏 |
