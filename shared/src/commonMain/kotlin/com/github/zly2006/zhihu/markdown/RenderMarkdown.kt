@@ -217,7 +217,8 @@ fun RenderVideoBox(
         Surface(
             modifier = Modifier.align(Alignment.Center),
             shape = CircleShape,
-            color = Color.Black.copy(alpha = 0.56f),
+            // 封面上的播放按钮遮罩属内容层，统一用 scrim 而不是纯黑，深浅主题观感一致。
+            color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.56f),
             onClick = {
                 navigator.onNavigate(Video(videoId))
             },

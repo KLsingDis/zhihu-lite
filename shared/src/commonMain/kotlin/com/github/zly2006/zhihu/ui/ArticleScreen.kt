@@ -85,7 +85,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -135,8 +134,6 @@ import com.github.zly2006.zhihu.ui.article.rememberArticleTopBarState
 import com.github.zly2006.zhihu.ui.article.rememberBottomBarAvoidingBringIntoViewSpec
 import com.github.zly2006.zhihu.ui.article.voteUpActiveButtonColors
 import com.github.zly2006.zhihu.ui.article.voteUpNeutralButtonColors
-import com.github.zly2006.zhihu.ui.article.voteUpNeutralContent
-import com.github.zly2006.zhihu.ui.article.voteUpNeutralContentDuo3
 import com.github.zly2006.zhihu.ui.components.ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AnswerHorizontalOverscroll
 import com.github.zly2006.zhihu.ui.components.AnswerVerticalOverscroll
@@ -172,7 +169,6 @@ import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
 import com.github.zly2006.zhihu.viewmodel.addReadHistory
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
-import com.materialkolor.ktx.harmonize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -683,9 +679,9 @@ fun ArticleScreen(
                                         .clip(AppTokens.pill)
                                         .background(
                                             color = if (viewModel.voteUpState == VoteUpState.Neutral) {
-                                                voteUpNeutralContent().copy(alpha = 0.1f)
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
                                             } else {
-                                                voteUpNeutralContent()
+                                                MaterialTheme.colorScheme.primary
                                             },
                                         ),
                                     horizontalArrangement = Arrangement.Start,
@@ -749,8 +745,8 @@ fun ArticleScreen(
                                     AppIconButton(
                                         onClick = { showCollectionDialog = true },
                                         colors = IconButtonDefaults.iconButtonColors(
-                                            containerColor = if (viewModel.isFavorited) Color(0xFFF57C00) else MaterialTheme.colorScheme.secondaryContainer,
-                                            contentColor = if (viewModel.isFavorited) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
+                                            containerColor = if (viewModel.isFavorited) AppTokens.semantic.bookmark else MaterialTheme.colorScheme.secondaryContainer,
+                                            contentColor = if (viewModel.isFavorited) AppTokens.semantic.onBookmark else MaterialTheme.colorScheme.onSecondaryContainer,
                                         ),
                                     ) {
                                         Icon(if (viewModel.isFavorited) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, contentDescription = "收藏")
@@ -799,10 +795,10 @@ fun ArticleScreen(
                                         visible = viewModel.voteUpState == VoteUpState.Neutral || viewModel.voteUpState == VoteUpState.Up,
                                     ) {
                                         val upBgColor by animateColorAsState(
-                                            targetValue = if (viewModel.voteUpState == VoteUpState.Up) voteUpNeutralContentDuo3() else MaterialTheme.colorScheme.surfaceContainer,
+                                            targetValue = if (viewModel.voteUpState == VoteUpState.Up) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
                                         )
                                         val upContentColor by animateColorAsState(
-                                            targetValue = if (viewModel.voteUpState == VoteUpState.Up) Color.White else MaterialTheme.colorScheme.onSurface,
+                                            targetValue = if (viewModel.voteUpState == VoteUpState.Up) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         )
                                         Row(
                                             modifier = Modifier
@@ -839,10 +835,10 @@ fun ArticleScreen(
                                         visible = viewModel.voteUpState == VoteUpState.Neutral || viewModel.voteUpState == VoteUpState.Down,
                                     ) {
                                         val downBgColor by animateColorAsState(
-                                            targetValue = if (viewModel.voteUpState == VoteUpState.Down) voteUpNeutralContentDuo3() else MaterialTheme.colorScheme.surfaceContainer,
+                                            targetValue = if (viewModel.voteUpState == VoteUpState.Down) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
                                         )
                                         val downContentColor by animateColorAsState(
-                                            targetValue = if (viewModel.voteUpState == VoteUpState.Down) Color.White else MaterialTheme.colorScheme.onSurface,
+                                            targetValue = if (viewModel.voteUpState == VoteUpState.Down) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         )
                                         Row(
                                             modifier = Modifier
@@ -890,12 +886,12 @@ fun ArticleScreen(
                                         onClick = { showCollectionDialog = true },
                                         colors = IconButtonDefaults.iconButtonColors(
                                             containerColor = if (viewModel.isFavorited) {
-                                                Color(0xFFF57C00).harmonize(MaterialTheme.colorScheme.primary)
+                                                AppTokens.semantic.bookmark
                                             } else {
                                                 MaterialTheme.colorScheme.surfaceContainer
                                             },
                                             contentColor = if (viewModel.isFavorited) {
-                                                Color.White.copy(alpha = 0.87f)
+                                                AppTokens.semantic.onBookmark
                                             } else {
                                                 MaterialTheme.colorScheme.onSurface
                                             },
@@ -917,8 +913,8 @@ fun ArticleScreen(
                                             },
                                             enabled = ttsState !in listOf(TtsState.Error, TtsState.Uninitialized, TtsState.Initializing),
                                             colors = IconButtonDefaults.iconButtonColors(
-                                                containerColor = Color(0xFF4CAF50).harmonize(MaterialTheme.colorScheme.primary),
-                                                contentColor = Color.White,
+                                                containerColor = AppTokens.semantic.success,
+                                                contentColor = AppTokens.semantic.onSuccess,
                                             ),
                                         ) {
                                             Icon(Icons.AutoMirrored.Filled.VolumeOff, contentDescription = "停止朗读")
@@ -1023,13 +1019,13 @@ fun ArticleScreen(
                         fun ColumnScope.DateTexts() {
                             Text(
                                 "发布于 " + formatFullDateTime(viewModel.createdAt),
-                                color = Color.Gray,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp,
                             )
                             if (viewModel.createdAt != viewModel.updatedAt) {
                                 Text(
                                     "编辑于 " + formatFullDateTime(viewModel.updatedAt),
-                                    color = Color.Gray,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 11.sp,
                                 )
                             }
@@ -1187,7 +1183,7 @@ fun ArticleScreen(
                                         if (viewModel.ipInfo != null) {
                                             Text(
                                                 "IP属地：${viewModel.ipInfo}",
-                                                color = Color.Gray,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 fontSize = 11.sp,
                                             )
                                         }
