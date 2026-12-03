@@ -55,6 +55,8 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.material3)
             implementation(compose.ui)
+            // 入口注册 SingletonImageLoader 需要 coil3 API 可见（shared 侧为 implementation，不传递）。
+            implementation("io.coil-kt.coil3:coil-compose:3.5.0")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

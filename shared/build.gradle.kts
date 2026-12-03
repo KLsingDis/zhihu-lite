@@ -256,6 +256,8 @@ kotlin {
         }
         macosMain.dependencies {
             implementation("io.ktor:ktor-client-darwin:3.5.0")
+            // 与 jvmMain 对称：coil 网络引擎（走上面的 darwin 引擎），否则 macOS 网络图无法加载。
+            implementation("io.coil-kt.coil3:coil-network-ktor3:3.5.0")
         }
         jvmTest.dependencies {
             implementation("org.jetbrains.compose.ui:ui-test:1.11.1")

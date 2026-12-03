@@ -20,10 +20,13 @@
 package com.github.zly2006.zhihu.macos
 
 import androidx.compose.ui.window.Window
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import com.github.zly2006.zhihu.platform.MacosBackNavigationHost
 import com.github.zly2006.zhihu.platform.isMacosQuitOnWindowCloseEnabled
 import com.github.zly2006.zhihu.theme.ZhihuTheme
 import com.github.zly2006.zhihu.ui.MacosZhihuMain
+import com.github.zly2006.zhihu.util.appImageLoaderBuilder
 import kotlinx.cinterop.autoreleasepool
 import platform.AppKit.NSApplication
 import platform.AppKit.NSApplicationActivationPolicy
@@ -43,6 +46,10 @@ fun main() {
             println("Unhandled coroutine exception: ${error.message ?: error::class.simpleName}")
             error.printStackTrace()
         }
+    }
+
+    SingletonImageLoader.setSafe {
+        appImageLoaderBuilder(PlatformContext.INSTANCE).build()
     }
 
     autoreleasepool {

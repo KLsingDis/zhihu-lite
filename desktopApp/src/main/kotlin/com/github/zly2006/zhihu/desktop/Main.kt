@@ -22,11 +22,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import com.github.zly2006.zhihu.theme.ZhihuTheme
 import com.github.zly2006.zhihu.ui.DesktopZhihuMain
+import com.github.zly2006.zhihu.util.appImageLoaderBuilder
 
 fun main() {
     System.setProperty("java.awt.im.style", "below-the-spot")
+    // 与 Android 入口对称：统一 crossfade 渐入基线（util/AppImageLoader.kt）。
+    SingletonImageLoader.setSafe {
+        appImageLoaderBuilder(PlatformContext.INSTANCE).build()
+    }
     application {
         Window(
             onCloseRequest = ::exitApplication,

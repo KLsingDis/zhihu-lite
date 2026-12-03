@@ -46,6 +46,8 @@ configurations.configureEach {
 dependencies {
     implementation(projects.shared)
     implementation(compose.desktop.currentOs)
+    // 入口注册 SingletonImageLoader 需要 coil3 API 可见（shared 侧为 implementation，不传递）。
+    implementation("io.coil-kt.coil3:coil-compose:3.5.0")
     // JavaFX WebView 用于桌面端内嵌风控验证页面。
     // JavaFX POM 使用 ${javafx.platform} classifier，Gradle 不会自动解析。
     // 使用 resolutionStrategy 强制所有 JavaFX 模块使用平台 classifier。
