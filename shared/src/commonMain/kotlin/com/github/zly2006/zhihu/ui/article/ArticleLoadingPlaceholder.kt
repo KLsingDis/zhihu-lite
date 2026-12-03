@@ -17,10 +17,9 @@
 
 package com.github.zly2006.zhihu.ui.article
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppSkeleton
 
 /** 标题、作者和正文共用的轻微呼吸占位；绘制细节由 [AppSkeleton] 统一实现。 */
@@ -28,6 +27,6 @@ import com.github.zly2006.zhihu.ui.components.AppSkeleton
 internal fun ArticleLoadingPlaceholder(modifier: Modifier = Modifier) {
     AppSkeleton(
         modifier = modifier,
-        shape = RoundedCornerShape(4.dp),
+        shape = AppTokens.shapes.extraSmall,
     )
 }

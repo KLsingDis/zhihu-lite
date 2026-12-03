@@ -11,7 +11,7 @@
 | E0 | 收尾：暗色层叠、主题色、X 调色板 | 门禁全绿，文档同步 | 已完成（`8c156b71`） |
 | E1 | 收敛为单一 Material 3 Expressive 外观：删除 Miuix 与 Liquid Glass、`UiStyle` 抽象、风格设置项与相关依赖 | 全库无 `UiStyle` / `Miuix` / `LiquidGlass` 引用；`assembleLiteDebug` 通过；设置页无风格选择；启动无残留偏好读取 | 已完成 |
 | E2 | Expressive 基座：`MaterialExpressiveTheme` + 全局 `MotionScheme`、形状档位、动效 token | `AppTokens` 有 motion 与 shape 档位；主题根换成 Expressive；无非 token 的裸时长与裸圆角（新增代码） | 已完成 |
-| E3 | 组件改造：信息流卡片、设置页、顶栏、底栏、按钮、对话框、弹层的 Expressive 形态与动效 | 首页/关注/热榜/搜索/设置/详情六处视觉核对通过；每个可点元素有按下反馈 | 未开始 |
+| E3 | 组件改造：信息流卡片、设置页、顶栏、底栏、按钮、对话框、弹层的 Expressive 形态与动效 | 首页/关注/热榜/搜索/设置/详情六处视觉核对通过；每个可点元素有按下反馈 | 已完成（见下文 E3 完成记录；六页真实数据核对见 E6） |
 | E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 未开始 |
 | E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 未开始 |
 | E6 | 设备级验证 | 真机或 AVD 上验证断网、真实错误、滚动掉帧、动效终点 | 阻塞 |
@@ -41,10 +41,20 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 - `AppTokens` 新增 `AppMotion`（instant 50 / fast 150 / base 200 / slow 300 / ambient 900 毫秒）与 `AppTokens.motion`，只给非交互动画和显式时长用。
 - `AppRadius` 对齐设计文档：4 / 8 / 12 / 20 / 28，另加输入框专用的 `field = 16dp`；`AppTokens.pill` 提供全圆形状给按钮、胶囊、chip、头像。
-- `AppTokens.spatial` / `fastSpatial` / `effects` 直接读 `MaterialTheme.motionScheme`，业务代码不自己拼 spring 参数。
+- `AppTokens.spatialSpec()` / `fastSpatialSpec()` / `effectsSpec()` 直接读 `MaterialTheme.motionScheme`，业务代码不自己拼 spring 参数。
 - 主题根从 `MaterialTheme` 换成 `MaterialExpressiveTheme(colorScheme, MotionScheme.standard(), shapes, Typography)`。
 - 门禁：`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest` 全绿；视觉核对仍待设备（见阻塞项）。
 
+### E3 的完成记录
+
+- 组件层：`SettingItem` 图标从死参数变 36dp 圆角方块（`iconTileColor` / `iconGlyphColor` 真正生效），分组容器 20dp，`SettingItemOverall` 全圆；`FeedCard` 头像列永远占位（无头像时首字回退），分割线从正文左边缘起，卡片 20dp；`FeedTopBar` 64dp + `headlineSmall` Bold + 20dp 边距；`AppMainNavigationBar` 启用 `unselectedIcon`（选中实心 / 未选中描边）+ `Crossfade`，容器色改 `surfaceContainer`，高度抽成 `AppNavigationBarHeight` = 80dp 并同步阅读播放条的避让距离；`AppSkeleton` 圆角与呼吸时长改 token。
+- 圆角与动效收敛：`SearchScreen` / `HomeScreen` / `ArticleScreen` / `CommentScreen` / `ArticleAnswerPreview` / `ArticleActionsMenu` / `ArticleLoadingPlaceholder` 的裸 `RoundedCornerShape` 全部换成 `AppTokens.shapes.*` 与 `AppTokens.pill`；`ZhihuMain`、`HomeScreen`、`ArticleScreen`、`PrivateMessageScreen`、`SettingItem`、`AnnouncementCard`、`ShareDialogComponent`、`DraggableRefreshButton`、`ArticleTopBarState`、`ArticleBottomBarState`、`TopicScreen` 的裸 `tween` 全部改读 `AppTokens.motion.*`。
+- `PaginatedList`、`CommentScreen`（两处）、`AppearanceSettingsScreen` 的 `animateItem` 改读 `AppTokens.effectsSpec()` / `spatialSpec()`；`AppTokens.spatial` / `fastSpatial` / `effects` 从 `Float` 属性改成泛型函数，消除 `animateItem` 的类型不匹配。
+- 保留的动效例外：`CommentScreen` 滑动回复松手后的回弹保留自定义 `spring(DampingRatioMediumBouncy, StiffnessLow)`——M3 的 spatial spec 不过冲，做不出"甩出去再弹回"的手感，已在代码处注明。
+- 顺带清理：`AppTabs.kt` 的 `LocalAppSegmentedRow` 与两个未使用的 `inSegmentedRow`（含一段乱码注释）；`AppSwitch` 关闭态不再画"×"，只保留开启态对勾。
+- 核对方式：临时 JVM 截图用例渲染 `FeedTopBar` + 3 张 `FeedCard` + `AppMainNavigationBar`、以及设置页，明/暗各一套，人工核对后已删除用例与截图。
+- 门禁：`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest` 全绿。
+- 未闭环：首页 / 关注 / 热榜 / 搜索 / 设置 / 详情六处的真实数据核对与按下反馈、动效终点仍需设备，见 E6。
 
 ## 二、功能轨道（M，来自 PRD）
 

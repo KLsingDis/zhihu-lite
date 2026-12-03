@@ -42,6 +42,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -216,7 +217,7 @@ fun FeedCard(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     )
                 },
-                shape = RoundedCornerShape(if (duo3CardAppearance) 24.dp else AppTokens.radius.lg),
+                shape = AppTokens.shapes.large,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { performClick(item) },
@@ -255,7 +256,7 @@ private fun dividerInsetFor(
 }
 
 private val FeedDisplayItem.hasAuthorAvatar: Boolean
-    get() = avatarSrc != null && authorName != null
+    get() = avatarSrc != null || authorName != null
 
 /**
  * 时间线条目的内容：作者行、标题、摘要 + 缩略图、想法图片。
@@ -391,16 +392,38 @@ private fun FeedAuthorAvatar(
 ) {
     val avatarSrc = item.avatarSrc
     val authorName = item.authorName
-    if (avatarSrc != null && authorName != null) {
-        AsyncImage(
-            model = avatarSrc,
-            contentDescription = "Avatar",
-            modifier = Modifier
-                .padding(end = metrics.avatarGap)
-                .size(metrics.avatarSize)
-                .clip(CircleShape),
-            contentScale = ContentScale.Crop,
-        )
+    // 头像列永远占位：加载失败或没有头像时退回首字底色块，
+    // 否则正文会向左跳一格，列表看起来忽宽忽窄。
+    Box(
+        modifier = Modifier
+            .padding(end = metrics.avatarGap)
+            .size(metrics.avatarSize),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (avatarSrc != null && authorName != null) {
+            AsyncImage(
+                model = avatarSrc,
+                contentDescription = "Avatar",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape),
+                contentScale = ContentScale.Crop,
+            )
+        } else {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = authorName?.take(1) ?: "知",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+            }
+        }
     }
 }
 

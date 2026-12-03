@@ -176,6 +176,10 @@ data class AppFormMetrics(
     val hairline: Dp = 1.dp,
     /** 分割线与行内文字起点对齐时的左缩进。 */
     val dividerInset: Dp = 16.dp,
+    /** 图标列宽。所有行一致，保证标题左边缘对齐。 */
+    val iconSize: Dp = 40.dp,
+    /** 图标底色方块边长，比分列窄一圈，留出呼吸。 */
+    val iconTileSize: Dp = 36.dp,
 )
 
 object AppTokens {
@@ -210,27 +214,25 @@ object AppTokens {
     )
 
     /**
-     * 位移/形变/尺寸变化的官方 spring。
-     *
-     * 读根节点的 `MotionScheme`，不自己拼 spring 参数；`MaterialExpressiveTheme`
-     * 会把 `MotionScheme.standard()` 注入 `LocalMotionScheme`。
+     * 位移/形变/尺寸变化的官方 spring，泛型以支持 `animateContentSize`、`animateItem` 等
+     * IntSize / IntOffset 动画。业务代码不自己拼 spring 参数。
      */
-    val spatial: FiniteAnimationSpec<Float>
-        @Composable @ReadOnlyComposable
-        @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-        get() = MaterialTheme.motionScheme.defaultSpatialSpec()
+    @Composable
+    @ReadOnlyComposable
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+    fun <T> spatialSpec(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.defaultSpatialSpec()
 
     /** 更快的位移 spring，用于列表项入列、指示条跟手。 */
-    val fastSpatial: FiniteAnimationSpec<Float>
-        @Composable @ReadOnlyComposable
-        @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-        get() = MaterialTheme.motionScheme.fastSpatialSpec()
+    @Composable
+    @ReadOnlyComposable
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+    fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.fastSpatialSpec()
 
     /** 淡入淡出、颜色、透明度的官方 effects spec。 */
-    val effects: FiniteAnimationSpec<Float>
-        @Composable @ReadOnlyComposable
-        @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-        get() = MaterialTheme.motionScheme.defaultEffectsSpec()
+    @Composable
+    @ReadOnlyComposable
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+    fun <T> effectsSpec(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.defaultEffectsSpec()
 
     val colors: AppColors
         @Composable @ReadOnlyComposable

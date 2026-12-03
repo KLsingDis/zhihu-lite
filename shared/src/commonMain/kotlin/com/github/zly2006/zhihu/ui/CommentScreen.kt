@@ -155,6 +155,7 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.ReadingCommentOrder
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.saveReadingPreferences
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
@@ -345,7 +346,9 @@ fun SwipeToReplyContainer(
                             onReply()
                         }
 
-                        // 无论如何回弹归零
+                        // 无论如何回弹归零。
+                        // 这里刻意不用 AppTokens 的 M3 spatial spec：官方 spring 不过冲，
+                        // 做不出"甩出去再弹回"的手感，滑动回复需要一次可见的过冲。
                         scope.launch {
                             offsetX.animateTo(
                                 targetValue = 0f,
@@ -771,7 +774,7 @@ fun CommentScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .align(Alignment.BottomCenter),
-            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+            shape = RoundedCornerShape(topStart = AppTokens.radius.xl, topEnd = AppTokens.radius.xl),
             color = commentBackgroundColor,
         ) {
             Column(
@@ -890,7 +893,7 @@ fun CommentScreen(
                                                 modifier = Modifier
                                                     .height(28.dp)
                                                     .testTag("comment_child_button_${commentItem.item.id}"),
-                                                shape = RoundedCornerShape(50),
+                                                shape = AppTokens.pill,
                                                 colors = ButtonDefaults.buttonColors(
                                                     containerColor = actionChipColor,
                                                     contentColor = MaterialTheme.colorScheme.onSurface,
@@ -928,12 +931,9 @@ fun CommentScreen(
                                     ) {
                                         Column(
                                             modifier = Modifier.animateItem(
-                                                fadeInSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                                fadeOutSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                                placementSpec = spring(
-                                                    stiffness = Spring.StiffnessMediumLow,
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                ),
+                                                fadeInSpec = AppTokens.effectsSpec(),
+                                                fadeOutSpec = AppTokens.effectsSpec(),
+                                                placementSpec = AppTokens.spatialSpec(),
                                             ),
                                         ) {
                                             Comment(activeCommentItem, allowDelete = false) { }
@@ -1052,12 +1052,9 @@ fun CommentScreen(
                                         Comment(
                                             commentItem,
                                             modifier = Modifier.animateItem(
-                                                fadeInSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                                fadeOutSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                                placementSpec = spring(
-                                                    stiffness = Spring.StiffnessMediumLow,
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                ),
+                                                fadeInSpec = AppTokens.effectsSpec(),
+                                                fadeOutSpec = AppTokens.effectsSpec(),
+                                                placementSpec = AppTokens.spatialSpec(),
                                             ),
                                         ) { _ ->
                                             if (activeCommentItem == null) {
@@ -1578,7 +1575,7 @@ private fun CommentItem(
                                 .testTag("comment_image_${commentData.id}")
                                 .padding(top = 8.dp)
                                 .sizeIn(maxHeight = 100.dp, maxWidth = 240.dp)
-                                .clip(RoundedCornerShape(12.dp)),
+                                .clip(AppTokens.shapes.medium),
                             contentDescription = "评论图片",
                             onAction = onImageMenuAction,
                         )
@@ -1840,7 +1837,7 @@ fun AuthorTag(authorTag: String) {
             .border(
                 width = 0.5.dp,
                 color = Color.Gray,
-                shape = RoundedCornerShape(3.dp),
+                shape = AppTokens.shapes.extraSmall,
             ).padding(horizontal = 3.dp),
     ) {
         Text(

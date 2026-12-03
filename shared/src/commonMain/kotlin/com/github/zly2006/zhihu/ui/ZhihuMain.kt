@@ -145,7 +145,9 @@ import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
 import com.github.zly2006.zhihu.reading.saveReadingPlaybackSpeed
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppMainNavigationBar
+import com.github.zly2006.zhihu.ui.components.AppNavigationBarHeight
 import com.github.zly2006.zhihu.ui.components.AppNavigationItem
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.CompactReadingPlayerButton
@@ -220,7 +222,6 @@ fun ZhihuMain(
     setCurrentMainTabOpenFrom: (String?) -> Unit,
     consumeMainTabNavigationTarget: (TopLevelDestination) -> Unit,
     preferenceState: ZhihuMainPreferenceState,
-    isDarkTheme: Boolean,
     articleContent: @Composable (Article, NavBackStackEntry) -> Unit,
     showMainNavigationBar: Boolean = true,
     showHomeTopActions: Boolean = true,
@@ -538,10 +539,10 @@ fun ZhihuMain(
                 navController = detailNavController,
                 startDestination = EmptyDetail,
                 modifier = modifier.testTag("detail_pane"),
-                enterTransition = { slideInHorizontally(tween(300)) { it } },
+                enterTransition = { slideInHorizontally(tween(AppTokens.motion.slow)) { it } },
                 exitTransition = { ExitTransition.None },
                 popEnterTransition = { EnterTransition.None },
-                popExitTransition = { slideOutHorizontally(tween(300)) { it } + fadeOut(tween(300)) },
+                popExitTransition = { slideOutHorizontally(tween(AppTokens.motion.slow)) { it } + fadeOut(tween(AppTokens.motion.slow)) },
             ) {
                 composable<EmptyDetail> {
                     EmptyDetailPane()
@@ -602,8 +603,8 @@ fun ZhihuMain(
                                     ?.bottomDestination
                                 AnimatedVisibility(
                                     visible = showMainNavigation && (!autoHideBottomBar || isBottomBarVisible),
-                                    enter = slideInVertically(tween(200)) { it },
-                                    exit = slideOutVertically(tween(200)) { it },
+                                    enter = slideInVertically(tween(AppTokens.motion.base)) { it },
+                                    exit = slideOutVertically(tween(AppTokens.motion.base)) { it },
                                 ) {
                                     AppMainNavigationBar(
                                         items = bottomBarItems.map { (destination, label, icon) ->
@@ -635,7 +636,6 @@ fun ZhihuMain(
                                             )
                                         },
                                         bottomPadding = bottomPadding,
-                                        isDarkTheme = isDarkTheme,
                                     )
                                 }
                             }
@@ -700,7 +700,7 @@ fun ZhihuMain(
                                     },
                                 startDestination = MainTabs,
                                 enterTransition = {
-                                    slideInHorizontally(tween(300)) { it }
+                                    slideInHorizontally(tween(AppTokens.motion.slow)) { it }
                                 },
                                 exitTransition = {
                                     ExitTransition.None
@@ -709,7 +709,7 @@ fun ZhihuMain(
                                     EnterTransition.None
                                 },
                                 popExitTransition = {
-                                    slideOutHorizontally(tween(300)) { it } + fadeOut(tween(300))
+                                    slideOutHorizontally(tween(AppTokens.motion.slow)) { it } + fadeOut(tween(AppTokens.motion.slow))
                                 },
                             ) {
                                 composable<MainTabs> {
@@ -780,10 +780,10 @@ fun ZhihuMain(
                                         if (initialState.destination.hasRoute<Search>()) {
                                             EnterTransition.None
                                         } else {
-                                            fadeIn(animationSpec = tween(durationMillis = 240)) +
-                                                slideInVertically(animationSpec = tween(durationMillis = 280)) { it / 16 } +
+                                            fadeIn(animationSpec = tween(durationMillis = AppTokens.motion.base)) +
+                                                slideInVertically(animationSpec = tween(durationMillis = AppTokens.motion.slow)) { it / 16 } +
                                                 scaleIn(
-                                                    animationSpec = tween(durationMillis = 280),
+                                                    animationSpec = tween(durationMillis = AppTokens.motion.slow),
                                                     initialScale = 0.985f,
                                                 )
                                         }
@@ -792,10 +792,10 @@ fun ZhihuMain(
                                         if (targetState.destination.hasRoute<Search>()) {
                                             ExitTransition.None
                                         } else {
-                                            fadeOut(animationSpec = tween(durationMillis = 180)) +
-                                                slideOutVertically(animationSpec = tween(durationMillis = 220)) { it / 20 } +
+                                            fadeOut(animationSpec = tween(durationMillis = AppTokens.motion.base)) +
+                                                slideOutVertically(animationSpec = tween(durationMillis = AppTokens.motion.base)) { it / 20 } +
                                                 scaleOut(
-                                                    animationSpec = tween(durationMillis = 220),
+                                                    animationSpec = tween(durationMillis = AppTokens.motion.base),
                                                     targetScale = 0.985f,
                                                 )
                                         }
@@ -891,14 +891,14 @@ fun ZhihuMain(
                     bottom = bottomPadding + 16.dp + if (
                         !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
                     ) {
-                        64.dp
+                        AppNavigationBarHeight
                     } else {
                         0.dp
                     },
                 ).fillMaxWidth(),
             visible = isReadingPlayerExpanded,
-            enter = fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.92f),
-            exit = fadeOut(tween(160)) + scaleOut(tween(160), targetScale = 0.92f),
+            enter = fadeIn(tween(AppTokens.motion.base)) + scaleIn(tween(AppTokens.motion.base), initialScale = 0.92f),
+            exit = fadeOut(tween(AppTokens.motion.fast)) + scaleOut(tween(AppTokens.motion.fast), targetScale = 0.92f),
         ) {
             ReadingPlayerBar(
                 state = readingPlayerState,
@@ -924,8 +924,8 @@ fun ZhihuMain(
 
         AnimatedVisibility(
             visible = readingPlayerState.hasSession && !isReadingPlayerExpanded,
-            enter = fadeIn(tween(220)),
-            exit = fadeOut(tween(160)),
+            enter = fadeIn(tween(AppTokens.motion.base)),
+            exit = fadeOut(tween(AppTokens.motion.fast)),
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 CompactReadingPlayerButton(

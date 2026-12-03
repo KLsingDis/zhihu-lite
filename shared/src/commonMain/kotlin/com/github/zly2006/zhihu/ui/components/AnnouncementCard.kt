@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTokens
 
 @Composable
 fun AnnouncementCard(
@@ -112,10 +113,10 @@ fun AnnouncementCard(
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn() + expandVertically(
-            animationSpec = tween(durationMillis = 300),
+            animationSpec = tween(durationMillis = AppTokens.motion.slow),
         ),
         exit = shrinkVertically(
-            animationSpec = tween(durationMillis = 300),
+            animationSpec = tween(durationMillis = AppTokens.motion.slow),
         ) + fadeOut(),
     ) {
         AppCard(

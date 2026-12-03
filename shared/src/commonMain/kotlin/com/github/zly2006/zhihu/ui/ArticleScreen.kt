@@ -48,7 +48,6 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -119,6 +118,7 @@ import com.github.zly2006.zhihu.platform.isArticleHtmlExportSupported
 import com.github.zly2006.zhihu.platform.isArticleImageExportSupported
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
 import com.github.zly2006.zhihu.ui.article.AigcFlagSheet
 import com.github.zly2006.zhihu.ui.article.ArticleActionsMenu
@@ -661,7 +661,7 @@ fun ArticleScreen(
                             ) {
                                 Row(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
+                                        .clip(AppTokens.pill)
                                         .background(
                                             color = if (viewModel.voteUpState == VoteUpState.Neutral) {
                                                 voteUpNeutralContent().copy(alpha = 0.1f)
@@ -771,7 +771,7 @@ fun ArticleScreen(
                             ) {
                                 Row(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
+                                        .clip(AppTokens.pill)
                                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                         .padding(4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -787,7 +787,7 @@ fun ArticleScreen(
                                         )
                                         Row(
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(50))
+                                                .clip(AppTokens.pill)
                                                 .background(upBgColor)
                                                 .clickable {
                                                     viewModel.toggleVoteUp(
@@ -827,7 +827,7 @@ fun ArticleScreen(
                                         )
                                         Row(
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(50))
+                                                .clip(AppTokens.pill)
                                                 .background(downBgColor)
                                                 .clickable {
                                                     viewModel.toggleVoteUp(
@@ -862,7 +862,7 @@ fun ArticleScreen(
 
                                 Row(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
+                                        .clip(AppTokens.pill)
                                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                         .padding(end = 4.dp),
                                     horizontalArrangement = Arrangement.End,
@@ -1296,7 +1296,7 @@ fun ArticleScreen(
             val showSkipButton = !autoHideSkipAnswerButton || bottomBarState.isScrollingUp || isAtTop
             val skipButtonAlpha by animateFloatAsState(
                 targetValue = if (showSkipButton) 1f else 0f,
-                animationSpec = tween(200),
+                animationSpec = tween(AppTokens.motion.base),
                 label = "skipButtonAlpha",
             )
             var fabClickCount by remember { mutableIntStateOf(0) }

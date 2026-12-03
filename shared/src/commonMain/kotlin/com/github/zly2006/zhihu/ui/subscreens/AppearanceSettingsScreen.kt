@@ -18,8 +18,6 @@
 package com.github.zly2006.zhihu.ui.subscreens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -93,6 +91,7 @@ import com.github.zly2006.zhihu.platform.isPageTurnSupported
 import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.theme.ThemeMode
 import com.github.zly2006.zhihu.ui.ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY
@@ -1293,9 +1292,9 @@ fun AppearanceSettingsScreen(
                                 Row(
                                     modifier = Modifier
                                         .animateItem(
-                                            fadeInSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                            fadeOutSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                            placementSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                                            fadeInSpec = AppTokens.effectsSpec(),
+                                            fadeOutSpec = AppTokens.effectsSpec(),
+                                            placementSpec = AppTokens.spatialSpec(),
                                         ).testTag("appearanceSettings:bottomBar:item:$key")
                                         .fillMaxWidth()
                                         .height(bottomBarSettingItemHeight)

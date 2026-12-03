@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_FAB_OPACITY
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FAB_OPACITY
 import kotlin.math.roundToInt
@@ -98,12 +99,12 @@ fun DraggableRefreshButton(
 
     val animatedOffsetX by animateFloatAsState(
         targetValue = offsetX,
-        animationSpec = tween(if (pressing) 1 else 300),
+        animationSpec = tween(if (pressing) 1 else AppTokens.motion.slow),
         label = "offsetX",
     )
     val animatedOffsetY by animateFloatAsState(
         targetValue = visibleOffsetY,
-        animationSpec = tween(if (pressing) 1 else 300),
+        animationSpec = tween(if (pressing) 1 else AppTokens.motion.slow),
         label = "offsetY",
     )
     val displayedOffsetX = if (pressing) offsetX else animatedOffsetX

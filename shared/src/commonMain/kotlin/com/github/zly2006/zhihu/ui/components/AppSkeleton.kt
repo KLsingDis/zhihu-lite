@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -54,7 +53,10 @@ fun rememberSkeletonAlpha(): State<Float> {
     return transition.animateFloat(
         initialValue = 0.06f,
         targetValue = 0.12f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(
+            tween(durationMillis = AppTokens.motion.ambient),
+            RepeatMode.Reverse,
+        ),
         label = "appSkeletonAlpha",
     )
 }
@@ -67,7 +69,7 @@ fun rememberSkeletonAlpha(): State<Float> {
 @Composable
 fun AppSkeleton(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(4.dp),
+    shape: Shape = AppTokens.shapes.extraSmall,
     alpha: State<Float> = rememberSkeletonAlpha(),
 ) {
     val color = MaterialTheme.colorScheme.onSurface

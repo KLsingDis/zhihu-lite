@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Comment
@@ -71,6 +70,7 @@ import com.github.zly2006.zhihu.reading.isReadingPlayerSupported
 import com.github.zly2006.zhihu.reading.loadReadingPlaybackSpeed
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.ui.TtsState
 import com.github.zly2006.zhihu.ui.articleActionText
@@ -171,7 +171,7 @@ fun ArticleActionsMenu(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = enabled) { onClick() },
-            shape = RoundedCornerShape(12.dp),
+            shape = AppTokens.shapes.medium,
             color = if (enabled) backgroundColor else backgroundColor.copy(alpha = 0.5f),
         ) {
             androidx.compose.foundation.layout.Row(

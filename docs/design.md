@@ -64,9 +64,14 @@ Expressive 的"软"来自大圆角和连续曲率，不来自阴影。
 
 Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `MotionScheme.standard()`：
 
-- **spatial**（位移、形变、尺寸变化）：用 `AppTokens.spatial`（= `MotionScheme.defaultSpatialSpec()`）
-- **effects**（淡入淡出、颜色、透明度）：用 `AppTokens.effects`（= `MotionScheme.defaultEffectsSpec()`）
-- 列表项入列、指示条跟手这类要更快的位移用 `AppTokens.fastSpatial`
+- **spatial**（位移、形变、尺寸变化）：用 `AppTokens.spatialSpec()`
+- **effects**（淡入淡出、颜色、透明度）：用 `AppTokens.effectsSpec()`
+- 列表项入列、指示条跟手这类要更快的位移用 `AppTokens.fastSpatialSpec()`
+
+三者都是 `@Composable` 泛型函数（`<T> FiniteAnimationSpec<T>`），内部只读
+`MotionScheme` 的 `defaultSpatialSpec()` / `defaultEffectsSpec()` / `fastSpatialSpec()`，
+因为 `animateItem`、`animateContentSize` 需要 `IntOffset` / `IntSize` 的 spec，
+不能用写死 `Float` 的属性。
 
 不自造 spring 参数、不写死毫秒数。非交互动效（骨架呼吸、首屏渐入）用 `tween`，时长取 `AppTokens.motion`，落在 600~1200ms。
 
@@ -108,6 +113,16 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 业务页面只用 `ui/components/` 下的语义组件：
 
 `AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`FeedTopBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider`、`AppCard`、`AppTextField`、`AppPrimaryTabRow`、`AppAlertDialog` / `AppDropdownMenu`、`MyModalBottomSheet`、`SettingItem*`、`FeedCard`、`AppSkeleton`、`AppErrorState`、`AppOfflineBanner`。
+
+### 关键尺寸
+
+| 位置 | 尺寸 |
+| --- | --- |
+| 底栏高度 | `AppNavigationBarHeight` = 80dp（不含系统手势区），必须有文字，不许压到 64dp |
+| 信息流顶栏 | 64dp，标题 `headlineSmall` + Bold，左右 20dp |
+| 信息流卡片 | 圆角 20dp，头像列固定占位，分线从正文左边缘起 |
+| 设置页图标块 | 36dp 圆角方块，分组容器 20dp，开关行整行可点 |
+| 开关滑块 | 开启时画对勾，关闭态不画图标（避免"×"被读成不可用） |
 
 ### 状态契约
 

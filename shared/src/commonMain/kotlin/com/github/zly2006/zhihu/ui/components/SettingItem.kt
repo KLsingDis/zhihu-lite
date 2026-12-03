@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -38,7 +39,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -130,14 +130,14 @@ fun Modifier.highlightSetting(
                     it.bringIntoView()
                 }
                 repeat(2) {
-                    highlightAlpha.animateTo(0.4f, tween(200, easing = LinearEasing))
-                    highlightAlpha.animateTo(0.1f, tween(200, easing = LinearEasing))
+                    highlightAlpha.animateTo(0.4f, tween(AppTokens.motion.base, easing = LinearEasing))
+                    highlightAlpha.animateTo(0.1f, tween(AppTokens.motion.base, easing = LinearEasing))
                 }
-                highlightAlpha.animateTo(0.4f, tween(200))
+                highlightAlpha.animateTo(0.4f, tween(AppTokens.motion.base))
                 delay(2000)
-                highlightAlpha.animateTo(0f, tween(1000, easing = FastOutSlowInEasing))
+                highlightAlpha.animateTo(0f, tween(AppTokens.motion.ambient, easing = FastOutSlowInEasing))
             } else {
-                highlightAlpha.animateTo(0f, tween(500))
+                highlightAlpha.animateTo(0f, tween(AppTokens.motion.slow))
             }
         }
 
@@ -252,8 +252,8 @@ fun SettingItemGroup(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(16.dp),
+                .clip(AppTokens.shapes.large),
+            shape = AppTokens.shapes.large,
             color = Color.Transparent,
         ) {
             GroupedBody()
@@ -306,14 +306,13 @@ fun SettingItemOverall(
                 enabled = enabled,
             )
         },
-        shape = RoundedCornerShape(50),
+        shape = AppTokens.pill,
         colors = CardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             disabledContentColor = MaterialTheme.colorScheme.outlineVariant,
         ),
-        preserveContainerColorInStyledModes = true,
         enabled = enabled,
         settingKey = settingKey,
         highlightedKey = highlightedKey,
@@ -377,6 +376,7 @@ fun SwitchWithIcon(
         onCheckedChange = onCheckedChange,
         modifier = modifier,
         thumbContent = {
+            // 只在开启时画对勾；关闭态不画图标，避免「×」被读成「不可用」。
             if (checked) {
                 Icon(
                     imageVector = Icons.Filled.Check,
@@ -387,12 +387,6 @@ fun SwitchWithIcon(
                     } else {
                         MaterialTheme.colorScheme.outlineVariant
                     },
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Filled.Clear,
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
                 )
             }
         },
@@ -420,30 +414,21 @@ fun SettingItem(
     iconGlyphColor: Color? = null,
     iconPresentation: SettingIconPresentation = SettingIconPresentation.Tile,
     bottomAction: (@Composable () -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(4.dp),
+    shape: Shape = RectangleShape,
     colors: CardColors = CardColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         disabledContentColor = MaterialTheme.colorScheme.outlineVariant,
     ),
-    preserveContainerColorInStyledModes: Boolean = false,
     enabled: Boolean = true,
     settingKey: String? = null,
     highlightedKey: String = "",
     onPositioned: ((rootY: Int) -> Unit)? = null,
     bringIntoViewRequester: BringIntoViewRequester? = null,
 ) {
-    val rowShape = if (!preserveContainerColorInStyledModes && (false)) {
-        RectangleShape
-    } else {
-        shape
-    }
-    val rowContainerColor = if (!preserveContainerColorInStyledModes && (false)) {
-        Color.Transparent
-    } else {
-        colors.containerColor
-    }
+    val rowShape = shape
+    val rowContainerColor = colors.containerColor
     val rowContentColor = when {
         rowKind == SettingRowKind.Destructive && enabled -> MaterialTheme.colorScheme.error
         enabled -> colors.contentColor
@@ -497,21 +482,52 @@ fun SettingItem(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 icon?.let {
-                    Box(
-                        Modifier.size(
-                            40.dp,
-                        ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Surface(
-                            color = Color.Transparent,
-                            contentColor = if (enabled) {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant
-                            },
+                    when (iconPresentation) {
+                        SettingIconPresentation.Avatar -> Box(
+                            Modifier.size(AppTokens.form.iconSize),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            icon()
+                            Surface(
+                                color = Color.Transparent,
+                                contentColor = if (enabled) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant
+                                },
+                            ) {
+                                it()
+                            }
+                        }
+                        SettingIconPresentation.Tile -> {
+                            val tileColor = when {
+                                !enabled -> MaterialTheme.colorScheme.surfaceContainer
+                                iconTileColor != null -> iconTileColor
+                                else -> MaterialTheme.colorScheme.surfaceContainerHighest
+                            }
+                            val glyphColor = when {
+                                !enabled -> MaterialTheme.colorScheme.outlineVariant
+                                iconGlyphColor != null -> iconGlyphColor
+                                iconTileColor != null -> Color.White
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                            Box(
+                                Modifier.size(AppTokens.form.iconSize),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(AppTokens.form.iconTileSize),
+                                    shape = RoundedCornerShape(AppTokens.radius.md),
+                                    color = tileColor,
+                                    contentColor = glyphColor,
+                                ) {
+                                    Box(
+                                        Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        it()
+                                    }
+                                }
+                            }
                         }
                     }
                 }

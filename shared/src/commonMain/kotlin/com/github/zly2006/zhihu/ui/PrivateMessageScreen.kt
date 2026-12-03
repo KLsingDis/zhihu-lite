@@ -83,6 +83,7 @@ import com.github.zly2006.zhihu.navigation.resolveContent
 import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
@@ -262,8 +263,8 @@ fun PrivateMessageScreen(destination: Notification.Message) {
                 AnimatedVisibility(
                     visibleState = visibility,
                     modifier = Modifier.clipToBounds(),
-                    enter = slideInVertically(tween(240)) { it } +
-                        expandVertically(tween(240), expandFrom = Alignment.Bottom, clip = true),
+                    enter = slideInVertically(tween(AppTokens.motion.base)) { it } +
+                        expandVertically(tween(AppTokens.motion.base), expandFrom = Alignment.Bottom, clip = true),
                 ) {
                     PrivateMessageBubble(
                         message = message,

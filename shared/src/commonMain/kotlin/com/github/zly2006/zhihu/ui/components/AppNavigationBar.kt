@@ -17,6 +17,8 @@
 
 package com.github.zly2006.zhihu.ui.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,11 +28,11 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTokens
 
 /** 底部导航栏的一个 tab。 */
 class AppNavigationItem(
@@ -42,20 +44,24 @@ class AppNavigationItem(
     val onClick: () -> Unit,
 )
 
+/** 底栏标准高度（不含系统手势区）。M3 带文字的导航栏是 80dp，压到 64dp 会挤掉文字的行高。 */
+val AppNavigationBarHeight: Dp = 80.dp
+
 /**
  * 主壳底部导航栏。
  *
+ * 选中项用实心图标，未选中项用 [AppNavigationItem.unselectedIcon]（通常是描边图标），
+ * 与 M3 导航栏的「选中实心 / 未选中描边」约定一致。
  * 保留 `nav_tab_<destination>` 测试 tag 与相同的点击/重选语义。
  */
 @Composable
 fun AppMainNavigationBar(
     items: List<AppNavigationItem>,
     bottomPadding: Dp,
-    isDarkTheme: Boolean,
 ) {
     NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.height(64.dp + bottomPadding),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.height(AppNavigationBarHeight + bottomPadding),
     ) {
         items.forEach { item ->
             NavigationBarItem(
@@ -63,16 +69,19 @@ fun AppMainNavigationBar(
                 onClick = item.onClick,
                 label = { Text(item.label) },
                 alwaysShowLabel = true,
-                colors = if (!isDarkTheme) {
-                    NavigationBarItemDefaults.colors().copy(
-                        selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer
-                            .copy(alpha = 0.92f)
-                            .compositeOver(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
-                    )
-                } else {
-                    NavigationBarItemDefaults.colors()
+                colors = NavigationBarItemDefaults.colors(),
+                icon = {
+                    Crossfade(
+                        targetState = item.selected,
+                        animationSpec = tween(durationMillis = AppTokens.motion.fast),
+                        label = "navigationIcon",
+                    ) { selected ->
+                        Icon(
+                            imageVector = if (selected) item.icon else item.unselectedIcon,
+                            contentDescription = null,
+                        )
+                    }
                 },
-                icon = { Icon(item.icon, contentDescription = null) },
                 modifier = Modifier.testTag(item.tag),
             )
         }

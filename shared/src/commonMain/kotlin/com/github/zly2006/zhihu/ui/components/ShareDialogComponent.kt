@@ -63,6 +63,7 @@ import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.platform.PlainTextClipboard
 import com.github.zly2006.zhihu.platform.SettingsStore
 import com.github.zly2006.zhihu.platform.UserMessageSink
+import com.github.zly2006.zhihu.theme.AppTokens
 
 /**
  * 通用分享弹窗内容。
@@ -80,8 +81,8 @@ fun ShareDialogContent(
 ) {
     AnimatedVisibility(
         visible = showDialog,
-        enter = fadeIn(animationSpec = tween(300)),
-        exit = fadeOut(animationSpec = tween(300)),
+        enter = fadeIn(animationSpec = tween(AppTokens.motion.slow)),
+        exit = fadeOut(animationSpec = tween(AppTokens.motion.slow)),
     ) {
         Box(
             modifier = Modifier
@@ -93,11 +94,11 @@ fun ShareDialogContent(
                 visible = showDialog,
                 enter = slideInVertically(
                     initialOffsetY = { it },
-                    animationSpec = tween(300, easing = EaseOutCubic),
+                    animationSpec = tween(AppTokens.motion.slow, easing = EaseOutCubic),
                 ),
                 exit = slideOutVertically(
                     targetOffsetY = { it },
-                    animationSpec = tween(300, easing = EaseInCubic),
+                    animationSpec = tween(AppTokens.motion.slow, easing = EaseInCubic),
                 ),
                 modifier = Modifier.align(Alignment.BottomCenter),
             ) {

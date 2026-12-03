@@ -81,6 +81,7 @@ import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.navigation.WritePin
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalButton
@@ -666,7 +667,7 @@ private fun TopicIntroduction(
                 .fillMaxWidth()
                 .clipToBounds()
                 .animateContentSize(
-                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+                    animationSpec = tween(durationMillis = AppTokens.motion.slow, easing = FastOutSlowInEasing),
                 ),
     ) {
         Text(

@@ -46,7 +46,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AccountCircle
@@ -254,7 +253,7 @@ fun HomeScreen(
     var showCreateMenu by remember { mutableStateOf(false) }
     val createMenuBlurRadius by animateDpAsState(
         targetValue = if (showCreateMenu) 8.dp else 0.dp,
-        animationSpec = tween(durationMillis = 200),
+        animationSpec = tween(durationMillis = AppTokens.motion.base),
         label = "createMenuBlurRadius",
     )
 
@@ -519,7 +518,7 @@ fun HomeScreen(
                                 .padding(16.dp, 8.dp, 16.dp, 0.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val pillShape = RoundedCornerShape(32.dp)
+                            val pillShape = AppTokens.pill
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
@@ -934,8 +933,8 @@ fun HomeScreen(
 
         AnimatedVisibility(
             visible = showCreateMenu,
-            enter = fadeIn(animationSpec = tween(durationMillis = 120)),
-            exit = fadeOut(animationSpec = tween(durationMillis = 120)),
+            enter = fadeIn(animationSpec = tween(durationMillis = AppTokens.motion.fast)),
+            exit = fadeOut(animationSpec = tween(durationMillis = AppTokens.motion.fast)),
         ) {
             Box(
                 modifier = Modifier
@@ -961,27 +960,27 @@ fun HomeScreen(
         ) {
             AnimatedVisibility(
                 visible = showCreateMenu,
-                enter = fadeIn(animationSpec = tween(durationMillis = 120)) +
+                enter = fadeIn(animationSpec = tween(durationMillis = AppTokens.motion.fast)) +
                     scaleIn(
                         initialScale = 0.92f,
                         transformOrigin = TransformOrigin(1f, 1f),
-                        animationSpec = tween(durationMillis = 180),
+                        animationSpec = tween(durationMillis = AppTokens.motion.base),
                     ) +
-                    slideInVertically(animationSpec = tween(durationMillis = 180)) { it / 8 },
-                exit = fadeOut(animationSpec = tween(durationMillis = 90)) +
+                    slideInVertically(animationSpec = tween(durationMillis = AppTokens.motion.base)) { it / 8 },
+                exit = fadeOut(animationSpec = tween(durationMillis = AppTokens.motion.fast)) +
                     scaleOut(
                         targetScale = 0.96f,
                         transformOrigin = TransformOrigin(1f, 1f),
-                        animationSpec = tween(durationMillis = 120),
+                        animationSpec = tween(durationMillis = AppTokens.motion.fast),
                     ) +
-                    slideOutVertically(animationSpec = tween(durationMillis = 120)) { it / 8 },
+                    slideOutVertically(animationSpec = tween(durationMillis = AppTokens.motion.fast)) { it / 8 },
             ) {
                 Column(horizontalAlignment = Alignment.End) {
                     Surface(
                         modifier = Modifier
                             .width(180.dp)
                             .testTag(HOME_CREATE_MENU_TAG),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = AppTokens.shapes.large,
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         border = null,
                         tonalElevation = 6.dp,

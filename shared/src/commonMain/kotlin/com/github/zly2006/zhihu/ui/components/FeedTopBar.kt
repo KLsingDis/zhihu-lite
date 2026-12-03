@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * 时间线类页面的统一标题栏：52dp 标题行 + 可选右侧动作组。
+ * 时间线类页面的统一标题栏：64dp 标题行 + 可选右侧动作组。
  *
  * @param topInset 状态栏高度。调用方通常传 `innerPadding.calculateTopPadding()`，
  * 避免标题栏和系统状态栏重叠。
@@ -54,14 +54,14 @@ fun FeedTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = topInset)
-                .height(52.dp)
-                .padding(horizontal = 16.dp),
+                .height(64.dp)
+                .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),

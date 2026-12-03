@@ -17,8 +17,6 @@
 
 package com.github.zly2006.zhihu.ui.components
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.rememberObservedSetting
 import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_SHOW_CONTENT_END_MARKER
 import com.github.zly2006.zhihu.ui.subscreens.PREF_SHOW_CONTENT_END_MARKER
@@ -106,9 +105,9 @@ private fun <T> LazyItemScope.PaginatedListItem(
 ) {
     Box(
         modifier = Modifier.animateItem(
-            fadeInSpec = spring(stiffness = Spring.StiffnessMediumLow),
-            fadeOutSpec = spring(stiffness = Spring.StiffnessMediumLow),
-            placementSpec = if (animateItemPlacement) spring(stiffness = Spring.StiffnessMediumLow) else null,
+            fadeInSpec = AppTokens.effectsSpec(),
+            fadeOutSpec = AppTokens.effectsSpec(),
+            placementSpec = if (animateItemPlacement) AppTokens.spatialSpec() else null,
         ),
     ) {
         itemContent(item)

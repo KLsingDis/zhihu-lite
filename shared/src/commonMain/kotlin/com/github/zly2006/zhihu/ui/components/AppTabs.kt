@@ -27,13 +27,9 @@ import androidx.compose.material3.TabIndicatorScope
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
-
-/** True 表示由外层 AppPrimaryTabRow 统一绘制滑动选中底块；否则由单个 AppTab 自行绘制选中胶囊。 */
-private val LocalAppSegmentedRow = staticCompositionLocalOf { false }
 
 @Composable
 fun AppTab(
@@ -47,7 +43,6 @@ fun AppTab(
     unselectedContentColor: Color = selectedContentColor,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val inSegmentedRow = LocalAppSegmentedRow.current
     Tab(
         selected = selected,
         onClick = onClick,
@@ -72,7 +67,6 @@ fun AppTab(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val inSegmentedRow = LocalAppSegmentedRow.current
     Tab(
         selected = selected,
         onClick = onClick,

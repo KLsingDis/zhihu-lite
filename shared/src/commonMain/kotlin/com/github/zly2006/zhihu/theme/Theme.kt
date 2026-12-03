@@ -221,8 +221,8 @@ private fun ZhihuMaterialTheme(
     val colorScheme = baseColorScheme.withBackground(customBackgroundColor)
 
     // 根节点换成 Expressive 主题：注入 MotionScheme.standard()，组件的官方
-    // 动效（弹层、按钮状态、指示条）自动走弹簧曲线。AppTokens.spatial /
-    // effects 也从这里取同一份 spec，业务代码不自己拼 spring 参数。
+    // 动效（弹层、按钮状态、指示条）自动走弹簧曲线。AppTokens.spatialSpec() /
+    // effectsSpec() 也从这里取同一份 spec，业务代码不自己拼 spring 参数。
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         motionScheme = MotionScheme.standard(),
