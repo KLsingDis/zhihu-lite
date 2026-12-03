@@ -482,13 +482,15 @@ fun NotificationItemView(
                     } else if (notification.content?.subTitle?.contains("评论了") == true) {
                         val document = Ksoup.parseBodyFragment(notification.content.abstractText)
                         val openExternalUrl = rememberExternalUrlOpener()
-                        val string = remember(notification.content.abstractText) {
+                        val linkColor = MaterialTheme.colorScheme.primary
+                        val string = remember(notification.content.abstractText, linkColor) {
                             emojisUsed.clear()
                             buildAnnotatedString {
                                 dfsSimple(
                                     node = document.body(),
                                     onNavigate = navigator.onNavigate,
                                     openExternalUrl = openExternalUrl::invoke,
+                                    linkColor = linkColor,
                                     componentUsed = emojisUsed,
                                 )
                             }

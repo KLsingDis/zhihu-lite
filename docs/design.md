@@ -31,15 +31,29 @@
 
 ### 取色来源
 
+默认直接产出 X 调色板；动态取色是可选项，且只接管强调族。
+
 | 情形 | 规则 |
 | --- | --- |
-| 默认（未开启动态取色） | X 蓝 `#1D9BF0` + X 手工调好的中性表面（`xColorScheme`） |
-| 动态取色开启（Android 12+） | 取系统壁纸色（Material You），用户主动开启后覆盖默认身份色 |
-| 自定义主题色 | 选择非默认种子色后按 `PaletteStyle.Fidelity` 派生 |
+| 默认（未开启动态取色） | 直出 X 调色板 `#1D9BF0` + 中性灰阶，不经 materialkolor |
+| 动态取色开启（Android 12+） | 只取壁纸的强调族（`primary` / `secondary` / `tertiary` 及其容器）；中性层仍为 X 灰阶 |
+| 自定义主题色（动态取色关闭时） | 走 `PaletteStyle.Fidelity`，保留种子饱和度 |
 | 自定义背景色 | 逐通道 sRGB 混合重算容器层；纯黑走 X lights-out 固定灰阶 |
-| 桌面 / 原生 | 无壁纸取色，走 X 蓝派生 |
+| 桌面 / 原生 | 无壁纸取色，直出 X 调色板 |
 
 暗色层级必须保持可见的通道差：卡片与背景至少相差 6~10 个通道值。纯黑背景不许按比例推导。
+
+### 语义色
+
+状态色表达的是语义而不是品牌，统一从 `AppTokens.semantic` 取，**不跟随种子色 / 动态取色**，亮暗主题用同一套值：
+
+| Token | 值 | 用途 |
+| --- | --- | --- |
+| `success` / `onSuccess` | `#00BA7C` / `#FFFFFF` | 朗读中、成功提示 |
+| `danger` / `onDanger` | `#F4212E` / `#FFFFFF` | 删除、危险操作 |
+| `bookmark` / `onBookmark` | `#FF7A00` / `#FFFFFF` | 收藏已选中 |
+| `like` / `onLike` | `#F91880` / `#FFFFFF` | 喜欢（`tertiary` 同步指向它） |
+| `warning` / `onWarning` | `#FF7A00` / `#FFFFFF` | 需要留意的提示 |
 
 ## 三、形状
 

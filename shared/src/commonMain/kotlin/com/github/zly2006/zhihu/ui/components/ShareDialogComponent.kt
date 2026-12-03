@@ -87,7 +87,7 @@ fun ShareDialogContent(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.5f))
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f))
                 .clickable { onDismissRequest() },
         ) {
             AnimatedVisibility(

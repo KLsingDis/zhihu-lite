@@ -43,7 +43,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -102,14 +101,14 @@ internal fun CachedAnswerPreview(cached: CachedAnswerContent) {
                     Row(
                         modifier = Modifier
                             .clip(AppTokens.pill)
-                            .background(color = Color(0xFF40B6F6)),
+                            .background(color = MaterialTheme.colorScheme.primary),
                         horizontalArrangement = Arrangement.Start,
                     ) {
                         AppButton(
                             onClick = {},
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF40B6F6),
-                                contentColor = Color.Black,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                             shape = RectangleShape,
                             contentPadding = PaddingValues(horizontal = 0.dp),
@@ -163,7 +162,7 @@ internal fun CachedAnswerPreview(cached: CachedAnswerContent) {
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.LightGray),
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
@@ -186,7 +185,7 @@ internal fun CachedAnswerPreview(cached: CachedAnswerContent) {
                         Text(
                             text = cached.authorBio,
                             fontSize = 12.sp,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }

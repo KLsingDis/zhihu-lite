@@ -19,6 +19,7 @@ package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -220,6 +221,8 @@ fun FeedCard(
                 shape = AppTokens.shapes.large,
                 modifier = Modifier
                     .fillMaxWidth()
+                    // X 的卡片靠 1dp 发丝边和底色分层，不加阴影；圆角与几何保持不变。
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, AppTokens.shapes.large)
                     .clickable { performClick(item) },
                 // 时间线要靠留白和细线分层，不用阴影；卡片样式用底色区分层级。
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -686,11 +689,12 @@ private fun PinFeedImage(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.55f)),
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "+$remainingCount",
+                    // 遮罩上的文字属于内容层，按图片可比对性固定用白色，不跟主题语义色。
                     color = Color.White,
                     style = MaterialTheme.typography.titleLarge,
                 )

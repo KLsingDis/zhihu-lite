@@ -43,10 +43,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.data.Collection
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.Add
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Bookmark
@@ -198,7 +198,7 @@ private fun CollectionItem(
             Icon(
                 imageVector = if (collection.isFavorited) AppIcons.BookmarkFill else AppIcons.Bookmark,
                 contentDescription = if (collection.isFavorited) "已收藏" else "未收藏",
-                tint = if (collection.isFavorited) Color(0xFFF57C00) else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (collection.isFavorited) AppTokens.semantic.bookmark else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp),
             )
         }

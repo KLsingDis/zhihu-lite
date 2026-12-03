@@ -397,7 +397,7 @@ fun SwitchWithIcon(
 }
 
 /**
- * 设置页的基础行组件：可选彩色图标方块（[iconTileColor]）、描述、右对齐数值与展开箭头。
+ * 设置页的基础行组件：图标方块（固定中性底）、描述、右对齐数值与展开箭头。
  */
 @Composable
 fun SettingItem(
@@ -410,8 +410,6 @@ fun SettingItem(
     endAction: (@Composable () -> Unit)? = null,
     rowKind: SettingRowKind = SettingRowKind.Plain,
     value: String? = null,
-    iconTileColor: Color? = null,
-    iconGlyphColor: Color? = null,
     iconPresentation: SettingIconPresentation = SettingIconPresentation.Tile,
     bottomAction: (@Composable () -> Unit)? = null,
     shape: Shape = RectangleShape,
@@ -499,16 +497,15 @@ fun SettingItem(
                             }
                         }
                         SettingIconPresentation.Tile -> {
-                            val tileColor = when {
-                                !enabled -> MaterialTheme.colorScheme.surfaceContainer
-                                iconTileColor != null -> iconTileColor
-                                else -> MaterialTheme.colorScheme.surfaceContainerHighest
+                            val tileColor = if (enabled) {
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainer
                             }
-                            val glyphColor = when {
-                                !enabled -> MaterialTheme.colorScheme.outlineVariant
-                                iconGlyphColor != null -> iconGlyphColor
-                                iconTileColor != null -> Color.White
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            val glyphColor = if (enabled) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
                             }
                             Box(
                                 Modifier.size(AppTokens.form.iconSize),

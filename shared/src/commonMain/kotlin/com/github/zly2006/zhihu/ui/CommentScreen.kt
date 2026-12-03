@@ -267,7 +267,7 @@ fun SwipeToReplyContainer(
             // 决定背景颜色和对齐方式
             val align = if (isRightSwipe) Alignment.CenterStart else Alignment.CenterEnd
             val icon = if (isRightSwipe) archiveIcon else replyIcon
-            val iconTint = if (isRightSwipe) Color.Gray else MaterialTheme.colorScheme.primary
+            val iconTint = if (isRightSwipe) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
 
             Box(
                 modifier = Modifier
@@ -1537,7 +1537,8 @@ private fun CommentItem(
                 // 收集所有使用的emoji
                 val emojisUsed = remember { mutableSetOf<String>() }
                 val openExternalUrl = rememberExternalUrlOpener()
-                val string = remember(commentData.content) {
+                val linkColor = MaterialTheme.colorScheme.primary
+                val string = remember(commentData.content, linkColor) {
                     emojisUsed.clear()
                     buildAnnotatedString {
                         val stripped = document.body().clone()
@@ -1548,6 +1549,7 @@ private fun CommentItem(
                             node = stripped,
                             onNavigate = navigator.onNavigate,
                             openExternalUrl = openExternalUrl::invoke,
+                            linkColor = linkColor,
                             componentUsed = emojisUsed,
                         )
                     }
@@ -1798,6 +1800,7 @@ fun AnnotatedString.Builder.dfsSimple(
     node: Node,
     onNavigate: (NavDestination) -> Unit,
     openExternalUrl: (String) -> Unit,
+    linkColor: Color,
     componentUsed: MutableSet<String>? = null,
 ) {
     when (node) {
@@ -1811,7 +1814,7 @@ fun AnnotatedString.Builder.dfsSimple(
                         withLink(
                             LinkAnnotation.Clickable(
                                 href,
-                                TextLinkStyles(style = SpanStyle(color = Color(0xff66CCFF))),
+                                TextLinkStyles(style = SpanStyle(color = linkColor)),
                             ) {
                                 resolveContent(href)?.let(onNavigate) ?: openExternalUrl(href)
                             },
@@ -1822,7 +1825,7 @@ fun AnnotatedString.Builder.dfsSimple(
                 }
 
                 else -> node.childNodes().forEach {
-                    dfsSimple(it, onNavigate, openExternalUrl, componentUsed)
+                    dfsSimple(it, onNavigate, openExternalUrl, linkColor, componentUsed)
                 }
             }
         }
@@ -1838,7 +1841,7 @@ fun AuthorTag(authorTag: String) {
         modifier = Modifier
             .border(
                 width = 0.5.dp,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 shape = AppTokens.shapes.extraSmall,
             ).padding(horizontal = 3.dp),
     ) {
