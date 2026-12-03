@@ -37,6 +37,12 @@ import platform.Foundation.NSURL
 
 internal actual val nativeIsDesktop: Boolean = true
 
+// macOS 辅助功能「减少动态效果」。组合期读取，系统开关变化后随下次重组生效；
+// 不注册 NSWorkspace 通知（最小实现，重启必然生效）。
+@Composable
+@OptIn(ExperimentalForeignApi::class)
+actual fun rememberReduceMotionEnabled(): Boolean = NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion
+
 actual val platformName: String = "macOS"
 
 fun isMacosQuitOnWindowCloseEnabled(): Boolean =

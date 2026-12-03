@@ -35,6 +35,10 @@ import kotlinx.io.files.Path
 @Composable
 actual fun rememberSettingsStore(): SettingsStore = remember { desktopSettingsStore() }
 
+// JVM 桌面（AWT/Swing）没有系统级减少动效信号，默认保留动效。
+@Composable
+actual fun rememberReduceMotionEnabled(): Boolean = false
+
 actual fun Modifier.exportTestTagsForUiAutomation(): Modifier = this
 
 @Composable

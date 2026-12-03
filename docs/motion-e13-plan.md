@@ -113,6 +113,8 @@ deeplink 回 tab（L589）与 tab 列表重建校正（L606）目前是 `scrollT
 
 以 X 为参照审计按下反馈、列表项入列、指示条跟手、弹层/对话框动效的覆盖密度（E3 出口「每个可点元素有按下反馈」的复核），缺口补齐。具体清单实现时按审计补全。
 
+**审计结论（E13-b 实施时）**：commonMain 全量 20 处 `.clickable(` 逐点核对，除一处外全部走默认涟漪 indication；唯一 `indication = null` 在 HomeScreen 创作菜单的 scrim 点击关闭区（全屏遮罩点击即关，涟漪属噪音，刻意豁免）。语义组件（AppButton / SettingItem / AppIconButton 等）自带按压反馈。列表项入列、指示条跟手、弹层/对话框动效已在 E13-a 提交2 收编官方 spec。**无密度缺口，不需补码。**
+
 ### 5.2 design.md 漂移裁决表
 
 | 行 | 文档承诺 | 代码事实 | 裁决 |

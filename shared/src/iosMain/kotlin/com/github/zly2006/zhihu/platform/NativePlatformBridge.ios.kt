@@ -34,6 +34,7 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
+import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
@@ -43,6 +44,10 @@ import platform.UniformTypeIdentifiers.UTTypeData
 import platform.darwin.NSObject
 
 internal actual val nativeIsDesktop: Boolean = false
+
+// iOS 辅助功能「减少动态效果」。组合期读取，随下次重组生效（最小实现）。
+@Composable
+actual fun rememberReduceMotionEnabled(): Boolean = UIAccessibilityIsReduceMotionEnabled()
 
 actual val platformName: String = "iOS"
 

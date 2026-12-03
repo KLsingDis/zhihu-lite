@@ -18,6 +18,7 @@
 package com.github.zly2006.zhihu.theme
 
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -26,6 +27,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -169,6 +171,13 @@ data class AppFormMetrics(
     val iconTileSize: Dp = 36.dp,
 )
 
+/**
+ * 系统「减少动效」信号，由主题根（Theme.kt）读取平台开关后注入一次。
+ * 用 staticCompositionLocalOf：spec 调用点极多，动态 local 会让每个读取点都订阅失效。
+ * 主题外默认 false（保留动效）。
+ */
+val LocalReduceMotion = staticCompositionLocalOf { false }
+
 object AppTokens {
     /** 全局间距阶梯。 */
     val spacing: AppSpacing = AppSpacing()
@@ -210,17 +219,20 @@ object AppTokens {
     /**
      * 位移/形变/尺寸变化的官方 spring，泛型以支持 `animateContentSize`、`animateItem` 等
      * IntSize / IntOffset 动画。业务代码不自己拼 spring 参数。
+     * 系统开启减少动效时集中退化为 snap（design.md「减少动效」承诺）。
      */
     @Composable
     @ReadOnlyComposable
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    fun <T> spatialSpec(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.defaultSpatialSpec()
+    fun <T> spatialSpec(): FiniteAnimationSpec<T> =
+        if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.defaultSpatialSpec()
 
-    /** 更快的位移 spring，用于列表项入列、指示条跟手。 */
+    /** 更快的位移 spring，用于列表项入列、指示条跟手。减少动效时同样退化为 snap。 */
     @Composable
     @ReadOnlyComposable
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.fastSpatialSpec()
+    fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> =
+        if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec()
 
     /** 淡入淡出、颜色、透明度的官方 effects spec。 */
     @Composable

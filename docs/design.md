@@ -83,12 +83,14 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 - **effects**（淡入淡出、颜色、透明度）：用 `AppTokens.effectsSpec()`
 - 列表项入列、指示条跟手这类要更快的位移用 `AppTokens.fastSpatialSpec()`
 
-三者都是 `@Composable` 泛型函数（`<T> FiniteAnimationSpec<T>`），内部只读
+三者都是 `@Composable` 泛型函数（`<T> FiniteAnimationSpec<T>`），内部读
 `MotionScheme` 的 `defaultSpatialSpec()` / `defaultEffectsSpec()` / `fastSpatialSpec()`，
 因为 `animateItem`、`animateContentSize` 需要 `IntOffset` / `IntSize` 的 spec，
-不能用写死 `Float` 的属性。
+不能用写死 `Float` 的属性。spatial 两档另读 `LocalReduceMotion`，减少动效时退化为 `snap()`（见下文）。
 
-不自造 spring 参数、不写死毫秒数。非交互动效（骨架呼吸、首屏渐入）用 `tween`，时长取 `AppTokens.motion`，落在 600~1200ms。
+不自造 spring 参数。交互式位移/形变走官方 spec；需要显式时长时取 `AppTokens.motion`：
+首屏渐入与显式过渡用 fast/base（150/200ms），页面级弹层用 slow（300ms），
+骨架呼吸等环境动效用 ambient（900ms）。
 
 页面栈转场收敛在 `ui/AppNavTransitions.kt` 一份实现里，Android / Desktop / macOS 的平台 adapter 不再自持转场代码（E11-4 前的三份 `tween(300)` 副本已删）。
 
@@ -98,7 +100,7 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 
 | 交互 | 动效 |
 | --- | --- |
-| 按下 | 形状/颜色即时反馈，缩放不超过 0.96 |
+| 按下 | 形状/颜色即时反馈（涟漪/高亮），按压跟手位移用 `snap()`；缩放档只用于浮层覆盖与小部件进出场（`AppTokens.scale`：overlay 0.985 / menuEnter 0.92 / menuExit 0.96），按下本身不做缩放 |
 | 页面转场（进详情） | 横向 spatial spring 滑入 + effects 淡入，退出的页面同步淡出 |
 | 卡片→文章共享元素 | 标题 `sharedBounds` 交叉淡化（文本不拉伸）、作者头像 `sharedElement` hero 缩放；两端类型必须一致，卡片头像为首字回退块时不挂键（色块不飞向网络头像），无匹配伙伴的页面照常普通转场 |
 | 回答切换 | 新页从手势方向滑入 + 淡入，旧页朝反方向滑走 + 淡出；默认方向退场从「不退出」改为淡出（方向映射见 `AppNavTransitions.articleSwitchEnter/Exit`） |
@@ -112,7 +114,7 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 | Snackbar | spatial 从底部滑入，可撤销 |
 | 骨架呼吸 | tween 900ms 反向无限，透明度 0.06→0.12 |
 
-**减少动效**：系统开启"移除动画"时，所有 spatial 动效退化为直接跳变，只保留颜色过渡。
+**减少动效**：系统开启「移除动画 / 减少动态效果」时（Android 读 `ANIMATOR_DURATION_SCALE==0`，ContentObserver 实时跟随；macOS/iOS 读辅助功能开关，随下次重组生效；JVM 桌面无系统信号，恒关），`AppTokens.spatialSpec()` / `fastSpatialSpec()` 集中退化为 `snap()`，effects（颜色/透明度）过渡保留。信号由主题根读取一次、经 `LocalReduceMotion` 注入，不在 spec 调用点重复读系统设置。边界：显式 `tween` 的空间动画（如私信气泡滑入）与第三方库内置动效不在集中退化范围内。
 
 ## 五、间距与排版
 

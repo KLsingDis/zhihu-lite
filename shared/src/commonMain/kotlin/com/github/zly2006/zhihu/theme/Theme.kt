@@ -24,8 +24,10 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import com.github.zly2006.zhihu.platform.rememberReduceMotionEnabled
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 
 private val DarkColorScheme = xColorScheme(dark = true)
@@ -158,7 +160,11 @@ fun ZhihuTheme(
 
     PlatformSystemBarEffect(darkTheme)
 
-    ZhihuMaterialTheme(darkTheme = darkTheme, content = content)
+    // 减少动效信号只在主题根读一次（Android 侧带 ContentObserver），spec 层经 local 读取。
+    val reduceMotion = rememberReduceMotionEnabled()
+    CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+        ZhihuMaterialTheme(darkTheme = darkTheme, content = content)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

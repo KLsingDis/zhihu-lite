@@ -65,6 +65,14 @@ interface UserMessageSink {
 @Composable
 expect fun rememberUserMessageSink(): UserMessageSink
 
+/**
+ * 系统「减少动效 / 移除动画」信号。主题根读取一次并经 `LocalReduceMotion` 注入，
+ * `AppTokens.spatialSpec` / `fastSpatialSpec` 集中退化为 snap；effects 保留。
+ * JVM 桌面无系统信号，恒 false。
+ */
+@Composable
+expect fun rememberReduceMotionEnabled(): Boolean
+
 interface SettingsStore {
     fun getBoolean(key: String, defaultValue: Boolean): Boolean
 
