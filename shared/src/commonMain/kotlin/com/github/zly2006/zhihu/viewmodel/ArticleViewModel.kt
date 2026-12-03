@@ -105,7 +105,6 @@ class ArticleViewModel(
     private val userMessages: UserMessageSink = object : UserMessageSink {
         override fun showShortMessage(message: String) = Unit
     },
-    registerOnPause: (((() -> Unit) -> Unit))? = null,
 ) : ViewModel() {
     var permissionRequestCount by mutableIntStateOf(0)
     var title by mutableStateOf(article.title.takeUnless { it == "loading..." }.orEmpty())
@@ -198,10 +197,6 @@ class ArticleViewModel(
     private var aiSummaryJob: Job? = null
     private var exportSourceContent: DataHolder.Content? = null
 
-    // scroll fix
-    var rememberedScrollY by mutableIntStateOf(0)
-    var rememberedScrollYSync = true
-
     /**
      * 缓存的回答完整内容，用于水平滑动预览。
      */
@@ -242,13 +237,6 @@ class ArticleViewModel(
         endorsements = endorsements,
         sourceLabel = sourceLabel,
     )
-
-    init {
-        Log.i("zhihu-scroll", "me is $this")
-        registerOnPause?.invoke {
-            rememberedScrollYSync = false
-        }
-    }
 
     val isFavorited: Boolean
         get() = collections.any { it.isFavorited }

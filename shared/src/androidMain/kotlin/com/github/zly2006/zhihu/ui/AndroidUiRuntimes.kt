@@ -22,7 +22,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -54,11 +53,7 @@ import com.github.zly2006.zhihu.reading.ReadingQueueItem
 import com.github.zly2006.zhihu.reading.ReadingStartRequest
 import com.github.zly2006.zhihu.reading.ReadingTemplateField
 import com.github.zly2006.zhihu.reading.loadReadingPlaybackSpeed
-import com.github.zly2006.zhihu.ui.article.prepareContentDocument
-import com.github.zly2006.zhihu.ui.components.WebviewComp
-import com.github.zly2006.zhihu.ui.components.setupUpWebviewClient
 import com.github.zly2006.zhihu.util.EmojiManager
-import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.util.OPEN_IN_BROWSER_PLUGIN_VERSION
 import com.github.zly2006.zhihu.util.OpenInBrowser
 import com.github.zly2006.zhihu.util.createEmojiInlineContent
@@ -67,13 +62,9 @@ import com.github.zly2006.zhihu.viewmodel.SharedAndroidNotificationEnvironment
 import com.github.zly2006.zhihu.viewmodel.filter.encodeBlocklistBackup
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jsoup.Jsoup
 import java.io.File
-
-private const val WEBVIEW_ACTIVITY_CLASS = "com.github.zly2006.zhihu.WebviewActivity"
 
 @Composable
 actual fun rememberAppVersionInfo(): String = LocalContext.current.zhihuVersionInfo()
@@ -178,45 +169,6 @@ actual fun rememberArticleBrowserOpener(): ArticleBrowserOpener {
 @Composable
 actual fun consumePendingCommentId(content: NavDestination): String? = remember(content) { AndroidArticleNavigationHandoff.consumeCommentId(content) }
 
-@Composable
-actual fun ArticleWebViewContent(
-    article: Article,
-    html: String,
-    title: String,
-    scrollState: ScrollState,
-    rememberedScrollY: Int,
-    rememberedScrollYSync: Boolean,
-    onRememberedScrollYSyncChange: (Boolean) -> Unit,
-    onImageLoadFailed: () -> Unit,
-    onDoubleTap: () -> Unit,
-) {
-    val coroutineScope = rememberCoroutineScope()
-    WebviewComp(
-        onDoubleTap = onDoubleTap,
-        scrollState = scrollState,
-    ) {
-        it.isVerticalScrollBarEnabled = false
-        it.setupUpWebviewClient {
-            if (!rememberedScrollYSync) {
-                coroutineScope.launch {
-                    while (scrollState.maxValue < rememberedScrollY) {
-                        delay(100)
-                    }
-                    Log.i("zhihu-scroll", "scroll to $rememberedScrollY, max= ${scrollState.maxValue}, sync on")
-                    scrollState.animateScrollTo(rememberedScrollY)
-                    onRememberedScrollYSyncChange(true)
-                }
-            }
-        }
-        it.contentId = article.id.toString()
-        it.loadZhihu(
-            "https://www.zhihu.com/${article.type}/${article.id}",
-            prepareContentDocument(html, onImageLoadFailed),
-            title,
-        )
-    }
-}
-
 actual fun Modifier.articleMarkdownSelectionWorkaround(): Modifier = fuckHonorService()
 
 @Composable
@@ -263,20 +215,6 @@ actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
         }
     }
 }
-
-@Composable
-actual fun ZhihuHtmlWebViewContent(html: String) {
-    WebviewComp {
-        it.isVerticalScrollBarEnabled = false
-        it.setupUpWebviewClient()
-        it.loadZhihu(
-            "https://www.zhihu.com",
-            Jsoup.parse(html),
-        )
-    }
-}
-
-actual val isLegacyWebViewSupported: Boolean = true
 
 @Composable
 actual fun rememberCommentEmojiInlineContent(emojiKeys: Set<String>): Map<String, InlineTextContent> =
@@ -352,19 +290,6 @@ object AndroidArticleNavigationHandoff {
         if (identity != pendingContentIdentity) return ContentOpenFrom.UNKNOWN
         pendingContentIdentity = null
         return pendingContentOpenFrom.also { pendingContentOpenFrom = null } ?: ContentOpenFrom.UNKNOWN
-    }
-}
-
-@Composable
-actual fun QuestionDetailWebViewContent(
-    questionId: Long,
-    html: String,
-) {
-    WebviewComp {
-        it.loadZhihu(
-            "https://www.zhihu.com/question/$questionId",
-            Jsoup.parse(html),
-        )
     }
 }
 

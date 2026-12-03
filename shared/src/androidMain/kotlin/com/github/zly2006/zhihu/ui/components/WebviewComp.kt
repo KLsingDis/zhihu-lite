@@ -68,10 +68,7 @@ import com.github.zly2006.zhihu.data.fetchHighestQualityZhihuVideoUrl
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Video
 import com.github.zly2006.zhihu.navigation.resolveContent
-import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.theme.ThemeManager
-import com.github.zly2006.zhihu.ui.subscreens.PREF_FONT_SIZE
-import com.github.zly2006.zhihu.ui.subscreens.PREF_LINE_HEIGHT
 import com.github.zly2006.zhihu.util.blacklist
 import com.github.zly2006.zhihu.util.extractImageUrl
 import com.github.zly2006.zhihu.util.luoTianYiUrlLauncher
@@ -85,7 +82,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import org.jsoup.Jsoup
-import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 
 private const val MAIN_ACTIVITY_CLASS = "com.github.zly2006.zhihu.MainActivity"
@@ -140,12 +136,8 @@ class CustomWebView : WebView {
      * Constructs a CustomWebView and prepare everything for displaying content, then call onLoad callback when ready.
      */
     @OptIn(DelicateCoroutinesApi::class)
-    constructor(context: Context, onLoad: (CustomWebView) -> Unit, useHardwareAcceleration: Boolean) : this(context) {
-        if (useHardwareAcceleration) {
-            setLayerType(LAYER_TYPE_HARDWARE, null)
-        } else {
-            setLayerType(LAYER_TYPE_SOFTWARE, null)
-        }
+    constructor(context: Context, onLoad: (CustomWebView) -> Unit) : this(context) {
+        setLayerType(LAYER_TYPE_HARDWARE, null)
         this.setupUpWebviewClient {
         }
         htmlClickListener = { clicked ->
@@ -171,9 +163,7 @@ class CustomWebView : WebView {
             if (result.type == HitTestResult.IMAGE_TYPE ||
                 result.type == HitTestResult.SRC_IMAGE_ANCHOR_TYPE
             ) {
-                val imgElement = document?.select("img[src='${result.extra}']")?.first()
-                val url = imgElement?.let { extractImageUrl(it::attr) }
-                    ?: result.extra?.takeIf { !it.startsWith("data") }
+                val url = result.extra?.takeIf { !it.startsWith("data") }
                 if (url != null) {
                     menu.add("查看图片").setOnMenuItemClickListener {
                         OpenImageDialog(context, url).show()
@@ -200,9 +190,6 @@ class CustomWebView : WebView {
         }
     }
 
-    var document: Document? = null
-        private set
-    var contentId: String? = null
     internal var htmlClickListener: ((Element) -> Unit)? = null
         private set
     var scrollToHeightCallback: ((Int, Int) -> Unit)? = null
@@ -313,74 +300,6 @@ class CustomWebView : WebView {
         evaluateJavascript(js, null)
     }
 
-    fun loadZhihu(
-        url: String,
-        document: Document,
-        additionalStyle: String = "",
-    ) {
-        if (this.document?.html() == document.html()) {
-            // same content
-            return
-        }
-        Log.i("CustomWebView", "Loading content for URL: $url with document title: ${document.title()}")
-        val settings = androidSettingsStore(context)
-        val fontSize = settings.getInt(PREF_FONT_SIZE, 100)
-        val lineHeight = settings.getInt(PREF_LINE_HEIGHT, 160)
-        val customFontFile = java.io.File(context.filesDir, "custom_font")
-        val customFontName = settings.getStringOrNull("webviewCustomFontName")
-        val customFontCss = if (customFontName != null && customFontFile.exists()) {
-            val fontName = customFontName
-            val format = if (fontName.endsWith(".otf", ignoreCase = true)) "opentype" else "truetype"
-            "@font-face { font-family: 'ZhihuCustomFont'; src: url('https://zhihu-plus.internal/user-files/custom_font') format('$format'); }\n" +
-                "body { font-family: 'ZhihuCustomFont', sans-serif; }"
-        } else {
-            ""
-        }
-
-        val bodyClass = if (ThemeManager.isDarkTheme) " class=\"dark-theme\" " else ""
-
-        loadDataWithBaseURL(
-            url,
-            """
-            <head>
-            <link rel="stylesheet" href="https://zhihu-plus.internal/assets/stylesheet.css">
-            <viewport content="width=device-width, initial-scale=1.0">
-            </viewport>
-            <style>
-            body {
-                font-size: $fontSize%;
-                line-height: ${lineHeight / 100f};
-            }
-            $customFontCss
-            ${additionalStyle.replace("\n", "")}
-            </style>
-            </head>
-            <body $bodyClass>
-            ${document.body().html()}
-            </body>
-            """.trimIndent(),
-            "text/html",
-            "utf-8",
-            null,
-        )
-        this.document = document
-    }
-
-    fun loadZhihu(
-        url: String,
-        bodyHtml: String,
-        title: String,
-        additionalStyle: String = "",
-    ) {
-        loadZhihu(
-            url = url,
-            document = Jsoup.parse(bodyHtml).apply {
-                title(title)
-            },
-            additionalStyle = additionalStyle,
-        )
-    }
-
     override fun startActionMode(callback: ActionMode.Callback): ActionMode? =
         super.startActionMode(CustomActionModeCallback(callback))
 
@@ -443,7 +362,6 @@ fun WebviewComp(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
-    val useHardwareAcceleration = androidSettingsStore(context).getBoolean("webviewHardwareAcceleration", true)
     // JS 上报的内容高度（CSS 像素 = dp，WebView viewport 默认 1 CSS px = 1 dp）；
     // 0 表示尚未收到上报（等待 onPageFinished），此时用 wrapContentSize 避免撑满未知高度
     var contentHeightDp by remember { mutableIntStateOf(0) }
@@ -454,14 +372,14 @@ fun WebviewComp(
                 (existingWebView.parent as? ViewGroup)?.removeView(existingWebView)
                 existingWebView
             } else {
-                CustomWebView(ctx, onLoad, useHardwareAcceleration)
+                CustomWebView(ctx, onLoad)
             }
             FrameLayout(ctx).apply { addView(webView) }
         },
         update = { frameLayout ->
             val view = frameLayout.getChildAt(0) as? CustomWebView ?: run {
                 frameLayout.removeAllViews()
-                val newWebView = CustomWebView(frameLayout.context, onLoad, useHardwareAcceleration)
+                val newWebView = CustomWebView(frameLayout.context, onLoad)
                 frameLayout.addView(newWebView)
                 newWebView
             }
@@ -499,31 +417,6 @@ fun WebviewComp(
     )
 }
 
-private class UserFilesPathHandler(
-    private val context: Context,
-) : WebViewAssetLoader.PathHandler {
-    override fun handle(path: String): WebResourceResponse? {
-        val file = java.io.File(context.filesDir, path)
-        if (!file.exists() || !file.isFile) return null
-        val settings = androidSettingsStore(context)
-        val mimeType = when {
-            path == "custom_font" -> {
-                val fontName = settings.getString("webviewCustomFontName", "")
-                if (fontName.endsWith(".otf", ignoreCase = true)) "font/otf" else "font/ttf"
-            }
-            else -> "application/octet-stream"
-        }
-        return WebResourceResponse(
-            mimeType,
-            null,
-            200,
-            "OK",
-            mapOf("Access-Control-Allow-Origin" to "*"),
-            file.inputStream(),
-        )
-    }
-}
-
 @SuppressLint("SetJavaScriptEnabled")
 fun WebView.setupUpWebviewClient(onPageFinished: ((String) -> Unit)? = null) {
     setBackgroundColor(Color.TRANSPARENT)
@@ -533,7 +426,6 @@ fun WebView.setupUpWebviewClient(onPageFinished: ((String) -> Unit)? = null) {
         .Builder()
         .setDomain("zhihu-plus.internal")
         .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context))
-        .addPathHandler("/user-files/", UserFilesPathHandler(context))
         .build()
 
     // 设置WebChromeClient来监控控制台消息和加载进度
@@ -573,11 +465,6 @@ fun WebView.setupUpWebviewClient(onPageFinished: ((String) -> Unit)? = null) {
                 url.contains(".svg", true)
             ) {
                 Log.i("WebView-Image", "Loading image: $url")
-            }
-
-            if (request.url.host == "www.zhihu.com" && request.url.path == "/equation") {
-                if (ThemeManager.isDarkTheme) {
-                }
             }
 
             return assetLoader.shouldInterceptRequest(request.url)

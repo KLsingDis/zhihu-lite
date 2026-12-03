@@ -21,14 +21,6 @@ import androidx.compose.runtime.Composable
 import com.github.zly2006.zhihu.ui.TtsState
 import kotlinx.coroutines.flow.StateFlow
 
-expect val isWebViewCustomFontSupported: Boolean
-
-@Composable
-expect fun WebViewCustomFontSettings(
-    customFontName: String?,
-    onCustomFontNameChange: (String?) -> Unit,
-)
-
 sealed interface SystemUpdateState {
     data object NoUpdate : SystemUpdateState
 

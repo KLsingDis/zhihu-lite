@@ -724,7 +724,7 @@ private fun QuestionDetailWithTopics(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (questionContent.isNotEmpty()) {
-            QuestionDetailContent(questionId = questionId, html = questionContent)
+            QuestionDetailContent(html = questionContent)
         }
         if (topics.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

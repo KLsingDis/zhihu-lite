@@ -213,13 +213,3 @@ private fun loadNativeAboutLibrariesJson(): String? {
 
 @Composable
 actual fun rememberShowFullVariantLicenses(): Boolean = false
-
-actual val isWebViewCustomFontSupported: Boolean = false
-
-@Composable
-actual fun WebViewCustomFontSettings(
-    customFontName: String?,
-    onCustomFontNameChange: (String?) -> Unit,
-) {
-    error("$platformName 暂不支持 WebView 自定义字体设置")
-}
