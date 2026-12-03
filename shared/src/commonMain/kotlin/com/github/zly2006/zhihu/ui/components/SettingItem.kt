@@ -74,6 +74,12 @@ import com.github.zly2006.zhihu.ui.icons.KeyboardArrowRight
 import com.github.zly2006.zhihu.util.ProvideContentColorTextStyle
 import kotlinx.coroutines.delay
 
+/** 搜索跳转高亮的呼吸峰值透明度。 */
+private const val HIGHLIGHT_ALPHA_PEAK = 0.4f
+
+/** 搜索跳转高亮的呼吸谷值透明度。 */
+private const val HIGHLIGHT_ALPHA_REST = 0.1f
+
 /**
  * 设置行的交互语义契约，决定右侧附件、文字层级与危险色。
  */
@@ -130,10 +136,10 @@ fun Modifier.highlightSetting(
                     it.bringIntoView()
                 }
                 repeat(2) {
-                    highlightAlpha.animateTo(0.4f, tween(AppTokens.motion.base, easing = LinearEasing))
-                    highlightAlpha.animateTo(0.1f, tween(AppTokens.motion.base, easing = LinearEasing))
+                    highlightAlpha.animateTo(HIGHLIGHT_ALPHA_PEAK, tween(AppTokens.motion.base, easing = LinearEasing))
+                    highlightAlpha.animateTo(HIGHLIGHT_ALPHA_REST, tween(AppTokens.motion.base, easing = LinearEasing))
                 }
-                highlightAlpha.animateTo(0.4f, tween(AppTokens.motion.base))
+                highlightAlpha.animateTo(HIGHLIGHT_ALPHA_PEAK, tween(AppTokens.motion.base))
                 delay(2000)
                 highlightAlpha.animateTo(0f, tween(AppTokens.motion.ambient, easing = FastOutSlowInEasing))
             } else {

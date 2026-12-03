@@ -88,7 +88,7 @@ data class AppRadius(
  * 动效时长阶梯（毫秒）。
  *
  * 只用于非交互动画（骨架呼吸、首屏渐入）与需要显式时长的可组合项；
- * 交互式位移/形变不要用这里的数字，走 [AppMotion.spatial] 读官方 `MotionScheme`。
+ * 交互式位移/形变不要用这里的数字，走 [AppTokens.spatialSpec] 读官方 `MotionScheme`。
  */
 @Immutable
 data class AppMotion(
@@ -102,6 +102,20 @@ data class AppMotion(
     val slow: Int = 300,
     /** 环境动画：骨架呼吸、轮播驻留。 */
     val ambient: Int = 900,
+)
+
+/**
+ * 缩放档位。浮层覆盖用 [overlay] 的微缩放（几乎无感知），
+ * 菜单/播放器等小部件进出用 [menuEnter] / [menuExit]；退场比进场收敛得更大一点，加快视觉消失。
+ */
+@Immutable
+data class AppScale(
+    /** 浮层式页面覆盖（搜索页）的微缩放。 */
+    val overlay: Float = 0.985f,
+    /** 小部件进场起始缩放。 */
+    val menuEnter: Float = 0.92f,
+    /** 小部件退场目标缩放。 */
+    val menuExit: Float = 0.96f,
 )
 
 /**
@@ -174,6 +188,9 @@ object AppTokens {
     /** 动效时长阶梯，仅供非交互动画与显式时长使用。 */
     val motion: AppMotion = AppMotion()
 
+    /** 缩放档位：浮层微缩放与小部件进出场。 */
+    val scale: AppScale = AppScale()
+
     /** 全圆形状：按钮、胶囊、筛选 chip、头像。 */
     val pill: Shape = CircleShape
 
@@ -210,4 +227,10 @@ object AppTokens {
     @ReadOnlyComposable
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     fun <T> effectsSpec(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.defaultEffectsSpec()
+
+    /** 更快的 effects spec：scrim、退场等需要快速收敛的透明度动画。 */
+    @Composable
+    @ReadOnlyComposable
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+    fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.fastEffectsSpec()
 }

@@ -21,7 +21,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -265,6 +267,8 @@ fun PrivateMessageScreen(destination: Notification.Message) {
                     modifier = Modifier.clipToBounds(),
                     enter = slideInVertically(tween(AppTokens.motion.base)) { it } +
                         expandVertically(tween(AppTokens.motion.base), expandFrom = Alignment.Bottom, clip = true),
+                    exit = slideOutVertically(tween(AppTokens.motion.base)) { it } +
+                        shrinkVertically(tween(AppTokens.motion.base), shrinkTowards = Alignment.Bottom, clip = true),
                 ) {
                     PrivateMessageBubble(
                         message = message,

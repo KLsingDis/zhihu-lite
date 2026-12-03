@@ -935,7 +935,7 @@ fun ZhihuMain(
                                                             slideInVertically(animationSpec = pageSlideSpec) { it / 16 } +
                                                             scaleIn(
                                                                 animationSpec = pageScaleSpec,
-                                                                initialScale = 0.985f,
+                                                                initialScale = AppTokens.scale.overlay,
                                                             )
                                                     }
                                                 },
@@ -947,7 +947,7 @@ fun ZhihuMain(
                                                             slideOutVertically(animationSpec = pageSlideSpec) { it / 20 } +
                                                             scaleOut(
                                                                 animationSpec = pageScaleSpec,
-                                                                targetScale = 0.985f,
+                                                                targetScale = AppTokens.scale.overlay,
                                                             )
                                                     }
                                                 },
@@ -1090,8 +1090,8 @@ fun ZhihuMain(
                         },
                     ).fillMaxWidth(),
                 visible = isReadingPlayerExpanded,
-                enter = fadeIn(tween(AppTokens.motion.base)) + scaleIn(tween(AppTokens.motion.base), initialScale = 0.92f),
-                exit = fadeOut(tween(AppTokens.motion.fast)) + scaleOut(tween(AppTokens.motion.fast), targetScale = 0.92f),
+                enter = fadeIn(tween(AppTokens.motion.base)) + scaleIn(tween(AppTokens.motion.base), initialScale = AppTokens.scale.menuEnter),
+                exit = fadeOut(tween(AppTokens.motion.fast)) + scaleOut(tween(AppTokens.motion.fast), targetScale = AppTokens.scale.menuExit),
             ) {
                 ReadingPlayerBar(
                     state = readingPlayerState,

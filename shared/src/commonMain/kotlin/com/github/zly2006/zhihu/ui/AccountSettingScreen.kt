@@ -18,6 +18,10 @@
 package com.github.zly2006.zhihu.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -68,6 +72,7 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberSystemUrlOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.isReadingPlayerSupported
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -367,7 +372,11 @@ fun AccountSettingScreen(
                     onClick = { navigator.onNavigate(Account.SystemAndUpdateSettings()) },
                 )
 
-                AnimatedVisibility(isDeveloper) {
+                AnimatedVisibility(
+                    visible = isDeveloper,
+                    enter = fadeIn(AppTokens.effectsSpec()) + expandVertically(AppTokens.spatialSpec()),
+                    exit = fadeOut(AppTokens.effectsSpec()) + shrinkVertically(AppTokens.spatialSpec()),
+                ) {
                     SettingItem(
                         title = { Text("开发者选项") },
                         icon = { Icon(AppIcons.Code, null) },

@@ -43,6 +43,12 @@ import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.theme.AppFeedMetrics
 import com.github.zly2006.zhihu.theme.AppTokens
 
+/** 骨架呼吸的谷值透明度。 */
+private const val SKELETON_ALPHA_MIN = 0.06f
+
+/** 骨架呼吸的峰值透明度。 */
+private const val SKELETON_ALPHA_MAX = 0.12f
+
 /**
  * 全局共用的一条呼吸时钟。列表级骨架屏只创建一次动画，所有占位块读同一个 [State]，
  * 避免每个占位块各自启动一条无限动画。
@@ -51,8 +57,8 @@ import com.github.zly2006.zhihu.theme.AppTokens
 fun rememberSkeletonAlpha(): State<Float> {
     val transition = rememberInfiniteTransition(label = "appSkeleton")
     return transition.animateFloat(
-        initialValue = 0.06f,
-        targetValue = 0.12f,
+        initialValue = SKELETON_ALPHA_MIN,
+        targetValue = SKELETON_ALPHA_MAX,
         animationSpec = infiniteRepeatable(
             tween(durationMillis = AppTokens.motion.ambient),
             RepeatMode.Reverse,

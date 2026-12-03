@@ -75,6 +75,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fleeksoft.ksoup.Ksoup
@@ -90,6 +91,7 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalButton
 import com.github.zly2006.zhihu.ui.components.AppFilterChip
@@ -371,13 +373,16 @@ private fun QuestionTopBar(
     onShare: () -> Unit,
     canShare: Boolean,
 ) {
+    // transitionSpec 的 lambda 不是组合上下文，spec 提升到组合期求值。
+    val fadeSpec = AppTokens.effectsSpec<Float>()
+    val slideSpec = AppTokens.spatialSpec<IntOffset>()
     AppTopAppBar(
         title = {
             AnimatedContent(
                 targetState = showTitle,
                 transitionSpec = {
-                    (fadeIn() + slideInVertically(initialOffsetY = { it / 2 })) togetherWith
-                        (fadeOut() + slideOutVertically(targetOffsetY = { -it / 2 }))
+                    (fadeIn(fadeSpec) + slideInVertically(slideSpec, initialOffsetY = { it / 2 })) togetherWith
+                        (fadeOut(fadeSpec) + slideOutVertically(slideSpec, targetOffsetY = { -it / 2 }))
                 },
                 label = "question_top_bar_title",
             ) { shouldShowTitle ->
@@ -475,7 +480,7 @@ private fun QuestionAnimatedBodyHeader(
     var fullViewportHeightPx by remember(questionId) { mutableIntStateOf(0) }
     var animationInitialized by remember(questionId) { mutableStateOf(false) }
     val animatedViewportHeightPx = remember(questionId) { Animatable(collapsedViewportHeightPx.toFloat()) }
-    val animationSpec = remember { tween<Float>(durationMillis = 420, easing = FastOutSlowInEasing) }
+    val animationSpec = remember { tween<Float>(durationMillis = AppTokens.motion.slow, easing = FastOutSlowInEasing) }
 
     LaunchedEffect(questionId) {
         animationInitialized = false

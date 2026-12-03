@@ -18,6 +18,7 @@
 package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.offset
@@ -95,12 +96,12 @@ fun DraggableRefreshButton(
 
     val animatedOffsetX by animateFloatAsState(
         targetValue = offsetX,
-        animationSpec = tween(if (pressing) 1 else AppTokens.motion.slow),
+        animationSpec = if (pressing) snap() else tween(AppTokens.motion.slow),
         label = "offsetX",
     )
     val animatedOffsetY by animateFloatAsState(
         targetValue = visibleOffsetY,
-        animationSpec = tween(if (pressing) 1 else AppTokens.motion.slow),
+        animationSpec = if (pressing) snap() else tween(AppTokens.motion.slow),
         label = "offsetY",
     )
     val displayedOffsetX = if (pressing) offsetX else animatedOffsetX

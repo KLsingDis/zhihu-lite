@@ -18,6 +18,10 @@
 package com.github.zly2006.zhihu.ui.subscreens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -607,7 +611,11 @@ fun AppearanceSettingsScreen(
                 )
 
                 val autoHideSkipAnswerButton = remember { mutableStateOf(settings.getBoolean("autoHideSkipAnswerButton", true)) }
-                AnimatedVisibility(buttonSkipAnswer.value) {
+                AnimatedVisibility(
+                    visible = buttonSkipAnswer.value,
+                    enter = fadeIn(AppTokens.effectsSpec()) + expandVertically(AppTokens.spatialSpec()),
+                    exit = fadeOut(AppTokens.effectsSpec()) + shrinkVertically(AppTokens.spatialSpec()),
+                ) {
                     SettingItemWithSwitch(
                         title = { Text("滚动时自动隐藏跳转按钮") },
                         description = { Text("上划时淡出「下一个回答」按钮，下划时淡入显示。") },

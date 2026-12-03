@@ -18,6 +18,10 @@
 package com.github.zly2006.zhihu.ui.subscreens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,6 +63,7 @@ import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.AUTO_REFRESH_HOME_ON_STARTUP_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
@@ -347,7 +352,11 @@ fun ContentFilterSettingsScreen(
                     endAction = { Text(if (advancedThresholdsExpanded) "收起" else "展开", modifier = Modifier.padding(horizontal = 16.dp)) },
                     onClick = { advancedThresholdsExpanded = !advancedThresholdsExpanded },
                 )
-                AnimatedVisibility(visible = advancedThresholdsExpanded) {
+                AnimatedVisibility(
+                    visible = advancedThresholdsExpanded,
+                    enter = fadeIn(AppTokens.effectsSpec()) + expandVertically(AppTokens.spatialSpec()),
+                    exit = fadeOut(AppTokens.effectsSpec()) + shrinkVertically(AppTokens.spatialSpec()),
+                ) {
                     Column {
                         listOf(
                             ARTICLE_FOLLOWERS_THRESHOLD_PREFERENCE_KEY to "文章最低粉丝数",
@@ -466,7 +475,11 @@ fun ContentFilterSettingsScreen(
                     highlightedKey = highlightedSetting,
                 )
 
-                AnimatedVisibility(visible = enableTopicBlocking.value) {
+                AnimatedVisibility(
+                    visible = enableTopicBlocking.value,
+                    enter = fadeIn(AppTokens.effectsSpec()) + expandVertically(AppTokens.spatialSpec()),
+                    exit = fadeOut(AppTokens.effectsSpec()) + shrinkVertically(AppTokens.spatialSpec()),
+                ) {
                     val topicThreshold = remember { mutableStateOf(settings.getInt("topicBlockingThreshold", 1)) }
                     var showThresholdDialog by remember { mutableStateOf(false) }
 
@@ -715,7 +728,11 @@ fun ContentFilterSettingsScreen(
             }
 
             SettingItemGroup {
-                AnimatedVisibility(visible = enableContentFilter.value && filterStats != null) {
+                AnimatedVisibility(
+                    visible = enableContentFilter.value && filterStats != null,
+                    enter = fadeIn(AppTokens.effectsSpec()) + expandVertically(AppTokens.spatialSpec()),
+                    exit = fadeOut(AppTokens.effectsSpec()) + shrinkVertically(AppTokens.spatialSpec()),
+                ) {
                     SettingItem(
                         title = { Text("过滤统计") },
                         description = {

@@ -60,7 +60,6 @@ import androidx.compose.material3.internal.Strings
 import androidx.compose.material3.internal.draggableAnchors
 import androidx.compose.material3.internal.getString
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.value
 import androidx.compose.material3.verticalScaleDown
 import androidx.compose.material3.verticalScaleUp
 import androidx.compose.runtime.Composable
@@ -94,6 +93,7 @@ import androidx.compose.ui.util.lerp
 import com.github.zly2006.zhihu.platform.PlatformPredictiveBackHandler
 import com.github.zly2006.zhihu.platform.exportTestTagsForUiAutomation
 import com.github.zly2006.zhihu.platform.platformName
+import com.github.zly2006.zhihu.theme.AppTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.max
@@ -158,6 +158,8 @@ fun MyModalBottomSheet(
             .invokeOnCompletion { if (!sheetState.isVisible) onDismissRequest() }
     }
     val predictiveBackProgress = remember { Animatable(initialValue = 0f) }
+    // onCancel 的 lambda 非组合上下文，spec 提升到组合期求值。
+    val backCancelSpec = AppTokens.effectsSpec<Float>()
 
     @Composable
     fun SheetContent() {
@@ -228,7 +230,7 @@ fun MyModalBottomSheet(
                 scope.launch { predictiveBackProgress.snapTo(progress) }
             },
             onCancel = {
-                scope.launch { predictiveBackProgress.animateTo(0f) }
+                scope.launch { predictiveBackProgress.animateTo(0f, backCancelSpec) }
             },
             onBack = animateToDismiss,
         )
@@ -271,15 +273,9 @@ fun BottomSheet(
     shadowElevation: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val anchoredDraggableMotion: FiniteAnimationSpec<Float> =
-        androidx.compose.material3.tokens.MotionSchemeKeyTokens.DefaultSpatial
-            .value()
-    val showMotion: FiniteAnimationSpec<Float> =
-        androidx.compose.material3.tokens.MotionSchemeKeyTokens.DefaultSpatial
-            .value()
-    val hideMotion: FiniteAnimationSpec<Float> =
-        androidx.compose.material3.tokens.MotionSchemeKeyTokens.FastEffects
-            .value()
+    val anchoredDraggableMotion: FiniteAnimationSpec<Float> = AppTokens.spatialSpec()
+    val showMotion: FiniteAnimationSpec<Float> = AppTokens.spatialSpec()
+    val hideMotion: FiniteAnimationSpec<Float> = AppTokens.fastEffectsSpec()
     SideEffect {
         state.showMotionSpec = showMotion
         state.hideMotionSpec = hideMotion
@@ -456,8 +452,7 @@ private fun MyBottomSheetScrim(
         val alpha by
             animateFloatAsState(
                 targetValue = if (visible) 1f else 0f,
-                animationSpec = androidx.compose.material3.tokens.MotionSchemeKeyTokens.DefaultEffects
-                    .value(),
+                animationSpec = AppTokens.effectsSpec(),
                 label = "ScrimAlphaAnimation",
             )
         val closeSheet = getString(Strings.CloseSheet)

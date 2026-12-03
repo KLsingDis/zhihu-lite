@@ -18,6 +18,10 @@
 package com.github.zly2006.zhihu.ui.subscreens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -66,6 +70,7 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
@@ -162,7 +167,11 @@ fun SystemAndUpdateSettingsScreen(
                 }
             }
 
-            AnimatedVisibility(visible = showUpdateBanner) {
+            AnimatedVisibility(
+                visible = showUpdateBanner,
+                enter = fadeIn(AppTokens.effectsSpec()) + expandVertically(AppTokens.spatialSpec()),
+                exit = fadeOut(AppTokens.effectsSpec()) + shrinkVertically(AppTokens.spatialSpec()),
+            ) {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceBright,
                     shape = MaterialTheme.shapes.large,
@@ -393,7 +402,11 @@ fun SystemAndUpdateSettingsScreen(
                 )
             }
 
-            AnimatedVisibility(visible = !showUpdateBanner) {
+            AnimatedVisibility(
+                visible = !showUpdateBanner,
+                enter = fadeIn(AppTokens.effectsSpec()) + expandVertically(AppTokens.spatialSpec()),
+                exit = fadeOut(AppTokens.effectsSpec()) + shrinkVertically(AppTokens.spatialSpec()),
+            ) {
                 AppButton(
                     onClick = {
                         coroutineScope.launch {
