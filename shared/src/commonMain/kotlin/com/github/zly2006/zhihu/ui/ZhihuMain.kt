@@ -94,6 +94,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -325,6 +326,11 @@ fun ZhihuMain(
 
     val navEntry by navController.currentBackStackEntryAsState()
     val showMainNavigation = navEntry?.destination?.hasRoute<MainTabs>() == true
+    // 页面转场统一读 M3 Expressive 的官方 motion spec。此前用固定 tween，
+    // 连续导航时每段动画都从 0 起步，观感像「顿一下再滑」；弹簧能接住上一段速度。
+    val pageSlideSpec = AppTokens.spatialSpec<IntOffset>()
+    val pageFadeSpec = AppTokens.effectsSpec<Float>()
+    val navBarSlideSpec = AppTokens.fastSpatialSpec<IntOffset>()
     // 宽屏且当前在主 tab 时用 rail 替代底栏；平台禁用主导航（macOS 自绘窗口）时也不显示。
     val useNavigationRail = windowSizeClass.useNavigationRail && showMainNavigationBar && showMainNavigation
     // rail 占掉左侧固定宽度，列表/详情的内容宽度必须从这里扣掉，否则分栏比例和拖拽会算到 rail 上。
@@ -470,6 +476,15 @@ fun ZhihuMain(
             }
         }
     }
+    // 底栏可见性同时决定 Scaffold 的底部内边距。若只让底栏自己滑出，Scaffold 会在
+    // 退出动画结束那一帧把内边距从底栏高度直接回落到系统内边距，正在打开的详情页
+    // 会整体向下跳一下。这里让内边距和底栏共用同一个可见性，新页面第一帧就按最终
+    // 高度排版，跳变只发生在正在离开的旧页面上。
+    val bottomBarVisible = !useNavigationRail &&
+        showMainNavigationBar &&
+        navEntry != null &&
+        showMainNavigation &&
+        (!autoHideBottomBar || isBottomBarVisible)
 
     val allBottomBarItems = listOf(
         Triple(Home, "主页", Icons.Filled.Home),
@@ -634,10 +649,10 @@ fun ZhihuMain(
                 navController = detailNavController,
                 startDestination = EmptyDetail,
                 modifier = modifier.testTag("detail_pane"),
-                enterTransition = { slideInHorizontally(tween(AppTokens.motion.slow)) { it } },
-                exitTransition = { ExitTransition.None },
-                popEnterTransition = { EnterTransition.None },
-                popExitTransition = { slideOutHorizontally(tween(AppTokens.motion.slow)) { it } + fadeOut(tween(AppTokens.motion.slow)) },
+                enterTransition = { slideInHorizontally(animationSpec = pageSlideSpec) { it } + fadeIn(pageFadeSpec) },
+                exitTransition = { fadeOut(pageFadeSpec) },
+                popEnterTransition = { fadeIn(pageFadeSpec) },
+                popExitTransition = { slideOutHorizontally(animationSpec = pageSlideSpec) { it } + fadeOut(pageFadeSpec) },
             ) {
                 composable<EmptyDetail> {
                     EmptyDetailPane()
@@ -742,9 +757,9 @@ fun ZhihuMain(
                                 // 宽屏由左侧 rail 承担导航，底栏整体退出组合。
                                 if (!useNavigationRail && showMainNavigationBar && navEntry != null) {
                                     AnimatedVisibility(
-                                        visible = showMainNavigation && (!autoHideBottomBar || isBottomBarVisible),
-                                        enter = slideInVertically(tween(AppTokens.motion.base)) { it },
-                                        exit = slideOutVertically(tween(AppTokens.motion.base)) { it },
+                                        visible = bottomBarVisible,
+                                        enter = slideInVertically(animationSpec = navBarSlideSpec) { it },
+                                        exit = slideOutVertically(animationSpec = navBarSlideSpec) { it },
                                     ) {
                                         AppMainNavigationBar(
                                             items = mainNavigationItems(
@@ -798,8 +813,15 @@ fun ZhihuMain(
                                 NavHost(
                                     navController,
                                     modifier = Modifier
-                                        .then(
-                                            Modifier.padding(bottom = scaffoldPadding.calculateBottomPadding()),
+                                        // 底栏可见时内容让出「栏高 + 手势区」，退出详情页时
+                                        // 直接按最终布局排版；不要再读 Scaffold 测量出的
+                                        // 内边距，否则退出动画结束那一帧会回落并产生跳动。
+                                        .padding(
+                                            bottom = if (bottomBarVisible) {
+                                                AppNavigationBarHeight + bottomPadding
+                                            } else {
+                                                bottomPadding
+                                            },
                                         ).pointerInput(Unit) {
                                             while (true) {
                                                 awaitPointerEventScope {
@@ -823,16 +845,16 @@ fun ZhihuMain(
                                         },
                                     startDestination = MainTabs,
                                     enterTransition = {
-                                        slideInHorizontally(tween(AppTokens.motion.slow)) { it }
+                                        slideInHorizontally(animationSpec = pageSlideSpec) { it } + fadeIn(pageFadeSpec)
                                     },
                                     exitTransition = {
-                                        ExitTransition.None
+                                        fadeOut(pageFadeSpec)
                                     },
                                     popEnterTransition = {
-                                        EnterTransition.None
+                                        fadeIn(pageFadeSpec)
                                     },
                                     popExitTransition = {
-                                        slideOutHorizontally(tween(AppTokens.motion.slow)) { it } + fadeOut(tween(AppTokens.motion.slow))
+                                        slideOutHorizontally(animationSpec = pageSlideSpec) { it } + fadeOut(pageFadeSpec)
                                     },
                                 ) {
                                     composable<MainTabs> {

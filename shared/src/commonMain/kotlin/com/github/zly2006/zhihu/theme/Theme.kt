@@ -24,8 +24,10 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 
@@ -34,10 +36,10 @@ private val DarkColorScheme = xColorScheme(dark = true)
 private val LightColorScheme = xColorScheme(dark = false)
 
 /**
- * 由 X 调色板派生的完整 Material3 配色。
+ * 由 X 调色板派生的完整 Material3 配色，也是应用的默认身份配色。
  *
- * 只在拿不到平台动态取色时使用（桌面端、Android 11 及以下，或用户关闭动态取色），
- * 因此必须覆盖全部角色；只改 primary 会让次要容器、错误色等回落到 Material 默认的
+ * 用户主动开启动态取色时由系统壁纸色覆盖；用户自选其它种子色时改走 `Fidelity` 派生。
+ * 必须覆盖全部角色；只改 primary 会让次要容器、错误色等回落到 Material 默认的
  * 紫色基线，暗色下表现为「背景明明是黑的，卡片和按钮却泛紫」。
  */
 private fun xColorScheme(dark: Boolean): ColorScheme = if (dark) {
@@ -185,6 +187,11 @@ private fun ColorScheme.withBackground(background: Color): ColorScheme {
 fun ZhihuTheme(
     content: @Composable () -> Unit,
 ) {
+    // 兜底加载：Android 在 MainActivity 里已经显式 load 过，桌面 / macOS / 扫码等入口
+    // 可能没有，不读一次就会丢掉用户保存的主题，重启后回落默认值。
+    val settings = rememberSettingsStore()
+    remember(settings) { ThemeManager.loadOnce(settings) }
+
     val darkTheme = ThemeManager.isDarkTheme()
 
     PlatformSystemBarEffect(darkTheme)
@@ -199,14 +206,18 @@ private fun ZhihuMaterialTheme(
     content: @Composable () -> Unit,
 ) {
     val useDynamicColor = ThemeManager.getUseDynamicColor()
+    val customColor = ThemeManager.getCustomColor()
     val customBackgroundColor = ThemeManager.getBackgroundColor()
     val platformDynamicColorScheme = platformDynamicColorScheme(darkTheme)
 
     val baseColorScheme = when {
         useDynamicColor && platformDynamicColorScheme != null -> platformDynamicColorScheme
+        // 默认身份色直接用 X 手工调好的完整调色板，保留 X 的中性表面（#15202B 等）；
+        // 只有用户自选了其它种子色时才按 Fidelity 派生，避免把 X 蓝洗成灰蓝。
+        !useDynamicColor && customColor == XBlue -> if (darkTheme) DarkColorScheme else LightColorScheme
         !useDynamicColor -> {
             dynamicColorScheme(
-                seedColor = ThemeManager.getCustomColor(),
+                seedColor = customColor,
                 isDark = darkTheme,
                 isAmoled = false,
                 // Fidelity 保留用户所选色相的饱和度；TonalSpot 会把 X 蓝洗成灰蓝，
@@ -220,12 +231,13 @@ private fun ZhihuMaterialTheme(
 
     val colorScheme = baseColorScheme.withBackground(customBackgroundColor)
 
-    // 根节点换成 Expressive 主题：注入 MotionScheme.standard()，组件的官方
-    // 动效（弹层、按钮状态、指示条）自动走弹簧曲线。AppTokens.spatialSpec() /
+    // 根节点换成 Expressive 主题：注入 MotionScheme.expressive()，组件的官方
+    // 动效（弹层、按钮状态、指示条）走带轻微过冲的弹簧，而不是 standard() 的
+    // 平滑曲线——后者在视觉上接近「没有动效」。AppTokens.spatialSpec() /
     // effectsSpec() 也从这里取同一份 spec，业务代码不自己拼 spring 参数。
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
-        motionScheme = MotionScheme.standard(),
+        motionScheme = MotionScheme.expressive(),
         typography = Typography,
         shapes = AppTokens.shapes,
         content = content,

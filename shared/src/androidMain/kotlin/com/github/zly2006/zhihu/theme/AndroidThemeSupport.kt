@@ -36,7 +36,7 @@ import com.github.zly2006.zhihu.theme.ThemeMode
 
 object AndroidThemeSettings {
     fun initialize(context: Context) {
-        ThemeManager.load(readSnapshot(context))
+        ThemeManager.load(readThemeSnapshot(context.settings))
     }
 
     fun setUseDynamicColor(context: Context, useDynamic: Boolean) {
@@ -58,23 +58,6 @@ object AndroidThemeSettings {
     fun setThemeMode(context: Context, mode: ThemeMode) {
         ThemeManager.setThemeMode(mode)
         context.settings.putString("themeMode", mode.name)
-    }
-
-    private fun readSnapshot(context: Context): ThemeSnapshot {
-        val settings = context.settings
-        val themeModeValue = settings.getString("themeMode", ThemeMode.SYSTEM.name)
-        val themeMode = try {
-            ThemeMode.valueOf(themeModeValue)
-        } catch (_: IllegalArgumentException) {
-            ThemeMode.SYSTEM
-        }
-        return ThemeSnapshot(
-            useDynamicColor = settings.getBoolean("useDynamicColor", true),
-            customColor = settings.getInt("customThemeColor", 0xFF1D9BF0.toInt()),
-            backgroundColorLight = settings.getInt("backgroundColorLight", 0xFFFFFFFF.toInt()),
-            backgroundColorDark = settings.getInt("backgroundColorDark", 0xFF15202B.toInt()),
-            themeMode = themeMode,
-        )
     }
 
     private val Context.settings

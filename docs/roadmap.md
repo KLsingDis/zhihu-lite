@@ -42,8 +42,17 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - `AppTokens` 新增 `AppMotion`（instant 50 / fast 150 / base 200 / slow 300 / ambient 900 毫秒）与 `AppTokens.motion`，只给非交互动画和显式时长用。
 - `AppRadius` 对齐设计文档：4 / 8 / 12 / 20 / 28，另加输入框专用的 `field = 16dp`；`AppTokens.pill` 提供全圆形状给按钮、胶囊、chip、头像。
 - `AppTokens.spatialSpec()` / `fastSpatialSpec()` / `effectsSpec()` 直接读 `MaterialTheme.motionScheme`，业务代码不自己拼 spring 参数。
-- 主题根从 `MaterialTheme` 换成 `MaterialExpressiveTheme(colorScheme, MotionScheme.standard(), shapes, Typography)`。
+- 主题根从 `MaterialTheme` 换成 `MaterialExpressiveTheme(colorScheme, MotionScheme.expressive(), shapes, Typography)`。
 - 门禁：`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest` 全绿；视觉核对仍待设备（见阻塞项）。
+
+### E2 补记：默认配色与动效复勘
+
+- 根因一：动态取色默认开启（`ThemeManager` / `AndroidThemeSupport` 都兜底 `true`），Android 12+ 上壁纸 Monet 完全覆盖 X 调色板，`xColorScheme` 成为死分支。现改为默认 `useDynamicColor = false`，动态取色降级为用户主动选项；默认种子色且未开启动态取色时直接使用 `xColorScheme`，自选非默认色才走 `Fidelity` 派生。
+- 根因二：旧安装持久化的 `customThemeColor = #2196F3` / `backgroundColorDark = #121212` 无迁移。启动读取偏好时按"恰好等于旧默认值"一次性改写为新默认，用户自选值不动。
+- 根因三：`MotionScheme.standard()` 的曲线接近"没有动效"；两个 `NavHost` 的页面转场用固定 `tween(300)` 且退出/返回侧为 `None`，连续导航每段都从 0 起步。现改用 `MotionScheme.expressive()`，转场与底栏滑入滑出统一读 `AppTokens.spatialSpec()` / `effectsSpec()` / `fastSpatialSpec()`，进出页面同时做淡入淡出。
+- 根因四：底栏退出用 `slideOutVertically`，布局高度要到动画结束才移除，`Scaffold` 底部内边距因此在最后一帧从栏高回落到系统内边距，正在打开的详情页会向下跳一下。现改为按同一可见性直接给 `NavHost` 最终内边距（栏高 + 手势区 / 手势区），新页面第一帧即最终布局。
+- 根因五：主题偏好只有 Android 的 `AndroidThemeSettings.initialize` 会 `ThemeManager.load`，桌面与 macOS 从不读取，改完主题重启即回落默认值。现把读取与一次性迁移收进 commonMain 的 `readThemeSnapshot(settings)`，`ZhihuTheme` 首次组合时用 `ThemeManager.loadOnce` 兜底；Android 仍显式加载，测试里预置的 `ThemeSnapshot` 不会被磁盘内容覆盖。
+- 未闭环：转场观感、底栏显隐时的布局连续性、搜索页自动弹 IME 造成的 resize 仍需真机/AVD 帧级核对，见 E6。
 
 ### E3 的完成记录
 

@@ -33,9 +33,9 @@
 
 | 情形 | 规则 |
 | --- | --- |
-| 动态取色开启（默认，Android 12+） | 取壁纸色 |
-| 动态取色关闭 | X 蓝 `#1D9BF0` 派生，`PaletteStyle.Fidelity` |
-| 自定义主题色 | 同 Fidelity |
+| 默认（未开启动态取色） | X 蓝 `#1D9BF0` + X 手工调好的中性表面（`xColorScheme`） |
+| 动态取色开启（Android 12+） | 取系统壁纸色（Material You），用户主动开启后覆盖默认身份色 |
+| 自定义主题色 | 选择非默认种子色后按 `PaletteStyle.Fidelity` 派生 |
 | 自定义背景色 | 逐通道 sRGB 混合重算容器层；纯黑走 X lights-out 固定灰阶 |
 | 桌面 / 原生 | 无壁纸取色，走 X 蓝派生 |
 
@@ -62,7 +62,7 @@ Expressive 的"软"来自大圆角和连续曲率，不来自阴影。
 
 ### 供给
 
-Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `MotionScheme.standard()`：
+Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `MotionScheme.expressive()`：
 
 - **spatial**（位移、形变、尺寸变化）：用 `AppTokens.spatialSpec()`
 - **effects**（淡入淡出、颜色、透明度）：用 `AppTokens.effectsSpec()`
@@ -80,8 +80,8 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 | 交互 | 动效 |
 | --- | --- |
 | 按下 | 形状/颜色即时反馈，缩放不超过 0.96 |
-| 页面转场（进详情） | 共享元素 + spatial spring，无共享元素时用 fade-through |
-| 页面返回 | 反向 spatial，时长与进入一致 |
+| 页面转场（进详情） | 横向 spatial spring 滑入 + effects 淡入，退出的页面同步淡出 |
+| 页面返回 | 反向 spatial spring 滑出，被返回的页面 effects 淡入 |
 | 列表项出现 | effects 淡入 + 8dp 上移，只在首屏 |
 | 下拉刷新 | 指示器跟手，松手后 effects 回弹 |
 | 底部弹层 | spatial 上滑，遮罩 effects 同步淡入 |
