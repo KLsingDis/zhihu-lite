@@ -95,18 +95,12 @@ import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Search
 import com.github.zly2006.zhihu.navigation.WritePin
 import com.github.zly2006.zhihu.navigation.requestLoginNavigation
-import com.github.zly2006.zhihu.notification.HOME_NOTIFICATION_REFRESH_INTERVAL_MILLIS
-import com.github.zly2006.zhihu.notification.HomeNotificationAction
-import com.github.zly2006.zhihu.notification.OnlineHomeNotification
-import com.github.zly2006.zhihu.notification.OnlineHomeNotificationRepository
 import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.SettingsStore
 import com.github.zly2006.zhihu.platform.UserMessageDuration
 import com.github.zly2006.zhihu.platform.rememberAppPrivateDirectory
-import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
-import com.github.zly2006.zhihu.platform.rememberWebViewUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AnnouncementCard
@@ -143,7 +137,6 @@ import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowCircleUp
 import com.github.zly2006.zhihu.ui.icons.CopyAll
 import com.github.zly2006.zhihu.ui.icons.Edit
-import com.github.zly2006.zhihu.ui.icons.Flag
 import com.github.zly2006.zhihu.ui.icons.HelpOutline
 import com.github.zly2006.zhihu.ui.icons.MarkUnreadChatAlt
 import com.github.zly2006.zhihu.ui.icons.Notifications
@@ -153,7 +146,6 @@ import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_FAB_OPACITY
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FAB_OPACITY
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
 import com.github.zly2006.zhihu.ui.subscreens.rememberSystemUpdateState
-import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.util.json
 import com.github.zly2006.zhihu.viewmodel.QUALITY_FILTER_MODE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.viewmodel.QualityFilterMode
@@ -165,9 +157,7 @@ import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.za.AndroidHomeFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.za.MixedHomeFeedViewModel
 import io.ktor.client.request.get
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -177,7 +167,6 @@ import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readString
 import kotlinx.io.writeString
 import kotlinx.serialization.json.Json
-import kotlin.time.Clock
 
 const val PREFERENCE_NAME = "com.github.zly2006.zhihu_preferences"
 const val HOME_TOP_ACTIONS_TAG = "home_top_actions"
@@ -195,16 +184,6 @@ const val HOME_FEED_LIST_TAG = "home_feed_list"
 const val HOME_ERROR_STATE_TAG = "home_error_state"
 const val HOME_OFFLINE_BANNER_TAG = "home_offline_banner"
 const val HOME_REFRESH_BUTTON_TAG = "home_refresh_button"
-const val HOME_AUTHOR_POLL_ANNOUNCEMENT_TAG = "home_author_poll_announcement"
-const val HOME_ONLINE_NOTIFICATION_TAG = "home_online_notification"
-const val HOME_PIN_ANNOUNCEMENT_READ_KEY_PREFIX = "readHomePinAnnouncement_"
-private const val MAX_HOME_PIN_ANNOUNCEMENTS = 3
-
-fun homeAuthorPollAnnouncementTag(pinId: Long): String = "$HOME_AUTHOR_POLL_ANNOUNCEMENT_TAG:$pinId"
-
-fun homeOnlineNotificationTag(uuid: String): String = "$HOME_ONLINE_NOTIFICATION_TAG:$uuid"
-
-fun homePinAnnouncementReadKey(pinId: Long): String = "$HOME_PIN_ANNOUNCEMENT_READ_KEY_PREFIX$pinId"
 
 // Pager can dispose this page while its feed ViewModels survive. Keep the header rows and
 // synchronization owner alive too, so restoring a saved list index does not shift the visible card.
@@ -212,8 +191,6 @@ private class HomeScreenState(
     settings: SettingsStore,
 ) : ViewModel() {
     val remoteHistory = RemoteHistorySync(settings)
-    val onlineNotifications = mutableStateOf(emptyList<OnlineHomeNotification>())
-    val authorPinAnnouncements = mutableStateOf(emptyList<HomePinAnnouncement>())
     val dismissedUpdateVersion = mutableStateOf<String?>(null)
 }
 
@@ -221,7 +198,7 @@ private class HomeScreenState(
  * 首页信息流页面。
  *
  * 页面顶部承载搜索、通知、账号入口等高频操作，主体是可分页的推荐信息流，底部可按设置显示可拖动刷新 FAB。
- * 设计上首页同时响应推荐算法、Duo3 账号入口迁移、更新公告、在线通知、作者动态和未读通知等状态，因此 UI 改动时要同时检查
+ * 设计上首页同时响应推荐算法、Duo3 账号入口迁移、更新公告和未读通知等状态，因此 UI 改动时要同时检查
  * `recommendationMode`、`duo3_home_account`、`showRefreshFab` 和账号面板相关路径。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -242,8 +219,6 @@ fun HomeScreen(
     val appPrivateDirectory = rememberAppPrivateDirectory()
     val notificationSettings = rememberNotificationSettingsStore()
     val userMessages = rememberUserMessageSink()
-    val openExternalUrl = rememberExternalUrlOpener()
-    val openWebViewUrl = rememberWebViewUrlOpener()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val duo3HomeAccount = settings.getBoolean("duo3_home_account", false)
@@ -282,11 +257,6 @@ fun HomeScreen(
     }
     val updateState by rememberSystemUpdateState().collectAsState()
     val updateAnnouncement = updateState as? SystemUpdateState.UpdateAvailable
-    val versionName = rememberAppVersionInfo().substringBefore(' ').takeIf { it.firstOrNull()?.isDigit() == true }
-    val onlineNotificationRepository = remember(settings) {
-        OnlineHomeNotificationRepository(settings)
-    }
-    var onlineNotifications by homeState.onlineNotifications
     val isDebuggable = rememberHomeIsDebuggable()
     val viewModel: BaseFeedViewModel = when (currentRecommendationMode) {
         RecommendationMode.WEB -> viewModel { HomeFeedViewModel() }
@@ -306,7 +276,6 @@ fun HomeScreen(
     )
 
     var dismissedUpdateVersion by homeState.dismissedUpdateVersion
-    var authorPinAnnouncements by homeState.authorPinAnnouncements
 
     val listState = rememberLazyListState()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
@@ -426,49 +395,6 @@ fun HomeScreen(
                 if (viewModel.displayItems[index].stableKey in removedKeys) viewModel.displayItems.removeAt(index)
             }
             viewModel.latestLoadedDisplayItems.value = remoteHistory.filterRemoteReads(viewModel.latestLoadedDisplayItems.value)
-        }
-    }
-
-    LaunchedEffect(lifecycleOwner, scrollToTopTrigger) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            val loadedAnnouncements = try {
-                paginationEnvironment
-                    .fetchJson(ZHIHU_PLUS_AUTHOR_PINS_URL, "")
-                    ?.let(::decodeHomePinAnnouncements)
-                    ?.filter {
-                        it.kind == HomePinAnnouncementKind.Poll ||
-                            it.createdAtEpochSeconds >= Clock.System.now().epochSeconds - 5 * 24 * 60 * 60
-                    }?.filterNot { settings.getBoolean(homePinAnnouncementReadKey(it.pinId), false) }
-                    ?.take(MAX_HOME_PIN_ANNOUNCEMENTS)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("HomeScreen", "Failed to load home pin announcements", e)
-                null
-            }
-            if (loadedAnnouncements != null) {
-                authorPinAnnouncements = loadedAnnouncements
-            }
-        }
-    }
-
-    LaunchedEffect(lifecycleOwner, paginationEnvironment, versionName) {
-        if (versionName != null) {
-            lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                while (true) {
-                    try {
-                        onlineNotifications = onlineNotificationRepository.load(
-                            versionName = versionName,
-                            httpClient = paginationEnvironment.httpClient(),
-                        )
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.e("HomeScreen", "Failed to load online notifications", e)
-                    }
-                    delay(HOME_NOTIFICATION_REFRESH_INTERVAL_MILLIS)
-                }
-            }
         }
     }
 
@@ -740,86 +666,6 @@ fun HomeScreen(
                                 },
                                 colors = AnnouncementCardDefaults.colorsImportant(),
                             )
-                        }
-                        onlineNotifications.forEach { notification ->
-                            val markRead = {
-                                onlineNotificationRepository.markRead(notification)
-                                onlineNotifications = onlineNotifications.filterNot { it.uuid == notification.uuid }
-                            }
-                            item(notification.uuid) {
-                                Box(modifier = Modifier.animateItem()) {
-                                    AnnouncementCard(
-                                        modifier = Modifier.testTag(homeOnlineNotificationTag(notification.uuid)),
-                                        visible = true,
-                                        title = notification.title,
-                                        leadingIcon = { Icon(AppIcons.Notifications, contentDescription = null) },
-                                        content = notification.content,
-                                        accept = notification.accept?.let { accept ->
-                                            { Text(accept.text) }
-                                        },
-                                        onAccept = {
-                                            when (val action = notification.accept?.action) {
-                                                is HomeNotificationAction.OpenUrl ->
-                                                    if (action.inWebView) openWebViewUrl(action.url) else openExternalUrl(action.url)
-                                                is HomeNotificationAction.Navigate -> navigator.onNavigate(action.destination)
-                                                is HomeNotificationAction.SetBoolean -> settings.putBoolean(action.name, action.value)
-                                                is HomeNotificationAction.SetString -> settings.putString(action.name, action.value)
-                                                is HomeNotificationAction.SetInt -> settings.putInt(action.name, action.value)
-                                                null -> return@AnnouncementCard
-                                            }
-                                            markRead()
-                                        },
-                                        dismiss = { Text(notification.dismiss) },
-                                        onDismiss = markRead,
-                                    )
-                                }
-                            }
-                        }
-                        authorPinAnnouncements.forEach { announcement ->
-                            item(announcement.pinId) {
-                                AnnouncementCard(
-                                    modifier = Modifier.testTag(homeAuthorPollAnnouncementTag(announcement.pinId)),
-                                    visible = true,
-                                    title = if (announcement.kind == HomePinAnnouncementKind.Poll) {
-                                        "请给未来的知乎++提出建议"
-                                    } else {
-                                        "知乎++新动态"
-                                    },
-                                    leadingIcon = { Icon(AppIcons.Flag, contentDescription = null) },
-                                    content = buildString {
-                                        append(announcement.title)
-                                        val details = buildList {
-                                            if (announcement.optionCount > 0) {
-                                                add("${announcement.optionCount} 个选项")
-                                            }
-                                            if (announcement.memberCount > 0) {
-                                                add("${announcement.memberCount} 人已参与")
-                                            }
-                                        }
-                                        if (details.isNotEmpty()) {
-                                            append("\n")
-                                            append(details.joinToString(" · "))
-                                        }
-                                    },
-                                    accept = {
-                                        Text(if (announcement.kind == HomePinAnnouncementKind.Poll) "去投票" else "查看")
-                                    },
-                                    onAccept = {
-                                        settings.putBoolean(homePinAnnouncementReadKey(announcement.pinId), true)
-                                        authorPinAnnouncements = authorPinAnnouncements.filterNot {
-                                            it.pinId == announcement.pinId
-                                        }
-                                        navigator.onNavigate(Pin(announcement.pinId))
-                                    },
-                                    dismiss = { Text("关闭") },
-                                    onDismiss = {
-                                        settings.putBoolean(homePinAnnouncementReadKey(announcement.pinId), true)
-                                        authorPinAnnouncements = authorPinAnnouncements.filterNot {
-                                            it.pinId == announcement.pinId
-                                        }
-                                    },
-                                )
-                            }
                         }
                     },
                 ) { item ->
