@@ -157,7 +157,6 @@ import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberPreferCollapsedExitUntilCollapsedScrollBehavior
 import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_PAGE_TURN_SWITCH_ANSWER
-import com.github.zly2006.zhihu.ui.subscreens.DUO3_TIQIAN_MARKDOWN_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.PREF_PAGE_TURN_SWITCH_ANSWER
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.util.formatFullDateTime
@@ -232,9 +231,6 @@ fun ArticleScreen(
         AnswerDoubleTapAction.fromPreference(
             getString(ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY, AnswerDoubleTapAction.Ask.preferenceValue),
         )
-    }
-    val useTiqianMarkdown by rememberObservedSetting(settings, DUO3_TIQIAN_MARKDOWN_PREFERENCE_KEY) {
-        getBoolean(DUO3_TIQIAN_MARKDOWN_PREFERENCE_KEY, false)
     }
     val pageTurnSwitchAnswer by rememberObservedSetting(settings, PREF_PAGE_TURN_SWITCH_ANSWER) {
         getBoolean(PREF_PAGE_TURN_SWITCH_ANSWER, DEFAULT_PAGE_TURN_SWITCH_ANSWER)
@@ -1060,7 +1056,6 @@ fun ArticleScreen(
                                     scrollState = scrollState,
                                     selectable = true,
                                     enableScroll = false,
-                                    useTiqianRenderer = useTiqianMarkdown,
                                     onSegmentCommentsVisibleChange = { showSegmentComments = it },
                                 )
                                 Spacer(Modifier.height(16.dp))
@@ -1141,7 +1136,6 @@ fun ArticleScreen(
                                 scrollState = scrollState,
                                 selectable = true,
                                 enableScroll = false,
-                                useTiqianRenderer = useTiqianMarkdown,
                                 onSegmentCommentsVisibleChange = { showSegmentComments = it },
                                 header = {},
                                 footer = {
@@ -1221,10 +1215,10 @@ fun ArticleScreen(
                 onNavigatePrevious = answerNavigationState::navigateToPrevious,
                 onNavigateNext = answerNavigationState::navigateToNext,
                 previousContent = nav?.previousAnswer?.let { cached ->
-                    { CachedAnswerPreview(cached, useTiqianMarkdown) }
+                    { CachedAnswerPreview(cached) }
                 },
                 nextContent = nav?.nextAnswer?.let { cached ->
-                    { CachedAnswerPreview(cached, useTiqianMarkdown) }
+                    { CachedAnswerPreview(cached) }
                 },
                 answerSwitchSensitivity = answerSwitchSensitivity,
             ) {
