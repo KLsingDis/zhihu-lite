@@ -176,7 +176,6 @@ import com.github.zly2006.zhihu.ui.subscreens.ReadingSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.SettingsSearchScreen
 import com.github.zly2006.zhihu.ui.subscreens.SystemAndUpdateSettingsScreen
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlin.reflect.KClass
 import kotlin.reflect.typeOf
 
@@ -520,7 +519,8 @@ fun ZhihuMain(
         initialPage = pageIndexForDestination(startDestination),
         pageCount = { mainTabPages.size },
     )
-    val coroutineScope = rememberCoroutineScope()
+    // E13-a（Q12=B）：底栏点击 / back / deeplink 回 tab 统一走独立 crossfade，不再空间扫页。
+    val tabCrossfade = rememberTabCrossfadeController(mainPagerState)
 
     var currentMainTabDestination by remember { mutableStateOf(startDestination) }
     val isAccountSurface = currentMainTabDestination == Account
@@ -540,9 +540,7 @@ fun ZhihuMain(
             )
         }
         val targetPage = pageIndexForDestination(destination)
-        coroutineScope.launch {
-            mainPagerState.animateScrollToPage(targetPage)
-        }
+        tabCrossfade.switchTo(targetPage)
     }
 
     LaunchedEffect(navController) {
@@ -577,21 +575,22 @@ fun ZhihuMain(
             mainPagerState.currentPage != 0 &&
             !showDetailPane,
     ) {
-        coroutineScope.launch {
-            mainPagerState.animateScrollToPage(0)
-        }
+        tabCrossfade.switchTo(0)
     }
 
     LaunchedEffect(mainTabNavigationTarget, mainTabPages) {
         mainTabNavigationTarget?.let { destination ->
             // 平台适配层会把旧的顶层 route 请求映射到 MainTabs。这里消费该请求，
             // 让 deeplink 等调用方仍能选中 Home/Follow 等 tab，而不是把旧 route 压入返回栈。
-            mainPagerState.scrollToPage(pageIndexForDestination(destination))
+            tabCrossfade.switchTo(pageIndexForDestination(destination))
             consumeMainTabNavigationTarget(destination)
         }
     }
 
     LaunchedEffect(mainTabPages) {
+        // 配置变更（tab 列表增减）：进行中的 fade 引用的页索引可能已失效，先取消；
+        // 下面的校正保持瞬时跳，不做动效（E13-a 裁决）。
+        tabCrossfade.cancel()
         if (mainTabPages.isNotEmpty()) {
             val currentDestinationStillVisible = mainTabPages.any {
                 it.bottomDestination::class == currentMainTabDestination::class
@@ -852,6 +851,7 @@ fun ZhihuMain(
                                                 ) {
                                                     MainTabsPager(
                                                         pagerState = mainPagerState,
+                                                        crossfadeMachine = tabCrossfade.machine,
                                                         pages = mainTabPages,
                                                         scrollToTopTrigger = scrollToTopTrigger,
                                                         innerPadding = innerPadding,
@@ -1179,6 +1179,7 @@ fun ZhihuMain(
 @Composable
 private fun MainTabsPager(
     pagerState: PagerState,
+    crossfadeMachine: TabCrossfadeMachine,
     pages: List<MainTabPage>,
     scrollToTopTrigger: Int,
     innerPadding: PaddingValues,
@@ -1188,18 +1189,29 @@ private fun MainTabsPager(
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.fillMaxSize(),
+        // 点击 crossfade 期间预组合来源页真实实例（量级与回收见 TabCrossfadeMachine 的内存否决注释）；
+        // idle 恒为 0，常驻页实例数与 E13-a 之前一致。fade 期禁手势，防横滑打断原位叠放。
+        beyondViewportPageCount = crossfadeMachine.beyondViewportPageCount,
+        userScrollEnabled = !crossfadeMachine.isFading,
         pageNestedScrollConnection = NoOpPagerNestedScrollConnection,
     ) { pageIndex ->
         val page = pages.getOrNull(pageIndex) ?: return@HorizontalPager
-        // 手动交叉淡化：这版 foundation 没有 PageTransition API（理由见 tabPagerFadeAlpha），
-        // 按滑动偏移给相邻页渐显，消除 tab 切换的纯滑动生硬感（E11-4）。
         Box(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    alpha = tabPagerFadeAlpha(
-                        pageIndex - pagerState.currentPage - pagerState.currentPageOffsetFraction,
-                    )
+                    // E13-a（Q12=B）：fade 期来源页 / 目标页原位叠放——translationX 抵消
+                    // pager 布局偏移，alpha 由独立 200ms crossfade 驱动。这版 foundation
+                    // 无 PageTransition API（E11-4 取证），手动 graphicsLayer 实现。
+                    // current / progress 都是绘制期延迟读：动画帧只重绘，不重组。
+                    if (crossfadeMachine.current != null) {
+                        alpha = crossfadeMachine.alphaFor(pageIndex)
+                        translationX = -(pageIndex - pagerState.currentPage - pagerState.currentPageOffsetFraction) * size.width
+                    } else {
+                        // idle（含横滑）：纯空间跟手，全不透明，无淡化。
+                        alpha = 1f
+                        translationX = 0f
+                    }
                 },
         ) {
             when (page) {

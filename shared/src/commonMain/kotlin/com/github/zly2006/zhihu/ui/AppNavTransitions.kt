@@ -30,7 +30,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavBackStackEntry
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
-import kotlin.math.abs
 
 // 主壳页面栈的统一转场（E11-4）。此前 Android / Desktop / macOS 三个 adapter 各持一份
 // 逐字相同的 `tween(300)` 副本，动效曲线也绕开了设计系统；这里收敛为唯一实现，
@@ -97,12 +96,3 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.articleSwitchExit(
     ArticleAnswerTransitionDirection.DEFAULT ->
         fadeOut(fade)
 }
-
-/**
- * 主壳底部导航 Pager 的手动交叉淡化：JB Compose 1.12.2 的 foundation 尚未提供
- * `PageTransition` API（androidx/desktop 两侧 jar 均无该类），无法用官方交叉淡化；
- * 这里用随分页偏移衰减的 alpha 做近似——相邻页滑入过程从 [fadeStrength] 渐显到不透明，
- * 消掉纯滑动的生硬感，又因衰减幅度小不会滑出透底空隙。
- */
-fun tabPagerFadeAlpha(pageOffset: Float, fadeStrength: Float = 0.3f): Float =
-    1f - fadeStrength * abs(pageOffset.coerceIn(-1f, 1f))
