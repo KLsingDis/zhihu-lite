@@ -42,6 +42,7 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppErrorState
+import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
 import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
@@ -50,6 +51,7 @@ import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
+import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.viewmodel.feed.HotListViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
@@ -70,6 +72,7 @@ fun HotListScreen(
     isActive: Boolean = true,
 ) {
     val viewModel: HotListViewModel = viewModel { HotListViewModel() }
+    val contentBlocker = rememberContentBlocker(items = { viewModel.displayItems })
     val readingQueueSourceId = "hot-list:total"
     if (isActive) {
         RegisterReadingQueueSource(
@@ -147,6 +150,9 @@ fun HotListScreen(
                     item,
                     readingQueueSourceId = readingQueueSourceId.takeIf { isActive },
                     thumbnailUrl = (item.feed as? HotListFeed)?.children?.firstOrNull()?.thumbnail,
+                    menuItems = { dismissMenu ->
+                        ContentBlockMenuItems(item, dismissMenu, contentBlocker)
+                    },
                 )
             }
 

@@ -100,6 +100,7 @@ import com.github.zly2006.zhihu.ui.components.AppTab
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
+import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
 import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockConfirmDialog
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
@@ -109,8 +110,11 @@ import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
+import com.github.zly2006.zhihu.ui.components.matchesContentBlockTarget
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
+import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
+import com.github.zly2006.zhihu.ui.components.removeWithRestore
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.feed.SearchContentType
@@ -173,6 +177,14 @@ fun SearchScreen(
     val userMessages = rememberUserMessageSink()
     val settings = rememberSettingsStore()
     val viewModel = viewModel { SearchViewModel(search.query, search.restrictedMemberHashId) }
+    val contentBlocker = rememberContentBlocker(
+        items = { viewModel.displayItems },
+        extraRemove = { target ->
+            viewModel.entities.removeWithRestore { entity ->
+                entity is SearchEntity.Content && entity.item.matchesContentBlockTarget(target)
+            }
+        },
+    )
     val readingQueueSourceId = buildString {
         append("search:")
         append(search.restrictedMemberHashId)
@@ -834,6 +846,7 @@ fun SearchScreen(
                                             }
                                         },
                                     )
+                                    ContentBlockMenuItems(result.item, dismissMenu, contentBlocker)
                                 },
                             )
                             is SearchEntity.Person -> PersonSearchResultRow(result.person) {

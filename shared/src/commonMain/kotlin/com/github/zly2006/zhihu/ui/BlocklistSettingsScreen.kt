@@ -35,7 +35,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -73,12 +75,15 @@ import com.github.zly2006.zhihu.ui.components.AppPrimaryTabRow
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTab
 import com.github.zly2006.zhihu.ui.components.AppTextButton
+import com.github.zly2006.zhihu.ui.subscreens.formatBlockedTime
 import com.github.zly2006.zhihu.util.Log
+import com.github.zly2006.zhihu.viewmodel.filter.BlockedContent
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedKeyword
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedQuestionAuthor
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedTopic
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedUser
 import com.github.zly2006.zhihu.viewmodel.filter.BlocklistStats
+import com.github.zly2006.zhihu.viewmodel.filter.ContentType
 import com.github.zly2006.zhihu.viewmodel.filter.KeywordType
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import kotlinx.coroutines.launch
@@ -100,6 +105,8 @@ object BlocklistSettingsTestTags {
     const val TOPIC_CLEAR_BUTTON = "blocklistSettings:topics:clear"
     const val TOPIC_CLEAR_CONFIRM = "blocklistSettings:topics:clearConfirm"
     const val TOPIC_CLEAR_DISMISS = "blocklistSettings:topics:clearDismiss"
+    const val BLOCKED_CONTENT_SEARCH = "blocklistSettings:blockedContents:search"
+    const val BLOCKED_CONTENT_LIST = "blocklistSettings:blockedContents:list"
     const val KEYWORD_DIALOG_INPUT = "blocklistSettings:keywordDialog:input"
     const val KEYWORD_DIALOG_CASE_SENSITIVE = "blocklistSettings:keywordDialog:caseSensitive"
     const val KEYWORD_DIALOG_REGEX = "blocklistSettings:keywordDialog:regex"
@@ -118,7 +125,7 @@ object BlocklistSettingsTestTags {
 /**
  * 屏蔽列表管理页。
  *
- * 页面用 tab 管理关键词、NLP 智能屏蔽短语、用户和主题四类规则，并展示统计、添加、删除和清空操作。新增屏蔽类型时要同步
+ * 页面用 tab 管理关键词、NLP 智能屏蔽短语、用户、提问者、主题和已屏蔽内容，并展示统计、添加、删除和清空操作。新增屏蔽类型时要同步
  * 数据管理、设置页入口和 Feed 卡片菜单。
  */
 @Composable
@@ -141,22 +148,26 @@ fun BlocklistSettingsScreen(
         add("屏蔽用户")
         add("屏蔽提问者")
         add("屏蔽主题")
+        add("已屏蔽内容")
     }
     val nlpTab = if (nlpSupported) 1 else -1
     val blockedUsersTab = if (nlpSupported) 2 else 1
     val blockedQuestionAuthorsTab = blockedUsersTab + 1
     val blockedTopicsTab = blockedQuestionAuthorsTab + 1
+    val blockedContentsTab = blockedTopicsTab + 1
 
     var loadedBlockedKeywords by remember { mutableStateOf<List<BlockedKeyword>>(emptyList()) }
     var loadedBlockedUsers by remember { mutableStateOf<List<BlockedUser>>(emptyList()) }
     var loadedBlockedQuestionAuthors by remember { mutableStateOf<List<BlockedQuestionAuthor>>(emptyList()) }
     var loadedBlockedTopics by remember { mutableStateOf<List<BlockedTopic>>(emptyList()) }
+    var loadedBlockedContents by remember { mutableStateOf<List<BlockedContent>>(emptyList()) }
     var loadedStats by remember { mutableStateOf<BlocklistStats?>(null) }
 
     val blockedKeywords = loadedBlockedKeywords
     val blockedUsers = loadedBlockedUsers
     val blockedQuestionAuthors = loadedBlockedQuestionAuthors
     val blockedTopics = loadedBlockedTopics
+    val blockedContents = loadedBlockedContents
     val stats = loadedStats
 
     var showAddKeywordDialog by remember { mutableStateOf(false) }
@@ -176,6 +187,7 @@ fun BlocklistSettingsScreen(
                 loadedBlockedUsers = database.blockedUserDao().getAllUsers()
                 loadedBlockedQuestionAuthors = database.blockedQuestionAuthorDao().getAllUsers()
                 loadedBlockedTopics = database.blockedTopicDao().getAllTopics()
+                loadedBlockedContents = database.blockedContentDao().getAll()
                 loadedStats = BlocklistStats(
                     keywordCount = database.blockedKeywordDao().getKeywordCount(),
                     userCount = database.blockedUserDao().getUserCount(),
@@ -487,6 +499,21 @@ fun BlocklistSettingsScreen(
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
                                 userMessages.showShortMessage("清空失败: ${e.message}")
+                            }
+                        }
+                    },
+                )
+                blockedContentsTab -> BlockedContentsList(
+                    contents = blockedContents,
+                    onDeleteContent = { content ->
+                        coroutineScope.launch {
+                            try {
+                                database.blockedContentDao().deleteByContent(content.contentType, content.contentId)
+                                userMessages.showShortMessage("已取消屏蔽")
+                                loadData()
+                            } catch (e: Exception) {
+                                Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
+                                userMessages.showShortMessage("删除失败: ${e.message}")
                             }
                         }
                     },
@@ -1024,6 +1051,128 @@ fun BlockedTopicsList(
                 }
             },
         )
+    }
+}
+
+private const val BLOCKED_CONTENT_PAGE_SIZE = 50
+
+/**
+ * 「已屏蔽内容」分页。
+ *
+ * 屏蔽记录最多 500 条，这里一次渲染 50 条并支持按标题、作者或 ID 搜索，避免一次性铺满长列表。
+ */
+@Composable
+fun BlockedContentsList(
+    contents: List<BlockedContent>,
+    onDeleteContent: (BlockedContent) -> Unit,
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    var visibleCount by remember { mutableIntStateOf(BLOCKED_CONTENT_PAGE_SIZE) }
+    val filtered = remember(contents, searchQuery) {
+        val query = searchQuery.trim()
+        if (query.isEmpty()) {
+            contents
+        } else {
+            contents.filter { content ->
+                content.title.contains(query, ignoreCase = true) ||
+                    content.authorName?.contains(query, ignoreCase = true) == true ||
+                    content.contentId == query
+            }
+        }
+    }
+
+    LaunchedEffect(searchQuery, contents) {
+        visibleCount = BLOCKED_CONTENT_PAGE_SIZE
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        AppOutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .testTag(BlocklistSettingsTestTags.BLOCKED_CONTENT_SEARCH),
+            label = { Text("搜索标题或作者") },
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            trailingIcon = if (searchQuery.isNotEmpty()) {
+                {
+                    AppIconButton(onClick = { searchQuery = "" }) {
+                        Icon(Icons.Default.Close, contentDescription = "清空搜索")
+                    }
+                }
+            } else {
+                null
+            },
+        )
+
+        if (filtered.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    if (contents.isEmpty()) "暂无屏蔽内容" else "没有匹配的屏蔽内容",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.testTag(BlocklistSettingsTestTags.BLOCKED_CONTENT_LIST),
+            ) {
+                items(filtered.take(visibleCount), key = { it.id }) { content ->
+                    ListItem(
+                        modifier = Modifier.testTag("blocklistSettings:blockedContents:item:${content.id}"),
+                        colors = ListItemDefaults.colors(
+                            containerColor = ListItemDefaults.containerColor,
+                        ),
+                        headlineContent = {
+                            Text(content.title.ifBlank { "（无标题内容）" }, maxLines = 2)
+                        },
+                        supportingContent = {
+                            val label = if (content.contentType == ContentType.QUESTION) "屏蔽问题" else "屏蔽内容"
+                            val author = content.authorName?.takeIf { it.isNotBlank() }
+                            Text(
+                                buildString {
+                                    append(label)
+                                    if (author != null) append(" · $author")
+                                    append(" · ")
+                                    append(formatBlockedTime(content.blockedTime))
+                                },
+                            )
+                        },
+                        trailingContent = {
+                            AppIconButton(
+                                modifier = Modifier.testTag("blocklistSettings:blockedContents:delete:${content.id}"),
+                                onClick = { onDeleteContent(content) },
+                            ) {
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = "取消屏蔽",
+                                    tint = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        },
+                    )
+                }
+                if (visibleCount < filtered.size) {
+                    item {
+                        AppTextButton(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("blocklistSettings:blockedContents:loadMore"),
+                            onClick = { visibleCount += BLOCKED_CONTENT_PAGE_SIZE },
+                        ) {
+                            Text("加载更多（剩余 ${filtered.size - visibleCount} 条）")
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

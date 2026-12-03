@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FilterCenterFocus
@@ -76,6 +77,7 @@ import com.github.zly2006.zhihu.ui.TtsState
 import com.github.zly2006.zhihu.ui.articleActionText
 import com.github.zly2006.zhihu.ui.articleSpeechText
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
+import com.github.zly2006.zhihu.ui.components.ContentBlockTarget
 import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
 import com.github.zly2006.zhihu.ui.components.ShareAction
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
@@ -84,6 +86,7 @@ import com.github.zly2006.zhihu.ui.rememberArticleSpeechToggler
 import com.github.zly2006.zhihu.ui.rememberArticleTtsState
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
+import com.github.zly2006.zhihu.viewmodel.filter.ContentType
 import com.materialkolor.ktx.harmonize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -127,6 +130,7 @@ fun ArticleActionsMenu(
     onAigcFlagRequest: () -> Unit,
     onExportRequest: () -> Unit,
     onSetImmersiveDoubleTap: () -> Unit = {},
+    onBlockContent: ((ContentBlockTarget) -> Unit)? = null,
 ) {
     val navigator = LocalNavigator.current
     val accounts by rememberZhihuAccountStore().accountsState.collectAsState()
@@ -220,6 +224,38 @@ fun ArticleActionsMenu(
 
     @Composable
     fun Content() {
+        val blockTargets = if (onBlockContent == null) {
+            emptyList()
+        } else {
+            buildList {
+                val contentType = when (article.type) {
+                    ArticleType.Answer -> ContentType.ANSWER
+                    ArticleType.Article -> ContentType.ARTICLE
+                }
+                if (article.id > 0L) {
+                    add(
+                        ContentBlockTarget(
+                            contentType = contentType,
+                            contentId = article.id.toString(),
+                            title = viewModel.title,
+                            questionId = viewModel.questionId.takeIf { it > 0L },
+                            authorName = viewModel.authorName,
+                            authorId = viewModel.authorId,
+                        ),
+                    )
+                }
+                if (article.type == ArticleType.Answer && viewModel.questionId > 0L) {
+                    add(
+                        ContentBlockTarget(
+                            contentType = ContentType.QUESTION,
+                            contentId = viewModel.questionId.toString(),
+                            title = viewModel.title,
+                        ),
+                    )
+                }
+            }
+        }
+
         if (
             article.type == ArticleType.Answer &&
             accounts.session.login &&
@@ -461,6 +497,18 @@ fun ArticleActionsMenu(
                 }
             },
         )
+
+        blockTargets.forEach { target ->
+            Spacer(modifier = Modifier.height(12.dp))
+            MenuActionButton(
+                icon = Icons.Filled.Block,
+                text = target.menuLabel,
+                onClick = {
+                    onDismissRequest()
+                    onBlockContent?.invoke(target)
+                },
+            )
+        }
         Spacer(modifier = Modifier.height(16.dp))
     }
 

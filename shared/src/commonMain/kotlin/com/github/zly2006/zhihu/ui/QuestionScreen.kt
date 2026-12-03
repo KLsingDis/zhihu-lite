@@ -112,6 +112,7 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
+import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.PaginatedList
@@ -120,6 +121,7 @@ import com.github.zly2006.zhihu.ui.components.ShareDialog
 import com.github.zly2006.zhihu.ui.components.getShareText
 import com.github.zly2006.zhihu.ui.components.handleShareAction
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
+import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
 import com.github.zly2006.zhihu.viewmodel.ContentLoadEnvironment
@@ -183,6 +185,7 @@ fun QuestionScreen(
     val viewModel: QuestionFeedViewModel = viewModel(key = "question_${question.questionId}") {
         QuestionFeedViewModel(question.questionId)
     }
+    val contentBlocker = rememberContentBlocker(items = { viewModel.displayItems })
     val answerReadingQueueSourceId = "question:${question.questionId}:answers:${viewModel.sortOrder}"
     RegisterReadingQueueSource(
         sourceId = answerReadingQueueSourceId,
@@ -338,6 +341,9 @@ fun QuestionScreen(
                         ?.firstOrNull()
                         ?.url,
                     modifier = Modifier.testTag("question_feed_item_${item.stableKey}"),
+                    menuItems = { dismissMenu ->
+                        ContentBlockMenuItems(item, dismissMenu, contentBlocker)
+                    },
                 ) { _, destination ->
                     answerSwitchState.pendingNavigator = viewModel.createAnswerNavigatorFor(item, paginationEnvironment)
                     destination?.let(navigator.onNavigate)

@@ -159,9 +159,12 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.CommentPresentation
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
 import com.github.zly2006.zhihu.ui.components.CompactReadingPlayerButton
+import com.github.zly2006.zhihu.ui.components.LocalUndoMessageHost
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.ReadingPlayerBar
 import com.github.zly2006.zhihu.ui.components.ReadingQueueSheet
+import com.github.zly2006.zhihu.ui.components.UndoMessageHost
+import com.github.zly2006.zhihu.ui.components.UndoMessageHostState
 import com.github.zly2006.zhihu.ui.subscreens.AppearanceSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.BlockedFeedHistoryScreen
 import com.github.zly2006.zhihu.ui.subscreens.ColorSchemeScreen
@@ -666,9 +669,13 @@ fun ZhihuMain(
         }
     }
 
+    val undoMessageScope = rememberCoroutineScope()
+    val undoMessageHostState = remember { UndoMessageHostState(undoMessageScope) }
+
     CompositionLocalProvider(
         LocalAppWindowSizeClass provides windowSizeClass,
         LocalCommentPaneController provides commentPaneController,
+        LocalUndoMessageHost provides undoMessageHostState,
     ) {
         Box(Modifier.fillMaxSize()) {
             val commentPaneReservedWidth = if (showCommentPane) {
@@ -1070,6 +1077,23 @@ fun ZhihuMain(
                         },
                 )
             }
+
+            UndoMessageHost(
+                state = undoMessageHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        start = navigationRailWidth + 16.dp,
+                        end = 16.dp,
+                        bottom = bottomPadding + 16.dp + if (
+                            !useNavigationRail && !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
+                        ) {
+                            AppNavigationBarHeight
+                        } else {
+                            0.dp
+                        },
+                    ).fillMaxWidth(),
+            )
 
             AnimatedVisibility(
                 visible = readingPlayerState.hasSession && !isReadingPlayerExpanded,

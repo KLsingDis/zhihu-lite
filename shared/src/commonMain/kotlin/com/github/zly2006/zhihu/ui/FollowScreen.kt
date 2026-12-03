@@ -83,6 +83,7 @@ import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppPrimaryTabRow
 import com.github.zly2006.zhihu.ui.components.AppTab
+import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
 import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockConfirmDialog
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
@@ -95,6 +96,7 @@ import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
+import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberNestedHorizontalPagerConnection
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.topLevelReselectAction
@@ -357,6 +359,7 @@ fun FollowRecommendScreen(
     bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val viewModel: FollowRecommendViewModel = viewModel { FollowRecommendViewModel() }
+    val contentBlocker = rememberContentBlocker(items = { viewModel.displayItems })
     val readingQueueSourceId = "follow:recommend"
     if (isActive) {
         RegisterReadingQueueSource(
@@ -489,6 +492,7 @@ fun FollowRecommendScreen(
                                 },
                             )
                         }
+                        ContentBlockMenuItems(item, dismissMenu, contentBlocker)
                     },
                 )
             }
@@ -528,6 +532,7 @@ fun FollowDynamicScreen(
     bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val viewModel: FollowViewModel = viewModel { FollowViewModel() }
+    val contentBlocker = rememberContentBlocker(items = { viewModel.displayItems })
     val readingQueueSourceId = "follow:dynamic"
     if (isActive) {
         RegisterReadingQueueSource(
@@ -661,6 +666,7 @@ fun FollowDynamicScreen(
                                 },
                             )
                         }
+                        ContentBlockMenuItems(item, dismissMenu, contentBlocker)
                     },
                 )
             }

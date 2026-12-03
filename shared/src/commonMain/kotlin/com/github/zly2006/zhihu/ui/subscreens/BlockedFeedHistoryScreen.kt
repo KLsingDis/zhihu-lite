@@ -214,7 +214,7 @@ private fun BlockedFeedRecordItem(
     }
 }
 
-private fun formatBlockedTime(timestampMillis: Long): String {
+internal fun formatBlockedTime(timestampMillis: Long): String {
     val dateTime = Instant
         .fromEpochMilliseconds(timestampMillis)
         .toLocalDateTime(TimeZone.currentSystemDefault())

@@ -53,6 +53,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.MoreVert
@@ -139,10 +140,12 @@ import com.github.zly2006.zhihu.ui.article.voteUpNeutralContentDuo3
 import com.github.zly2006.zhihu.ui.components.ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AnswerHorizontalOverscroll
 import com.github.zly2006.zhihu.ui.components.AnswerVerticalOverscroll
+import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
+import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
 import com.github.zly2006.zhihu.ui.components.CollectionDialogComponent
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
@@ -156,6 +159,7 @@ import com.github.zly2006.zhihu.ui.components.VotersSheet
 import com.github.zly2006.zhihu.ui.components.ZhihuTwoRowsTopAppBar
 import com.github.zly2006.zhihu.ui.components.normalizedAnswerSwitchSensitivity
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
+import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberPreferCollapsedExitUntilCollapsedScrollBehavior
 import com.github.zly2006.zhihu.ui.subscreens.DEFAULT_PAGE_TURN_SWITCH_ANSWER
@@ -243,6 +247,8 @@ fun ArticleScreen(
         settings.putString(ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY, action.preferenceValue)
     }
     val userMessages = rememberUserMessageSink()
+    val contentBlocker = rememberContentBlocker()
+    var showBlockAuthorDialog by remember(article.type, article.id) { mutableStateOf(false) }
     val density = LocalDensity.current
     val readingPlayerOverlayPaddingPx = with(density) { readingPlayerOverlayPadding.roundToPx() }
     val effectiveScrollMaxValue by remember(readingPlayerOverlayPaddingPx) {
@@ -628,6 +634,17 @@ fun ArticleScreen(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
+                                    }
+                                    AppIconButton(
+                                        onClick = { showBlockAuthorDialog = true },
+                                        modifier = Modifier.testTag("article_block_author"),
+                                        enabled = viewModel.authorId.isNotBlank(),
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Block,
+                                            contentDescription = "屏蔽该作者",
+                                            modifier = Modifier.size(if (expanded) 20.dp else 16.dp),
+                                        )
                                     }
                                 }
                             },
@@ -1322,6 +1339,7 @@ fun ArticleScreen(
             isImmersiveMode = !isImmersiveMode
             userMessages.showMessage("已进入沉浸式，按返回键即可退出")
         },
+        onBlockContent = contentBlocker::block,
     )
 
     ArticleSummarySheet(
@@ -1353,6 +1371,35 @@ fun ArticleScreen(
         onDismissRequest = { showAigcFlagSheet = false },
         onSubmitRequest = { viewModel.submitAigcFlag(environment) },
     )
+
+    if (showBlockAuthorDialog) {
+        AppAlertDialog(
+            onDismissRequest = { showBlockAuthorDialog = false },
+            icon = { Icon(Icons.Filled.Block, contentDescription = null) },
+            title = { Text("屏蔽该作者") },
+            text = { Text("将屏蔽「${viewModel.authorName}」发布的内容，可在设置中取消屏蔽。") },
+            confirmButton = {
+                AppTextButton(
+                    onClick = {
+                        showBlockAuthorDialog = false
+                        contentBlocker.blockAuthor(
+                            userId = viewModel.authorId,
+                            userName = viewModel.authorName,
+                            urlToken = viewModel.authorUrlToken,
+                            avatarUrl = viewModel.authorAvatarSrc,
+                        )
+                    },
+                ) {
+                    Text("屏蔽")
+                }
+            },
+            dismissButton = {
+                AppTextButton(onClick = { showBlockAuthorDialog = false }) {
+                    Text("取消")
+                }
+            },
+        )
+    }
 
     // 使用新的收藏夹对话框组件
     CollectionDialogComponent(
