@@ -148,12 +148,15 @@ import com.github.zly2006.zhihu.reading.saveReadingPlaybackSpeed
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
 import com.github.zly2006.zhihu.ui.adaptive.NAVIGATION_RAIL_WIDTH
+import com.github.zly2006.zhihu.ui.adaptive.SUPPORTING_PANE_WIDTH
 import com.github.zly2006.zhihu.ui.adaptive.appWindowSizeClassOf
 import com.github.zly2006.zhihu.ui.components.AppMainNavigationBar
 import com.github.zly2006.zhihu.ui.components.AppNavigationBarHeight
 import com.github.zly2006.zhihu.ui.components.AppNavigationItem
 import com.github.zly2006.zhihu.ui.components.AppNavigationRail
 import com.github.zly2006.zhihu.ui.components.AppScaffold
+import com.github.zly2006.zhihu.ui.components.CommentPresentation
+import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
 import com.github.zly2006.zhihu.ui.components.CompactReadingPlayerButton
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.ReadingPlayerBar
@@ -337,6 +340,31 @@ fun ZhihuMain(
     val listLifecycleOwner = rememberLifecycleOwner(
         maxLifecycle = if (showDetailPane && !showListDetail) Lifecycle.State.CREATED else Lifecycle.State.RESUMED,
     )
+
+    // 第三栏只服务「右栏正在读文章 / 想法」的场景；折叠后整栏隐藏，正文评论按钮可重新展开。
+    val commentPaneSupported = windowSizeClass.supportsSupportingPane && showListDetail
+    val detailShowsReading = selectedContentDestination is Article || selectedContentDestination is Pin
+    val commentPaneExpandedState = rememberSaveable {
+        mutableStateOf(settings.getBoolean(COMMENT_SUPPORTING_PANE_EXPANDED_KEY, true))
+    }
+    val showCommentPane = commentPaneSupported && detailShowsReading && commentPaneExpandedState.value
+    val commentPaneController = remember(commentPaneSupported) {
+        object : CommentPaneController {
+            override val isAvailable = commentPaneSupported
+            override val isOpen: Boolean
+                get() = commentPaneExpandedState.value
+
+            override fun openComments() {
+                commentPaneExpandedState.value = true
+                settings.putBoolean(COMMENT_SUPPORTING_PANE_EXPANDED_KEY, true)
+            }
+
+            override fun collapse() {
+                commentPaneExpandedState.value = false
+                settings.putBoolean(COMMENT_SUPPORTING_PANE_EXPANDED_KEY, false)
+            }
+        }
+    }
 
     LaunchedEffect(isLargeLandscape, navEntry) {
         if (showListDetail) detailOwnerEntryId = navEntry?.id
@@ -635,10 +663,22 @@ fun ZhihuMain(
         }
     }
 
-    CompositionLocalProvider(LocalAppWindowSizeClass provides windowSizeClass) {
+    CompositionLocalProvider(
+        LocalAppWindowSizeClass provides windowSizeClass,
+        LocalCommentPaneController provides commentPaneController,
+    ) {
         Box(Modifier.fillMaxSize()) {
+            val commentPaneReservedWidth = if (showCommentPane) {
+                SUPPORTING_PANE_WIDTH + LIST_DETAIL_DIVIDER_WIDTH
+            } else {
+                0.dp
+            }
             val listPaneWidth = if (showListDetail) {
-                normalizedListPaneWidth(containerWidth, listPaneRatio)
+                normalizedListPaneWidth(
+                    availableWidth = containerWidth,
+                    requestedRatio = listPaneRatio,
+                    reservedTrailingWidth = commentPaneReservedWidth,
+                )
             } else {
                 containerWidth
             }
@@ -947,6 +987,37 @@ fun ZhihuMain(
                                 )
                             }
                             DetailPane(Modifier.weight(1f).fillMaxSize())
+                            val commentPaneContent = selectedContentDestination
+                            if (commentPaneContent != null && detailShowsReading && commentPaneSupported) {
+                                if (showCommentPane) StaticPaneDivider()
+                                CompositionLocalProvider(
+                                    LocalLifecycleOwner provides detailLifecycleOwner,
+                                    LocalNavigator provides Navigator(
+                                        onNavigate = { destination ->
+                                            when {
+                                                destination is Video ||
+                                                    destination.isDetailPaneDestination() ||
+                                                    destination.isAccountDetailDestination() ->
+                                                    navigateContent(destination, detailNavController)
+                                                else -> navigate(destination)
+                                            }
+                                        },
+                                        onNavigateBack = detailNavController::popBackStack,
+                                        onNavigateTopLevel = ::navigateTopLevel,
+                                    ),
+                                ) {
+                                    CommentScreenComponent(
+                                        showComments = showCommentPane,
+                                        onDismiss = commentPaneController::collapse,
+                                        content = commentPaneContent,
+                                        presentation = CommentPresentation.SupportingPane,
+                                        onCollapse = commentPaneController::collapse,
+                                        modifier = Modifier
+                                            .width(SUPPORTING_PANE_WIDTH)
+                                            .fillMaxHeight(),
+                                    )
+                                }
+                            }
                         }
                     }
                 }

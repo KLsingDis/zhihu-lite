@@ -242,13 +242,31 @@ fun PinScreen(
 
     var showShareDialog by remember { mutableStateOf(false) }
     var showComments by rememberSaveable(pin.id) { mutableStateOf(false) }
+    val commentPaneController = LocalCommentPaneController.current
+    val commentsUseSupportingPane = commentPaneController?.isAvailable == true
+
+    fun openComments() {
+        if (commentsUseSupportingPane) {
+            commentPaneController.openComments()
+        } else {
+            showComments = true
+        }
+    }
+
+    LaunchedEffect(commentsUseSupportingPane) {
+        if (commentsUseSupportingPane) showComments = false
+    }
     var showVoters by rememberSaveable(pin.id) { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     var votersNextUrl by rememberSaveable(pin.id) { mutableStateOf<String?>(null) }
     var votersLoading by rememberSaveable(pin.id) { mutableStateOf(false) }
     var votersError by rememberSaveable(pin.id) { mutableStateOf<String?>(null) }
     val voters = remember(pin.id) { mutableStateListOf<DataHolder.Author>() }
-    val pageTurnActive = pinContent != null && !showComments && !showVoters && !showShareDialog
+    val pageTurnActive = pinContent != null &&
+        !showComments &&
+        !(commentsUseSupportingPane && commentPaneController.isOpen) &&
+        !showVoters &&
+        !showShareDialog
     val pageTurnTarget = rememberPageTurnTarget(
         scrollState = scrollState,
         enabled = pageTurnActive,
@@ -422,7 +440,7 @@ fun PinScreen(
                             }
                         },
                         onCommentClick = {
-                            showComments = true
+                            openComments()
                         },
                         onSocialCreditClick = {
                             showVoters = true
@@ -449,12 +467,14 @@ fun PinScreen(
                         },
                     )
 
-                    CommentScreenComponent(
-                        showComments = showComments,
-                        onDismiss = { showComments = false },
-                        content = pin,
-                        isZhPlusAuthorContent = pinContent?.author?.id == DataHolder.ZH_PLUS_AUTHOR_USER_ID,
-                    )
+                    if (!commentsUseSupportingPane) {
+                        CommentScreenComponent(
+                            showComments = showComments,
+                            onDismiss = { showComments = false },
+                            content = pin,
+                            isZhPlusAuthorContent = pinContent?.author?.id == DataHolder.ZH_PLUS_AUTHOR_USER_ID,
+                        )
+                    }
 
                     val shareText = getShareText(pin)
                     if (shareText != null) {

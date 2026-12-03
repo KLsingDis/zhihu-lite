@@ -256,6 +256,21 @@ fun ArticleScreen(
     }
     val latestEffectiveScrollMaxValue by rememberUpdatedState(effectiveScrollMaxValue)
     var showComments by rememberSaveable(article.type, article.id) { mutableStateOf(false) }
+    val commentPaneController = LocalCommentPaneController.current
+    val commentsUseSupportingPane = commentPaneController?.isAvailable == true
+
+    fun openComments() {
+        if (commentsUseSupportingPane) {
+            commentPaneController.openComments()
+        } else {
+            showComments = true
+        }
+    }
+
+    // 窗口变宽、第三栏接管评论后，关掉遗留的底部弹层，避免两处同时展示。
+    LaunchedEffect(commentsUseSupportingPane) {
+        if (commentsUseSupportingPane) showComments = false
+    }
     var showCollectionDialog by remember { mutableStateOf(false) }
     var showActionsMenu by remember { mutableStateOf(false) }
     var showSummaryDialog by remember { mutableStateOf(false) }
@@ -295,6 +310,7 @@ fun ArticleScreen(
     val usesVerticalAnswerSwitch = article.type == ArticleType.Answer && answerSwitchMode == "vertical"
     var showSegmentComments by remember { mutableStateOf(false) }
     val pageTurnActive = !showComments &&
+        !(commentsUseSupportingPane && commentPaneController.isOpen) &&
         !showSegmentComments &&
         !showCollectionDialog &&
         !showActionsMenu &&
@@ -359,7 +375,7 @@ fun ArticleScreen(
             AnswerDoubleTapAction.VoteUp -> upVoteFromDoubleTap()
             AnswerDoubleTapAction.OpenComments -> {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-                showComments = true
+                openComments()
             }
             AnswerDoubleTapAction.ToggleImmersive -> {
                 isImmersiveMode = !isImmersiveMode
@@ -723,7 +739,7 @@ fun ArticleScreen(
                                         Icon(if (viewModel.isFavorited) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, contentDescription = "收藏")
                                     }
                                     AppButton(
-                                        onClick = { showComments = true },
+                                        onClick = { openComments() },
                                         contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
                                         colors = voteUpNeutralButtonColors(),
                                     ) {
@@ -893,7 +909,7 @@ fun ArticleScreen(
                                     }
 
                                     AppButton(
-                                        onClick = { showComments = true },
+                                        onClick = { openComments() },
                                         contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -1352,13 +1368,15 @@ fun ArticleScreen(
         },
     )
 
-    CommentScreenComponent(
-        showComments = showComments,
-        onDismiss = { showComments = false },
-        content = article,
-        isZhPlusAuthorContent = article.type == ArticleType.Answer &&
-            viewModel.authorId == DataHolder.ZH_PLUS_AUTHOR_USER_ID,
-    )
+    if (!commentsUseSupportingPane) {
+        CommentScreenComponent(
+            showComments = showComments,
+            onDismiss = { showComments = false },
+            content = article,
+            isZhPlusAuthorContent = article.type == ArticleType.Answer &&
+                viewModel.authorId == DataHolder.ZH_PLUS_AUTHOR_USER_ID,
+        )
+    }
     VotersSheet(
         show = showVoters,
         title = "${formatCompactCount(viewModel.votersTotal)} 人赞同了该回答",
@@ -1421,7 +1439,7 @@ fun ArticleScreen(
                     onClick = {
                         showDoubleTapActionDialog = false
                         saveAnswerDoubleTapAction(AnswerDoubleTapAction.OpenComments)
-                        showComments = true
+                        openComments()
                         userMessages.showMessage("已将双击回答动作设为：${AnswerDoubleTapAction.OpenComments.label}")
                     },
                     modifier = Modifier.fillMaxWidth(),

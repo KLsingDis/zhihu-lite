@@ -99,7 +99,7 @@
 2. **rail**：新增语义组件 `AppNavigationRail`（96dp icon+label），`ZhihuMain` 按断点切换底栏 / rail。✅ 已完成（宽屏主 tab 由 rail 承担导航，底栏退出组合；rail 宽度从内容区扣除）
 3. **内容限宽**：正文 720dp 居中（`ArticleScreen`）；≥840dp 单栏列表 840dp 居中（`PaginatedList` 外层）。✅ 已完成（`Modifier.contentMaxWidth`：对外仍报满宽，只把内容收窄居中，保住滚动语义与 testTag 位置）
 4. **双栏路由补齐**：`isDetailPaneDestination()` 加 `Question` / `Person` / `Topic` / `Search`，从左侧列表打开时进右栏 NavController。✅ 已完成（右栏 NavHost 同步注册四个 route；右栏正在读文章 / 想法时，问题 / 用户 / 话题仍进左栏，保住 issue #680 的左右对照契约）
-5. **评论 supporting pane**：≥1200dp 默认展开 360dp，栏头折叠按钮，偏好写设置。
+5. **评论 supporting pane**：≥1200dp 默认展开 360dp，栏头折叠按钮，偏好写设置。✅ 已完成（第三栏用 `CommentScreenComponent` 的 `SupportingPane` 呈现，子评论在栏内切换；折叠写 `commentSupportingPaneExpanded`，正文评论按钮可重新展开；栏打开时禁用翻页）
 6. **折叠屏避让**：`HingeInfo` 遮挡区当间距。
 7. **设置迁移**：旧双栏 key → 「强制单栏」key（Q14 映射），设置页文案同步改。
 8. **杂项**：`CaptureActivity` 删 portrait 锁；桌面 `Window` 默认 1280×800。

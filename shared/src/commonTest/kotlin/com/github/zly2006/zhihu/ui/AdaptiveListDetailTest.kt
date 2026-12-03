@@ -27,6 +27,7 @@ import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Search
 import com.github.zly2006.zhihu.navigation.Topic
+import com.github.zly2006.zhihu.ui.adaptive.SUPPORTING_PANE_WIDTH
 import com.github.zly2006.zhihu.ui.adaptive.appWindowSizeClassOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,6 +40,34 @@ class AdaptiveListDetailTest {
         assertEquals((1264f / 3f).dp, normalizedListPaneWidth(1280.dp, DEFAULT_LIST_PANE_RATIO))
         assertEquals(MIN_LIST_PANE_WIDTH, normalizedListPaneWidth(840.dp, 0f))
         assertEquals(344.dp, normalizedListPaneWidth(840.dp, 1f))
+    }
+
+    @Test
+    fun supportingPaneReservesWidthForCommentColumn() {
+        val reservedWidth = SUPPORTING_PANE_WIDTH + LIST_DETAIL_DIVIDER_WIDTH
+        // 1200dp 窗口扣掉 96dp rail 与评论栏后，列表与正文共享 712dp。
+        assertEquals(
+            MIN_LIST_PANE_WIDTH,
+            normalizedListPaneWidth(
+                availableWidth = 1104.dp,
+                requestedRatio = DEFAULT_LIST_PANE_RATIO,
+                reservedTrailingWidth = reservedWidth,
+            ),
+        )
+        assertEquals(
+            392.dp,
+            normalizedListPaneWidth(
+                availableWidth = 1104.dp,
+                requestedRatio = 1f,
+                reservedTrailingWidth = reservedWidth,
+            ),
+        )
+    }
+
+    @Test
+    fun narrowSplitKeepsDetailMinimumInsteadOfThrowing() {
+        // 840dp 窗口扣掉 rail 后放不下 320 + 480 + 16，此时优先保正文而不是让 coerceIn 越界。
+        assertEquals(248.dp, normalizedListPaneWidth(744.dp, DEFAULT_LIST_PANE_RATIO))
     }
 
     @Test

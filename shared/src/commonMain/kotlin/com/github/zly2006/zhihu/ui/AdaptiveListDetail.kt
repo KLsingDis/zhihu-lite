@@ -60,11 +60,32 @@ import zhihu.shared.generated.resources.ic_launcher_foreground
 
 internal const val LANDSCAPE_LIST_PANE_RATIO_KEY = "landscape_list_pane_ratio"
 internal const val DEFAULT_LIST_PANE_RATIO = 1f / 3f
+internal const val COMMENT_SUPPORTING_PANE_EXPANDED_KEY = "commentSupportingPaneExpanded"
 internal val MIN_LIST_PANE_WIDTH = 320.dp
 internal val MIN_DETAIL_PANE_WIDTH = 480.dp
+
+/** 三栏时正文只剩窄列，480dp 放不下；压到 320dp 保证 1200dp 窗口可用。 */
+internal val MIN_SUPPORTING_DETAIL_PANE_WIDTH = 320.dp
 internal val LIST_DETAIL_DIVIDER_WIDTH = 16.dp
 
 internal val LocalSelectedContentDestination = compositionLocalOf<NavDestination?> { null }
+
+/**
+ * 评论 supporting pane 的控制器。
+ *
+ * 只有窗口足够宽、且右栏正在读文章 / 想法时才可用。可用时正文里的评论入口改为展开第三栏，
+ * 不再弹底部评论弹层。
+ */
+internal interface CommentPaneController {
+    val isAvailable: Boolean
+    val isOpen: Boolean
+
+    fun openComments()
+
+    fun collapse()
+}
+
+internal val LocalCommentPaneController = compositionLocalOf<CommentPaneController?> { null }
 
 /**
  * 右侧详情栏可以承载的页面。
@@ -100,12 +121,40 @@ internal fun canShowLandscapeListDetail(
 internal fun normalizedListPaneWidth(
     availableWidth: Dp,
     requestedRatio: Float,
+    reservedTrailingWidth: Dp = 0.dp,
 ): Dp {
-    val usableWidth = availableWidth - LIST_DETAIL_DIVIDER_WIDTH
+    // 三栏时右侧评论栏和分隔线先被扣掉，剩下的空间才由列表 / 正文分配。
+    val usableWidth = (availableWidth - LIST_DETAIL_DIVIDER_WIDTH - reservedTrailingWidth).coerceAtLeast(0.dp)
+    val minDetailWidth = if (reservedTrailingWidth > 0.dp) {
+        MIN_SUPPORTING_DETAIL_PANE_WIDTH
+    } else {
+        MIN_DETAIL_PANE_WIDTH
+    }
+    val maxListWidth = (usableWidth - minDetailWidth).coerceAtLeast(0.dp)
+    // 窗口窄到连最小正文都放不下时，优先保住正文宽度，避免 coerceIn 收到 min > max。
+    val minListWidth = MIN_LIST_PANE_WIDTH.coerceAtMost(maxListWidth)
     return (usableWidth * requestedRatio.coerceIn(0f, 1f)).coerceIn(
-        minimumValue = MIN_LIST_PANE_WIDTH,
-        maximumValue = usableWidth - MIN_DETAIL_PANE_WIDTH,
+        minimumValue = minListWidth,
+        maximumValue = maxListWidth,
     )
+}
+
+/** 不可拖拽的分栏线。评论 supporting pane 固定宽度，不需要调整比例。 */
+@Composable
+internal fun StaticPaneDivider(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .width(LIST_DETAIL_DIVIDER_WIDTH)
+            .fillMaxHeight(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .width(1.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant),
+        )
+    }
 }
 
 @Composable

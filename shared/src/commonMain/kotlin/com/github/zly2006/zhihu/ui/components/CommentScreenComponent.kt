@@ -17,13 +17,24 @@
 
 package com.github.zly2006.zhihu.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -35,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +68,14 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
 /**
+ * 评论区的呈现方式：底部弹层，或大屏正文右侧的 supporting pane。
+ */
+enum class CommentPresentation {
+    BottomSheet,
+    SupportingPane,
+}
+
+/**
  * 最好不要在 if 或者其他条件语句中使用，这会导致本组件内部状态丢失。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,6 +85,9 @@ fun CommentScreenComponent(
     onDismiss: () -> Unit,
     content: NavDestination,
     isZhPlusAuthorContent: Boolean = false,
+    presentation: CommentPresentation = CommentPresentation.BottomSheet,
+    onCollapse: () -> Unit = {},
+    modifier: Modifier = Modifier,
 ) {
     val settings = rememberSettingsStore()
     val initialPendingCommentId = consumePendingCommentId(content)
@@ -141,7 +164,62 @@ fun CommentScreenComponent(
         }
     }
 
-    if (commentsVisible) {
+    if (presentation == CommentPresentation.SupportingPane && commentsVisible) {
+        val paneChild = activeChildComment
+        val paneChildTarget = paneChild?.clickTarget
+        val paneChildDraftKey = paneChildTarget?.commentThreadKey()
+        val showsChild = paneChildTarget != null && paneChildDraftKey != null
+        CommentPaneScaffold(
+            title = if (showsChild) "回复" else "评论",
+            showsChild = showsChild,
+            onCollapse = {
+                if (paneChildTarget != null && paneChildDraftKey != null) {
+                    pendingChildComment = null
+                    activeChildComment = null
+                    childListResetToken += 1
+                } else {
+                    onCollapse()
+                }
+            },
+            modifier = modifier,
+        ) {
+            if (paneChild != null && paneChildTarget != null && paneChildDraftKey != null) {
+                CommentScreen(
+                    content = { paneChildTarget },
+                    activeCommentItem = paneChild,
+                    onChildCommentClick = { },
+                    commentInput = commentDrafts[paneChildDraftKey].orEmpty(),
+                    onCommentInputChange = { updateCommentDraft(paneChildDraftKey, it) },
+                    listState = childListState,
+                    initialComment = pendingChildComment,
+                    pageTurnEnabled = true,
+                )
+            } else {
+                CommentScreen(
+                    content = { content },
+                    initialCommentId = pendingCommentId,
+                    onChildCommentClick = { commentItem ->
+                        if (commentItem.clickTarget != null) {
+                            pendingChildComment = null
+                            activeChildComment = commentItem
+                        }
+                    },
+                    commentInput = commentDrafts[contentStateKey].orEmpty(),
+                    onCommentInputChange = { updateCommentDraft(contentStateKey, it) },
+                    listState = rootListState,
+                    pageTurnEnabled =
+                        activeChildComment == null &&
+                            (authorCommentPolicyAcknowledged || !isZhPlusAuthorContent),
+                    onInitialChildCommentResolved = { rootComment, childComment ->
+                        pendingChildComment = childComment
+                        activeChildComment = rootComment
+                    },
+                )
+            }
+        }
+    }
+
+    if (presentation == CommentPresentation.BottomSheet && commentsVisible) {
         // 独立窗口会盖住主窗口里的全局翻页按钮，因此用独立窗口时要在弹层内显示翻页按钮。
         val rootUsesPlatformWindow = content !is Article
         MyModalBottomSheet(
@@ -179,7 +257,7 @@ fun CommentScreenComponent(
         }
     }
 
-    if (commentsVisible && activeChildComment != null && childTarget != null && childDraftKey != null) {
+    if (presentation == CommentPresentation.BottomSheet && commentsVisible && activeChildComment != null && childTarget != null && childDraftKey != null) {
         val childUsesPlatformWindow = childTarget.article !is Article
         MyModalBottomSheet(
             onDismissRequest = {
@@ -243,6 +321,65 @@ fun CommentScreenComponent(
         )
     }
 }
+
+/**
+ * 评论 supporting pane 的容器：栏头 + 折叠按钮 + 可滚动的评论内容。
+ */
+@Composable
+private fun CommentPaneScaffold(
+    title: String,
+    showsChild: Boolean,
+    onCollapse: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxHeight()
+            .testTag(COMMENT_PANE_TAG),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                AppIconButton(
+                    onClick = onCollapse,
+                    modifier = Modifier.testTag(COMMENT_PANE_COLLAPSE_TAG),
+                ) {
+                    Icon(
+                        imageVector = if (showsChild) {
+                            Icons.AutoMirrored.Filled.ArrowBack
+                        } else {
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight
+                        },
+                        contentDescription = if (showsChild) "返回评论列表" else "收起评论",
+                    )
+                }
+            }
+            HorizontalDivider()
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+const val COMMENT_PANE_TAG = "comment_pane"
+const val COMMENT_PANE_COLLAPSE_TAG = "comment_pane_collapse"
 
 const val ZH_PLUS_AUTHOR_COMMENT_POLICY_ACKNOWLEDGED_KEY = "zhPlusAuthorCommentPolicyAcknowledged"
 const val ZH_PLUS_AUTHOR_COMMENT_POLICY_DIALOG_TAG = "zh_plus_author_comment_policy_dialog"
