@@ -98,7 +98,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | 元素 | 现状 | 新版 | 理由 |
 | --- | --- | --- | --- |
 | 左头像列 | 40dp 永远占位（L368-410） | **删除**；头像降底部元数据行 24dp 圆形 | 层级翻转主刀；首字回退块规则保留（不挂共享元素） |
-| 作者行 | 卡片第一行，15sp 粗名+徽章+details+⋯ | 降为**底部元数据行**：24dp 头像 + 13sp Medium 名 + compact 徽章 + 13sp 灰 details + ⋯（40dp 触控） | 作者变署名 |
+| 作者行 | 卡片第一行，15sp 粗名+徽章+details+⋯ | 降为**底部元数据行**：24dp 头像 + 13sp Medium 名 + compact 徽章 + 13sp 灰计数 details（strip 类型前缀，眉题唯一类型词，用户裁决 2026-12-04）+ ⋯（40dp 触控） | 作者变署名 |
 | 标题 | 17sp SemiBold ≤2 行 | **22sp SemiBold ≤2 行，行高 1.3** | 字阶对比 |
 | 眉题行 | 可选来源行 13sp（仅 showSourceLabel） | **12sp SemiBold**：来源/话题 + 类型词（蓝）；类型从 `feed.target` 推导，**纯逻辑须单测**；无法识别的类型不显示类型词，不造词 | 刊物眉题 + 蓝墨水签名 |
 | 摘要/缩略图 | 15sp ≤3/4 行 + 右 88dp | 15sp ≤3 行；缩略图 88→**96dp** | feed 接口只给小尺寸缩略图 URL，不做全宽大图（放大必糊） |
@@ -162,7 +162,9 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | 新增 eyebrowGap / titleGap / metaGapTop | — | 4 / 8 / 12dp |
 | cardPadding / hairline / thumbnailCorner / iconButtonSize / metaGap | 14/1/12/40/6dp | 不变 |
 
-字阶：卡片标题 17→**22sp**；作者名 15sp SemiBold→**13sp Medium**；新增眉题 **12sp SemiBold**；正文 15sp、次要 13sp 不变。主题根双层字阶（E10）不动。间距/形状/动效档位沿用。
+字阶：卡片标题 17→**22sp**；作者名 15sp SemiBold→**13sp Medium**；新增眉题 **12sp SemiBold**（行高 16sp）；正文 15sp、次要 13sp 不变。主题根双层字阶（E10）不动。间距/形状/动效档位沿用。
+
+**落地口径（E14-a）**：容器 = `primitives.Surface(onClick)`（card 形态）/ Column+clickable（divider 形态）；divider 形态解剖挂 `weight(1f, fill=false)` 把 1dp 发丝线纳入高度预算，摘要行同档 weight，截断只压摘要。**高度预算仅在有 maxHeight 上限时启用**：LazyColumn 条目主轴约束无界，Row/Column 测量策略给加权子件的目标空间是 mainAxisMin（fill=false 即 0），想法图卡豁免上限若仍挂 weight 会把整棵子树压到 0 高（截图取证：文字全灭、图块在 y=0 重叠）；故豁免时容器与摘要行都不挂纵向 weight，内容取自然高度（否决性结论注释在 `FeedCard.kt`）。FeedCard 签名不变仅默认值改：maxHeight 240→280.dp、horizontalPadding→`AppTokens.feed.rowPaddingH`（PeopleScreen 3 处 4.dp override 不受影响）。想法图件形态沿用旧版（1 图 1/3 宽、2–4 单行等分、≥5 九宫格 take(9)+N）。类型词去重（用户裁决 2026-12-04）：眉题唯一类型词——来源文案以类型词结尾时合并进眉题染蓝、不追加「 · 类型」；署名行 details 取 `target.detailsText` strip「类型 · 」前缀只留计数，不采 `item.details` 拼接的 actionText 后缀（来源/动作已由眉题承载），消解关注流三重重复。
 
 ### 8.2 色板：X 手抄 → 种子 tonal 派生（`Color.kt` 重写）
 
@@ -178,7 +180,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | 期 | 内容 | 关键验收 |
 | --- | --- | --- |
 | **E14-0 语言基座** | design.md 重写为这也语言；`ui/primitives/` 基元；自有 Indication（去涟漪）+ 主题根注入；token 门面；种子色板派生 + 字阶表 | 门禁；亮暗色板对照签核；按压/hover/focus 反馈签核；基元白名单外零 M3 import |
-| **E14-a feed 身份** | AppFeedMetrics 新值；FeedCard 自建重写（拆容器/解剖/想法图三件）；眉题类型推导（单测）；质量信号分层；骨架屏镜像；共享元素挂键迁移 | 门禁；首页/热榜/想法卡/长标题/屏蔽条目截图核对；feed_first_frame 对基线（29.7ms）无 >10% 回归 |
+| **E14-a feed 身份** | AppFeedMetrics 新值；FeedCard 自建重写（拆容器/解剖/想法图三件）；眉题类型推导（单测）；质量信号分层；骨架屏镜像；共享元素挂键迁移 | 门禁；首页/热榜/想法卡/长标题/屏蔽条目截图核对；feed_first_frame 同机况背靠背 A/B 无 >10% 回归（已落地：23.464→19.089ms，−18.6%；旧基线 29.7/21.080 随机况漂移，判定口径见 §8.1 与 roadmap） |
 | **E14-b 导航与刷新范式** | 底栏/rail/顶栏/Scaffold 自建（蓝色眉线选中态）；双击刷新状态机（单测）；删 feed 球 ×4；androidTest 锚点迁移；位置键惰性化 | 门禁；底栏亮暗截图；E13 crossfade/横滑/减少动效真机不回归；双击刷新真机验收 |
 | **E14-c 控件与设置页** | T2 控件全自建；SettingItem 系内部换新（结构/偏好键不动）；设置页走查 | 门禁；每控件四态矩阵（default/pressed/disabled/error+selected）截图核对；桌面焦点/键盘走查 |
 | **E14-d 弹层与反馈** | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator 自建外观；MyModalBottomSheet internal API 欠债清偿；macosMain snackbar 平台文件 | 门禁；弹层亮暗截图；sheet 拖拽/嵌套滚动真机回归；macOS 缺口记 roadmap |
@@ -224,7 +226,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 
 1. E14-0：亮暗色板新旧对照；去涟漪按压反馈对照。
 2. E14-b：底栏蓝色眉线选中态形态。
-3. 「疑似 AI 生成」徽章文案（唯一新造词）。
+3. ~~「疑似 AI 生成」徽章文案（唯一新造词）~~ 已签核（2026-12-04 用户裁决：文案定稿「疑似 AI 生成」，M5 feed 级信号接线后渲染）。
 4. 品牌小狐质感候选（2–3 选 1）。
 5. 5 秒盲测的盲测人与上游对照图来源。
 
@@ -238,3 +240,5 @@ Q18=C 口径下这些源只作**物理与布局案例**参考：可见词汇仍 
 | sameerasw/android-common | MIT。Essentials/AirSync 生态的**模式知识库**（Markdown 指南+代码片段，不是可直接依赖的组件库）；topics 含 m3e / material-expressive | 对照自建组件的布局策略：`ui/layout/swipe-navigation.md`（返回手势）、`ui/components/toolbar/floating-toolbar.md` 与 `top-app-bar.md`（E14-b 顶栏）、`ui/components/sheets/`（E14-d 弹层）、`ui/components/pickers/picker.md`（分段选择）、`ui/theme.md`。注意：`native-progressive-blur.md` 面向 Compose 1.13+（本项目 1.12.2，暂只作前瞻）；`liquid-ripple.md` 是 Android-only AGSL 且本项目已去涟漪，只作物理参考 |
 
 追踪节奏：E14 各期（a–f）开工时各查一次新增 MD3E 案例；发现与「这也」语言冲突的形态记入当期决策，不默认采纳。
+
+**a 期核查（2026-12-04）**：MYAL 按 MD3E+FOSS 重筛内容类 app，无新增高相关 feed 案例（Summit/Heron/MonoGram/Flare/Ilay 仍为对照集）；无与「这也」语言冲突的新形态，本期无采纳项。

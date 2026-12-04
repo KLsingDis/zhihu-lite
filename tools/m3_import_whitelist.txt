@@ -71,11 +71,13 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CreateCollec
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/DraggableRefreshButton.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ExportDialogComponent.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/FeedCard.kt
+shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/FeedCardAnatomy.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/FeedPullToRefresh.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/FeedTopBar.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/MarkdownShotcutToolbar.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/MyModalBottomSheet.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/PaginatedList.kt
+shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/PinFeedImages.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ReadingPlayerBar.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/SegmentHighlight.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/SettingItem.kt

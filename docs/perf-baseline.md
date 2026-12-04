@@ -58,6 +58,20 @@
 
 **读法**：首帧的成本结构是「固定地板 9ms + 壳 4–6ms + 可见卡片×2ms」，与卡片总数无关。要压首帧只能压单卡成本或减少首屏可见卡数，压"数据量"没用。
 
+### E14-a 前后对照（2026-12-04，同机况背靠背 A/B）
+
+跑法：`git stash -u` 回 HEAD 跑全量 BEFORE → `pop` 恢复改动立即背靠背跑全量 AFTER，两轮均 `--rerun-tasks` 全量 `JvmPerfBaselineTest`。**单测复测（冷 JIT）不可与全量基线比**：单独复测 median 31.114ms 按此口径作废。
+
+| 指标 | BEFORE | AFTER | Δ |
+| --- | --- | --- | --- |
+| `feed_first_frame` median | 23.464 | 19.089 | −18.6% |
+| `feed_first_frame` p90 / min | 25.543 / 21.419 | 20.673 / 17.539 | 全分布下移 |
+| `phase_feed_cards` 10 卡 | 26.019 | 21.293 | −18.2% |
+| `phase_shell_full`（未改代码，对照） | 11.019 | 10.809 | −1.9% |
+| `navbar_app`（未改代码，对照） | 9.899 | 8.468 | −14.5% |
+
+判定：无回归。对照指标（navbar/markdown/decode 均未改代码）两轮间漂移 −4%~−15%，证实机器状态敏感；首测 AFTER 24.425ms（对原始 BEFORE 21.080 为 +15.9%）判机器噪声离群值作废，由干净 A/B 取代。对原始 BEFORE 21.080（旧机况；§三表 29.7 为更早口径）AFTER 亦 −9.4%，三个基线口径全过 >10% 回归门。
+
 ## 五、已证伪的假设（2026-12-03，`MdAst.extractInlineChildren`）
 
 - **假设**：`extractInlineChildren` 对每个空白文本节点都 `take(index)` / `drop(index + 1)` 出全量子列表并递归 `hasInlineContent()`，节点多时是 O(n²)，可能是 HTML→AST 7ms 的主因。

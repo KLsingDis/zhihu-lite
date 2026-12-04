@@ -22,7 +22,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,11 +29,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Shape
@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.theme.AppFeedMetrics
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
 
 /** 骨架呼吸的谷值透明度。 */
 private const val SKELETON_ALPHA_MIN = 0.06f
@@ -90,10 +91,10 @@ fun AppSkeleton(
 }
 
 /**
- * 信息流首屏骨架。行结构与 [FeedCard] 的时间线布局一致：左头像列 + 右文本列，
- * 分割线只铺内容列宽（与真实卡片同一缩进），替换成真实内容时不会横向错位。
+ * 信息流首屏骨架。行结构与 [FeedCard] 的杂志式单列一致：眉题 → 标题两行 →
+ * 摘要三行 → 底部署名行；分割线全宽，替换成真实内容时不会横向错位。
  *
- * @param showAvatar 热榜等无头像的列表传 false，文本列会直接占满整行。
+ * @param showAvatar 热榜等无头像的列表传 false，署名行不渲染头像占位。
  */
 @Composable
 fun FeedSkeletonList(
@@ -111,13 +112,7 @@ fun FeedSkeletonList(
                 showAvatar = showAvatar,
             )
             if (index != itemCount - 1) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(
-                        start = if (showAvatar) metrics.dividerInset else metrics.rowPaddingH,
-                    ),
-                    thickness = metrics.hairline,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
+                HorizontalDivider(thickness = metrics.hairline)
             }
         }
     }
@@ -129,45 +124,80 @@ private fun FeedSkeletonRow(
     metrics: AppFeedMetrics,
     showAvatar: Boolean,
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = metrics.rowPaddingH, vertical = metrics.rowPaddingV),
-        horizontalArrangement = Arrangement.spacedBy(metrics.avatarGap),
     ) {
-        if (showAvatar) {
-            AppSkeleton(
-                modifier = Modifier.size(metrics.avatarSize),
-                shape = CircleShape,
-                alpha = alpha,
-            )
-        }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        // 眉题
+        AppSkeleton(
+            modifier = Modifier
+                .height(12.dp)
+                .fillMaxWidth(0.36f),
+            alpha = alpha,
+        )
+        Spacer(Modifier.height(metrics.eyebrowGap))
+        // 标题 hero 两行；行间的 4dp 是骨架自定的行高间隙，真实卡由 Text lineHeight 承担。
+        AppSkeleton(
+            modifier = Modifier
+                .height(20.dp)
+                .fillMaxWidth(0.94f),
+            alpha = alpha,
+        )
+        Spacer(Modifier.height(4.dp))
+        AppSkeleton(
+            modifier = Modifier
+                .height(20.dp)
+                .fillMaxWidth(0.62f),
+            alpha = alpha,
+        )
+        Spacer(Modifier.height(metrics.titleGap))
+        // 摘要三行，行间 6dp 同上。
+        AppSkeleton(
+            modifier = Modifier
+                .height(12.dp)
+                .fillMaxWidth(),
+            alpha = alpha,
+        )
+        Spacer(Modifier.height(6.dp))
+        AppSkeleton(
+            modifier = Modifier
+                .height(12.dp)
+                .fillMaxWidth(0.86f),
+            alpha = alpha,
+        )
+        Spacer(Modifier.height(6.dp))
+        AppSkeleton(
+            modifier = Modifier
+                .height(12.dp)
+                .fillMaxWidth(0.5f),
+            alpha = alpha,
+        )
+        Spacer(Modifier.height(metrics.metaGapTop))
+        // 底部署名行：头像 + 作者名块 + 次要信息块。
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (showAvatar) {
+                AppSkeleton(
+                    modifier = Modifier.size(metrics.avatarSize),
+                    shape = CircleShape,
+                    alpha = alpha,
+                )
+                Spacer(Modifier.width(metrics.avatarGap))
+            }
             AppSkeleton(
                 modifier = Modifier
-                    .height(12.dp)
-                    .fillMaxWidth(0.32f),
+                    .width(72.dp)
+                    .height(12.dp),
                 alpha = alpha,
             )
+            Spacer(Modifier.width(metrics.metaGap))
             AppSkeleton(
                 modifier = Modifier
-                    .height(16.dp)
-                    .fillMaxWidth(0.9f),
-                alpha = alpha,
-            )
-            AppSkeleton(
-                modifier = Modifier
-                    .height(16.dp)
-                    .fillMaxWidth(0.64f),
-                alpha = alpha,
-            )
-            AppSkeleton(
-                modifier = Modifier
-                    .height(12.dp)
-                    .fillMaxWidth(0.82f),
+                    .weight(1f)
+                    .height(12.dp),
                 alpha = alpha,
             )
         }

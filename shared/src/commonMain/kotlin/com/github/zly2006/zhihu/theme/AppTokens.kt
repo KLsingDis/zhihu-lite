@@ -121,30 +121,32 @@ data class AppScale(
 )
 
 /**
- * 信息流条目的尺寸。当前结构：左头像列 + 右内容列，分割线只铺内容列宽。
- * 信息流、关注、热榜、搜索共用同一套间距。
- * E14-a 翻转为杂志式单列（眉题→标题→摘要→底部署名行），届时更新取值与语义。
+ * 信息流条目的尺寸。杂志式单列：眉题→标题 hero→摘要+右缩略图→底部署名行。
+ * 信息流、关注、热榜、搜索共用同一套间距；分割线全宽（左头像列已删除）。
  */
 @Immutable
 data class AppFeedMetrics(
-    val avatarSize: Dp = 40.dp,
-    val avatarGap: Dp = 12.dp,
-    val rowPaddingH: Dp = 16.dp,
-    val rowPaddingV: Dp = 12.dp,
+    /** 署名头像（底部元数据行），不再是左头像列。 */
+    val avatarSize: Dp = 24.dp,
+    val avatarGap: Dp = 8.dp,
+    val rowPaddingH: Dp = 20.dp,
+    val rowPaddingV: Dp = 16.dp,
     /** 卡片样式下容器内边距，比分割线样式略小。 */
     val cardPadding: Dp = 14.dp,
     /** 分割线粗细。0.3dp 在高 dpi 屏上几乎不可见，统一用 1dp。 */
     val hairline: Dp = 1.dp,
-    val thumbnailSize: Dp = 88.dp,
+    val thumbnailSize: Dp = 96.dp,
     val thumbnailCorner: Dp = 12.dp,
     val metaGap: Dp = 6.dp,
+    /** 眉题行与标题的间距。 */
+    val eyebrowGap: Dp = 4.dp,
+    /** 标题与摘要的间距。 */
+    val titleGap: Dp = 8.dp,
+    /** 摘要区与底部署名行的间距。 */
+    val metaGapTop: Dp = 12.dp,
     /** 更多按钮的触控区，Material 最小点击尺寸为 40dp。 */
     val iconButtonSize: Dp = 40.dp,
-) {
-    /** 分割线起始缩进 = 左边距 + 头像 + 间距（E14-a 删除，改全宽）。 */
-    val dividerInset: Dp
-        get() = rowPaddingH + avatarSize + avatarGap
-}
+)
 
 /**
  * 分组表单（设置页等）的尺寸。分组标题、行高与分割线在这里统一定义，
@@ -189,7 +191,7 @@ object AppTokens {
     /** 语义色：成功、危险、收藏、喜欢等状态固定色。 */
     val semantic: AppSemanticColors = AppSemanticColors()
 
-    /** 信息流条目尺寸（头像、行距、分割线缩进等）。 */
+    /** 信息流条目尺寸（署名头像、行距、缩略图、眉题/标题/署名间距等）。 */
     val feed: AppFeedMetrics = AppFeedMetrics()
 
     /** 分组表单尺寸（设置页行高、分组标题、分割线）。 */

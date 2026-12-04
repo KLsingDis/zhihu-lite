@@ -152,14 +152,14 @@
 
 | 层级 | 字号 / 字重 | 用在哪 |
 | --- | --- | --- |
-| hero 标题 | **22sp / SemiBold**，行高 1.3，≤2 行 | 信息流条目标题（E14-a 落地，现 17sp） |
+| hero 标题 | **22sp / SemiBold**，行高 1.3，≤2 行 | 信息流条目标题（E14-a 已落地） |
 | 正文 / 摘要 | 15sp / Normal，摘要 ≤3 行 | 回答、文章、卡片摘要 |
 | 元数据 | 13sp / Medium（作者）/ Normal（details） | 底部署名行、时间、赞同数 |
-| 眉题 | **12sp / SemiBold** | 来源/话题 + 类型词（蓝）（E14-a 落地） |
+| 眉题 | **12sp / SemiBold**，行高 16sp | 来源/话题 + 类型词（蓝）（E14-a 已落地） |
 | 大标题 | 26sp / Bold | 页标题（现状保留） |
 | 分组标题 / 说明 | 13sp / SemiBold / Normal | 设置页 |
 
-字重上限 **600**（E10 裁决：中文 700 在桌面/macOS 合成加粗糊笔画）。系统字体，零打包成本。长文本必须给上限并省略；截断只允许发生在摘要行数，不允许切掉元数据行。字号/行高偏好（PREF_FONT_SIZE/PREF_LINE_HEIGHT）只缩放内容层，眉题与元数据行不随缩放。
+字重上限 **600**（E10 裁决：中文 700 在桌面/macOS 合成加粗糊笔画）。系统字体，零打包成本。长文本必须给上限并省略；截断只允许发生在摘要行数，不允许切掉元数据行。字号/行高偏好（PREF_FONT_SIZE/PREF_LINE_HEIGHT）只缩放内容层，眉题与元数据行不随缩放。类型词每卡只出现一次（眉题蓝）；署名行 details 为纯计数（E14-a 用户裁决）。
 
 ### Expressive 双层字阶（E10，不动）
 
@@ -167,7 +167,7 @@
 
 ### 信息流尺寸（AppFeedMetrics）
 
-现值仍是旧解剖（左头像列 40dp + 缩进分割线）；E14-a 翻转为杂志式单列：avatarSize 24dp（署名头像）、rowPaddingH 20 / V 16、thumbnailSize 96dp、dividerInset 删除（全宽）、新增 eyebrowGap 4 / titleGap 8 / metaGapTop 12dp。规格明细见 `docs/ui-e14-plan.md` §五、§八。
+已落地（E14-a 杂志式单列）：avatarSize 24dp（署名头像）、avatarGap 8、rowPaddingH 20 / V 16、cardPadding 14、thumbnailSize 96dp / 圆角 12、hairline 1dp 全宽（dividerInset 删除）、eyebrowGap 4 / titleGap 8 / metaGap 6 / metaGapTop 12、iconButtonSize 40dp。高度上限 280dp，想法图卡豁免；豁免时容器与摘要行都不挂纵向 weight（主轴无界时 weight(fill=false) 会被测量策略压到 0 高，见 `FeedCard.kt` 注释）。规格明细见 `docs/ui-e14-plan.md` §五、§八。
 
 ## 七、组件
 
@@ -250,11 +250,11 @@
 | 期 | 内容 | 状态 |
 | --- | --- | --- |
 | E14-0 语言基座 | 种子色板 + InkIndication + L1 基元 + import 门禁 + 本文重写 | **已提交（亮暗色板 + 去涟漪反馈签核通过）** |
-| E14-a feed 身份 | FeedCard 杂志式单列重写、眉题类型推导、AppFeedMetrics 新值 | 待做 |
+| E14-a feed 身份 | FeedCard 杂志式单列重写、眉题类型推导、AppFeedMetrics 新值 | 已提交（门禁与性能 A/B 绿；11 场景截图核对通过；眉题唯一类型词裁决落地） |
 | E14-b 导航与刷新 | 底栏/rail/顶栏/Scaffold 自建、双击刷新、删 feed 球 ×4 | 待做 |
 | E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 待做 |
 | E14-d 弹层与反馈 | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator；sheet internal API 欠债清偿 | 待做 |
 | E14-e 图标与品牌 | Phosphor Bold 重生成、小狐质感重绘 | 待做 |
 | E14-f 收口 | 业务页 M3 直连扫尾、白名单定稿、5 秒盲测 | 待做 |
 
-迁移期 transient：foundation clickable 已全量走 InkIndication；显式 ripple() 的 M3 组件、旧 FeedCard 解剖、Regular 图标与新色板混排，按期序收敛，E14-f 全局走查清零。进度记账在 `docs/roadmap.md` E14。
+迁移期 transient：foundation clickable 已全量走 InkIndication；显式 ripple() 的 M3 组件、Regular 图标与新色板混排，按期序收敛，E14-f 全局走查清零。进度记账在 `docs/roadmap.md` E14。
