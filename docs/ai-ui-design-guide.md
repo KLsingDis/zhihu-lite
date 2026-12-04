@@ -47,7 +47,7 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 
 ## 视觉体系
 
-当前主线 UI 是单一 Material 3 Expressive 外观（`UiStyle` 抽象与 Miuix / Liquid Glass 两套风格已在 E1 移除，见 `docs/roadmap.md`）。页面和组件优先使用 `ui/components/` 下的统一语义组件（`AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider` / `AppCard` / `AppTextField`、`AppPrimaryTabRow` / `AppPrimaryScrollableTabRow`、`AppAlertDialog` / `AppDropdownMenu` / `AppExposedDropdownMenu`、`MyModalBottomSheet`、`SettingItemGroup`），避免在业务页面直接依赖原生 Material 3 控件。改共同行为时优先放在 common runtime、状态或 shared component；改视觉时先确认影响的是共享组件、单个页面还是平台 adapter，避免只改入口而漏掉复用路径。
+当前主线 UI 是「这也」自建设计语言（E14，Q18=C）：可见组件词汇 100% 自建，Material 3 只退到不可见的物理管道（sheet 锚点、顶栏折叠、下拉力学、菜单定位、动态取色、窗口度量），完整定义见 `docs/design.md`，分期与落地细节见 `docs/ui-e14-plan.md`（`UiStyle` 抽象与 Miuix / Liquid Glass 两套风格已在 E1 移除）。页面和组件优先使用 `ui/components/` 下的语义组件（`AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider` / `AppCard` / `AppTextField`、`AppPrimaryTabRow` / `AppPrimaryScrollableTabRow`、`AppAlertDialog` / `AppDropdownMenu` / `AppExposedDropdownMenu`、`MyModalBottomSheet`、`SettingItemGroup`）与 `ui/primitives/` 的 `Text` / `Icon` / `Surface` / `HorizontalDivider` 基元。业务页面（L3）与组件库（L2）出现白名单外的 `androidx.compose.material3.*` import，`node tools/check_m3_imports.mjs` 即红；白名单只收 L1 适配层、承担不可见力学的组件边界与刻意保留 M3 的测试。改共同行为时优先放在 common runtime、状态或 shared component；改视觉时先确认影响的是共享组件、单个页面还是平台 adapter，避免只改入口而漏掉复用路径。
 
 主题状态集中在 `ThemeManager` 和平台 `ThemeSettingsRuntime`。`themeMode` 控制明暗，`useDynamicColor` 控制 Material You 动态取色；自定义主题色、自定义背景色与应用内浏览器工具栏色（`customThemeColor` / `backgroundColorLight` / `backgroundColorDark` / `luotianyi_color`）已随外观收敛删除（见 `docs/roadmap.md` E9），旧键不再被读取。
 
@@ -62,7 +62,7 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 | preference key | 入口 | 主要影响 | 注意 |
 | --- | --- | --- | --- |
 | `themeMode` | 主题模式 | 应用明暗主题 | 通过 `ThemeManager` 立即影响顶层主题 |
-| `useDynamicColor` | Material You 动态取色 | Android 12+ 取系统壁纸色 | 关闭时使用应用自带的 X 调色板 |
+| `useDynamicColor` | Material You 动态取色 | Android 12+ 取系统壁纸色 | 关闭时使用应用自带的「这也」种子色板（`#1D9BF0` 派生）；动态取色只接管强调族，中性层纸面灰阶不变 |
 | `commentStyle` | 评论区样式 | 评论输入栏布局 | `default`（默认，含同步与账号选择）或 `compact`（简洁，单行输入框加发送按钮） |
 | `contentFontSize`, `contentLineHeight`, `contentBlockSpacing` | 字号、行高、段间距 | 正文字号/行高、分段文本样式和 Markdown 正文块间距 | 查 `SegmentedText` 和 Markdown 渲染路径 |
 | `showFeedThumbnail` | Feed 卡片缩略图 | 信息流卡片是否显示图 | 由复用 `FeedCard` 的页面读取 |
@@ -147,14 +147,14 @@ E9 删除遥测后，`allowTelemetry` 与账号页的「遥测统计」入口一
 
 ## 已删除的实验开关
 
-E9 品牌简化删除了 `duo3_all` 批量开关与 `duo3_home_account`、`duo3_card_appearance`、`duo3_card_layout`、`duo3_card_large_title`、`duo3_article_bar`、`duo3_article_actions` 整组实验开关，设置页不再有该区块。账号入口固定在底栏，`FeedCard` 与 `ArticleScreen` 只保留单一 Material 3 Expressive 路径。旧偏好键不再被任何代码读取，留作惰性垃圾不迁移；若上游重新引入同名键，须重查 `AppearanceSettingsScreen`、`ZhihuMain` 三宿主、`HomeScreen`、`AccountSettingScreen`、`FeedCard` 和 `ArticleScreen`。
+E9 品牌简化删除了 `duo3_all` 批量开关与 `duo3_home_account`、`duo3_card_appearance`、`duo3_card_layout`、`duo3_card_large_title`、`duo3_article_bar`、`duo3_article_actions` 整组实验开关，设置页不再有该区块。账号入口固定在底栏，`FeedCard` 与 `ArticleScreen` 只保留单一「这也」路径。旧偏好键不再被任何代码读取，留作惰性垃圾不迁移；若上游重新引入同名键，须重查 `AppearanceSettingsScreen`、`ZhihuMain` 三宿主、`HomeScreen`、`AccountSettingScreen`、`FeedCard` 和 `ArticleScreen`。
 
 ## 新增 UI 的检查清单
 
 1. 新 route: 先在 `NavDestination.kt` 定义 typed destination，再在 `ZhihuMain` 注册 route；涉及平台能力时同步补 Android/Desktop adapter。
 2. 新主 tab: 同时改 `TopLevelDestination`、`MainTabPage`、底栏 `allBottomBarItems`、设置页的 `topLevelDestinationsInOrder`、默认选择和测试。
 3. 新设置项: 记录 preference key、默认值、读取点、是否实时生效、是否需要重启、对应 test tag 和从账号页跳转高亮的 `settingKey`。
-4. 新按钮: 优先复用 Material 3 组件和现有图标库，补稳定 test tag，描述点击后影响的状态或导航目标。
+4. 新按钮: 优先复用 `ui/components/` 的语义组件（`AppButton` / `AppIconButton` 等）与 `ui/icons/` 的图标注册表，四态（default/pressed/disabled/error）齐备；不在业务页面直接 import Material 3，需要新外观就先加 L2 语义组件。补稳定 test tag，描述点击后影响的状态或导航目标。
 5. 新正文/卡片渲染逻辑: 同时确认 Compose Markdown、WebView、共享组件、平台 adapter、lite/full variant 差异。
 6. 新手势: 明确方向、阈值，以及和现有底栏自动隐藏、图片查看的冲突关系。
 

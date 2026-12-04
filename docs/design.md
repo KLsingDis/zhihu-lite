@@ -11,8 +11,8 @@
 | --- | --- | --- |
 | L0 物理管道 | Compose foundation/runtime/animation、`MaterialExpressiveTheme` 主题根（motion scheme + 色彩传输）、material3-adaptive 窗口度量、Coil | 保留 |
 | L1 适配层 | `theme/`（token 门面 + 种子色板 + InkIndication）、`ui/primitives/`（Text/Icon/Surface/HorizontalDivider） | 唯一 M3 接触点 |
-| L2 语义组件 | `ui/components/` 的 App* 组件，内部逐步换自建实现 | 目标零 M3 组件 |
-| L3 业务页面 | 只 import L1/L2 | 目标零 M3 import |
+| L2 语义组件 | `ui/components/` 的 App* 组件，内部为自建实现 | 零 M3 组件（白名单边界除外） |
+| L3 业务页面 | 只 import L1/L2 | 零 M3 import（E14-f4a 已达成） |
 
 可执行门禁：`node tools/check_m3_imports.mjs`，白名单外文件出现 `androidx.compose.material3.*` import 即红（白名单 `tools/m3_import_whitelist.txt`，随分期收缩）。
 
@@ -43,7 +43,7 @@
 
 ### 语义角色
 
-业务代码不写死色值，统一走 M3 语义角色（角色名是传输管道，色值是我们的）：
+业务代码不写死色值，统一走 `AppTheme.colors` 语义角色（角色名沿用 M3 是传输管道，色值是我们的）：
 
 | 场景 | 角色 |
 | --- | --- |
@@ -88,7 +88,7 @@
 
 - alpha 过渡走 `AppTokens.motion.instant`（50ms）；实现为 `IndicationNodeFactory` + Modifier.Node，draw 内零堆分配（Color 是 value class，焦点环 Stroke 按描边宽缓存）。
 - tint 尊重外层 clip：组件先 `clip(shape)` 再 `clickable`。
-- 显式传 `ripple()` 的 M3 组件在迁移期仍混排（transient），随 E14 分期收敛。
+- 显式传 `ripple()` 的 M3 组件已随 E14 分期清出业务面与组件库；白名单里的力学边界不暴露点击外观。
 - 按压反馈可见性已经用户签核（Android 肌肉记忆变化）；不满意可回调 tint 强度。
 
 ## 四、形状
@@ -163,7 +163,7 @@
 
 ### Expressive 双层字阶（E10，不动）
 
-主题根字阶在 `theme/Type.kt`：baseline 15 档沿用库默认（组件内部高度按它计算，不许改字号），emphasized 15 档同字号同行高、字重升一档（400→500，500→600）。要强调而不跳动优先引用 `MaterialTheme.typography.*Emphasized`，别手写 `FontWeight.Bold`。当前 material3 版本的 `MaterialExpressiveTheme` 不自动给 emphasized 值，删掉 `Type.kt` 接线会静默退回 baseline。
+主题根字阶在 `theme/Type.kt`：baseline 15 档沿用库默认（组件内部高度按它计算，不许改字号），emphasized 15 档同字号同行高、字重升一档（400→500，500→600）。要强调而不跳动优先引用 `AppTheme.type.*Emphasized`，别手写 `FontWeight.Bold`。当前 material3 版本的 `MaterialExpressiveTheme` 不自动给 emphasized 值，删掉 `Type.kt` 接线会静默退回 baseline。
 
 ### 信息流尺寸（AppFeedMetrics）
 
@@ -253,10 +253,10 @@
 | --- | --- | --- |
 | E14-0 语言基座 | 种子色板 + InkIndication + L1 基元 + import 门禁 + 本文重写 | **已提交（亮暗色板 + 去涟漪反馈签核通过）** |
 | E14-a feed 身份 | FeedCard 杂志式单列重写、眉题类型推导、AppFeedMetrics 新值 | 已提交（门禁与性能 A/B 绿；11 场景截图核对通过；眉题唯一类型词裁决落地） |
-| E14-b 导航与刷新 | 底栏/rail/顶栏/Scaffold 自建、双击刷新、删 feed 球 ×5 | 代码已落地（双击状态机单测 8 例、锚点迁移、白名单收缩）；眉线截图签核通过（2026-12-04），真机验收阻塞待设备 |
-| E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 代码已落地（15 控件自建 + 23 文件迁移 + app 2 处补漏；5 缺陷像素实证闭环、键盘走查 9/9、衬环裁决落地 §三）；矩阵截图签核通过（2026-12-04），真机/full/macOS 阻塞记 roadmap |
-| E14-d 弹层与反馈 | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator；sheet internal API 欠债清偿 | 待做 |
-| E14-e 图标与品牌 | Phosphor Bold 重生成、品牌图标换用户定稿原画 | 品牌图标已落地（原画不改不重绘、monochrome 删除、launcher 真机观感待签核）；Phosphor Bold 待做 |
-| E14-f 收口 | 业务页 M3 直连扫尾、白名单定稿、5 秒盲测 | 待做 |
+| E14-b 导航与刷新 | 底栏/rail/顶栏/Scaffold 自建、双击刷新、删 feed 球 ×5 | 代码已落地（双击状态机单测 8 例、锚点迁移、白名单收缩）；眉线截图签核通过（2026-12-04），真机验收通过（2026-12-04：眉线选中态、双击刷新回顶+拉新） |
+| E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 代码已落地（15 控件自建 + 23 文件迁移 + app 2 处补漏；5 缺陷像素实证闭环、键盘走查 9/9、衬环裁决落地 §三）；矩阵截图签核通过（2026-12-04），真机走查通过（2026-12-04：账号页 / 外观页控件），full/macOS 阻塞记 roadmap |
+| E14-d 弹层与反馈 | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator；sheet internal API 欠债清偿 | 已提交（d1 触觉门控与接线、d2 弹层外观自建、d3 sheet 重建与 internal API 清偿；24dp 顶角 + `surfaceContainerHigh` 亮暗两图签核通过 2026-12-04；真机触觉四象限与 sheet 拖拽/嵌套滚动回归阻塞待设备） |
+| E14-e 图标与品牌 | Phosphor Bold 重生成、品牌图标换用户定稿原画 | 已提交（品牌图标：原画不改不重绘、monochrome 删除、launcher 真机掩膜观感签核通过 2026-12-04；Phosphor Bold：105 属性全组重生成，18/20/24dp 亮暗四图签核通过 2026-12-05，无图标需回退 Regular） |
+| E14-f 收口 | 业务页 M3 直连扫尾、白名单定稿、文档收口、5 秒盲测 | f1–f4b 已提交：token 门面与 4 基元换 import、badge/下拉刷新/顶栏/下拉锚点/sheet/列表行自建、平台面与测试面迁移、白名单 119→32 定稿、文档收口；真机走查与盲测仍受设备/素材阻塞 |
 
-迁移期 transient：foundation clickable 已全量走 InkIndication；显式 ripple() 的 M3 组件、Regular 图标与新色板混排，按期序收敛，E14-f 全局走查清零。进度记账在 `docs/roadmap.md` E14。
+迁移期 transient 已随 E14-f 清零：foundation clickable 全量走 InkIndication，业务面与组件库不再有显式 `ripple()` 的 M3 组件，图标统一 Phosphor Bold，色板只有「这也」一套。进度记账在 `docs/roadmap.md` E14。
