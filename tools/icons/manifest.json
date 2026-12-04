@@ -48,6 +48,11 @@
       "category": "navigation"
     },
     {
+      "material": "KeyboardArrowLeft",
+      "phosphor": "caret-left",
+      "category": "navigation"
+    },
+    {
       "material": "KeyboardArrowDown",
       "phosphor": "caret-down",
       "category": "navigation"

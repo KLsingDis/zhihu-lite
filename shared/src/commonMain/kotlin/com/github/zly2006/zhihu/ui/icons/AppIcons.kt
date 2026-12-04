@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 /**
  * 全应用共用的图标集，图形来自 Phosphor Icons（MIT）。
  *
- * 命名与旧 Material Icons 一一对应，方便迁移：默认是描边字重，带 [Fill] 后缀的是实心字重，
+ * 命名与旧 Material Icons 一一对应，方便迁移：默认是 Bold 描边字重，带 [Fill] 后缀的是实心字重，
  * 只用在"选中 / 已激活"语义上（底栏选中项、已点赞、已收藏）。
  */
 object AppIcons

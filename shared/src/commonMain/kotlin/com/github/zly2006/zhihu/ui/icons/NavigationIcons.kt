@@ -18,21 +18,21 @@ val AppIcons.ArrowBack: ImageVector by lazy {
             viewportHeight = 256f,
         ).apply {
             path(fill = SolidColor(Color.Black)) {
-                moveTo(224f, 128f)
-                curveTo(224f, 132.42f, 220.42f, 136f, 216f, 136f)
-                lineTo(59.31f, 136f)
-                lineTo(117.66f, 194.34f)
-                curveTo(120.79f, 197.47f, 120.79f, 202.53f, 117.66f, 205.66f)
-                curveTo(114.53f, 208.79f, 109.47f, 208.79f, 106.34f, 205.66f)
-                lineTo(34.34f, 133.66f)
-                curveTo(32.84f, 132.16f, 31.99f, 130.12f, 31.99f, 128f)
-                curveTo(31.99f, 125.88f, 32.84f, 123.84f, 34.34f, 122.34f)
-                lineTo(106.34f, 50.34f)
-                curveTo(109.47f, 47.21f, 114.53f, 47.21f, 117.66f, 50.34f)
-                curveTo(120.79f, 53.47f, 120.79f, 58.53f, 117.66f, 61.66f)
-                lineTo(59.31f, 120f)
-                lineTo(216f, 120f)
-                curveTo(220.42f, 120f, 224f, 123.58f, 224f, 128f)
+                moveTo(228f, 128f)
+                curveTo(228f, 134.63f, 222.63f, 140f, 216f, 140f)
+                lineTo(69f, 140f)
+                lineTo(120.52f, 191.51f)
+                curveTo(125.21f, 196.2f, 125.21f, 203.82f, 120.52f, 208.51f)
+                curveTo(115.83f, 213.2f, 108.21f, 213.2f, 103.52f, 208.51f)
+                lineTo(31.52f, 136.51f)
+                curveTo(29.26f, 134.26f, 27.99f, 131.2f, 27.99f, 128.01f)
+                curveTo(27.99f, 124.82f, 29.26f, 121.76f, 31.52f, 119.51f)
+                lineTo(103.52f, 47.51f)
+                curveTo(108.21f, 42.82f, 115.83f, 42.82f, 120.52f, 47.51f)
+                curveTo(125.21f, 52.2f, 125.21f, 59.82f, 120.52f, 64.51f)
+                lineTo(69f, 116f)
+                lineTo(216f, 116f)
+                curveTo(222.63f, 116f, 228f, 121.37f, 228f, 128f)
                 close()
             }
         }.build()
@@ -48,23 +48,23 @@ val AppIcons.ArrowUpward: ImageVector by lazy {
             viewportHeight = 256f,
         ).apply {
             path(fill = SolidColor(Color.Black)) {
-                moveTo(205.66f, 117.66f)
-                curveTo(204.16f, 119.16f, 202.12f, 120.01f, 200f, 120.01f)
-                curveTo(197.88f, 120.01f, 195.84f, 119.16f, 194.34f, 117.66f)
-                lineTo(136f, 59.31f)
-                lineTo(136f, 216f)
-                curveTo(136f, 220.42f, 132.42f, 224f, 128f, 224f)
-                curveTo(123.58f, 224f, 120f, 220.42f, 120f, 216f)
-                lineTo(120f, 59.31f)
-                lineTo(61.66f, 117.66f)
-                curveTo(58.53f, 120.79f, 53.47f, 120.79f, 50.34f, 117.66f)
-                curveTo(47.21f, 114.53f, 47.21f, 109.47f, 50.34f, 106.34f)
-                lineTo(122.34f, 34.34f)
-                curveTo(123.84f, 32.84f, 125.88f, 31.99f, 128f, 31.99f)
-                curveTo(130.12f, 31.99f, 132.16f, 32.84f, 133.66f, 34.34f)
-                lineTo(205.66f, 106.34f)
-                curveTo(207.16f, 107.84f, 208.01f, 109.88f, 208.01f, 112f)
-                curveTo(208.01f, 114.12f, 207.16f, 116.16f, 205.66f, 117.66f)
+                moveTo(208.49f, 120.49f)
+                curveTo(206.24f, 122.75f, 203.18f, 124.02f, 199.99f, 124.02f)
+                curveTo(196.8f, 124.02f, 193.74f, 122.75f, 191.49f, 120.49f)
+                lineTo(140f, 69f)
+                lineTo(140f, 216f)
+                curveTo(140f, 222.63f, 134.63f, 228f, 128f, 228f)
+                curveTo(121.37f, 228f, 116f, 222.63f, 116f, 216f)
+                lineTo(116f, 69f)
+                lineTo(64.49f, 120.49f)
+                curveTo(59.8f, 125.18f, 52.18f, 125.18f, 47.49f, 120.49f)
+                curveTo(42.8f, 115.8f, 42.8f, 108.18f, 47.49f, 103.49f)
+                lineTo(119.49f, 31.49f)
+                curveTo(121.74f, 29.23f, 124.8f, 27.96f, 127.99f, 27.96f)
+                curveTo(131.18f, 27.96f, 134.24f, 29.23f, 136.49f, 31.49f)
+                lineTo(208.49f, 103.49f)
+                curveTo(210.75f, 105.74f, 212.02f, 108.8f, 212.02f, 111.99f)
+                curveTo(212.02f, 115.18f, 210.75f, 118.24f, 208.49f, 120.49f)
                 close()
             }
         }.build()
@@ -80,21 +80,21 @@ val AppIcons.ArrowForward: ImageVector by lazy {
             viewportHeight = 256f,
         ).apply {
             path(fill = SolidColor(Color.Black)) {
-                moveTo(221.66f, 133.66f)
-                lineTo(149.66f, 205.66f)
-                curveTo(146.53f, 208.79f, 141.47f, 208.79f, 138.34f, 205.66f)
-                curveTo(135.21f, 202.53f, 135.21f, 197.47f, 138.34f, 194.34f)
-                lineTo(196.69f, 136f)
-                lineTo(40f, 136f)
-                curveTo(35.58f, 136f, 32f, 132.42f, 32f, 128f)
-                curveTo(32f, 123.58f, 35.58f, 120f, 40f, 120f)
-                lineTo(196.69f, 120f)
-                lineTo(138.34f, 61.66f)
-                curveTo(135.21f, 58.53f, 135.21f, 53.47f, 138.34f, 50.34f)
-                curveTo(141.47f, 47.21f, 146.53f, 47.21f, 149.66f, 50.34f)
-                lineTo(221.66f, 122.34f)
-                curveTo(223.16f, 123.84f, 224.01f, 125.88f, 224.01f, 128f)
-                curveTo(224.01f, 130.12f, 223.16f, 132.16f, 221.66f, 133.66f)
+                moveTo(224.49f, 136.49f)
+                lineTo(152.49f, 208.49f)
+                curveTo(147.8f, 213.18f, 140.18f, 213.18f, 135.49f, 208.49f)
+                curveTo(130.8f, 203.8f, 130.8f, 196.18f, 135.49f, 191.49f)
+                lineTo(187f, 140f)
+                lineTo(40f, 140f)
+                curveTo(33.37f, 140f, 28f, 134.63f, 28f, 128f)
+                curveTo(28f, 121.37f, 33.37f, 116f, 40f, 116f)
+                lineTo(187f, 116f)
+                lineTo(135.51f, 64.48f)
+                curveTo(130.82f, 59.79f, 130.82f, 52.17f, 135.51f, 47.48f)
+                curveTo(140.2f, 42.79f, 147.82f, 42.79f, 152.51f, 47.48f)
+                lineTo(224.51f, 119.48f)
+                curveTo(226.77f, 121.73f, 228.04f, 124.8f, 228.03f, 127.99f)
+                curveTo(228.03f, 131.18f, 226.76f, 134.24f, 224.49f, 136.49f)
                 close()
             }
         }.build()
@@ -110,21 +110,21 @@ val AppIcons.ArrowDownward: ImageVector by lazy {
             viewportHeight = 256f,
         ).apply {
             path(fill = SolidColor(Color.Black)) {
-                moveTo(205.66f, 149.66f)
-                lineTo(133.66f, 221.66f)
-                curveTo(132.16f, 223.16f, 130.12f, 224.01f, 128f, 224.01f)
-                curveTo(125.88f, 224.01f, 123.84f, 223.16f, 122.34f, 221.66f)
-                lineTo(50.34f, 149.66f)
-                curveTo(47.21f, 146.53f, 47.21f, 141.47f, 50.34f, 138.34f)
-                curveTo(53.47f, 135.21f, 58.53f, 135.21f, 61.66f, 138.34f)
-                lineTo(120f, 196.69f)
-                lineTo(120f, 40f)
-                curveTo(120f, 35.58f, 123.58f, 32f, 128f, 32f)
-                curveTo(132.42f, 32f, 136f, 35.58f, 136f, 40f)
-                lineTo(136f, 196.69f)
-                lineTo(194.34f, 138.34f)
-                curveTo(197.47f, 135.21f, 202.53f, 135.21f, 205.66f, 138.34f)
-                curveTo(208.79f, 141.47f, 208.79f, 146.53f, 205.66f, 149.66f)
+                moveTo(208.49f, 152.49f)
+                lineTo(136.49f, 224.49f)
+                curveTo(134.24f, 226.75f, 131.18f, 228.02f, 127.99f, 228.02f)
+                curveTo(124.8f, 228.02f, 121.74f, 226.75f, 119.49f, 224.49f)
+                lineTo(47.49f, 152.49f)
+                curveTo(42.8f, 147.8f, 42.8f, 140.18f, 47.49f, 135.49f)
+                curveTo(52.18f, 130.8f, 59.8f, 130.8f, 64.49f, 135.49f)
+                lineTo(116f, 187f)
+                lineTo(116f, 40f)
+                curveTo(116f, 33.37f, 121.37f, 28f, 128f, 28f)
+                curveTo(134.63f, 28f, 140f, 33.37f, 140f, 40f)
+                lineTo(140f, 187f)
+                lineTo(191.51f, 135.48f)
+                curveTo(196.2f, 130.79f, 203.82f, 130.79f, 208.51f, 135.48f)
+                curveTo(213.2f, 140.17f, 213.2f, 147.79f, 208.51f, 152.48f)
                 close()
             }
         }.build()
@@ -140,20 +140,20 @@ val AppIcons.ArrowOutward: ImageVector by lazy {
             viewportHeight = 256f,
         ).apply {
             path(fill = SolidColor(Color.Black)) {
-                moveTo(200f, 64f)
-                lineTo(200f, 168f)
-                curveTo(200f, 172.42f, 196.42f, 176f, 192f, 176f)
-                curveTo(187.58f, 176f, 184f, 172.42f, 184f, 168f)
-                lineTo(184f, 83.31f)
-                lineTo(69.66f, 197.66f)
-                curveTo(66.53f, 200.79f, 61.47f, 200.79f, 58.34f, 197.66f)
-                curveTo(55.21f, 194.53f, 55.21f, 189.47f, 58.34f, 186.34f)
-                lineTo(172.69f, 72f)
-                lineTo(88f, 72f)
-                curveTo(83.58f, 72f, 80f, 68.42f, 80f, 64f)
-                curveTo(80f, 59.58f, 83.58f, 56f, 88f, 56f)
-                lineTo(192f, 56f)
-                curveTo(196.42f, 56f, 200f, 59.58f, 200f, 64f)
+                moveTo(204f, 64f)
+                lineTo(204f, 168f)
+                curveTo(204f, 174.63f, 198.63f, 180f, 192f, 180f)
+                curveTo(185.37f, 180f, 180f, 174.63f, 180f, 168f)
+                lineTo(180f, 93f)
+                lineTo(72.49f, 200.49f)
+                curveTo(67.8f, 205.18f, 60.18f, 205.18f, 55.49f, 200.49f)
+                curveTo(50.8f, 195.8f, 50.8f, 188.18f, 55.49f, 183.49f)
+                lineTo(163f, 76f)
+                lineTo(88f, 76f)
+                curveTo(81.37f, 76f, 76f, 70.63f, 76f, 64f)
+                curveTo(76f, 57.37f, 81.37f, 52f, 88f, 52f)
+                lineTo(192f, 52f)
+                curveTo(198.63f, 52f, 204f, 57.37f, 204f, 64f)
                 close()
             }
         }.build()
@@ -169,86 +169,32 @@ val AppIcons.ArrowCircleUp: ImageVector by lazy {
             viewportHeight = 256f,
         ).apply {
             path(fill = SolidColor(Color.Black)) {
-                moveTo(128f, 24f)
-                curveTo(70.56f, 24f, 24f, 70.56f, 24f, 128f)
-                curveTo(24f, 185.44f, 70.56f, 232f, 128f, 232f)
-                curveTo(185.44f, 232f, 232f, 185.44f, 232f, 128f)
-                curveTo(231.94f, 70.59f, 185.41f, 24.06f, 128f, 24f)
+                moveTo(128f, 20f)
+                curveTo(68.35f, 20f, 20f, 68.35f, 20f, 128f)
+                curveTo(20f, 187.65f, 68.35f, 236f, 128f, 236f)
+                curveTo(187.65f, 236f, 236f, 187.65f, 236f, 128f)
+                curveTo(235.93f, 68.38f, 187.62f, 20.07f, 128f, 20f)
                 close()
-                moveTo(128f, 216f)
-                curveTo(79.4f, 216f, 40f, 176.6f, 40f, 128f)
-                curveTo(40f, 79.4f, 79.4f, 40f, 128f, 40f)
-                curveTo(176.6f, 40f, 216f, 79.4f, 216f, 128f)
-                curveTo(215.94f, 176.58f, 176.58f, 215.94f, 128f, 216f)
+                moveTo(128f, 212f)
+                curveTo(81.61f, 212f, 44f, 174.39f, 44f, 128f)
+                curveTo(44f, 81.61f, 81.61f, 44f, 128f, 44f)
+                curveTo(174.39f, 44f, 212f, 81.61f, 212f, 128f)
+                curveTo(211.95f, 174.37f, 174.37f, 211.95f, 128f, 212f)
                 close()
-                moveTo(165.66f, 114.34f)
-                curveTo(168.79f, 117.47f, 168.79f, 122.53f, 165.66f, 125.66f)
-                curveTo(162.53f, 128.79f, 157.47f, 128.79f, 154.34f, 125.66f)
-                lineTo(136f, 107.31f)
-                lineTo(136f, 168f)
-                curveTo(136f, 172.42f, 132.42f, 176f, 128f, 176f)
-                curveTo(123.58f, 176f, 120f, 172.42f, 120f, 168f)
-                lineTo(120f, 107.31f)
-                lineTo(101.66f, 125.66f)
-                curveTo(98.53f, 128.79f, 93.47f, 128.79f, 90.34f, 125.66f)
-                curveTo(87.21f, 122.53f, 87.21f, 117.47f, 90.34f, 114.34f)
-                lineTo(122.34f, 82.34f)
-                curveTo(123.84f, 80.84f, 125.88f, 79.99f, 128f, 79.99f)
-                curveTo(130.12f, 79.99f, 132.16f, 80.84f, 133.66f, 82.34f)
-                close()
-            }
-        }.build()
-}
-
-val AppIcons.KeyboardArrowDown: ImageVector by lazy {
-    ImageVector
-        .Builder(
-            name = "AppIcons.KeyboardArrowDown",
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 256f,
-            viewportHeight = 256f,
-        ).apply {
-            path(fill = SolidColor(Color.Black)) {
-                moveTo(213.66f, 101.66f)
-                lineTo(133.66f, 181.66f)
-                curveTo(132.16f, 183.16f, 130.12f, 184.01f, 128f, 184.01f)
-                curveTo(125.88f, 184.01f, 123.84f, 183.16f, 122.34f, 181.66f)
-                lineTo(42.34f, 101.66f)
-                curveTo(39.21f, 98.53f, 39.21f, 93.47f, 42.34f, 90.34f)
-                curveTo(45.47f, 87.21f, 50.53f, 87.21f, 53.66f, 90.34f)
-                lineTo(128f, 164.69f)
-                lineTo(202.34f, 90.34f)
-                curveTo(205.47f, 87.21f, 210.53f, 87.21f, 213.66f, 90.34f)
-                curveTo(216.79f, 93.47f, 216.79f, 98.53f, 213.66f, 101.66f)
-                close()
-            }
-        }.build()
-}
-
-val AppIcons.KeyboardArrowUp: ImageVector by lazy {
-    ImageVector
-        .Builder(
-            name = "AppIcons.KeyboardArrowUp",
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 256f,
-            viewportHeight = 256f,
-        ).apply {
-            path(fill = SolidColor(Color.Black)) {
-                moveTo(213.66f, 165.66f)
-                curveTo(212.16f, 167.16f, 210.12f, 168.01f, 208f, 168.01f)
-                curveTo(205.88f, 168.01f, 203.84f, 167.16f, 202.34f, 165.66f)
-                lineTo(128f, 91.31f)
-                lineTo(53.66f, 165.66f)
-                curveTo(50.53f, 168.79f, 45.47f, 168.79f, 42.34f, 165.66f)
-                curveTo(39.21f, 162.53f, 39.21f, 157.47f, 42.34f, 154.34f)
-                lineTo(122.34f, 74.34f)
-                curveTo(123.84f, 72.84f, 125.88f, 71.99f, 128f, 71.99f)
-                curveTo(130.12f, 71.99f, 132.16f, 72.84f, 133.66f, 74.34f)
-                lineTo(213.66f, 154.34f)
-                curveTo(215.16f, 155.84f, 216.01f, 157.88f, 216.01f, 160f)
-                curveTo(216.01f, 162.12f, 215.16f, 164.16f, 213.66f, 165.66f)
+                moveTo(168.49f, 111.51f)
+                curveTo(173.18f, 116.2f, 173.18f, 123.82f, 168.49f, 128.51f)
+                curveTo(163.8f, 133.2f, 156.18f, 133.2f, 151.49f, 128.51f)
+                lineTo(140f, 117f)
+                lineTo(140f, 168f)
+                curveTo(140f, 174.63f, 134.63f, 180f, 128f, 180f)
+                curveTo(121.37f, 180f, 116f, 174.63f, 116f, 168f)
+                lineTo(116f, 117f)
+                lineTo(104.49f, 128.52f)
+                curveTo(99.8f, 133.21f, 92.18f, 133.21f, 87.49f, 128.52f)
+                curveTo(82.8f, 123.83f, 82.8f, 116.21f, 87.49f, 111.52f)
+                lineTo(119.49f, 79.52f)
+                curveTo(121.74f, 77.26f, 124.8f, 75.99f, 127.99f, 75.99f)
+                curveTo(131.18f, 75.99f, 134.24f, 77.26f, 136.49f, 79.52f)
                 close()
             }
         }.build()
@@ -264,17 +210,70 @@ val AppIcons.KeyboardArrowLeft: ImageVector by lazy {
             viewportHeight = 256f,
         ).apply {
             path(fill = SolidColor(Color.Black)) {
-                moveTo(74.34f, 133.66f)
-                lineTo(154.34f, 213.66f)
-                curveTo(157.47f, 216.79f, 162.53f, 216.79f, 165.66f, 213.66f)
-                curveTo(168.79f, 210.53f, 168.79f, 205.47f, 165.66f, 202.34f)
-                lineTo(91.31f, 128f)
-                lineTo(165.66f, 53.66f)
-                curveTo(168.79f, 50.53f, 168.79f, 45.47f, 165.66f, 42.34f)
-                curveTo(162.53f, 39.21f, 157.47f, 39.21f, 154.34f, 42.34f)
-                lineTo(74.34f, 122.34f)
-                curveTo(72.84f, 123.84f, 71.99f, 125.88f, 71.99f, 128f)
-                curveTo(71.99f, 130.12f, 72.84f, 132.16f, 74.34f, 133.66f)
+                moveTo(168.49f, 199.51f)
+                curveTo(173.18f, 204.2f, 173.18f, 211.82f, 168.49f, 216.51f)
+                curveTo(163.8f, 221.2f, 156.18f, 221.2f, 151.49f, 216.51f)
+                lineTo(71.49f, 136.51f)
+                curveTo(69.23f, 134.26f, 67.96f, 131.2f, 67.96f, 128.01f)
+                curveTo(67.96f, 124.82f, 69.23f, 121.76f, 71.49f, 119.51f)
+                lineTo(151.49f, 39.51f)
+                curveTo(156.18f, 34.82f, 163.8f, 34.82f, 168.49f, 39.51f)
+                curveTo(173.18f, 44.2f, 173.18f, 51.82f, 168.49f, 56.51f)
+                lineTo(97f, 128f)
+                close()
+            }
+        }.build()
+}
+
+val AppIcons.KeyboardArrowDown: ImageVector by lazy {
+    ImageVector
+        .Builder(
+            name = "AppIcons.KeyboardArrowDown",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 256f,
+            viewportHeight = 256f,
+        ).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(216.49f, 104.49f)
+                lineTo(136.49f, 184.49f)
+                curveTo(134.24f, 186.75f, 131.18f, 188.02f, 127.99f, 188.02f)
+                curveTo(124.8f, 188.02f, 121.74f, 186.75f, 119.49f, 184.49f)
+                lineTo(39.49f, 104.49f)
+                curveTo(34.8f, 99.8f, 34.8f, 92.18f, 39.49f, 87.49f)
+                curveTo(44.18f, 82.8f, 51.8f, 82.8f, 56.49f, 87.49f)
+                lineTo(128f, 159f)
+                lineTo(199.51f, 87.48f)
+                curveTo(204.2f, 82.79f, 211.82f, 82.79f, 216.51f, 87.48f)
+                curveTo(221.2f, 92.17f, 221.2f, 99.79f, 216.51f, 104.48f)
+                close()
+            }
+        }.build()
+}
+
+val AppIcons.KeyboardArrowUp: ImageVector by lazy {
+    ImageVector
+        .Builder(
+            name = "AppIcons.KeyboardArrowUp",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 256f,
+            viewportHeight = 256f,
+        ).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(216.49f, 168.49f)
+                curveTo(214.24f, 170.75f, 211.18f, 172.02f, 207.99f, 172.02f)
+                curveTo(204.8f, 172.02f, 201.74f, 170.75f, 199.49f, 168.49f)
+                lineTo(128f, 97f)
+                lineTo(56.49f, 168.49f)
+                curveTo(51.8f, 173.18f, 44.18f, 173.18f, 39.49f, 168.49f)
+                curveTo(34.8f, 163.8f, 34.8f, 156.18f, 39.49f, 151.49f)
+                lineTo(119.49f, 71.49f)
+                curveTo(121.74f, 69.23f, 124.8f, 67.96f, 127.99f, 67.96f)
+                curveTo(131.18f, 67.96f, 134.24f, 69.23f, 136.49f, 71.49f)
+                lineTo(216.49f, 151.49f)
+                curveTo(218.75f, 153.74f, 220.02f, 156.8f, 220.02f, 159.99f)
+                curveTo(220.02f, 163.18f, 218.75f, 166.24f, 216.49f, 168.49f)
                 close()
             }
         }.build()
@@ -290,17 +289,17 @@ val AppIcons.KeyboardArrowRight: ImageVector by lazy {
             viewportHeight = 256f,
         ).apply {
             path(fill = SolidColor(Color.Black)) {
-                moveTo(181.66f, 133.66f)
-                lineTo(101.66f, 213.66f)
-                curveTo(98.53f, 216.79f, 93.47f, 216.79f, 90.34f, 213.66f)
-                curveTo(87.21f, 210.53f, 87.21f, 205.47f, 90.34f, 202.34f)
-                lineTo(164.69f, 128f)
-                lineTo(90.34f, 53.66f)
-                curveTo(87.21f, 50.53f, 87.21f, 45.47f, 90.34f, 42.34f)
-                curveTo(93.47f, 39.21f, 98.53f, 39.21f, 101.66f, 42.34f)
-                lineTo(181.66f, 122.34f)
-                curveTo(183.16f, 123.84f, 184.01f, 125.88f, 184.01f, 128f)
-                curveTo(184.01f, 130.12f, 183.16f, 132.16f, 181.66f, 133.66f)
+                moveTo(184.49f, 136.49f)
+                lineTo(104.49f, 216.49f)
+                curveTo(99.8f, 221.18f, 92.18f, 221.18f, 87.49f, 216.49f)
+                curveTo(82.8f, 211.8f, 82.8f, 204.18f, 87.49f, 199.49f)
+                lineTo(159f, 128f)
+                lineTo(87.51f, 56.49f)
+                curveTo(82.82f, 51.8f, 82.82f, 44.18f, 87.51f, 39.49f)
+                curveTo(92.2f, 34.8f, 99.82f, 34.8f, 104.51f, 39.49f)
+                lineTo(184.51f, 119.49f)
+                curveTo(186.77f, 121.74f, 188.03f, 124.8f, 188.03f, 127.99f)
+                curveTo(188.03f, 131.18f, 186.75f, 134.24f, 184.49f, 136.49f)
                 close()
             }
         }.build()
@@ -316,23 +315,23 @@ val AppIcons.Reply: ImageVector by lazy {
             viewportHeight = 256f,
         ).apply {
             path(fill = SolidColor(Color.Black)) {
-                moveTo(232f, 200f)
-                curveTo(232f, 204.42f, 228.42f, 208f, 224f, 208f)
-                curveTo(219.58f, 208f, 216f, 204.42f, 216f, 200f)
-                curveTo(215.94f, 151.42f, 176.58f, 112.06f, 128f, 112f)
-                lineTo(51.31f, 112f)
-                lineTo(85.66f, 146.34f)
-                curveTo(88.79f, 149.47f, 88.79f, 154.53f, 85.66f, 157.66f)
-                curveTo(82.53f, 160.79f, 77.47f, 160.79f, 74.34f, 157.66f)
-                lineTo(26.34f, 109.66f)
-                curveTo(24.84f, 108.16f, 23.99f, 106.12f, 23.99f, 104f)
-                curveTo(23.99f, 101.88f, 24.84f, 99.84f, 26.34f, 98.34f)
-                lineTo(74.34f, 50.34f)
-                curveTo(77.47f, 47.21f, 82.53f, 47.21f, 85.66f, 50.34f)
-                curveTo(88.79f, 53.47f, 88.79f, 58.53f, 85.66f, 61.66f)
-                lineTo(51.31f, 96f)
-                lineTo(128f, 96f)
-                curveTo(185.41f, 96.06f, 231.94f, 142.59f, 232f, 200f)
+                moveTo(236f, 200f)
+                curveTo(236f, 206.63f, 230.63f, 212f, 224f, 212f)
+                curveTo(217.37f, 212f, 212f, 206.63f, 212f, 200f)
+                curveTo(211.95f, 153.63f, 174.37f, 116.05f, 128f, 116f)
+                lineTo(61f, 116f)
+                lineTo(88.52f, 143.51f)
+                curveTo(93.21f, 148.2f, 93.21f, 155.82f, 88.52f, 160.51f)
+                curveTo(83.83f, 165.2f, 76.21f, 165.2f, 71.52f, 160.51f)
+                lineTo(23.52f, 112.51f)
+                curveTo(21.26f, 110.26f, 19.99f, 107.2f, 19.99f, 104.01f)
+                curveTo(19.99f, 100.82f, 21.26f, 97.76f, 23.52f, 95.51f)
+                lineTo(71.52f, 47.51f)
+                curveTo(76.21f, 42.82f, 83.83f, 42.82f, 88.52f, 47.51f)
+                curveTo(93.21f, 52.2f, 93.21f, 59.82f, 88.52f, 64.51f)
+                lineTo(61f, 92f)
+                lineTo(128f, 92f)
+                curveTo(187.62f, 92.07f, 235.93f, 140.38f, 236f, 200f)
                 close()
             }
         }.build()

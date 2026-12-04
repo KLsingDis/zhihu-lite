@@ -248,14 +248,15 @@ const exists = async (file) => {
 
 async function svgPath(weight, name) {
   const dir = join(toolsDir, "phosphor", weight);
-  const file = join(dir, `${name}.svg`);
+  const fileName = weight === "regular" ? `${name}.svg` : `${name}-${weight}.svg`;
+  const file = join(dir, fileName);
   if (!(await exists(file))) {
-    const url = `${CDN}/${weight}/${name}.svg`;
+    const url = `${CDN}/${weight}/${fileName}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`无法下载 ${url}: ${response.status}`);
     await mkdir(dir, { recursive: true });
     await writeFile(file, await response.text(), "utf8");
-    console.log(`下载 ${weight}/${name}.svg`);
+    console.log(`下载 ${weight}/${fileName}`);
   }
   const svg = await readFile(file, "utf8");
   const paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((match) => match[1]);
@@ -308,11 +309,11 @@ const registry = [];
 for (const [category, icons] of byCategory) {
   const blocks = [];
   for (const icon of icons) {
-    const paths = await svgPath("regular", icon.phosphor);
+    const paths = await svgPath("bold", icon.phosphor);
     blocks.push(iconBlock(icon.material, paths));
     registry.push(icon.material);
     if (icon.fill) {
-      const fillPaths = await svgPath("fill", `${icon.phosphor}-fill`);
+      const fillPaths = await svgPath("fill", icon.phosphor);
       blocks.push(iconBlock(`${icon.material}Fill`, fillPaths, "实心字重，仅用于选中 / 已激活状态。"));
       registry.push(`${icon.material}Fill`);
     }
@@ -335,7 +336,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 /**
  * 全应用共用的图标集，图形来自 Phosphor Icons（MIT）。
  *
- * 命名与旧 Material Icons 一一对应，方便迁移：默认是描边字重，带 [Fill] 后缀的是实心字重，
+ * 命名与旧 Material Icons 一一对应，方便迁移：默认是 Bold 描边字重，带 [Fill] 后缀的是实心字重，
  * 只用在"选中 / 已激活"语义上（底栏选中项、已点赞、已收藏）。
  */
 object AppIcons
