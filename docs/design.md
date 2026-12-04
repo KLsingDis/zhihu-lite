@@ -83,7 +83,7 @@
 | --- | --- |
 | 按下 | 墨色（`LocalContentColor`）tint **0.10**，无涟漪扩散；纸面受压 |
 | hover（桌面） | 浅 tint **0.06**；按下时让位给按压层 |
-| 键盘焦点 | **2dp 品牌蓝描边环**，沿组件圆角走（`LocalInkShape`），内缩半描边宽不被外层 clip 切掉 |
+| 键盘焦点 | **2dp 品牌蓝描边环**，沿组件圆角走（`LocalInkShape`），内缩半描边宽不被外层 clip 切掉；环色与容器色（`LocalInkContainer`，Surface/Switch/Chip 提供）WCAG 对比 < 2 时（primary 底按钮 / FAB / Switch 开轨）环内侧加 **1dp 内容色衬线**保证可辨（E14-c 裁决：同色容器加衬环，浅色容器保持单蓝环） |
 | 减少动效 | alpha 过渡退 snap |
 
 - alpha 过渡走 `AppTokens.motion.instant`（50ms）；实现为 `IndicationNodeFactory` + Modifier.Node，draw 内零堆分配（Color 是 value class，焦点环 Stroke 按描边宽缓存）。
@@ -245,6 +245,7 @@
 - 禁止用阴影表达页面内层级；用底色差。
 - 禁止给纯展示层补单测；视觉核对用临时截图用例，核对后删除。纯逻辑（状态机、推导、派生不变量）必须单测。
 - 禁止手改 `theme/Palette.kt` 与 `ui/icons/` 生成文件；改生成器重跑。
+- 按压/焦点反馈不得溢出容器几何：调用方 modifier 上的 interaction（clickable/toggleable/selectable 等）必须先 `.clip(容器形状)` 再接 Indication；`LocalInkShape` 必须匹配父容器 clip 几何，分段容器按段供形状（首/末段对应圆角、中段直角）。反例验收：IconToggle 按压底方形溢出 pill、Segmented 中段焦点环画出整 pill 圆角，均为几何不匹配（E14-c 已修，run8/run9 像素实证）。
 
 ## 十二、迁移状态（E14）
 
@@ -253,7 +254,7 @@
 | E14-0 语言基座 | 种子色板 + InkIndication + L1 基元 + import 门禁 + 本文重写 | **已提交（亮暗色板 + 去涟漪反馈签核通过）** |
 | E14-a feed 身份 | FeedCard 杂志式单列重写、眉题类型推导、AppFeedMetrics 新值 | 已提交（门禁与性能 A/B 绿；11 场景截图核对通过；眉题唯一类型词裁决落地） |
 | E14-b 导航与刷新 | 底栏/rail/顶栏/Scaffold 自建、双击刷新、删 feed 球 ×5 | 代码已落地（双击状态机单测 8 例、锚点迁移、白名单收缩）；眉线截图签核通过（2026-12-04），真机验收阻塞待设备 |
-| E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 待做 |
+| E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 代码已落地（15 控件自建 + 23 文件迁移 + app 2 处补漏；5 缺陷像素实证闭环、键盘走查 9/9、衬环裁决落地 §三）；矩阵截图签核通过（2026-12-04），真机/full/macOS 阻塞记 roadmap |
 | E14-d 弹层与反馈 | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator；sheet internal API 欠债清偿 | 待做 |
 | E14-e 图标与品牌 | Phosphor Bold 重生成、品牌图标换用户定稿原画 | 品牌图标已落地（原画不改不重绘、monochrome 删除、launcher 真机观感待签核）；Phosphor Bold 待做 |
 | E14-f 收口 | 业务页 M3 直连扫尾、白名单定稿、5 秒盲测 | 待做 |

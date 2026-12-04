@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -93,6 +92,7 @@ import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
+import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalButton
 import com.github.zly2006.zhihu.ui.components.AppFilterChip
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -799,7 +799,7 @@ private fun QuestionPrimaryActions(
             onClick = onWriteAnswerClick,
             modifier = Modifier.weight(1f).testTag(QUESTION_WRITE_ANSWER_BUTTON_TAG),
             colors =
-                ButtonDefaults.buttonColors(
+                AppButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 ),
@@ -816,12 +816,12 @@ private fun QuestionPrimaryActions(
                 },
             colors =
                 if (isFollowing) {
-                    ButtonDefaults.filledTonalButtonColors(
+                    AppButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
                 } else {
-                    ButtonDefaults.filledTonalButtonColors()
+                    AppButtonDefaults.filledTonalButtonColors()
                 },
         ) {
             Icon(

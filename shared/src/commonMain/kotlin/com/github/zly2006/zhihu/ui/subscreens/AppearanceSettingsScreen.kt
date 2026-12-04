@@ -42,7 +42,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -84,6 +83,7 @@ import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
 import com.github.zly2006.zhihu.ui.components.AppIconButton
+import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -293,7 +293,7 @@ fun AppearanceSettingsScreen(
                 navigationIcon = {
                     AppIconButton(
                         onClick = navigator.onNavigateBack,
-                        colors = IconButtonDefaults.iconButtonColors(
+                        colors = AppIconButtonDefaults.iconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
@@ -501,7 +501,7 @@ fun AppearanceSettingsScreen(
             }
 
             // ── 信息流 ──────────────────────────────────────────────────────────
-            val showRefreshFab = remember { mutableStateOf(settings.getBoolean("showRefreshFab", true)) }
+            // showRefreshFab 开关已随 E14-b 删球移除（E14-c 删 UI）；偏好键保留（Q5 不动既有键）。
             SettingItemGroup(
                 title = "信息流",
             ) {
@@ -517,19 +517,6 @@ fun AppearanceSettingsScreen(
                     settingKey = "showFeedThumbnail",
                     highlightedKey = settingKey,
                     bringIntoViewRequester = requesterFor("showFeedThumbnail"),
-                )
-
-                SettingItemWithSwitch(
-                    title = { Text("显示刷新悬浮按钮") },
-                    description = { Text("在页面上显示可拖动的刷新按钮。") },
-                    checked = showRefreshFab.value,
-                    onCheckedChange = {
-                        showRefreshFab.value = it
-                        settings.putBoolean("showRefreshFab", it)
-                    },
-                    settingKey = "showRefreshFab",
-                    highlightedKey = settingKey,
-                    bringIntoViewRequester = requesterFor("showRefreshFab"),
                 )
 
                 val feedCardStyle = remember {
@@ -733,7 +720,6 @@ fun AppearanceSettingsScreen(
                                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                     .width(160.dp)
                                     .testTag(APPEARANCE_SETTINGS_START_DESTINATION_TAG),
-                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                             )
                             AppExposedDropdownMenu(
                                 expanded = startDestinationExpanded,
@@ -937,7 +923,6 @@ fun AppearanceSettingsScreen(
                                 modifier = Modifier
                                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                     .width(160.dp),
-                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                             )
                             AppExposedDropdownMenu(
                                 expanded = shareActionExpanded,

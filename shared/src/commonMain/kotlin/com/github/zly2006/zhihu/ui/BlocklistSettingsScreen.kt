@@ -33,8 +33,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -61,7 +59,9 @@ import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
+import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppCard
+import com.github.zly2006.zhihu.ui.components.AppCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppFloatingActionButton
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -249,7 +249,7 @@ fun BlocklistSettingsScreen(
                         .fillMaxWidth()
                         .padding(16.dp)
                         .testTag(BlocklistSettingsTestTags.STATS_CARD),
-                    colors = CardDefaults.cardColors(
+                    colors = AppCardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     ),
                 ) {
@@ -632,7 +632,7 @@ fun BlockedKeywordsList(
                 AppButton(
                     modifier = Modifier.testTag(BlocklistSettingsTestTags.KEYWORD_CLEAR_BUTTON),
                     onClick = onClearAll,
-                    colors = ButtonDefaults.buttonColors(
+                    colors = AppButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                     ),
                 ) {
@@ -725,7 +725,7 @@ private fun <T> BlockedPeopleList(
                 AppButton(
                     modifier = Modifier.testTag("blocklistSettings:$category:clear"),
                     onClick = onClearAll,
-                    colors = ButtonDefaults.buttonColors(
+                    colors = AppButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                     ),
                 ) {
@@ -985,7 +985,7 @@ fun BlockedTopicsList(
                 AppButton(
                     modifier = Modifier.testTag(BlocklistSettingsTestTags.TOPIC_CLEAR_BUTTON),
                     onClick = { showClearConfirmDialog = true },
-                    colors = ButtonDefaults.buttonColors(
+                    colors = AppButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     ),
@@ -1035,7 +1035,7 @@ fun BlockedTopicsList(
                         onClearAll()
                         showClearConfirmDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(
+                    colors = AppButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                     ),
                 ) {

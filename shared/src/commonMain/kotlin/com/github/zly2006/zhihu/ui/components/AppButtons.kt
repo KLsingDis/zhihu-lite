@@ -17,50 +17,207 @@
 
 package com.github.zly2006.zhihu.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonElevation
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.FloatingActionButtonElevation
-import androidx.compose.material3.IconButtonColors
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.primitives.Surface
+
+/**
+ * 按钮色彩规格（E14-c 自建，plan §六 T2）。四态矩阵的色槽：
+ * 默认 / 按压（InkIndication 墨色 tint，不走色槽）/ 禁用 / 选中（toggle 系）。
+ * 读 M3 colorScheme 属 token 管道（L1 白名单口径，E14-f 收口）。
+ */
+@Immutable
+data class AppButtonColors(
+    val containerColor: Color,
+    val contentColor: Color,
+    val disabledContainerColor: Color,
+    val disabledContentColor: Color,
+)
+
+/** 图标按钮色彩规格：透明底 + 内容色，禁用降透明度。 */
+@Immutable
+data class AppIconButtonColors(
+    val containerColor: Color,
+    val contentColor: Color,
+    val disabledContainerColor: Color,
+    val disabledContentColor: Color,
+)
+
+/** 图标 toggle 按钮色彩规格：选中态换底换字色（收藏 / 随机模式等）。 */
+@Immutable
+data class AppIconToggleButtonColors(
+    val containerColor: Color,
+    val contentColor: Color,
+    val disabledContainerColor: Color,
+    val disabledContentColor: Color,
+    val checkedContainerColor: Color,
+    val checkedContentColor: Color,
+)
+
+object AppButtonDefaults {
+    /** 按钮最小高度：40dp 触控承诺（design.md §十一）。调用方做方形按钮时引用。 */
+    val MinHeight: Dp = 40.dp
+
+    /** 主按钮内容垫：水平 24dp、垂直 10dp，配 40dp 最小高度。 */
+    val ContentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 10.dp)
+
+    /** 文字按钮内容垫：比主按钮收窄，避免纯文字行过胖。 */
+    val TextButtonContentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+
+    @Composable
+    fun buttonColors(
+        containerColor: Color = MaterialTheme.colorScheme.primary,
+        contentColor: Color = MaterialTheme.colorScheme.onPrimary,
+        disabledContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    ): AppButtonColors = AppButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
+
+    @Composable
+    fun filledTonalButtonColors(
+        containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+        disabledContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    ): AppButtonColors = AppButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
+
+    @Composable
+    fun outlinedButtonColors(
+        containerColor: Color = Color.Transparent,
+        contentColor: Color = MaterialTheme.colorScheme.primary,
+        disabledContainerColor: Color = Color.Transparent,
+        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    ): AppButtonColors = AppButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
+
+    @Composable
+    fun textButtonColors(
+        containerColor: Color = Color.Transparent,
+        contentColor: Color = MaterialTheme.colorScheme.primary,
+        disabledContainerColor: Color = Color.Transparent,
+        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    ): AppButtonColors = AppButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
+
+    /** 描边按钮的发丝边：启用 outline、禁用降透明度。 */
+    @Composable
+    fun outlinedButtonBorder(enabled: Boolean): BorderStroke = BorderStroke(
+        1.dp,
+        if (enabled) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+    )
+}
+
+object AppIconButtonDefaults {
+    @Composable
+    fun iconButtonColors(
+        containerColor: Color = Color.Transparent,
+        contentColor: Color = LocalContentColor.current,
+        disabledContainerColor: Color = Color.Transparent,
+        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    ): AppIconButtonColors = AppIconButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
+
+    @Composable
+    fun filledTonalIconButtonColors(
+        containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+        disabledContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    ): AppIconButtonColors = AppIconButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
+
+    @Composable
+    fun iconToggleButtonColors(
+        containerColor: Color = Color.Transparent,
+        contentColor: Color = LocalContentColor.current,
+        disabledContainerColor: Color = Color.Transparent,
+        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        checkedContainerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+        checkedContentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    ): AppIconToggleButtonColors = AppIconToggleButtonColors(
+        containerColor,
+        contentColor,
+        disabledContainerColor,
+        disabledContentColor,
+        checkedContainerColor,
+        checkedContentColor,
+    )
+}
+
+/** 图标按钮最小触控面：40dp，可大于视觉尺寸。 */
+private val IconButtonMinSize: Dp = 40.dp
+
+// 图标按钮/FAB 用固定 size 而非 defaultMinSize+fillMaxSize：后者在有界父容器
+// （fillMaxSize Box / Column）里会被撑满整宽，M3 原语义是固定 40/56dp，
+// 调用方显式 Modifier.size 经约束 coerce 仍然生效。
+
+@Composable
+private fun ButtonSurface(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    shape: Shape,
+    colors: AppButtonColors,
+    border: BorderStroke?,
+    contentPadding: PaddingValues,
+    interactionSource: MutableInteractionSource?,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.defaultMinSize(minHeight = AppButtonDefaults.MinHeight),
+        enabled = enabled,
+        shape = shape,
+        color = if (enabled) colors.containerColor else colors.disabledContainerColor,
+        contentColor = if (enabled) colors.contentColor else colors.disabledContentColor,
+        border = border,
+        interactionSource = interactionSource,
+    ) {
+        Row(
+            modifier = Modifier.padding(contentPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            content = content,
+        )
+    }
+}
 
 @Composable
 fun AppButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = ButtonDefaults.shape,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
-    elevation: ButtonElevation? = ButtonDefaults.buttonElevation(),
+    shape: Shape = AppTokens.pill,
+    colors: AppButtonColors = AppButtonDefaults.buttonColors(),
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = AppButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    androidx.compose.material3.Button(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        shape = shape,
-        colors = colors,
-        elevation = elevation,
-        border = border,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    ButtonSurface(onClick, enabled, shape, colors, border, contentPadding, interactionSource, modifier, content)
 }
 
 @Composable
@@ -68,26 +225,14 @@ fun AppFilledTonalButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = ButtonDefaults.filledTonalShape,
-    colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
-    elevation: ButtonElevation? = ButtonDefaults.filledTonalButtonElevation(),
+    shape: Shape = AppTokens.pill,
+    colors: AppButtonColors = AppButtonDefaults.filledTonalButtonColors(),
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = AppButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    androidx.compose.material3.FilledTonalButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        shape = shape,
-        colors = colors,
-        elevation = elevation,
-        border = border,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    ButtonSurface(onClick, enabled, shape, colors, border, contentPadding, interactionSource, modifier, content)
 }
 
 @Composable
@@ -95,26 +240,14 @@ fun AppOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = ButtonDefaults.outlinedShape,
-    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
-    elevation: ButtonElevation? = null,
-    border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    shape: Shape = AppTokens.pill,
+    colors: AppButtonColors = AppButtonDefaults.outlinedButtonColors(),
+    border: BorderStroke? = AppButtonDefaults.outlinedButtonBorder(enabled),
+    contentPadding: PaddingValues = AppButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    androidx.compose.material3.OutlinedButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        shape = shape,
-        colors = colors,
-        elevation = elevation,
-        border = border,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    ButtonSurface(onClick, enabled, shape, colors, border, contentPadding, interactionSource, modifier, content)
 }
 
 @Composable
@@ -122,26 +255,14 @@ fun AppTextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = ButtonDefaults.textShape,
-    colors: ButtonColors = ButtonDefaults.textButtonColors(),
-    elevation: ButtonElevation? = null,
+    shape: Shape = AppTokens.pill,
+    colors: AppButtonColors = AppButtonDefaults.textButtonColors(),
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
+    contentPadding: PaddingValues = AppButtonDefaults.TextButtonContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    androidx.compose.material3.TextButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        shape = shape,
-        colors = colors,
-        elevation = elevation,
-        border = border,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    ButtonSurface(onClick, enabled, shape, colors, border, contentPadding, interactionSource, modifier, content)
 }
 
 enum class AppIconButtonStyle { Inline, Floating }
@@ -153,19 +274,24 @@ fun AppIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
+    colors: AppIconButtonColors = AppIconButtonDefaults.iconButtonColors(),
     interactionSource: MutableInteractionSource? = null,
     style: AppIconButtonStyle? = null,
     content: @Composable () -> Unit,
 ) {
-    androidx.compose.material3.IconButton(
+    Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.size(IconButtonMinSize),
         enabled = enabled,
-        colors = colors,
+        shape = AppTokens.pill,
+        color = if (enabled) colors.containerColor else colors.disabledContainerColor,
+        contentColor = if (enabled) colors.contentColor else colors.disabledContentColor,
         interactionSource = interactionSource,
-        content = content,
-    )
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            content()
+        }
+    }
 }
 
 @Composable
@@ -173,43 +299,51 @@ fun AppFilledTonalIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = IconButtonDefaults.filledShape,
-    colors: IconButtonColors = IconButtonDefaults.filledTonalIconButtonColors(),
+    shape: Shape = AppTokens.pill,
+    colors: AppIconButtonColors = AppIconButtonDefaults.filledTonalIconButtonColors(),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
-    androidx.compose.material3.FilledTonalIconButton(
+    Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.size(IconButtonMinSize),
         enabled = enabled,
         shape = shape,
-        colors = colors,
+        color = if (enabled) colors.containerColor else colors.disabledContainerColor,
+        contentColor = if (enabled) colors.contentColor else colors.disabledContentColor,
         interactionSource = interactionSource,
-        content = content,
-    )
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            content()
+        }
+    }
 }
 
 @Composable
 fun AppFloatingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: Shape = FloatingActionButtonDefaults.shape,
-    containerColor: Color = FloatingActionButtonDefaults.containerColor,
+    shape: Shape = AppTokens.shapes.large,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = contentColorFor(containerColor),
-    elevation: FloatingActionButtonElevation = FloatingActionButtonDefaults.elevation(),
+    shadowElevation: Dp = 6.dp,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
-    androidx.compose.material3.FloatingActionButton(
+    // FAB 是真浮起（悬浮于内容之上），阴影保留；页面内层级一律底色差（design.md §二）。
+    Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.size(56.dp),
         shape = shape,
-        containerColor = containerColor,
+        color = containerColor,
         contentColor = contentColor,
-        elevation = elevation,
+        shadowElevation = shadowElevation,
         interactionSource = interactionSource,
-        content = content,
-    )
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            content()
+        }
+    }
 }
 
 @Composable
@@ -219,24 +353,37 @@ fun AppExtendedFloatingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     expanded: Boolean = true,
-    shape: Shape = FloatingActionButtonDefaults.extendedFabShape,
-    containerColor: Color = FloatingActionButtonDefaults.containerColor,
+    shape: Shape = AppTokens.shapes.large,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = contentColorFor(containerColor),
-    elevation: FloatingActionButtonElevation = FloatingActionButtonDefaults.elevation(),
+    shadowElevation: Dp = 6.dp,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    androidx.compose.material3.ExtendedFloatingActionButton(
-        text = text,
-        icon = icon,
+    Surface(
         onClick = onClick,
-        modifier = modifier,
-        expanded = expanded,
+        modifier = modifier.defaultMinSize(minHeight = 56.dp),
         shape = shape,
-        containerColor = containerColor,
+        color = containerColor,
         contentColor = contentColor,
-        elevation = elevation,
+        shadowElevation = shadowElevation,
         interactionSource = interactionSource,
-    )
+    ) {
+        // animateContentSize 必须挂内容 Row：挂 Surface modifier 会把内层 shadow 的绘制裁进
+        // 动画边界，6dp 浮起阴影整体消失且尺寸收敛后也不恢复（E14-c shadowProbe 隔离实证：
+        // 裸 Surface 四边阴影完整，+animateContentSize 零阴影）。外层尺寸随 Row 动画逐帧包裹。
+        Row(
+            modifier = Modifier
+                .animateContentSize(AppTokens.fastSpatialSpec())
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            icon()
+            if (expanded) {
+                text()
+            }
+        }
+    }
 }
 
 @Composable
@@ -245,15 +392,41 @@ fun AppIconToggleButton(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: androidx.compose.material3.IconToggleButtonColors = IconButtonDefaults.iconToggleButtonColors(),
+    colors: AppIconToggleButtonColors = AppIconButtonDefaults.iconToggleButtonColors(),
     content: @Composable () -> Unit,
 ) {
-    androidx.compose.material3.IconToggleButton(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        modifier = modifier,
-        enabled = enabled,
-        colors = colors,
-        content = content,
-    )
+    val source = remember { MutableInteractionSource() }
+    val container = when {
+        !enabled -> colors.disabledContainerColor
+        checked -> colors.checkedContainerColor
+        else -> colors.containerColor
+    }
+    val contentColor = when {
+        !enabled -> colors.disabledContentColor
+        checked -> colors.checkedContentColor
+        else -> colors.contentColor
+    }
+    Surface(
+        // clip 必须在 toggleable 外层：toggleable 挂调用方 modifier，位于 Surface 内部
+        // clip 之外，不先 clip 则按压墨色 drawRect 溢出圆形按钮成直角方块
+        // （E14-c 矩阵取证：对角 49.5px 处 IconToggle 有墨色、IconButton 无）。
+        modifier = modifier
+            .size(IconButtonMinSize)
+            .clip(AppTokens.pill)
+            .toggleable(
+                value = checked,
+                interactionSource = source,
+                indication = LocalIndication.current,
+                enabled = enabled,
+                role = Role.Checkbox,
+                onValueChange = onCheckedChange,
+            ),
+        shape = AppTokens.pill,
+        color = container,
+        contentColor = contentColor,
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            content()
+        }
+    }
 }

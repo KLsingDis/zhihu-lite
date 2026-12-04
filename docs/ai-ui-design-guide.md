@@ -66,7 +66,6 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 | `commentStyle` | 评论区样式 | 评论输入栏布局 | `default`（默认，含同步与账号选择）或 `compact`（简洁，单行输入框加发送按钮） |
 | `contentFontSize`, `contentLineHeight`, `contentBlockSpacing` | 字号、行高、段间距 | 正文字号/行高、分段文本样式和 Markdown 正文块间距 | 查 `SegmentedText` 和 Markdown 渲染路径 |
 | `showFeedThumbnail` | Feed 卡片缩略图 | 信息流卡片是否显示图 | 由复用 `FeedCard` 的页面读取 |
-| `showRefreshFab` | 刷新 FAB | 首页/列表可拖动刷新按钮显示 | — |
 | `feedCardStyle` | 信息流样式 | `card` 或 `divider` | 影响 FeedCard 外层布局 |
 | `titleAutoHide` | 自动隐藏回答标题 | 文章页顶部标题栏 | 查 `rememberArticleScreenSettingsState()` |
 | `autoHideArticleBottomBar` | 自动隐藏回答底部按钮 | 文章页底部操作栏 | 与滚动方向有关 |

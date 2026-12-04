@@ -62,7 +62,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -145,6 +144,7 @@ import com.github.zly2006.zhihu.reading.saveReadingPreferences
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
+import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
@@ -881,7 +881,7 @@ fun CommentScreen(
                                                     .height(28.dp)
                                                     .testTag("comment_child_button_${commentItem.item.id}"),
                                                 shape = AppTokens.pill,
-                                                colors = ButtonDefaults.buttonColors(
+                                                colors = AppButtonDefaults.buttonColors(
                                                     containerColor = actionChipColor,
                                                     contentColor = MaterialTheme.colorScheme.onSurface,
                                                 ),

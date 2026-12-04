@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -157,7 +156,7 @@ fun BlockByKeywordsDialogContent(
                             Spacer(modifier = Modifier.height(12.dp))
                             AppCard(
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(
+                                colors = AppCardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 ),
                             ) {
@@ -265,7 +264,7 @@ fun KeywordDetailDialog(
             ) {
                 AppCard(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
+                    colors = AppCardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     ),
                 ) {
@@ -340,7 +339,7 @@ fun KeywordInfoItem(
 
     AppCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
+        colors = AppCardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
         ),
     ) {

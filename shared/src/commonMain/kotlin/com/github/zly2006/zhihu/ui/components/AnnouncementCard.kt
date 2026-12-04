@@ -32,12 +32,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CardElevation
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -46,6 +41,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 
 @Composable
 fun AnnouncementCard(
@@ -58,7 +55,7 @@ fun AnnouncementCard(
     onAccept: () -> Unit = {},
     dismiss: @Composable () -> Unit,
     onDismiss: () -> Unit,
-    shape: Shape = RoundedCornerShape(24.dp),
+    shape: Shape = RoundedCornerShape(AppTokens.radius.lgInc),
     colors: AnnouncementCardColors = AnnouncementCardDefaults.colors(),
 ) {
     AnnouncementCard(
@@ -77,14 +74,14 @@ fun AnnouncementCard(
             ) {
                 AppTextButton(
                     onClick = onDismiss,
-                    colors = ButtonDefaults.textButtonColors().copy(
+                    colors = AppButtonDefaults.textButtonColors().copy(
                         contentColor = colors.buttonContainerColor,
                     ),
                 ) { dismiss() }
                 accept?.let {
                     AppButton(
                         onClick = onAccept,
-                        colors = ButtonDefaults.buttonColors().copy(
+                        colors = AppButtonDefaults.buttonColors().copy(
                             containerColor = colors.buttonContainerColor,
                             contentColor = colors.buttonContentColor,
                         ),
@@ -105,9 +102,8 @@ fun AnnouncementCard(
     leadingIcon: @Composable () -> Unit,
     content: String? = null,
     actions: @Composable () -> Unit,
-    shape: Shape = CardDefaults.shape,
+    shape: Shape = AppTokens.shapes.extraLarge,
     colors: AnnouncementCardColors = AnnouncementCardDefaults.colors(),
-    elevation: CardElevation = CardDefaults.cardElevation(),
     border: BorderStroke? = null,
 ) {
     AnimatedVisibility(
@@ -120,14 +116,15 @@ fun AnnouncementCard(
         ) + fadeOut(),
     ) {
         AppCard(
-            modifier,
-            shape,
-            CardDefaults.cardColors(
+            modifier = modifier,
+            shape = shape,
+            colors = AppCardColors(
                 containerColor = colors.containerColor,
                 contentColor = colors.contentColor,
+                disabledContainerColor = colors.containerColor,
+                disabledContentColor = colors.contentColor,
             ),
-            elevation,
-            border,
+            border = border,
         ) {
             Column {
                 Row(

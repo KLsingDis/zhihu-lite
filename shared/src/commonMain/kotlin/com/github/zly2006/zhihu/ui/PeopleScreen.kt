@@ -43,7 +43,6 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -96,6 +95,7 @@ import com.github.zly2006.zhihu.platform.rememberImagePreviewOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -1140,12 +1140,12 @@ private fun FollowingSubscriptionsPage(
                     modifier = Modifier.testTag("people_screen_subscription_tab_$index"),
                     shape = RoundedCornerShape(8.dp),
                     colors = if (selectedPage == index) {
-                        ButtonDefaults.outlinedButtonColors(
+                        AppButtonDefaults.outlinedButtonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     } else {
-                        ButtonDefaults.outlinedButtonColors()
+                        AppButtonDefaults.outlinedButtonColors()
                     },
                 ) {
                     Text(title)
@@ -1578,12 +1578,12 @@ private fun SortBar(
                 .then(if (hotTag != null) Modifier.testTag(hotTag) else Modifier),
             shape = RoundedCornerShape(8.dp),
             colors = if (currentSort == "voteups") {
-                ButtonDefaults.outlinedButtonColors(
+                AppButtonDefaults.outlinedButtonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             } else {
-                ButtonDefaults.outlinedButtonColors()
+                AppButtonDefaults.outlinedButtonColors()
             },
         ) {
             Text("按热度")
@@ -1595,12 +1595,12 @@ private fun SortBar(
                 .then(if (timeTag != null) Modifier.testTag(timeTag) else Modifier),
             shape = RoundedCornerShape(8.dp),
             colors = if (currentSort == "created") {
-                ButtonDefaults.outlinedButtonColors(
+                AppButtonDefaults.outlinedButtonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             } else {
-                ButtonDefaults.outlinedButtonColors()
+                AppButtonDefaults.outlinedButtonColors()
             },
         ) {
             Text("按时间")

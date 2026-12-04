@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.LocalInkContainer
 import com.github.zly2006.zhihu.theme.LocalInkShape
 
 /**
@@ -64,6 +65,7 @@ fun Surface(
     CompositionLocalProvider(
         LocalContentColor provides contentColor,
         LocalInkShape provides shape,
+        LocalInkContainer provides color,
     ) {
         Box(modifier.surfaceBase(shape, color, border, shadowElevation)) {
             content()
@@ -90,6 +92,7 @@ fun Surface(
     CompositionLocalProvider(
         LocalContentColor provides contentColor,
         LocalInkShape provides shape,
+        LocalInkContainer provides color,
     ) {
         // clip 必须在 clickable 外层：墨色 tint 与焦点环才被裁进圆角；
         // shadow 在 clip 外，浮起阴影不被切。

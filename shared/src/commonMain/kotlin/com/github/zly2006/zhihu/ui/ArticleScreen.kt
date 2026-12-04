@@ -46,11 +46,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -115,8 +113,10 @@ import com.github.zly2006.zhihu.ui.article.voteUpActiveButtonColors
 import com.github.zly2006.zhihu.ui.article.voteUpNeutralButtonColors
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
+import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppIconButton
+import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
@@ -552,7 +552,7 @@ fun ArticleScreen(
                                             onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Down) },
                                             colors = voteUpNeutralButtonColors(),
                                             shape = RectangleShape,
-                                            modifier = Modifier.height(ButtonDefaults.MinHeight).width(ButtonDefaults.MinHeight),
+                                            modifier = Modifier.height(AppButtonDefaults.MinHeight).width(AppButtonDefaults.MinHeight),
                                             contentPadding = PaddingValues(horizontal = 0.dp),
                                         ) {
                                             Icon(painterResource(Res.drawable.ic_vote_down_24dp), "反对")
@@ -579,7 +579,7 @@ fun ArticleScreen(
                                             onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral) },
                                             colors = voteUpActiveButtonColors(),
                                             shape = RectangleShape,
-                                            modifier = Modifier.height(ButtonDefaults.MinHeight),
+                                            modifier = Modifier.height(AppButtonDefaults.MinHeight),
                                             contentPadding = PaddingValues(horizontal = 0.dp),
                                         ) {
                                             Icon(painterResource(Res.drawable.ic_vote_down_24dp), "反对")
@@ -593,7 +593,7 @@ fun ArticleScreen(
                             Row(horizontalArrangement = Arrangement.End) {
                                 AppIconButton(
                                     onClick = { showCollectionDialog = true },
-                                    colors = IconButtonDefaults.iconButtonColors(
+                                    colors = AppIconButtonDefaults.iconButtonColors(
                                         containerColor = if (viewModel.isFavorited) AppTokens.semantic.bookmark else MaterialTheme.colorScheme.secondaryContainer,
                                         contentColor = if (viewModel.isFavorited) AppTokens.semantic.onBookmark else MaterialTheme.colorScheme.onSecondaryContainer,
                                     ),
@@ -612,7 +612,7 @@ fun ArticleScreen(
 
                                 AppIconButton(
                                     onClick = { showActionsMenu = true },
-                                    colors = IconButtonDefaults.iconButtonColors(
+                                    colors = AppIconButtonDefaults.iconButtonColors(
                                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                     ),

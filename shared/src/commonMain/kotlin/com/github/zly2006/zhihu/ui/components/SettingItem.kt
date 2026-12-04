@@ -36,13 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardColors
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.SwitchColors
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,6 +65,9 @@ import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Check
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowRight
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.ProvideContentColorTextStyle
 import kotlinx.coroutines.delay
 
@@ -313,7 +310,7 @@ fun SettingItemOverall(
             )
         },
         shape = AppTokens.pill,
-        colors = CardColors(
+        colors = AppCardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -366,7 +363,7 @@ fun SettingItemWithSwitch(
 }
 
 /**
- * 带选中/未选中图标的 M3 开关。
+ * 带选中对勾的「这也」开关。
  */
 @Composable
 fun SwitchWithIcon(
@@ -374,7 +371,6 @@ fun SwitchWithIcon(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: SwitchColors = SwitchDefaults.colors(),
     interactionSource: MutableInteractionSource? = null,
 ) {
     AppSwitch(
@@ -387,7 +383,7 @@ fun SwitchWithIcon(
                 Icon(
                     imageVector = AppIcons.Check,
                     contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                    modifier = Modifier.size(16.dp),
                     tint = if (enabled) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -397,7 +393,6 @@ fun SwitchWithIcon(
             }
         },
         enabled = enabled,
-        colors = colors,
         interactionSource = interactionSource,
     )
 }
@@ -419,7 +414,7 @@ fun SettingItem(
     iconPresentation: SettingIconPresentation = SettingIconPresentation.Tile,
     bottomAction: (@Composable () -> Unit)? = null,
     shape: Shape = RectangleShape,
-    colors: CardColors = CardColors(
+    colors: AppCardColors = AppCardColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,

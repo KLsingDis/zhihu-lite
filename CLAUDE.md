@@ -268,6 +268,14 @@ Compose 页面需要在进入前台时刷新数据，应优先让协程直接跟
 
 Markdown 及其 LaTeX、CodeHigh 支持模块使用已发布的 Maven 构件，不得恢复应用内的副本或重复引入旧坐标。版本、包名和更新流程以 `docs/markdown-library-dependency.md` 为准。
 
+### JVM 离屏截图 harness 三坑（ImageComposeScene）
+
+在 jvmTest 用 `ImageComposeScene` 做控件像素级取证时，有三个坑会整轮浪费运行，写用例前必须先规避（E14-c run1–4 全部耗在这上面）：
+
+1. **render() 必须显式传时钟**：`ImageComposeScene.render()` 默认 `nanoTime = 0`，所有动画冻结在第 0 帧，按压/焦点过渡截出来永远是初始态。必须 `render(System.nanoTime())`；取动画中间态用两次 render 的时间差控制。反例验收：按压态截图与 default 态逐像素相同，先怀疑时钟冻结，再怀疑 Indication 没生效。
+2. **桌面 KeyEvent 双通道同传**：Compose 桌面键事件的字符值来自 codePoint 工厂参数，typed 判定来自 AWT `KEY_TYPED` nativeEvent（source 可用 `java.awt.Container()`），两者必须同时传；只传其一要么字符不进、要么 typed 回调不触发。反例验收：textFieldKeyboardInput / sliderKeyboard 用例连挂时先查双通道，再查业务逻辑。
+3. **多指针争焦须哑节点**：同屏多个可交互控件时，后一个 press 会偷走前一个的焦点，焦点环截图互相污染；press 取证后用 steal-focus 哑节点把焦点收走再截目标控件。反例验收：focus-* 系列 bbox 漂移、焦点环出现在错误控件上，先查争焦再查绘制。
+
 ## 构建与测试
 
 ```bash
