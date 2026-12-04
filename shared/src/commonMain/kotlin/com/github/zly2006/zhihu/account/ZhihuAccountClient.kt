@@ -37,6 +37,7 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.atomicfu.locks.ReentrantLock
 import kotlinx.atomicfu.locks.reentrantLock
 import kotlinx.atomicfu.locks.withLock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +45,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -54,6 +56,9 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 enum class ZhihuRequestProfile { Web, Mobile }
+
+// Web Cookie 过期后，分页等接口不再返回 401，而是 403 + 40352 + need_login。
+private const val ZHIHU_LOGIN_REQUIRED_CODE = 40352
 
 class ZhihuAccountClient internal constructor(
     private val accountStore: ZhihuAccountStore,
@@ -116,21 +121,37 @@ class ZhihuAccountClient internal constructor(
                 signZhihuFetchRequest(requestCookies)
             }
         }
-        if (method != HttpMethod.Get || response.status != HttpStatusCode.Unauthorized) return response
+        val isAuthRejected = method == HttpMethod.Get &&
+            (response.status == HttpStatusCode.Unauthorized || response.status == HttpStatusCode.Forbidden)
+        if (!isAuthRejected) return response
 
         if (!isCurrent) return response
         val body = response.bodyAsText()
-        val ticketExpired = runCatching {
-            val error = ZhihuJson.json
+        val error = runCatching {
+            ZhihuJson.json
                 .parseToJsonElement(body)
                 .jsonObject["error"]
                 ?.jsonObject
+        }.getOrNull()
+        val ticketExpired = response.status == HttpStatusCode.Unauthorized &&
             error?.get("code")?.jsonPrimitive?.intOrNull == 100 &&
-                error["message"]?.jsonPrimitive?.content in setOf("ERR_LOGIN_TICKET_EXPIRED", "ERR_TICKET_NOT_EXIST")
-        }.getOrDefault(false)
-        if (!ticketExpired) return response
+            error["message"]?.jsonPrimitive?.content in setOf("ERR_LOGIN_TICKET_EXPIRED", "ERR_TICKET_NOT_EXIST")
+        // 2026-12-04 实测：z_c0 过期后 /topstory/recommend 与 read_history 返回 40352 + need_login。
+        val loginRequired = response.status == HttpStatusCode.Forbidden &&
+            error?.get("code")?.jsonPrimitive?.intOrNull == ZHIHU_LOGIN_REQUIRED_CODE &&
+            error["need_login"]?.jsonPrimitive?.booleanOrNull == true
+        if (!ticketExpired && !loginRequired) return response
         accountStore.restorePendingCommentIdentities()
-        if (!accountStore.refreshCredentials(force = true, rejectedCookie = requestCookie, sourceClient = this) || !isCurrent) return response
+        // 40352 续期失败时返回原始响应，让上层给出真人风控验证入口；
+        // 取消是协作信号，必须继续抛出，不能当作续期失败吞掉。
+        val renewed = if (loginRequired) {
+            runCatching {
+                accountStore.refreshCredentials(force = true, rejectedCookie = requestCookie, sourceClient = this)
+            }.getOrElse { if (it is CancellationException) throw it else false }
+        } else {
+            accountStore.refreshCredentials(force = true, rejectedCookie = requestCookie, sourceClient = this)
+        }
+        if (!renewed || !isCurrent) return response
         val retryCookies = accountStore.sessionLock.withLock { cookies.toMap() }
         return transport
             .request(url) {
@@ -386,8 +407,15 @@ class ZhihuAccountStore internal constructor(
                 if (!current.login || current.profile?.id.isNullOrBlank() || current.mobileRefreshToken.isNullOrBlank()) return false
                 if (rejectedCookie != null && !current.cookies["z_c0"].isNullOrBlank() && current.cookies["z_c0"] != rejectedCookie) return true
                 if (!force) {
-                    val expiresAt = current.mobileTokenExpiresAt ?: return false
-                    if (expiresAt <= 0 || expiresAt > Clock.System.now().epochSeconds + 1.days.inWholeSeconds) return false
+                    // 移动端令牌可能比 Web Cookie 多活 30 天，取得两者中较早的到期时间判断；
+                    // 只看移动端令牌会漏掉 Web Cookie 已经过期、直到首屏 40352 才被发现的情况。
+                    val now = Clock.System.now().epochSeconds
+                    val expiresAt = listOfNotNull(
+                        current.mobileTokenExpiresAt,
+                        zhihuCookieExpiresAt(current.cookies["z_c0"]),
+                        zhihuCookieExpiresAt(current.cookies["q_c0"]),
+                    ).filter { it > 0 }.minOrNull() ?: return false
+                    if (expiresAt > now + 1.days.inWholeSeconds) return false
                 }
                 if (attempt.second?.elapsedNow()?.let { it < 1.minutes } == true) return false
                 credentialRefreshes[accountId] = mutex to TimeSource.Monotonic.markNow()
@@ -532,6 +560,19 @@ internal fun createAccountHttpClient(
     return accountHttpClientEngineForTesting?.let { HttpClient(it, configure) }
         ?: HttpClient(accountHttpClientEngineFactory, configure)
 }
+
+/**
+ * 解析 Web Cookie 内嵌的过期时间（秒）。
+ *
+ * `z_c0` / `q_c0` 形如 `2|1:0|10:<epoch>|4:<name>|<len>:<value>|<sig>`；
+ * `d_c0` 这类以 `|<epoch>` 结尾的格式没有 `10:` 段，返回 null。
+ */
+internal fun zhihuCookieExpiresAt(cookie: String?): Long? = cookie
+    ?.split('|')
+    ?.firstOrNull { it.startsWith("10:") }
+    ?.removePrefix("10:")
+    ?.toLongOrNull()
+    ?.takeIf { it > 0 }
 
 private fun ZhihuAccountSession.hasSameIdentityAs(other: ZhihuAccountSession): Boolean {
     if (login != other.login) return false

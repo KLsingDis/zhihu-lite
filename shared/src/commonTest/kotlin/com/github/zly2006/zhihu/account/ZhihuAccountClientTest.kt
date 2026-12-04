@@ -18,10 +18,14 @@
 package com.github.zly2006.zhihu.account
 
 import com.github.zly2006.zhihu.data.CAPTURED_INVALID_REFRESH_BODY
+import com.github.zly2006.zhihu.util.HttpStatusException
+import com.github.zly2006.zhihu.util.raiseForStatus
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -30,7 +34,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotSame
+import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 
 class ZhihuAccountClientTest {
     @Test
@@ -532,6 +540,216 @@ class ZhihuAccountClientTest {
         }
     }
 
+    @Test
+    fun cookieExpiryReadsOnlyTheSignedTimestampSegment() {
+        assertEquals(1_796_396_648L, zhihuCookieExpiresAt("2|1:0|10:1796396648|4:z_c0|2:ab|deadbeef"))
+        assertEquals(1_796_396_648L, zhihuCookieExpiresAt("2|1:0|10:1796396648|4:q_c0|2:ab|deadbeef"))
+        assertNull(zhihuCookieExpiresAt("AC1jqXyZ|1796396648"))
+        assertNull(zhihuCookieExpiresAt("2|1:0|10:not-a-number|4:z_c0|2:ab|deadbeef"))
+        assertNull(zhihuCookieExpiresAt("garbage"))
+        assertNull(zhihuCookieExpiresAt(null))
+    }
+
+    @Test
+    fun startupRefreshUsesTheEarlierWebCookieExpiryWhenTheMobileTokenIsFresh() = runTest {
+        val now = Clock.System.now().epochSeconds
+        val webCookieExpiresAt = now + 3600
+        var refreshRequests = 0
+        withAccountEngine(
+            MockEngine { request ->
+                assertEquals("/api/account/prod/sign_in", request.url.encodedPath)
+                refreshRequests++
+                respond(
+                    content = refreshBody("alice", now + 30.days.inWholeSeconds),
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            },
+        ) {
+            val store = ZhihuAccountStore(
+                ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                    save(
+                        ZhihuAccountSession(
+                            login = true,
+                            profile = ZhihuAccountProfileSnapshot(id = "alice", name = "Alice"),
+                            cookies = mutableMapOf(
+                                "z_c0" to "2|1:0|10:$webCookieExpiresAt|4:z_c0|2:ab|deadbeef",
+                            ),
+                            mobileAccessToken = "old-access",
+                            mobileRefreshToken = "old-refresh",
+                            mobileTokenExpiresAt = now + 30.days.inWholeSeconds,
+                        ),
+                    )
+                },
+            )
+            try {
+                assertEquals(true, store.refreshCredentials())
+                assertEquals(1, refreshRequests)
+                assertEquals("new-z-c0", store.session.cookies["z_c0"])
+                assertEquals("new-refresh", store.session.mobileRefreshToken)
+                assertEquals("alice", store.session.profile?.id)
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun needLogin40352RenewsCredentialsAndRetriesTheGetOnce() = runTest {
+        val now = Clock.System.now().epochSeconds
+        val calls = mutableListOf<String>()
+        withAccountEngine(
+            MockEngine { request ->
+                calls += "${request.method.value} ${request.url.encodedPath}"
+                when (request.url.encodedPath) {
+                    "/topstory/recommend" -> if (request.headers[HttpHeaders.Cookie].orEmpty().contains("z_c0=new-z-c0")) {
+                        respond("""{"data":[]}""", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                    } else {
+                        respond(CAPTURED_NEED_LOGIN_BODY, HttpStatusCode.Forbidden, headersOf(HttpHeaders.ContentType, "application/json"))
+                    }
+
+                    "/api/account/prod/sign_in" -> respond(
+                        refreshBody("alice", now + 30.days.inWholeSeconds),
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+
+                    else -> error("Unrecorded request: ${request.method.value} ${request.url.encodedPath}")
+                }
+            },
+        ) {
+            val store = ZhihuAccountStore(
+                ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                    save(
+                        ZhihuAccountSession(
+                            login = true,
+                            profile = ZhihuAccountProfileSnapshot(id = "alice", name = "Alice"),
+                            cookies = mutableMapOf("z_c0" to "old-z-c0"),
+                            mobileAccessToken = "old-access",
+                            mobileRefreshToken = "old-refresh",
+                        ),
+                    )
+                },
+            )
+            try {
+                val response = store.client.get("https://api.zhihu.com/topstory/recommend")
+                assertEquals(HttpStatusCode.OK, response.status)
+                assertEquals(
+                    listOf("GET /topstory/recommend", "POST /api/account/prod/sign_in", "GET /topstory/recommend"),
+                    calls,
+                )
+                assertEquals("new-z-c0", store.session.cookies["z_c0"])
+                assertEquals("alice", store.session.profile?.id)
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun needLogin40352WithoutMobileRefreshCredentialKeepsTheOriginalBody() = runTest {
+        val calls = mutableListOf<String>()
+        withAccountEngine(
+            MockEngine { request ->
+                calls += "${request.method.value} ${request.url.encodedPath}"
+                respond(CAPTURED_NEED_LOGIN_BODY, HttpStatusCode.Forbidden, headersOf(HttpHeaders.ContentType, "application/json"))
+            },
+        ) {
+            val store = ZhihuAccountStore(
+                ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                    save(
+                        ZhihuAccountSession(
+                            login = true,
+                            profile = ZhihuAccountProfileSnapshot(id = "alice", name = "Alice"),
+                            cookies = mutableMapOf("z_c0" to "old-z-c0"),
+                        ),
+                    )
+                },
+            )
+            try {
+                val response = store.client.get("https://api.zhihu.com/topstory/recommend")
+                assertEquals(HttpStatusCode.Forbidden, response.status)
+                assertTrue(response.bodyAsText().contains("need_login"))
+                assertEquals(listOf("GET /topstory/recommend"), calls)
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun needLogin40352OnWriteIsNotRetried() = runTest {
+        val calls = mutableListOf<String>()
+        withAccountEngine(
+            MockEngine { request ->
+                calls += "${request.method.value} ${request.url.encodedPath}"
+                respond(CAPTURED_NEED_LOGIN_BODY, HttpStatusCode.Forbidden, headersOf(HttpHeaders.ContentType, "application/json"))
+            },
+        ) {
+            val store = ZhihuAccountStore(
+                ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                    save(
+                        ZhihuAccountSession(
+                            login = true,
+                            profile = ZhihuAccountProfileSnapshot(id = "alice", name = "Alice"),
+                            cookies = mutableMapOf("z_c0" to "old-z-c0"),
+                            mobileAccessToken = "old-access",
+                            mobileRefreshToken = "old-refresh",
+                        ),
+                    )
+                },
+            )
+            try {
+                val response = store.client.post("https://www.zhihu.com/api/v4/answers")
+                assertEquals(HttpStatusCode.Forbidden, response.status)
+                assertEquals(listOf("POST /api/v4/answers"), calls)
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun needLogin40352AfterRefreshIsRaisedWithoutAnotherRefresh() = runTest {
+        val calls = mutableListOf<String>()
+        withAccountEngine(
+            MockEngine { request ->
+                calls += "${request.method.value} ${request.url.encodedPath}"
+                when (request.url.encodedPath) {
+                    "/api/account/prod/sign_in" -> respond(
+                        refreshBody("alice", Clock.System.now().epochSeconds + 30.days.inWholeSeconds),
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+
+                    else -> respond(CAPTURED_NEED_LOGIN_BODY, HttpStatusCode.Forbidden, headersOf(HttpHeaders.ContentType, "application/json"))
+                }
+            },
+        ) {
+            val store = ZhihuAccountStore(
+                ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                    save(
+                        ZhihuAccountSession(
+                            login = true,
+                            profile = ZhihuAccountProfileSnapshot(id = "alice", name = "Alice"),
+                            cookies = mutableMapOf("z_c0" to "old-z-c0"),
+                            mobileAccessToken = "old-access",
+                            mobileRefreshToken = "old-refresh",
+                        ),
+                    )
+                },
+            )
+            try {
+                assertFailsWith<HttpStatusException> {
+                    store.client.get("https://api.zhihu.com/topstory/recommend").raiseForStatus()
+                }
+                assertEquals(
+                    listOf("GET /topstory/recommend", "POST /api/account/prod/sign_in", "GET /topstory/recommend"),
+                    calls,
+                )
+            } finally {
+                store.close()
+            }
+        }
+    }
+
     private fun emptyMockEngine(): HttpClientEngine =
         MockEngine {
             respond(
@@ -541,6 +759,17 @@ class ZhihuAccountClientTest {
             )
         }
 }
+
+// 2026-12-04 从 /topstory/recommend 实际响应摘录；只保留风控字段，去掉了会话参数。
+private const val CAPTURED_NEED_LOGIN_BODY = """{"error":{"need_login":true,"redirect":"https://www.zhihu.com/account/unhuman?type=S6E3V1&need_login=true&from=anticrawl","code":40352,"message":"系统监测到您的网络环境存在异常，为保证您的正常访问，请点击下方验证按钮进行验证。在您验证完成前，该提示将多次出现。"}}"""
+
+private fun refreshBody(
+    uid: String,
+    expiresAt: Long,
+    accessToken: String = "new-access",
+    refreshToken: String = "new-refresh",
+    zCookie: String = "new-z-c0",
+): String = """{"uid":"$uid","user_id":123456789,"token_type":"bearer","access_token":"$accessToken","refresh_token":"$refreshToken","expires_in":2591999,"cookie":{"q_c0":"new-q-c0","z_c0":"$zCookie"},"unlock_ticket":null,"lock_in":null,"verification":null,"expires_at":$expiresAt}"""
 
 private suspend fun <T> withAccountEngine(
     engine: HttpClientEngine,
