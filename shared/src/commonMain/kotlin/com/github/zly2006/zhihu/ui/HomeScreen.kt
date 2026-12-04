@@ -99,7 +99,6 @@ import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AnnouncementCard
 import com.github.zly2006.zhihu.ui.components.AnnouncementCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
-import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppFloatingActionButton
@@ -129,7 +128,6 @@ import com.github.zly2006.zhihu.ui.icons.Edit
 import com.github.zly2006.zhihu.ui.icons.HelpOutline
 import com.github.zly2006.zhihu.ui.icons.MarkUnreadChatAlt
 import com.github.zly2006.zhihu.ui.icons.Notifications
-import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.ui.icons.Search
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
 import com.github.zly2006.zhihu.ui.subscreens.rememberSystemUpdateState
@@ -169,7 +167,6 @@ const val HOME_NOTIFICATION_BADGE_TAG = "home_notification_badge"
 const val HOME_FEED_LIST_TAG = "home_feed_list"
 const val HOME_ERROR_STATE_TAG = "home_error_state"
 const val HOME_OFFLINE_BANNER_TAG = "home_offline_banner"
-const val HOME_REFRESH_BUTTON_TAG = "home_refresh_button"
 
 // Pager can dispose this page while its feed ViewModels survive. Keep the header rows and
 // synchronization owner alive too, so restoring a saved list index does not shift the visible card.
@@ -183,14 +180,16 @@ private class HomeScreenState(
 /**
  * 首页信息流页面。
  *
- * 页面顶部承载搜索、通知等高频操作，主体是可分页的推荐信息流，底部可按设置显示可拖动刷新 FAB。
+ * 页面顶部承载搜索、通知等高频操作，主体是可分页的推荐信息流；刷新走下拉与双击底栏（[refreshTrigger]），
+ * 调试包保留可拖动的“复制全部”功能球。
  * 设计上首页同时响应推荐算法、更新公告和未读通知等状态，因此 UI 改动时要同时检查
- * `recommendationMode` 和 `showRefreshFab` 相关路径。
+ * `recommendationMode` 相关路径。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     scrollToTopTrigger: Int,
+    refreshTrigger: Int = 0,
     innerPadding: PaddingValues,
     showTopActions: Boolean = true,
     isActive: Boolean = true,
@@ -207,7 +206,6 @@ fun HomeScreen(
     val userMessages = rememberUserMessageSink()
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    val showRefreshFab = settings.getBoolean("showRefreshFab", true)
     val autoRefreshOnStartup = settings.getBoolean(AUTO_REFRESH_HOME_ON_STARTUP_PREFERENCE_KEY, true)
     val showUnreadBadge = notificationSettings.getUnreadBadgeEnabled()
     var showCreateMenu by remember { mutableStateOf(false) }
@@ -263,18 +261,29 @@ fun HomeScreen(
 
     val listState = rememberLazyListState()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
-    LaunchedEffect(scrollToTopTrigger) {
-        when (
-            topLevelReselectAction(
-                triggerDelta = scrollToTopTrigger - cachedScrollToTopTrigger,
-                isAtTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0,
-            )
-        ) {
-            TopLevelReselectAction.Refresh -> viewModel.refresh(paginationEnvironment)
-            TopLevelReselectAction.ScrollToTop -> listState.animateScrollToItem(0)
-            null -> {}
+    var cachedRefreshTrigger by remember { mutableIntStateOf(refreshTrigger) }
+    LaunchedEffect(scrollToTopTrigger, isActive) {
+        val action = topLevelReselectAction(
+            triggerDelta = scrollToTopTrigger - cachedScrollToTopTrigger,
+            isAtTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0,
+        )
+        if (isActive) {
+            when (action) {
+                TopLevelReselectAction.Refresh -> viewModel.refresh(paginationEnvironment)
+                TopLevelReselectAction.ScrollToTop -> listState.animateScrollToItem(0)
+                null -> {}
+            }
         }
         cachedScrollToTopTrigger = scrollToTopTrigger
+    }
+
+    // 双击底栏刷新（E14-b）：激活时立即回顶并刷新，不受回顶开关限制。
+    LaunchedEffect(refreshTrigger, isActive) {
+        if (isActive && refreshTrigger != cachedRefreshTrigger) {
+            listState.scrollToItem(0)
+            viewModel.refresh(paginationEnvironment)
+        }
+        cachedRefreshTrigger = refreshTrigger
     }
 
     var unreadCount by remember { mutableIntStateOf(0) }
@@ -618,30 +627,17 @@ fun HomeScreen(
                     }
                 }
 
-                if (showRefreshFab) {
-                    if (isDebuggable) {
-                        DraggableRefreshButton(
-                            onClick = {
-                                val data = Json.encodeToString(viewModel.debugData)
-                                paginationEnvironment.setPlainTextClipboard("data", data)
-                                userMessages.showShortMessage("已复制调试数据")
-                            },
-                            preferenceName = "copyAll",
-                            bottomAvoidance = readingPlayerOverlayPadding,
-                        ) {
-                            Icon(AppIcons.CopyAll, contentDescription = "复制")
-                        }
-                    }
+                if (isDebuggable) {
                     DraggableRefreshButton(
-                        modifier = Modifier.testTag(HOME_REFRESH_BUTTON_TAG),
+                        onClick = {
+                            val data = Json.encodeToString(viewModel.debugData)
+                            paginationEnvironment.setPlainTextClipboard("data", data)
+                            userMessages.showShortMessage("已复制调试数据")
+                        },
+                        preferenceName = "copyAll",
                         bottomAvoidance = readingPlayerOverlayPadding,
-                        onClick = { viewModel.refresh(paginationEnvironment) },
                     ) {
-                        if (viewModel.isLoading) {
-                            AppCircularProgressIndicator(modifier = Modifier.size(30.dp))
-                        } else {
-                            Icon(AppIcons.Refresh, contentDescription = "刷新")
-                        }
+                        Icon(AppIcons.CopyAll, contentDescription = "复制")
                     }
                 }
             }

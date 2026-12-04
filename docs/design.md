@@ -192,7 +192,8 @@
 ### 蓝墨水签名（自有母题）
 
 - 眉题中的内容类型词（回答/文章/想法/视频）用 `primary` 蓝；
-- 底栏选中态 = 图标上方**蓝色眉线**（2dp×20dp）+ Fill 图标 + 蓝标签；未选中 Bold 描边灰（E14-b 落地，形态待签核）；
+- 底栏选中态 = 图标上方**蓝色眉线**（2dp×20dp）+ Fill 图标（onSurface）+ 蓝标签（primary）；未选中 Bold 描边灰（onSurfaceVariant）（E14-b 代码已落地，形态已签核 2026-12-04）；
+- tab 行指示器 = 同源眉线（20dp×3dp primary 圆角条），叠在行底 divider 之上、选中 tab 中心下方；pager 联动时分数插值跟手（E14-b 代码已落地，随底栏一并签核通过 2026-12-04）；
 - 键盘焦点环 = 2dp 蓝描边（§三）。
 
 ### 关键尺寸
@@ -251,7 +252,7 @@
 | --- | --- | --- |
 | E14-0 语言基座 | 种子色板 + InkIndication + L1 基元 + import 门禁 + 本文重写 | **已提交（亮暗色板 + 去涟漪反馈签核通过）** |
 | E14-a feed 身份 | FeedCard 杂志式单列重写、眉题类型推导、AppFeedMetrics 新值 | 已提交（门禁与性能 A/B 绿；11 场景截图核对通过；眉题唯一类型词裁决落地） |
-| E14-b 导航与刷新 | 底栏/rail/顶栏/Scaffold 自建、双击刷新、删 feed 球 ×4 | 待做 |
+| E14-b 导航与刷新 | 底栏/rail/顶栏/Scaffold 自建、双击刷新、删 feed 球 ×5 | 代码已落地（双击状态机单测 8 例、锚点迁移、白名单收缩）；眉线截图签核通过（2026-12-04），真机验收阻塞待设备 |
 | E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 待做 |
 | E14-d 弹层与反馈 | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator；sheet internal API 欠债清偿 | 待做 |
 | E14-e 图标与品牌 | Phosphor Bold 重生成、品牌图标换用户定稿原画 | 品牌图标已落地（原画不改不重绘、monochrome 删除、launcher 真机观感待签核）；Phosphor Bold 待做 |

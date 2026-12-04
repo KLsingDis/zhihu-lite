@@ -189,9 +189,36 @@ fun rememberEnterAlwaysScrollBehavior(
     }
 }
 
+/**
+ * 顶栏拖拽跟手 modifier：非 pinned 的 scrollBehavior 才挂 draggable，松手走 [settleAppBar]。
+ * 单行顶栏（AppTopBar）与两行顶栏共用，保证折叠手势机械一致。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TwoRowsTopAppBar(
+internal fun rememberAppBarDragModifier(scrollBehavior: TopAppBarScrollBehavior?): Modifier =
+    if (scrollBehavior != null && !scrollBehavior.isPinned) {
+        Modifier.draggable(
+            orientation = Orientation.Vertical,
+            state =
+                rememberDraggableState { delta ->
+                    scrollBehavior.state.heightOffset += delta
+                },
+            onDragStopped = { velocity ->
+                settleAppBar(
+                    scrollBehavior.state,
+                    velocity,
+                    scrollBehavior.flingAnimationSpec,
+                    scrollBehavior.snapAnimationSpec,
+                )
+            },
+        )
+    } else {
+        Modifier
+    }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TwoRowsTopAppBar(
     modifier: Modifier = Modifier,
     title: @Composable () -> Unit,
     titleTextStyle: TextStyle,
@@ -245,26 +272,7 @@ private fun TwoRowsTopAppBar(
             derivedStateOf { colorTransitionFraction() < 0.5f }
         }
     val hideBottomRowSemantics = !hideTopRowSemantics
-    val appBarDragModifier =
-        if (scrollBehavior != null && !scrollBehavior.isPinned) {
-            Modifier.draggable(
-                orientation = Orientation.Vertical,
-                state =
-                    rememberDraggableState { delta ->
-                        scrollBehavior.state.heightOffset += delta
-                    },
-                onDragStopped = { velocity ->
-                    settleAppBar(
-                        scrollBehavior.state,
-                        velocity,
-                        scrollBehavior.flingAnimationSpec,
-                        scrollBehavior.snapAnimationSpec,
-                    )
-                },
-            )
-        } else {
-            Modifier
-        }
+    val appBarDragModifier = rememberAppBarDragModifier(scrollBehavior)
 
     Box(
         modifier =
@@ -399,7 +407,7 @@ private class EnterAlwaysScrollBehavior(
 }
 
 @Composable
-private fun TopAppBarLayout(
+internal fun TopAppBarLayout(
     modifier: Modifier,
     scrolledOffset: () -> Float,
     navigationIconContentColor: Color,
@@ -663,7 +671,7 @@ private class TopAppBarMeasurePolicy(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-private suspend fun settleAppBar(
+internal suspend fun settleAppBar(
     state: TopAppBarState,
     velocity: Float,
     flingAnimationSpec: DecayAnimationSpec<Float>?,

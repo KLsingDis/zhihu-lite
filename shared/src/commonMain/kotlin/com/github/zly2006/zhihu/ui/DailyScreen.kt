@@ -105,6 +105,7 @@ import kotlin.time.Instant
 @Composable
 fun DailyScreen(
     scrollToTopTrigger: Int = 0,
+    refreshTrigger: Int = 0,
     isActive: Boolean = true,
     navigationPadding: PaddingValues = PaddingValues(0.dp),
 ) {
@@ -120,6 +121,7 @@ fun DailyScreen(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
+    var cachedRefreshTrigger by remember { mutableIntStateOf(refreshTrigger) }
     LaunchedEffect(listState, viewModel.sections) {
         currentViewingDate = resolveViewingDate(
             firstVisibleItemIndex = listState.firstVisibleItemIndex,
@@ -189,6 +191,14 @@ fun DailyScreen(
             }
         }
         cachedScrollToTopTrigger = scrollToTopTrigger
+    }
+
+    // 双击底栏刷新（E14-b）：激活时重新拉取最新日报并回顶，不受回顶开关限制。
+    LaunchedEffect(refreshTrigger, isActive) {
+        if (isActive && refreshTrigger != cachedRefreshTrigger) {
+            doRefresh()
+        }
+        cachedRefreshTrigger = refreshTrigger
     }
 
     if (!isLiteVariant && showDatePicker) {

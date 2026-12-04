@@ -32,7 +32,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/CommentScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/DailyScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/FollowScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/HomeScreen.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/HotListScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/NotificationScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/NotificationSettingsScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/NotificationTimelineScreen.kt
@@ -46,7 +45,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/TopicScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/WriteAnswerScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/WriteContentSupport.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/WritePinScreen.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/ZhihuMain.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/adaptive/AppWindowSizeClass.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/article/ArticleActionsMenu.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/article/ArticleSheets.kt
@@ -68,7 +66,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CommentAccou
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CommentScreenComponent.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ContentBlockActions.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CreateCollectionDialog.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/DraggableRefreshButton.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ExportDialogComponent.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/FeedCard.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/FeedCardAnatomy.kt

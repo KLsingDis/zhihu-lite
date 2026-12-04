@@ -21,17 +21,14 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -42,9 +39,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,17 +67,14 @@ import com.github.zly2006.zhihu.data.target
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.platform.UserMessageDuration
-import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.ui.TopLevelReselectAction
-import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppPrimaryTabRow
 import com.github.zly2006.zhihu.ui.components.AppTab
 import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
-import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockConfirmDialog
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
@@ -95,8 +87,6 @@ import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.components.rememberNestedHorizontalPagerConnection
-import com.github.zly2006.zhihu.ui.icons.AppIcons
-import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.ui.topLevelReselectAction
 import com.github.zly2006.zhihu.viewmodel.feed.FollowRecommendViewModel
 import com.github.zly2006.zhihu.viewmodel.feed.FollowViewModel
@@ -112,25 +102,25 @@ const val FOLLOW_SCREEN_TAB_ROW_TAG = "follow_screen_tab_row"
 const val FOLLOW_SCREEN_PAGER_TAG = "follow_screen_pager"
 const val FOLLOWING_USERS_ROW_TAG = "following_users_row"
 const val FOLLOW_RECOMMEND_LIST_TAG = "follow_recommend_list"
-const val FOLLOW_RECOMMEND_REFRESH_BUTTON_TAG = "follow_recommend_refresh_button"
 const val FOLLOW_DYNAMIC_LIST_TAG = "follow_dynamic_list"
-const val FOLLOW_DYNAMIC_REFRESH_BUTTON_TAG = "follow_dynamic_refresh_button"
 
 /**
  * 关注顶层页的生产入口。
  *
  * 底部栏中的“关注”在主 pager 中对应推荐和动态两个子页，这个入口使用真实刷新/加载更多逻辑，并接收主壳传入的
- * [scrollToTopTrigger] 和 [innerPadding] 以配合 tab 重选回到顶部、系统栏和底部栏留白。
+ * [scrollToTopTrigger]、[refreshTrigger]（双击底栏刷新）和 [innerPadding] 以配合 tab 重选回到顶部、系统栏和底部栏留白。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun FollowScreen(
     scrollToTopTrigger: Int = 0,
+    refreshTrigger: Int = 0,
     innerPadding: PaddingValues,
     parentPagerState: PagerState,
     isActive: Boolean = true,
 ): Unit = FollowScreenContent(
     scrollToTopTrigger = scrollToTopTrigger,
+    refreshTrigger = refreshTrigger,
     innerPadding = innerPadding,
     parentPagerState = parentPagerState,
     isActive = isActive,
@@ -145,6 +135,7 @@ fun FollowScreen(
 @Composable
 private fun FollowScreenContent(
     scrollToTopTrigger: Int = 0,
+    refreshTrigger: Int = 0,
     innerPadding: PaddingValues = PaddingValues(0.dp),
     parentPagerState: PagerState,
     isActive: Boolean,
@@ -194,12 +185,14 @@ private fun FollowScreenContent(
             when (page) {
                 0 -> FollowRecommendScreen(
                     scrollToTopTrigger = scrollToTopTrigger,
+                    refreshTrigger = refreshTrigger,
                     isActive = isActive && pagerState.currentPage == 0,
                     bottomPadding = bottomContentPadding,
                 )
 
                 1 -> FollowDynamicScreen(
                     scrollToTopTrigger = scrollToTopTrigger,
+                    refreshTrigger = refreshTrigger,
                     isActive = isActive && pagerState.currentPage == 1,
                     bottomPadding = bottomContentPadding,
                 )
@@ -235,33 +228,14 @@ private fun FollowTabRow(
         }
     }
 
-    if (pagerState != null) {
-        val page = (pagerState.currentPage + pagerState.currentPageOffsetFraction)
-            .coerceIn(0f, (titles.size - 1).toFloat())
-        BoxWithConstraints(modifier) {
-            val tabWidth = maxWidth / titles.size
-            AppPrimaryTabRow(
-                selectedTabIndex = selectedTabIndex,
-                modifier = Modifier.testTag(FOLLOW_SCREEN_TAB_ROW_TAG),
-                selectionPosition = page,
-                indicator = {
-                    TabRowDefaults.PrimaryIndicator(
-                        modifier = Modifier
-                            .offset(x = tabWidth * page)
-                            .width(tabWidth),
-                    )
-                },
-            ) {
-                tabs()
-            }
-        }
-    } else {
-        AppPrimaryTabRow(
-            selectedTabIndex = selectedTabIndex,
-            modifier = modifier.testTag(FOLLOW_SCREEN_TAB_ROW_TAG),
-        ) {
-            tabs()
-        }
+    AppPrimaryTabRow(
+        selectedTabIndex = selectedTabIndex,
+        modifier = modifier.testTag(FOLLOW_SCREEN_TAB_ROW_TAG),
+        selectionPosition = pagerState?.let {
+            (it.currentPage + it.currentPageOffsetFraction).coerceIn(0f, (titles.size - 1).toFloat())
+        },
+    ) {
+        tabs()
     }
 }
 
@@ -346,6 +320,7 @@ fun FollowingUsersRow() {
 @Composable
 fun FollowRecommendScreen(
     scrollToTopTrigger: Int = 0,
+    refreshTrigger: Int = 0,
     isActive: Boolean = true,
     bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
@@ -359,11 +334,10 @@ fun FollowRecommendScreen(
         )
     }
     val environment = rememberPaginationEnvironment(allowGuestAccess = viewModel.allowGuestAccess)
-    val settings = rememberSettingsStore()
     val userMessages = rememberUserMessageSink()
-    val showRefreshFab = remember { settings.getBoolean("showRefreshFab", true) }
     val listState = rememberLazyListState()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
+    var cachedRefreshTrigger by remember { mutableIntStateOf(refreshTrigger) }
 
     LaunchedEffect(scrollToTopTrigger, isActive) {
         val action = topLevelReselectAction(
@@ -378,6 +352,15 @@ fun FollowRecommendScreen(
             }
         }
         cachedScrollToTopTrigger = scrollToTopTrigger
+    }
+
+    // 双击底栏刷新（E14-b）：激活时立即回顶并刷新，不受回顶开关限制。
+    LaunchedEffect(refreshTrigger, isActive) {
+        if (isActive && refreshTrigger != cachedRefreshTrigger) {
+            listState.scrollToItem(0)
+            viewModel.refresh(environment)
+        }
+        cachedRefreshTrigger = refreshTrigger
     }
 
     LaunchedEffect(Unit) {
@@ -482,21 +465,6 @@ fun FollowRecommendScreen(
                     },
                 )
             }
-
-            if (showRefreshFab) {
-                DraggableRefreshButton(
-                    modifier = Modifier.testTag(FOLLOW_RECOMMEND_REFRESH_BUTTON_TAG),
-                    onClick = {
-                        viewModel.refresh(environment)
-                    },
-                ) {
-                    if (viewModel.isLoading) {
-                        AppCircularProgressIndicator(modifier = Modifier.size(36.dp))
-                    } else {
-                        Icon(AppIcons.Refresh, contentDescription = "刷新")
-                    }
-                }
-            }
         }
 
         FeedAuthorBlockConfirmDialog(
@@ -514,6 +482,7 @@ fun FollowRecommendScreen(
 @Composable
 fun FollowDynamicScreen(
     scrollToTopTrigger: Int = 0,
+    refreshTrigger: Int = 0,
     isActive: Boolean = true,
     bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
@@ -527,11 +496,10 @@ fun FollowDynamicScreen(
         )
     }
     val environment = rememberPaginationEnvironment(allowGuestAccess = viewModel.allowGuestAccess)
-    val settings = rememberSettingsStore()
     val userMessages = rememberUserMessageSink()
-    val showRefreshFab = remember { settings.getBoolean("showRefreshFab", true) }
     val listState = rememberLazyListState()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
+    var cachedRefreshTrigger by remember { mutableIntStateOf(refreshTrigger) }
 
     LaunchedEffect(scrollToTopTrigger, isActive) {
         val action = topLevelReselectAction(
@@ -546,6 +514,15 @@ fun FollowDynamicScreen(
             }
         }
         cachedScrollToTopTrigger = scrollToTopTrigger
+    }
+
+    // 双击底栏刷新（E14-b）：激活时立即回顶并刷新，不受回顶开关限制。
+    LaunchedEffect(refreshTrigger, isActive) {
+        if (isActive && refreshTrigger != cachedRefreshTrigger) {
+            listState.scrollToItem(0)
+            viewModel.refresh(environment)
+        }
+        cachedRefreshTrigger = refreshTrigger
     }
 
     LaunchedEffect(Unit) {
@@ -650,21 +627,6 @@ fun FollowDynamicScreen(
                         ContentBlockMenuItems(item, dismissMenu, contentBlocker)
                     },
                 )
-            }
-
-            if (showRefreshFab) {
-                DraggableRefreshButton(
-                    modifier = Modifier.testTag(FOLLOW_DYNAMIC_REFRESH_BUTTON_TAG),
-                    onClick = {
-                        viewModel.refresh(environment)
-                    },
-                ) {
-                    if (viewModel.isLoading) {
-                        AppCircularProgressIndicator(modifier = Modifier.size(36.dp))
-                    } else {
-                        Icon(AppIcons.Refresh, contentDescription = "刷新")
-                    }
-                }
             }
         }
 

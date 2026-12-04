@@ -47,7 +47,6 @@ import com.github.zly2006.zhihu.reading.ReadingQueueItem
 import com.github.zly2006.zhihu.test.MainActivityComposeRule
 import com.github.zly2006.zhihu.test.resetAppPreferences
 import com.github.zly2006.zhihu.test.setZhihuMainContent
-import com.github.zly2006.zhihu.ui.HOME_REFRESH_BUTTON_TAG
 import com.github.zly2006.zhihu.ui.HOME_SEARCH_BUTTON_TAG
 import com.github.zly2006.zhihu.ui.PREFERENCE_NAME
 import com.github.zly2006.zhihu.ui.components.READING_PLAYER_BAR_TAG
@@ -81,7 +80,6 @@ class ReadingPlayerUiInstrumentedTest {
                 putString(START_DESTINATION_PREFERENCE_KEY, Home.name)
                 putStringSet(BOTTOM_BAR_ITEMS_PREFERENCE_KEY, linkedSetOf(Home.name, Account.name))
                 putBoolean("autoHideBottomBar", false)
-                putBoolean("showRefreshFab", true)
             }
         AndroidReadingPlayerBridge.publish(PLAYER_STATE)
     }
@@ -101,18 +99,19 @@ class ReadingPlayerUiInstrumentedTest {
         composeRule.setZhihuMainContent()
 
         composeRule.waitForTag(READING_PLAYER_COMPACT_TAG)
-        composeRule.waitForTag(HOME_REFRESH_BUTTON_TAG)
+        // E14-b：首页刷新球已删，右下锚点改用底栏“账号”tab（setUp 只配 Home+Account）。
+        composeRule.waitForTag("nav_tab_account")
         val compactBounds = composeRule.onNodeWithTag(READING_PLAYER_COMPACT_TAG).fetchSemanticsNode().boundsInRoot
-        val refreshBounds = composeRule.onNodeWithTag(HOME_REFRESH_BUTTON_TAG).fetchSemanticsNode().boundsInRoot
+        val accountTabBounds = composeRule.onNodeWithTag("nav_tab_account").fetchSemanticsNode().boundsInRoot
         val rootBounds = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue("compact=$compactBounds root=$rootBounds", compactBounds.center.x < rootBounds.center.x)
-        assertTrue("refresh=$refreshBounds root=$rootBounds", refreshBounds.center.x > rootBounds.center.x)
+        assertTrue("accountTab=$accountTabBounds root=$rootBounds", accountTabBounds.center.x > rootBounds.center.x)
         assertFalse(
-            "compact=$compactBounds refresh=$refreshBounds",
-            compactBounds.left < refreshBounds.right &&
-                compactBounds.right > refreshBounds.left &&
-                compactBounds.top < refreshBounds.bottom &&
-                compactBounds.bottom > refreshBounds.top,
+            "compact=$compactBounds accountTab=$accountTabBounds",
+            compactBounds.left < accountTabBounds.right &&
+                compactBounds.right > accountTabBounds.left &&
+                compactBounds.top < accountTabBounds.bottom &&
+                compactBounds.bottom > accountTabBounds.top,
         )
         composeRule.onNodeWithTag(READING_PLAYER_COMPACT_TAG).assertIsDisplayed().performTouchInput { click() }
         composeRule.waitForTag(READING_PLAYER_BAR_TAG)

@@ -68,7 +68,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 2. **字阶：四档对比**。hero 22sp SemiBold / 正文 15sp / 元数据 13sp / 眉题 12sp。字重上限 600（E10 裁决：中文 700 在桌面/macOS 合成加粗糊笔画）。系统字体，零打包成本。
 3. **蓝墨水签名**（自有母题，蓝从按钮色升级为排版语言）：
    - 眉题中的内容类型词（回答/文章/想法/视频）用 `primary` 蓝；
-   - 底栏选中态 = 图标上方 **蓝色眉线**（2dp×20dp 短横线，刊物「当前栏目」记号）+ Fill 图标 + 蓝色标签；未选中 Bold 描边灰；
+   - 底栏选中态 = 图标上方 **蓝色眉线**（2dp×20dp 短横线，刊物「当前栏目」记号）+ Fill 图标（onSurface）+ 蓝色标签（primary）；未选中 Bold 描边灰（onSurfaceVariant）；tab 行指示器统一同源眉线（20dp×3dp，选中 tab 中心下方）。E14-b 代码已落地（底栏/rail 共享 `AppNavigationItemContent`，AppTabs 指示器），形态已签核（2026-12-04，§十三.2）；
    - 键盘焦点环 = 2dp 蓝描边（桌面无障碍）。
 4. **形状**：沿用 `AppRadius` 档位（E2 expressive 资产，数值不动），语义注释重写为自有口径；卡片 20dp、缩略图 12dp、控件全圆 pill。
 5. **动效**：E13 供给原样（`MotionScheme` spring、`AppTokens.spatialSpec/effectsSpec`、`LocalReduceMotion`、TabCrossfade）。自建组件一律消费 token spec，禁止裸时长。减少动效承诺不变。
@@ -128,7 +128,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | --- | --- | --- | --- |
 | T1 基元 | Text/Icon/Surface/HorizontalDivider/Badge/Progress | M3 直连（Text 69 文件、Icon 54、Surface 28） | `ui/primitives/` 同名自建（foundation BasicText/Image/Box），业务侧仅换 import；Progress 自绘 |
 | T2 控件 | AppButton 系 9 个、AppSwitch/Checkbox/RadioButton/Slider/FilterChip/SegmentedButton、AppTextField/OutlinedTextField | `AppButtons.kt`/`AppControls.kt` 包 M3 | 全部 foundation 自建：clickable/draggable/BasicTextField + 自有外观与状态色；四态矩阵逐个验收 |
-| T3 导航 | AppMainNavigationBar/AppNavigationRail/AppTopAppBar 系 3/AppTab 系 4/FeedTopBar/AppScaffold | 包 M3 NavigationBar/Rail/TopAppBar/Tab/Scaffold | **完全自建**（身份关键）：底栏蓝色眉线选中态；rail 同源语言；顶栏外观自建、折叠力学白名单；Scaffold 用 foundation Box+insets 自建 |
+| T3 导航 | AppMainNavigationBar/AppNavigationRail/AppTopAppBar 系 3/AppTab 系 4/FeedTopBar/AppScaffold | 包 M3 NavigationBar/Rail/TopAppBar/Tab/Scaffold | **完全自建**（身份关键）：底栏蓝色眉线选中态；rail 同源语言；顶栏外观自建、折叠力学白名单；Scaffold 用 foundation Box+insets 自建。**E14-b 已落地**：AppScaffold=primitives Surface+SubcomposeLayout（contentWindowInsets 默认 foundation systemBars，放弃 M3 的 union(displayCutout) 差异；floatingActionButtonPosition 零消费方已删）；AppTopBar 自建单行/大顶栏，TwoRowsTopAppBar 折叠力学 internal 化保留；AppTabs 移植 TabBaselineLayout+眉线指示器 |
 | T4 弹层 | AppAlertDialog/AppDropdownMenu 系/MyModalBottomSheet/SettingItem 系 4/snackbar host/DatePicker（DailyScreen）/PullToRefresh indicator | `AppOverlays.kt`/`MyModalBottomSheet.kt`/平台 actuals | Dialog 用 foundation Dialog 自建；菜单外观全换、Popup 力学白名单；sheet 外观全换、锚点力学白名单；**MyModalBottomSheet 现用 M3 internal API（DraggableAnchors/Strings/getString，L58-61）是欠债，本期清偿**；DatePicker 日历网格自建、日期状态纯逻辑自有；snackbar host 自建（含 macosMain 平台文件） |
 | T5 物理白名单 | sheet 锚点/平台窗口、顶栏折叠、下拉力学、snackbar 队列、菜单定位、动态取色、adaptive 度量 | §三清单 | 保留，外观槽位全换 |
 
@@ -147,6 +147,8 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 - **保留球 ×3 + debug 球 ×1**：文章详情刷新球、收藏夹「随机浏览」球（COLLECTION_BROWSE_RANDOM_REFRESH_BUTTON_TAG，功能入口语义非刷新）、朗读播放条球；外观随新语言换质感。HomeScreen「copyAll」球为 debug-only 开发者工具（isDebuggable 门控，release 不可见，复制调试数据唯一入口），用户裁决保留。
 - **androidTest 锚点迁移**：ReadingPlayerUiInstrumentedTest 现用 HOME_REFRESH_BUTTON_TAG 定位播放条，迁移到底栏 `nav_tab_*` tag。
 - **触觉接线后置**：下拉阈值 tick（#1）与双击刷新 Confirm（#2）的锚点在本期组件，但 b 期只做结构迁移，触觉统一在 E14-d 接线（`docs/haptics-research.md` §五/§九裁决）。
+
+**落地口径（E14-b，2026-12-04）**：双击状态机 `TopLevelDoubleTapDetector`（windowMillis=300、时钟可注入、命中即消费两锚点——三连击只触发一次，commonTest 8 例）。ZhihuMain onClick 判定序：先无条件记录锚点 → 未选中走 onSelect → 已选中且双击且 feed tab（首页/关注/热榜/日报）走 `refreshTrigger++` → 否则按回顶开关走 onReselectCurrent（双击不受回顶开关限制）。4 页消费 refreshTrigger：cached Int + `LaunchedEffect(refreshTrigger, isActive)`，仅活跃页回顶+刷新（Follow 双子页各自门控，Daily 走 doRefresh）；scrollToTopTrigger effect 统一改 HotList 范本（action 门外算、isActive 门、cached 恒更新）。删球 ×5 已落地：4 个刷新球 tag 全仓删除零引用，copyAll 球改 `isDebuggable` 门控；ReadingPlayerUiInstrumentedTest 锚点迁移到 `nav_tab_account`（断言语义保留）。push 路由（composable<HotList>/<Follow>/<Daily>）不传 refreshTrigger，双击刷新只覆盖 pager 内 4 页。`showRefreshFab` 设置开关本体处置留 E14-c。白名单删 3 行（ZhihuMain/HotListScreen/DraggableRefreshButton 现零 M3 import）。
 
 ## 八、Token 与色板变更
 
@@ -182,7 +184,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | --- | --- | --- |
 | **E14-0 语言基座** | design.md 重写为这也语言；`ui/primitives/` 基元；自有 Indication（去涟漪）+ 主题根注入；token 门面；种子色板派生 + 字阶表 | 门禁；亮暗色板对照签核；按压/hover/focus 反馈签核；基元白名单外零 M3 import |
 | **E14-a feed 身份** | AppFeedMetrics 新值；FeedCard 自建重写（拆容器/解剖/想法图三件）；眉题类型推导（单测）；质量信号分层；骨架屏镜像；共享元素挂键迁移 | 门禁；首页/热榜/想法卡/长标题/屏蔽条目截图核对；feed_first_frame 同机况背靠背 A/B 无 >10% 回归（已落地：23.464→19.089ms，−18.6%；旧基线 29.7/21.080 随机况漂移，判定口径见 §8.1 与 roadmap） |
-| **E14-b 导航与刷新范式** | 底栏/rail/顶栏/Scaffold 自建（蓝色眉线选中态）；双击刷新状态机（单测）；删 feed 球 ×5（含搜索页，裁决 2026-12-04）；androidTest 锚点迁移；位置键惰性化 | 门禁；底栏亮暗截图；E13 crossfade/横滑/减少动效真机不回归；双击刷新真机验收 |
+| **E14-b 导航与刷新范式** | 底栏/rail/顶栏/Scaffold 自建（蓝色眉线选中态）；双击刷新状态机（单测）；删 feed 球 ×5（含搜索页，裁决 2026-12-04）；androidTest 锚点迁移；位置键惰性化 | 门禁；底栏亮暗截图；E13 crossfade/横滑/减少动效真机不回归；双击刷新真机验收。**状态：代码已落地（含单测 8 例、锚点迁移、白名单收缩）；眉线截图签核通过（2026-12-04）；真机缺席，设备级验收阻塞记 roadmap** |
 | **E14-c 控件与设置页** | T2 控件全自建；SettingItem 系内部换新（结构/偏好键不动）；设置页走查 | 门禁；每控件四态矩阵（default/pressed/disabled/error+selected）截图核对；桌面焦点/键盘走查 |
 | **E14-d 弹层与反馈** | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator 自建外观；MyModalBottomSheet internal API 欠债清偿；macosMain snackbar 平台文件；**触觉落地**（调研定稿 `docs/haptics-research.md`，用户裁决 2026-12-04：P0 全 + P1 + 主按钮按压轻 tick，卡片整体按压不加；主题根门控 + 新键 `hapticFeedbackEnabled` 默认开、跟随系统触摸振动；b 期锚点 #1 下拉阈值 / #2 双击刷新在本期接线；macOS 触觉不做） | 门禁；弹层亮暗截图；sheet 拖拽/嵌套滚动真机回归；触觉四象限真机取证（系统开关 × app 开关，须物理手指，adb 注入 tap 不触发手势触觉）；macOS 缺口记 roadmap |
 | **E14-e 图标与品牌** | Phosphor Bold 全组重生成 + 全 app 核对；品牌图标换用户定稿原画（已落地，不改画） | AppIconsTest 过；18/20/24dp 三尺寸截图核对（粗描边不糊，个别回退 Regular 并注记 manifest）；品牌部分出口=原画各桶 JVM 截图核对（已过）+ launcher 真机掩膜观感签核（待设备许可） |
@@ -226,7 +228,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 ## 十三、待用户签核项
 
 1. E14-0：亮暗色板新旧对照；去涟漪按压反馈对照。
-2. E14-b：底栏蓝色眉线选中态形态。
+2. ~~E14-b：底栏蓝色眉线选中态形态（含 tab 行统一眉线指示器）~~ 已签核（2026-12-04）：临时 JVM 亮暗四图（底栏双选中态 + 固定/可滚动 tab 行）呈现通过，临时用例与截图已删。
 3. ~~「疑似 AI 生成」徽章文案（唯一新造词）~~ 已签核（2026-12-04 用户裁决：文案定稿「疑似 AI 生成」，M5 feed 级信号接线后渲染）。
 4. ~~品牌小狐质感候选（2–3 选 1）~~ 已裁决（2026-12-04）：用户定稿原画直接用、不改画，已换入全部图标面；余 launcher 真机掩膜观感待设备许可后签核。
 5. 5 秒盲测的盲测人与上游对照图来源。

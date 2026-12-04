@@ -82,7 +82,6 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.theme.AppTokens
-import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -94,7 +93,6 @@ import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
 import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
-import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockConfirmDialog
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
@@ -846,21 +844,6 @@ fun SearchScreen(
                                 )
                             }
                             is SearchEntity.Topic -> Unit
-                        }
-                    }
-
-                    val showRefreshFab = remember { settings.getBoolean("showRefreshFab", true) }
-                    if (showRefreshFab) {
-                        DraggableRefreshButton(
-                            onClick = {
-                                viewModel.refresh(paginationEnvironment)
-                            },
-                        ) {
-                            if (viewModel.isLoading) {
-                                AppCircularProgressIndicator(modifier = Modifier.size(36.dp))
-                            } else {
-                                Icon(AppIcons.Refresh, contentDescription = "刷新")
-                            }
                         }
                     }
                 }

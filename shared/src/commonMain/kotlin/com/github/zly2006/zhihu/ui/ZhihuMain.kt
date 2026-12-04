@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -45,11 +46,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -203,6 +204,7 @@ private sealed class MainTabPage(
  *
  * 选中项以分页器目标页为准，保证底栏和 rail 在同一帧显示同一个选中态；
  * 选中用实心图标、未选中用描边图标，`nav_tab_<destination>` tag 保持不变。
+ * 双击已选中的信息流 tab（首页/关注/热榜/日报）触发 [onDoubleTapRefresh]，不受回顶开关限制。
  */
 @Composable
 private fun mainNavigationItems(
@@ -210,8 +212,10 @@ private fun mainNavigationItems(
     mainTabPages: List<MainTabPage>,
     bottomBarItems: List<Triple<TopLevelDestination, String, ImageVector>>,
     tapToScrollToTopEnabled: Boolean,
+    doubleTapDetector: TopLevelDoubleTapDetector,
     onSelect: (TopLevelDestination) -> Unit,
     onReselectCurrent: () -> Unit,
+    onDoubleTapRefresh: () -> Unit,
 ): List<AppNavigationItem> {
     val currentBottomDestination = mainTabPages
         .getOrNull(mainPagerState.targetPage)
@@ -234,8 +238,15 @@ private fun mainNavigationItems(
             selected = selected,
             tag = "nav_tab_${destination.name.lowercase()}",
             onClick = {
+                val doubleTap = doubleTapDetector.onTap(destination.name)
+                val isFeedTab = when (destination) {
+                    Home, Follow, HotList, Daily -> true
+                    else -> false
+                }
                 if (!selected) {
                     onSelect(destination)
+                } else if (doubleTap && isFeedTab) {
+                    onDoubleTapRefresh()
                 } else if (tapToScrollToTopEnabled) {
                     onReselectCurrent()
                 }
@@ -295,7 +306,7 @@ fun ZhihuMain(
         forceSingleColumn = preferenceState.forceSingleColumn,
         sizeClass = windowSizeClass,
     )
-    val bottomPadding = ScaffoldDefaults.contentWindowInsets.asPaddingValues().calculateBottomPadding()
+    val bottomPadding = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
     val tapToScrollToTopEnabled = preferenceState.tapToScrollToTopEnabled
     val autoHideBottomBar = preferenceState.autoHideBottomBar
     val collectionDirectBrowseEnabled = preferenceState.collectionDirectBrowseEnabled
@@ -459,6 +470,9 @@ fun ZhihuMain(
     }
 
     var scrollToTopTrigger by remember { mutableIntStateOf(0) }
+    // 双击已选中的信息流 tab：立即回顶并刷新（E14-b），与回顶开关相互独立。
+    var refreshTrigger by remember { mutableIntStateOf(0) }
+    val doubleTapDetector = remember { TopLevelDoubleTapDetector() }
     // 滚动时自动隐藏底部导航栏
     var isBottomBarVisible by remember { mutableStateOf(true) }
     val bottomBarScrollConnection = remember {
@@ -728,11 +742,13 @@ fun ZhihuMain(
                         mainTabPages = mainTabPages,
                         bottomBarItems = bottomBarItems,
                         tapToScrollToTopEnabled = tapToScrollToTopEnabled,
+                        doubleTapDetector = doubleTapDetector,
                         onSelect = { destination ->
                             isReadingPlayerExpandedByUser = false
                             navigateTopLevel(destination)
                         },
                         onReselectCurrent = { scrollToTopTrigger++ },
+                        onDoubleTapRefresh = { refreshTrigger++ },
                     ),
                     modifier = Modifier.align(Alignment.CenterStart),
                 )
@@ -764,11 +780,13 @@ fun ZhihuMain(
                                                 mainTabPages = mainTabPages,
                                                 bottomBarItems = bottomBarItems,
                                                 tapToScrollToTopEnabled = tapToScrollToTopEnabled,
+                                                doubleTapDetector = doubleTapDetector,
                                                 onSelect = { destination ->
                                                     isReadingPlayerExpandedByUser = false
                                                     navigateTopLevel(destination)
                                                 },
                                                 onReselectCurrent = { scrollToTopTrigger++ },
+                                                onDoubleTapRefresh = { refreshTrigger++ },
                                             ),
                                             bottomPadding = bottomPadding,
                                         )
@@ -859,6 +877,7 @@ fun ZhihuMain(
                                                         crossfadeMachine = tabCrossfade.machine,
                                                         pages = mainTabPages,
                                                         scrollToTopTrigger = scrollToTopTrigger,
+                                                        refreshTrigger = refreshTrigger,
                                                         innerPadding = innerPadding,
                                                         collectionDirectBrowseEnabled = collectionDirectBrowseEnabled,
                                                         showHomeTopActions = showHomeTopActions,
@@ -1193,6 +1212,7 @@ private fun MainTabsPager(
     crossfadeMachine: TabCrossfadeMachine,
     pages: List<MainTabPage>,
     scrollToTopTrigger: Int,
+    refreshTrigger: Int,
     innerPadding: PaddingValues,
     collectionDirectBrowseEnabled: Boolean,
     showHomeTopActions: Boolean,
@@ -1228,12 +1248,14 @@ private fun MainTabsPager(
             when (page) {
                 MainTabPage.HomePage -> HomeScreen(
                     scrollToTopTrigger = scrollToTopTrigger,
+                    refreshTrigger = refreshTrigger,
                     innerPadding = innerPadding,
                     showTopActions = showHomeTopActions,
                     isActive = pagerState.currentPage == pageIndex,
                 )
                 MainTabPage.FollowPage -> FollowScreen(
                     scrollToTopTrigger = scrollToTopTrigger,
+                    refreshTrigger = refreshTrigger,
                     innerPadding = innerPadding,
                     parentPagerState = pagerState,
                     isActive = pagerState.currentPage == pageIndex,
@@ -1241,10 +1263,12 @@ private fun MainTabsPager(
                 MainTabPage.HotListPage -> HotListScreen(
                     innerPadding = innerPadding,
                     scrollToTopTrigger = scrollToTopTrigger,
+                    refreshTrigger = refreshTrigger,
                     isActive = pagerState.currentPage == pageIndex,
                 )
                 MainTabPage.DailyPage -> DailyScreen(
                     scrollToTopTrigger = scrollToTopTrigger,
+                    refreshTrigger = refreshTrigger,
                     isActive = pagerState.currentPage == pageIndex,
                     navigationPadding = innerPadding,
                 )

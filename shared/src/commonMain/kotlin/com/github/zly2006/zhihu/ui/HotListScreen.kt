@@ -19,10 +19,7 @@ package com.github.zly2006.zhihu.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,13 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.zly2006.zhihu.data.HotListFeed
 import com.github.zly2006.zhihu.platform.UserMessageDuration
-import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
-import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
-import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
@@ -49,24 +43,21 @@ import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
-import com.github.zly2006.zhihu.ui.icons.AppIcons
-import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.viewmodel.feed.HotListViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 
 const val HOT_LIST_LIST_TAG = "hot_list_list"
-const val HOT_LIST_REFRESH_BUTTON_TAG = "hot_list_refresh_button"
 
 /**
  * 热榜页面。
  *
- * 页面主体是知乎热榜分页列表，支持下拉刷新、加载更多和刷新 FAB。
+ * 页面主体是知乎热榜分页列表，支持下拉刷新、加载更多与双击底栏刷新（[refreshTrigger]）。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HotListScreen(
     innerPadding: PaddingValues = PaddingValues(0.dp),
     scrollToTopTrigger: Int = 0,
+    refreshTrigger: Int = 0,
     isActive: Boolean = true,
 ) {
     val viewModel: HotListViewModel = viewModel { HotListViewModel() }
@@ -80,9 +71,9 @@ fun HotListScreen(
     }
     val environment = rememberPaginationEnvironment(viewModel.allowGuestAccess)
     val userMessages = rememberUserMessageSink()
-    val settings = rememberSettingsStore()
     val listState = rememberLazyListState()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
+    var cachedRefreshTrigger by remember { mutableIntStateOf(refreshTrigger) }
 
     LaunchedEffect(Unit) {
         if (viewModel.displayItems.isEmpty()) {
@@ -103,6 +94,15 @@ fun HotListScreen(
             }
         }
         cachedScrollToTopTrigger = scrollToTopTrigger
+    }
+
+    // 双击底栏刷新（E14-b）：激活时立即回顶并刷新，不受回顶开关限制。
+    LaunchedEffect(refreshTrigger, isActive) {
+        if (isActive && refreshTrigger != cachedRefreshTrigger) {
+            listState.scrollToItem(0)
+            viewModel.refresh(environment)
+        }
+        cachedRefreshTrigger = refreshTrigger
     }
 
     LaunchedEffect(viewModel.errorMessage) {
@@ -150,22 +150,6 @@ fun HotListScreen(
                         ContentBlockMenuItems(item, dismissMenu, contentBlocker)
                     },
                 )
-            }
-
-            val showRefreshFab = remember { settings.getBoolean("showRefreshFab", true) }
-            if (showRefreshFab) {
-                DraggableRefreshButton(
-                    modifier = Modifier.testTag(HOT_LIST_REFRESH_BUTTON_TAG),
-                    onClick = {
-                        viewModel.refresh(environment)
-                    },
-                ) {
-                    if (viewModel.isLoading) {
-                        AppCircularProgressIndicator(modifier = Modifier.size(36.dp))
-                    } else {
-                        Icon(AppIcons.Refresh, contentDescription = "刷新")
-                    }
-                }
             }
         }
     }

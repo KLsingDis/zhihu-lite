@@ -23,7 +23,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -43,12 +42,14 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Refresh
+import com.github.zly2006.zhihu.ui.primitives.Icon
 import kotlin.math.roundToInt
 
 /**
- * 可拖动并自动贴边的刷新按钮。
+ * 可拖动并自动贴边的功能球。
  *
- * 这个 FAB 用于首页和其他列表页的手动刷新入口。位置按 [preferenceName] 分别保存到 `-x`、`-y` 两个 preference key，
+ * E14-b 起列表页刷新球已删（刷新走下拉与双击底栏），本组件只承载保留的功能入口
+ * （首页调试复制、文章刷新、收藏夹随机浏览等）。位置按 [preferenceName] 分别保存到 `-x`、`-y` 两个 preference key，
  * 拖动结束后会限制在屏幕内并贴近左右边缘，避免遮挡内容或被系统栏吞掉。需要多个可拖动按钮时必须使用不同的 [preferenceName]，
  * 并可用 [initiallyOnLeft] 把新按钮放到另一侧；用户已保存的位置仍始终优先。
  */

@@ -17,63 +17,74 @@
 
 package com.github.zly2006.zhihu.ui.components
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.github.zly2006.zhihu.theme.AppTokens
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.ui.adaptive.NAVIGATION_RAIL_WIDTH
+import com.github.zly2006.zhihu.ui.primitives.Surface
 
 /**
- * 大屏主壳侧边导航栏。
+ * 大屏主壳侧边导航栏（E14-b 自建）。
  *
- * 96dp 固定宽度、图标在上文字在下，不展开也收不起（Q13）。选中项用实心图标，
- * 未选中项用 [AppNavigationItem.unselectedIcon]，与底栏 [AppMainNavigationBar]
- * 共用同一套 [AppNavigationItem] 语义和 `nav_tab_<destination>` 测试 tag。
+ * 96dp 固定宽度、图标在上文字在下，不展开也收不起（Q13）。导航项内容与底栏
+ * [AppMainNavigationBar] 共用 [AppNavigationItemContent]（眉线选中态），
+ * 同一套 [AppNavigationItem] 语义和 `nav_tab_<destination>` 测试 tag。
  *
- * 高度铺满内容区；系统栏避让交给 [NavigationRail] 默认的 `windowInsets`。
+ * 高度铺满内容区；系统栏避让走内层 Column 的 systemBars insets，
+ * 每项 64dp 槽位顶对齐（7 项 448dp + insets，600dp 横屏放得下）。
  */
 @Composable
 fun AppNavigationRail(
     items: List<AppNavigationItem>,
     modifier: Modifier = Modifier,
 ) {
-    NavigationRail(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier
-            .width(NAVIGATION_RAIL_WIDTH)
-            .fillMaxHeight(),
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier =
+            modifier
+                .width(NAVIGATION_RAIL_WIDTH)
+                .fillMaxHeight(),
     ) {
-        items.forEach { item ->
-            NavigationRailItem(
-                selected = item.selected,
-                onClick = item.onClick,
-                label = { Text(item.label) },
-                alwaysShowLabel = true,
-                colors = NavigationRailItemDefaults.colors(),
-                icon = {
-                    Crossfade(
-                        targetState = item.selected,
-                        animationSpec = tween(durationMillis = AppTokens.motion.fast),
-                        label = "navigationIcon",
-                    ) { selected ->
-                        Icon(
-                            imageVector = if (selected) item.icon else item.unselectedIcon,
-                            contentDescription = null,
-                        )
-                    }
-                },
-                modifier = Modifier.testTag(item.tag),
-            )
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxHeight()
+                    .windowInsetsPadding(WindowInsets.systemBars)
+                    .selectableGroup(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            items.forEach { item ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(64.dp)
+                            .testTag(item.tag)
+                            .selectable(
+                                selected = item.selected,
+                                role = Role.Tab,
+                                onClick = item.onClick,
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppNavigationItemContent(item)
+                }
+            }
         }
     }
 }
