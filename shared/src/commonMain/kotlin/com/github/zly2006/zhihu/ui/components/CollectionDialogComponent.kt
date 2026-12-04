@@ -30,11 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,13 +41,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.data.Collection
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.Add
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Bookmark
 import com.github.zly2006.zhihu.ui.icons.BookmarkFill
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CollectionDialogComponent(
     showDialog: Boolean,
@@ -84,7 +82,7 @@ fun CollectionDialogComponent(
                 // 标题
                 Text(
                     text = "选择收藏夹",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = AppTheme.type.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 16.dp),
                 )
@@ -103,7 +101,7 @@ fun CollectionDialogComponent(
                                     showCreateDialog = true
                                 },
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = AppTheme.colors.primaryContainer,
                         ) {
                             Row(
                                 modifier = Modifier
@@ -114,15 +112,15 @@ fun CollectionDialogComponent(
                                 Icon(
                                     imageVector = AppIcons.Add,
                                     contentDescription = "新建收藏夹",
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    tint = AppTheme.colors.onPrimaryContainer,
                                     modifier = Modifier.size(24.dp),
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Text(
                                     text = "新建收藏夹",
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = AppTheme.type.bodyLarge,
                                     fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = AppTheme.colors.onPrimaryContainer,
                                 )
                             }
                         }
@@ -163,7 +161,7 @@ private fun CollectionItem(
             .fillMaxWidth()
             .clickable { onToggle() },
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = AppTheme.colors.surfaceVariant,
     ) {
         Row(
             modifier = Modifier
@@ -176,21 +174,21 @@ private fun CollectionItem(
             ) {
                 Text(
                     text = collection.title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = AppTheme.type.bodyLarge,
                     fontWeight = FontWeight.Medium,
                 )
                 if (collection.description.isNotEmpty()) {
                     Text(
                         text = collection.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
                 Text(
                     text = "${collection.itemCount} 篇内容",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
@@ -198,7 +196,7 @@ private fun CollectionItem(
             Icon(
                 imageVector = if (collection.isFavorited) AppIcons.BookmarkFill else AppIcons.Bookmark,
                 contentDescription = if (collection.isFavorited) "已收藏" else "未收藏",
-                tint = if (collection.isFavorited) AppTokens.semantic.bookmark else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (collection.isFavorited) AppTokens.semantic.bookmark else AppTheme.colors.onSurfaceVariant,
                 modifier = Modifier.size(24.dp),
             )
         }

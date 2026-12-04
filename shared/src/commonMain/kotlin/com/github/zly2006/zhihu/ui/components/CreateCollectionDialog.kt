@@ -25,9 +25,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +36,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 
 @Composable
 fun CreateCollectionDialog(
@@ -61,7 +61,7 @@ fun CreateCollectionDialog(
         ) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
+                color = AppTheme.colors.surface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
@@ -76,7 +76,7 @@ fun CreateCollectionDialog(
                     // 标题
                     Text(
                         text = "新建收藏夹",
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = AppTheme.type.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
 
@@ -115,7 +115,7 @@ fun CreateCollectionDialog(
                         )
                         Text(
                             text = "公开收藏夹",
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = AppTheme.type.bodyLarge,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -123,8 +123,8 @@ fun CreateCollectionDialog(
                     errorMessage?.let {
                         Text(
                             text = it,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppTheme.colors.error,
+                            style = AppTheme.type.bodyMedium,
                         )
                     }
 

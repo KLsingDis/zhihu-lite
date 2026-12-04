@@ -17,8 +17,6 @@
 
 package com.github.zly2006.zhihu.ui.components
 
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,6 +28,8 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Block
 import com.github.zly2006.zhihu.ui.icons.VisibilityOff
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedContent
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedUser

@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
@@ -41,6 +40,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.theme.AppFeedMetrics
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
 
@@ -79,7 +79,7 @@ fun AppSkeleton(
     shape: Shape = AppTokens.shapes.extraSmall,
     alpha: State<Float> = rememberSkeletonAlpha(),
 ) {
-    val color = MaterialTheme.colorScheme.onSurface
+    val color = AppTheme.colors.onSurface
     Spacer(
         modifier = modifier.drawBehind {
             drawOutline(

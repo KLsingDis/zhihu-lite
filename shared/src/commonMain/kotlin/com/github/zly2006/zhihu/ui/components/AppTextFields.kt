@@ -33,7 +33,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -48,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
@@ -99,7 +99,7 @@ fun AppOutlinedTextField(
         singleLine = singleLine,
         maxLines = maxLines,
         minLines = minLines,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = AppTheme.colors.surfaceContainerLow,
         fieldShape = shape,
     )
 }
@@ -130,7 +130,7 @@ private fun StyledBasicTextField(
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val resolvedStyle = textStyle.copy(
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.45f),
+        color = AppTheme.colors.onSurface.copy(alpha = if (enabled) 1f else 0.45f),
     )
     BasicTextField(
         value = value,
@@ -148,7 +148,7 @@ private fun StyledBasicTextField(
         minLines = minLines,
         visualTransformation = visualTransformation,
         interactionSource = source,
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        cursorBrush = SolidColor(AppTheme.colors.primary),
     ) { inner ->
         StyledTextFieldContainer(
             enabled = enabled,
@@ -182,15 +182,15 @@ private fun StyledTextFieldContainer(
     field: @Composable () -> Unit,
 ) {
     val borderColor = when {
-        isError -> MaterialTheme.colorScheme.error
-        focused -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        isError -> AppTheme.colors.error
+        focused -> AppTheme.colors.primary
+        else -> AppTheme.colors.outlineVariant.copy(alpha = 0.5f)
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         label?.let {
             ProvideContentColorTextStyle(
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                textStyle = MaterialTheme.typography.labelMedium,
+                contentColor = AppTheme.colors.onSurfaceVariant,
+                textStyle = AppTheme.type.labelMedium,
                 content = it,
             )
         }
@@ -210,11 +210,11 @@ private fun StyledTextFieldContainer(
         supportingText?.let {
             ProvideContentColorTextStyle(
                 contentColor = if (isError) {
-                    MaterialTheme.colorScheme.error
+                    AppTheme.colors.error
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    AppTheme.colors.onSurfaceVariant
                 },
-                textStyle = MaterialTheme.typography.bodySmall,
+                textStyle = AppTheme.type.bodySmall,
                 content = it,
             )
         }
@@ -235,19 +235,19 @@ private fun StyledTextFieldContent(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         leadingIcon?.let {
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant, content = it)
+            CompositionLocalProvider(LocalContentColor provides AppTheme.colors.onSurfaceVariant, content = it)
         }
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (isEmpty && placeholder != null) {
                 CompositionLocalProvider(
-                    LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
+                    LocalContentColor provides AppTheme.colors.onSurfaceVariant,
                     content = placeholder,
                 )
             }
             inner()
         }
         trailingIcon?.let {
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant, content = it)
+            CompositionLocalProvider(LocalContentColor provides AppTheme.colors.onSurfaceVariant, content = it)
         }
     }
 }

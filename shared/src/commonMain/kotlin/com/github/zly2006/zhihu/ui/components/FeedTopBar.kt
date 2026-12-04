@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 
@@ -48,7 +48,7 @@ fun FeedTopBar(
 ) {
     Surface(
         modifier = modifier,
-        color = MaterialTheme.colorScheme.surface,
+        color = AppTheme.colors.surface,
     ) {
         Row(
             modifier = Modifier
@@ -60,8 +60,8 @@ fun FeedTopBar(
         ) {
             Text(
                 text = title,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                color = AppTheme.colors.onSurface,
+                style = AppTheme.type.headlineSmall.copy(fontWeight = FontWeight.Bold),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),

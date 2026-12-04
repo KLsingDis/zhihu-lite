@@ -28,13 +28,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.adaptive.NAVIGATION_RAIL_WIDTH
 import com.github.zly2006.zhihu.ui.primitives.Surface
 
@@ -54,7 +54,7 @@ fun AppNavigationRail(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = AppTheme.colors.surfaceContainer,
         modifier =
             modifier
                 .width(NAVIGATION_RAIL_WIDTH)

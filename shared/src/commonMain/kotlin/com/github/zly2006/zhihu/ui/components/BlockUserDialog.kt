@@ -20,8 +20,6 @@ package com.github.zly2006.zhihu.ui.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -29,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.data.FeedDisplayItem
 import com.github.zly2006.zhihu.data.questionAuthor
 import com.github.zly2006.zhihu.data.target
+import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.ui.primitives.Text
 import kotlin.math.roundToInt
 
 enum class FeedAuthorBlockType {
@@ -82,8 +82,8 @@ fun FeedAuthorBlockConfirmDialogContent(
                             else -> "问题与回答数据暂时不可用"
                         },
                         modifier = Modifier.testTag("feed_question_author_activity_stats"),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = AppTheme.type.bodyMedium,
+                        color = AppTheme.colors.primary,
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -93,8 +93,8 @@ fun FeedAuthorBlockConfirmDialogContent(
                     } else {
                         "屏蔽后，该用户的内容将不会在推荐流中显示。"
                     },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         },

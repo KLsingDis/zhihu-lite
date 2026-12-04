@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -45,6 +44,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.LocalReduceMotion
 
@@ -63,9 +63,9 @@ private val LinearTrackHeight: Dp = 4.dp
 @Composable
 fun AppCircularProgressIndicator(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.primary,
+    color: Color = AppTheme.colors.primary,
     strokeWidth: Dp = CircularStrokeWidth,
-    trackColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    trackColor: Color = AppTheme.colors.secondaryContainer,
     strokeCap: StrokeCap = StrokeCap.Round,
 ) {
     val startAngle: Float
@@ -104,8 +104,8 @@ fun AppCircularProgressIndicator(
 fun AppLinearProgressIndicator(
     modifier: Modifier = Modifier,
     progress: (() -> Float)? = null,
-    color: Color = MaterialTheme.colorScheme.primary,
-    trackColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    color: Color = AppTheme.colors.primary,
+    trackColor: Color = AppTheme.colors.secondaryContainer,
 ) {
     if (progress != null) {
         val fraction by animateFloatAsState(

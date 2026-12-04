@@ -36,7 +36,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -110,7 +109,7 @@ const val FOLLOW_DYNAMIC_LIST_TAG = "follow_dynamic_list"
  * 底部栏中的“关注”在主 pager 中对应推荐和动态两个子页，这个入口使用真实刷新/加载更多逻辑，并接收主壳传入的
  * [scrollToTopTrigger]、[refreshTrigger]（双击底栏刷新）和 [innerPadding] 以配合 tab 重选回到顶部、系统栏和底部栏留白。
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FollowScreen(
     scrollToTopTrigger: Int = 0,
@@ -131,7 +130,7 @@ fun FollowScreen(
  *
  * 页面内部用横向 pager 承载“推荐”和“动态”两个 tab，并把 tab 切换、列表刷新、加载更多和主壳的回到顶部触发集中在这里。
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun FollowScreenContent(
     scrollToTopTrigger: Int = 0,

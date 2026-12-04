@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,7 +49,6 @@ import com.github.zly2006.zhihu.ui.primitives.Text
  * 页面列出当前 [AppTheme.colors] 的主要 token，用于检查动态取色、自定义主题色和明暗模式对 UI 的实际影响。
  * 它只作为开发者诊断入口，不承载用户设置写入。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ColorSchemeScreen() {
     val navigator = LocalNavigator.current

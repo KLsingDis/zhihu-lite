@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +51,7 @@ import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.platform.UserMessageDuration
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.LocalSelectedContentDestination
 import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
@@ -110,7 +110,7 @@ fun FeedCard(
         .orEmpty()
     val showPinImages = showFeedThumbnail && pinImages.isNotEmpty() && !item.isFiltered
     val isSelected = item.navDestination != null && item.navDestination == selectedDestination
-    val selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+    val selectedContainerColor = AppTheme.colors.secondaryContainer.copy(alpha = 0.55f)
     val performClick: (FeedDisplayItem) -> Unit = { clickedItem ->
         val destination = clickedItem.prepareNavigation(readingQueueSourceId)
         if (onClick != null) {
@@ -172,8 +172,8 @@ fun FeedCard(
                 .then(maxHeightModifier)
                 .padding(horizontal = horizontalPadding, vertical = 8.dp),
             shape = AppTokens.shapes.extraLarge,
-            color = if (isSelected) selectedContainerColor else MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(metrics.hairline, MaterialTheme.colorScheme.outlineVariant),
+            color = if (isSelected) selectedContainerColor else AppTheme.colors.surfaceContainerLow,
+            border = BorderStroke(metrics.hairline, AppTheme.colors.outlineVariant),
         ) {
             FeedCardAnatomy(
                 item = item,

@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -81,7 +80,6 @@ import kotlin.random.Random
  * 默认选中策略见 [pickDefaultCollectionId]（优先默认收藏夹，否则第一个）。
  *
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CollectionBrowseScreen(
     urlToken: String?,

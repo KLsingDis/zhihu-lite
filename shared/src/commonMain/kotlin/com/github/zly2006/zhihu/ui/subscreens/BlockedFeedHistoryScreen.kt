@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -70,7 +69,6 @@ import kotlin.time.Instant
  * 页面直接观察本地屏蔽记录 DAO，展示被过滤内容、屏蔽原因和重新打开内容的入口，并提供清空记录操作。它用于解释“为什么内容消失”，
  * 所以新增过滤规则时应确保记录里能留下用户可理解的原因。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BlockedFeedHistoryScreen() {
     val navigator = LocalNavigator.current

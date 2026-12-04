@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -48,6 +47,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -131,12 +131,12 @@ fun VerticalReadingProgressBar(
     if (alpha <= 0f && !isDragging) return
 
     val resolvedTrackColor = if (trackColor == Color.Unspecified) {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        AppTheme.colors.outlineVariant.copy(alpha = 0.45f)
     } else {
         trackColor
     }
     val resolvedThumbColor = if (thumbColor == Color.Unspecified) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.88f)
+        AppTheme.colors.primary.copy(alpha = 0.88f)
     } else {
         thumbColor
     }

@@ -27,10 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,12 +38,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.CloudOff
 import com.github.zly2006.zhihu.ui.icons.ErrorOutline
 import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.ui.icons.WifiOff
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.UserFacingError
 import com.github.zly2006.zhihu.util.UserFacingErrorKind
 
@@ -78,12 +78,12 @@ fun AppErrorState(
     ) {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            color = AppTheme.colors.surfaceContainerHighest,
         ) {
             Icon(
                 imageVector = error.kind.icon(),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = AppTheme.colors.onSurfaceVariant,
                 modifier = Modifier
                     .padding(AppTokens.spacing.md)
                     .size(32.dp),
@@ -94,8 +94,8 @@ fun AppErrorState(
 
         Text(
             text = error.title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = AppTheme.type.titleMedium,
+            color = AppTheme.colors.onSurface,
             textAlign = TextAlign.Center,
         )
 
@@ -103,8 +103,8 @@ fun AppErrorState(
 
         Text(
             text = error.message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AppTheme.type.bodyMedium,
+            color = AppTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
 
@@ -129,8 +129,8 @@ fun AppErrorState(
             if (showDetail) {
                 Text(
                     text = error.detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                     textAlign = TextAlign.Start,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -153,8 +153,8 @@ fun AppOfflineBanner(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        color = AppTheme.colors.errorContainer,
+        contentColor = AppTheme.colors.onErrorContainer,
     ) {
         Row(
             modifier = Modifier.padding(start = AppTokens.spacing.md, end = AppTokens.spacing.xs, top = AppTokens.spacing.xs, bottom = AppTokens.spacing.xs),
@@ -168,14 +168,14 @@ fun AppOfflineBanner(
             Spacer(Modifier.width(AppTokens.spacing.sm))
             Text(
                 text = "${error.title} · ${error.message}",
-                style = MaterialTheme.typography.bodySmall,
+                style = AppTheme.type.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             if (onRetry != null) {
                 AppTextButton(onClick = onRetry) {
-                    Text("重试", style = MaterialTheme.typography.labelLarge)
+                    Text("重试", style = AppTheme.type.labelLarge)
                 }
             }
         }

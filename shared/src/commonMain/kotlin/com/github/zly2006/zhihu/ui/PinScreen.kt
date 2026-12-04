@@ -35,7 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -197,7 +196,6 @@ const val PIN_SCREEN_COMMENT_BUTTON_TAG = "pin_screen_comment_button"
  * 页面展示想法正文、链接卡片、图片、评论入口、点赞和分享操作。正文渲染会受 WebView/Markdown 设置影响，图片长按菜单和评论弹窗
  * 也在这里串联，因此改动内容渲染或图片交互时要同时验证想法页。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PinScreen(
     pin: Pin,

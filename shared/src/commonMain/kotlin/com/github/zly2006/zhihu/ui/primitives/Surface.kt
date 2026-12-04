@@ -25,7 +25,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,6 +37,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.LocalInkContainer
 import com.github.zly2006.zhihu.theme.LocalInkShape
 
@@ -55,7 +55,7 @@ import com.github.zly2006.zhihu.theme.LocalInkShape
 fun Surface(
     modifier: Modifier = Modifier,
     shape: Shape = RectangleShape,
-    color: Color = MaterialTheme.colorScheme.surface,
+    color: Color = AppTheme.colors.surface,
     contentColor: Color = contentColorFor(color),
     border: BorderStroke? = null,
     shadowElevation: Dp = 0.dp,
@@ -80,7 +80,7 @@ fun Surface(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = RectangleShape,
-    color: Color = MaterialTheme.colorScheme.surface,
+    color: Color = AppTheme.colors.surface,
     contentColor: Color = contentColorFor(color),
     border: BorderStroke? = null,
     shadowElevation: Dp = 0.dp,

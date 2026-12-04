@@ -42,7 +42,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -131,7 +130,6 @@ const val ACCOUNT_SETTINGS_IDENTITY_MANAGEMENT_TAG = "accountSettings.identityMa
  *
  * 页面作为底部栏「账号」tab 展示，[innerPadding] 由主壳传入用于避让系统栏。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSettingScreen(
     innerPadding: PaddingValues,

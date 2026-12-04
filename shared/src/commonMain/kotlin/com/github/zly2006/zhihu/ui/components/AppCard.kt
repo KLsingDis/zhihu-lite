@@ -21,7 +21,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -29,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Surface
 
@@ -47,10 +47,10 @@ data class AppCardColors(
 object AppCardDefaults {
     @Composable
     fun cardColors(
-        containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor: Color = MaterialTheme.colorScheme.onSurface,
-        disabledContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        containerColor: Color = AppTheme.colors.surfaceContainerLow,
+        contentColor: Color = AppTheme.colors.onSurface,
+        disabledContainerColor: Color = AppTheme.colors.surfaceContainerLow,
+        disabledContentColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.38f),
     ): AppCardColors = AppCardColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
 }
 

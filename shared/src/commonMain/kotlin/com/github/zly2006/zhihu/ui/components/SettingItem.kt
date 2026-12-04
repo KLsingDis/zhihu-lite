@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Check
@@ -126,7 +126,7 @@ fun Modifier.highlightSetting(
     if (settingKey != null) {
         val isTarget = settingKey.isNotEmpty() && settingKey == highlightedKey
         val highlightAlpha = remember { Animatable(0f) }
-        val highlightColor = color ?: MaterialTheme.colorScheme.primaryContainer
+        val highlightColor = color ?: AppTheme.colors.primaryContainer
 
         LaunchedEffect(isTarget) {
             if (isTarget) {
@@ -198,11 +198,11 @@ fun SettingItemGroup(
                     end = AppTokens.form.groupTitleHorizontal,
                     bottom = AppTokens.form.groupTitleBottom,
                 ),
-                style = MaterialTheme.typography.labelMedium.copy(
+                style = AppTheme.type.labelMedium.copy(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AppTheme.colors.onSurfaceVariant,
             )
         }
 
@@ -234,7 +234,7 @@ fun SettingItemGroup(
                     }
                 }
                 if (dividerPositions.isNotEmpty()) {
-                    val dividerColor = MaterialTheme.colorScheme.outlineVariant
+                    val dividerColor = AppTheme.colors.outlineVariant
                     // 行内分隔线统一用发丝线，靠 outlineVariant 的对比度区分层级。
                     val dividerThickness = AppTokens.form.hairline
                     Canvas(Modifier.matchParentSize()) {
@@ -269,8 +269,8 @@ fun SettingItemGroup(
                 modifier = Modifier.padding(8.dp, 12.dp, 8.dp, 4.dp),
             ) {
                 ProvideContentColorTextStyle(
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textStyle = AppTheme.type.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                    contentColor = AppTheme.colors.onSurfaceVariant,
                 ) {
                     it()
                 }
@@ -318,10 +318,10 @@ fun SettingItemOverall(
         },
         shape = AppTokens.pill,
         colors = AppCardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            disabledContentColor = MaterialTheme.colorScheme.outlineVariant,
+            containerColor = AppTheme.colors.primaryContainer,
+            contentColor = AppTheme.colors.onPrimaryContainer,
+            disabledContainerColor = AppTheme.colors.surfaceVariant,
+            disabledContentColor = AppTheme.colors.outlineVariant,
         ),
         enabled = enabled,
         settingKey = settingKey,
@@ -397,9 +397,9 @@ fun SwitchWithIcon(
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = if (enabled) {
-                        MaterialTheme.colorScheme.primary
+                        AppTheme.colors.primary
                     } else {
-                        MaterialTheme.colorScheme.outlineVariant
+                        AppTheme.colors.outlineVariant
                     },
                 )
             }
@@ -427,10 +427,10 @@ fun SettingItem(
     bottomAction: (@Composable () -> Unit)? = null,
     shape: Shape = RectangleShape,
     colors: AppCardColors = AppCardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        disabledContentColor = MaterialTheme.colorScheme.outlineVariant,
+        containerColor = AppTheme.colors.surfaceContainerLow,
+        contentColor = AppTheme.colors.onSurface,
+        disabledContainerColor = AppTheme.colors.surfaceContainerLow,
+        disabledContentColor = AppTheme.colors.outlineVariant,
     ),
     enabled: Boolean = true,
     settingKey: String? = null,
@@ -441,7 +441,7 @@ fun SettingItem(
     val rowShape = shape
     val rowContainerColor = colors.containerColor
     val rowContentColor = when {
-        rowKind == SettingRowKind.Destructive && enabled -> MaterialTheme.colorScheme.error
+        rowKind == SettingRowKind.Destructive && enabled -> AppTheme.colors.error
         enabled -> colors.contentColor
         else -> colors.disabledContentColor
     }
@@ -501,9 +501,9 @@ fun SettingItem(
                             Surface(
                                 color = Color.Transparent,
                                 contentColor = if (enabled) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                    AppTheme.colors.onSurfaceVariant
                                 } else {
-                                    MaterialTheme.colorScheme.outlineVariant
+                                    AppTheme.colors.outlineVariant
                                 },
                             ) {
                                 it()
@@ -511,14 +511,14 @@ fun SettingItem(
                         }
                         SettingIconPresentation.Tile -> {
                             val tileColor = if (enabled) {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                AppTheme.colors.surfaceContainerHigh
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainer
+                                AppTheme.colors.surfaceContainer
                             }
                             val glyphColor = if (enabled) {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                AppTheme.colors.onSurfaceVariant
                             } else {
-                                MaterialTheme.colorScheme.outlineVariant
+                                AppTheme.colors.outlineVariant
                             }
                             Box(
                                 Modifier.size(AppTokens.form.iconSize),
@@ -554,7 +554,7 @@ fun SettingItem(
                 ) {
                     ProvideContentColorTextStyle(
                         // 行标题 16sp 中等字重：层级高于 13sp 的说明与时间线 meta 行。
-                        textStyle = MaterialTheme.typography.titleMedium.copy(
+                        textStyle = AppTheme.type.titleMedium.copy(
                             fontSize = 16.sp,
                             lineHeight = 22.sp,
                         ),
@@ -564,12 +564,12 @@ fun SettingItem(
                     }
                     description?.let {
                         ProvideContentColorTextStyle(
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            textStyle = AppTheme.type.bodyMedium.copy(
                                 fontSize = 13.sp,
                                 lineHeight = 18.sp,
                             ),
                             contentColor = if (enabled) {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                AppTheme.colors.onSurfaceVariant
                             } else {
                                 colors.disabledContentColor
                             },
@@ -588,8 +588,8 @@ fun SettingItem(
                             Text(
                                 text = value,
                                 modifier = Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = AppTheme.type.bodyMedium.copy(fontSize = 14.sp),
+                                color = AppTheme.colors.onSurfaceVariant,
                                 textAlign = TextAlign.End,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -600,7 +600,7 @@ fun SettingItem(
                         Icon(
                             imageVector = AppIcons.KeyboardArrowRight,
                             contentDescription = "打开",
-                            tint = MaterialTheme.colorScheme.outline,
+                            tint = AppTheme.colors.outline,
                         )
                     }
                 }

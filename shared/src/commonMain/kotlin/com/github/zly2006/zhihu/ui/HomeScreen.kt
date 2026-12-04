@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -185,7 +184,6 @@ private class HomeScreenState(
  * 设计上首页同时响应推荐算法、更新公告和未读通知等状态，因此 UI 改动时要同时检查
  * `recommendationMode` 相关路径。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     scrollToTopTrigger: Int,

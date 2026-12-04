@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -42,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
@@ -84,8 +84,8 @@ fun AppSnackbarHost(
         val data = currentData ?: lastData ?: return@AnimatedVisibility
         Surface(
             shape = AppTokens.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            color = AppTheme.colors.surfaceContainerHigh,
+            contentColor = AppTheme.colors.onSurface,
             shadowElevation = 4.dp,
         ) {
             Row(
@@ -98,15 +98,15 @@ fun AppSnackbarHost(
                 Box(Modifier.weight(1f)) {
                     Text(
                         data.visuals.message,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTheme.type.bodyMedium,
                     )
                 }
                 val actionLabel = data.visuals.actionLabel
                 if (actionLabel != null) {
                     Text(
                         actionLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = AppTheme.type.labelLarge,
+                        color = AppTheme.colors.primary,
                         modifier = Modifier
                             .clip(AppTokens.pill)
                             .clickable { data.performAction() }

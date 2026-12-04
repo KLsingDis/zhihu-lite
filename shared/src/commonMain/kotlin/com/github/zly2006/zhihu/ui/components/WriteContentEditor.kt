@@ -30,9 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -48,10 +45,13 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Image
 import com.github.zly2006.zhihu.ui.icons.Save
 import com.github.zly2006.zhihu.ui.icons.Visibility
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 
 @Composable
 fun WriteContentMarkdownEditor(
@@ -98,11 +98,11 @@ fun WriteContentMarkdownEditor(
             visualTransformation = visualTransformation,
             textStyle =
                 TextStyle(
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = AppTheme.colors.onBackground,
                     fontSize = 17.sp,
                     lineHeight = 26.sp,
                 ),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            cursorBrush = SolidColor(AppTheme.colors.primary),
             decorationBox = { innerTextField ->
                 Box(
                     modifier =
@@ -114,8 +114,8 @@ fun WriteContentMarkdownEditor(
                     if (value.text.isEmpty()) {
                         Text(
                             text = placeholder,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodyLarge,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                     }
                     innerTextField()
@@ -163,15 +163,15 @@ fun WriteContentFabColumn(
             onClick = { if (previewEnabled) onPreview() },
             containerColor =
                 if (previewEnabled) {
-                    MaterialTheme.colorScheme.primaryContainer
+                    AppTheme.colors.primaryContainer
                 } else {
-                    MaterialTheme.colorScheme.surfaceVariant
+                    AppTheme.colors.surfaceVariant
                 },
             contentColor =
                 if (previewEnabled) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    AppTheme.colors.onPrimaryContainer
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    AppTheme.colors.onSurfaceVariant
                 },
             modifier = Modifier.testTag(previewTag),
             icon = {
@@ -186,15 +186,15 @@ fun WriteContentFabColumn(
                 onClick = { if (imageEnabled) onImage() },
                 containerColor =
                     if (imageEnabled) {
-                        MaterialTheme.colorScheme.primaryContainer
+                        AppTheme.colors.primaryContainer
                     } else {
-                        MaterialTheme.colorScheme.surfaceVariant
+                        AppTheme.colors.surfaceVariant
                     },
                 contentColor =
                     if (imageEnabled) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
+                        AppTheme.colors.onPrimaryContainer
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        AppTheme.colors.onSurfaceVariant
                     },
                 modifier = Modifier.testTag(imageTag),
                 icon = {
@@ -216,15 +216,15 @@ fun WriteContentFabColumn(
             onClick = { if (saveEnabled) onSave() },
             containerColor =
                 if (saveEnabled) {
-                    MaterialTheme.colorScheme.primaryContainer
+                    AppTheme.colors.primaryContainer
                 } else {
-                    MaterialTheme.colorScheme.surfaceVariant
+                    AppTheme.colors.surfaceVariant
                 },
             contentColor =
                 if (saveEnabled) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    AppTheme.colors.onPrimaryContainer
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    AppTheme.colors.onSurfaceVariant
                 },
             modifier = Modifier.testTag(saveTag),
             icon = {

@@ -45,7 +45,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -77,6 +76,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.LocalInkContainer
 import com.github.zly2006.zhihu.theme.LocalInkShape
@@ -123,15 +123,15 @@ fun AppSwitch(
         label = "switchThumbCenter",
     )
     val trackColor = when {
-        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-        checked -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.surfaceContainerHighest
+        !enabled -> AppTheme.colors.onSurface.copy(alpha = 0.12f)
+        checked -> AppTheme.colors.primary
+        else -> AppTheme.colors.surfaceContainerHighest
     }
     val thumbColor = when {
-        !enabled && checked -> MaterialTheme.colorScheme.surface
-        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        checked -> MaterialTheme.colorScheme.onPrimary
-        else -> MaterialTheme.colorScheme.outline
+        !enabled && checked -> AppTheme.colors.surface
+        !enabled -> AppTheme.colors.onSurface.copy(alpha = 0.38f)
+        checked -> AppTheme.colors.onPrimary
+        else -> AppTheme.colors.outline
     }
     CompositionLocalProvider(
         LocalInkShape provides AppTokens.pill,
@@ -165,7 +165,7 @@ fun AppSwitch(
                 ).background(trackColor)
                 .then(
                     if (!checked && enabled) {
-                        Modifier.border(2.dp, MaterialTheme.colorScheme.outline, AppTokens.pill)
+                        Modifier.border(2.dp, AppTheme.colors.outline, AppTokens.pill)
                     } else {
                         Modifier
                     },
@@ -199,19 +199,19 @@ fun AppCheckbox(
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val boxColor = when {
-        !enabled && checked -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        checked -> MaterialTheme.colorScheme.primary
+        !enabled && checked -> AppTheme.colors.onSurface.copy(alpha = 0.38f)
+        checked -> AppTheme.colors.primary
         else -> Color.Transparent
     }
     val borderColor = when {
-        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        checked -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.outline
+        !enabled -> AppTheme.colors.onSurface.copy(alpha = 0.38f)
+        checked -> AppTheme.colors.primary
+        else -> AppTheme.colors.outline
     }
     val checkColor = if (!enabled && checked) {
-        MaterialTheme.colorScheme.surface
+        AppTheme.colors.surface
     } else {
-        MaterialTheme.colorScheme.onPrimary
+        AppTheme.colors.onPrimary
     }
     CompositionLocalProvider(LocalInkShape provides AppTokens.pill) {
         Box(
@@ -267,9 +267,9 @@ fun AppRadioButton(
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val ringColor = when {
-        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        selected -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        !enabled -> AppTheme.colors.onSurface.copy(alpha = 0.38f)
+        selected -> AppTheme.colors.primary
+        else -> AppTheme.colors.onSurfaceVariant
     }
     val dotSize by animateDpAsState(
         targetValue = if (selected) 10.dp else 0.dp,
@@ -386,14 +386,14 @@ fun AppSlider(
         val thumbOffset = trackWidth * fraction
 
         val activeColor = if (enabled) {
-            MaterialTheme.colorScheme.primary
+            AppTheme.colors.primary
         } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            AppTheme.colors.onSurface.copy(alpha = 0.38f)
         }
         val inactiveColor = if (enabled) {
-            MaterialTheme.colorScheme.surfaceContainerHighest
+            AppTheme.colors.surfaceContainerHighest
         } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+            AppTheme.colors.onSurface.copy(alpha = 0.12f)
         }
 
         CompositionLocalProvider(LocalInkShape provides AppTokens.pill) {
@@ -514,19 +514,19 @@ fun AppFilterChip(
 ) {
     val source = remember { MutableInteractionSource() }
     val containerColor = when {
-        !enabled && selected -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-        selected -> MaterialTheme.colorScheme.primaryContainer
+        !enabled && selected -> AppTheme.colors.onSurface.copy(alpha = 0.12f)
+        selected -> AppTheme.colors.primaryContainer
         else -> Color.Transparent
     }
     val contentColor = when {
-        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        selected -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        !enabled -> AppTheme.colors.onSurface.copy(alpha = 0.38f)
+        selected -> AppTheme.colors.onPrimaryContainer
+        else -> AppTheme.colors.onSurfaceVariant
     }
     val borderColor: Color? = when {
-        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+        !enabled -> AppTheme.colors.onSurface.copy(alpha = 0.12f)
         selected -> null
-        else -> MaterialTheme.colorScheme.outlineVariant
+        else -> AppTheme.colors.outlineVariant
     }
     CompositionLocalProvider(
         LocalInkShape provides AppTokens.pill,
@@ -555,7 +555,7 @@ fun AppFilterChip(
         ) {
             ProvideContentColorTextStyle(
                 contentColor = contentColor,
-                textStyle = MaterialTheme.typography.labelLarge,
+                textStyle = AppTheme.type.labelLarge,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -593,7 +593,7 @@ fun <T> AppSegmentedChoice(
             .fillMaxWidth()
             .height(40.dp)
             .clip(AppTokens.shapes.small)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, AppTokens.shapes.small),
+            .border(1.dp, AppTheme.colors.outlineVariant, AppTokens.shapes.small),
     ) {
         options.forEachIndexed { index, (value, label) ->
             if (index > 0 && selectedIndex != index && selectedIndex != index - 1) {
@@ -601,19 +601,19 @@ fun <T> AppSegmentedChoice(
                     Modifier
                         .width(1.dp)
                         .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.outlineVariant),
+                        .background(AppTheme.colors.outlineVariant),
                 )
             }
             val isSelected = value == selected
             val segmentColor = when {
-                !enabled && isSelected -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                isSelected -> MaterialTheme.colorScheme.secondaryContainer
+                !enabled && isSelected -> AppTheme.colors.onSurface.copy(alpha = 0.12f)
+                isSelected -> AppTheme.colors.secondaryContainer
                 else -> Color.Transparent
             }
             val labelColor = when {
-                !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                isSelected -> MaterialTheme.colorScheme.onSecondaryContainer
-                else -> MaterialTheme.colorScheme.onSurface
+                !enabled -> AppTheme.colors.onSurface.copy(alpha = 0.38f)
+                isSelected -> AppTheme.colors.onSecondaryContainer
+                else -> AppTheme.colors.onSurface
             }
             // 焦点环形状按段位置匹配行外圆角：首/末段外侧圆角、中段直角。
             // 不供则环走直角路径，被行 clip 裁掉外角形成开放缺口（E14-c 矩阵取证）。
@@ -642,9 +642,9 @@ fun <T> AppSegmentedChoice(
                         maxLines = 1,
                         style = if (isSelected) {
                             // 避开 experimental labelLargeEmphasized：SemiBold 派生等效。
-                            MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                            AppTheme.type.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                         } else {
-                            MaterialTheme.typography.labelLarge
+                            AppTheme.type.labelLarge
                         },
                         color = labelColor,
                     )

@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -51,6 +50,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Surface
 
@@ -99,41 +99,41 @@ object AppButtonDefaults {
 
     @Composable
     fun buttonColors(
-        containerColor: Color = MaterialTheme.colorScheme.primary,
-        contentColor: Color = MaterialTheme.colorScheme.onPrimary,
-        disabledContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        containerColor: Color = AppTheme.colors.primary,
+        contentColor: Color = AppTheme.colors.onPrimary,
+        disabledContainerColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.12f),
+        disabledContentColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.38f),
     ): AppButtonColors = AppButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
 
     @Composable
     fun filledTonalButtonColors(
-        containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
-        disabledContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        containerColor: Color = AppTheme.colors.secondaryContainer,
+        contentColor: Color = AppTheme.colors.onSecondaryContainer,
+        disabledContainerColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.12f),
+        disabledContentColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.38f),
     ): AppButtonColors = AppButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
 
     @Composable
     fun outlinedButtonColors(
         containerColor: Color = Color.Transparent,
-        contentColor: Color = MaterialTheme.colorScheme.primary,
+        contentColor: Color = AppTheme.colors.primary,
         disabledContainerColor: Color = Color.Transparent,
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        disabledContentColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.38f),
     ): AppButtonColors = AppButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
 
     @Composable
     fun textButtonColors(
         containerColor: Color = Color.Transparent,
-        contentColor: Color = MaterialTheme.colorScheme.primary,
+        contentColor: Color = AppTheme.colors.primary,
         disabledContainerColor: Color = Color.Transparent,
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        disabledContentColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.38f),
     ): AppButtonColors = AppButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
 
     /** 描边按钮的发丝边：启用 outline、禁用降透明度。 */
     @Composable
     fun outlinedButtonBorder(enabled: Boolean): BorderStroke = BorderStroke(
         1.dp,
-        if (enabled) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+        if (enabled) AppTheme.colors.outline else AppTheme.colors.onSurface.copy(alpha = 0.12f),
     )
 }
 
@@ -143,15 +143,15 @@ object AppIconButtonDefaults {
         containerColor: Color = Color.Transparent,
         contentColor: Color = LocalContentColor.current,
         disabledContainerColor: Color = Color.Transparent,
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        disabledContentColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.38f),
     ): AppIconButtonColors = AppIconButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
 
     @Composable
     fun filledTonalIconButtonColors(
-        containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
-        disabledContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        containerColor: Color = AppTheme.colors.secondaryContainer,
+        contentColor: Color = AppTheme.colors.onSecondaryContainer,
+        disabledContainerColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.12f),
+        disabledContentColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.38f),
     ): AppIconButtonColors = AppIconButtonColors(containerColor, contentColor, disabledContainerColor, disabledContentColor)
 
     @Composable
@@ -159,9 +159,9 @@ object AppIconButtonDefaults {
         containerColor: Color = Color.Transparent,
         contentColor: Color = LocalContentColor.current,
         disabledContainerColor: Color = Color.Transparent,
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-        checkedContainerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-        checkedContentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+        disabledContentColor: Color = AppTheme.colors.onSurface.copy(alpha = 0.38f),
+        checkedContainerColor: Color = AppTheme.colors.secondaryContainer,
+        checkedContentColor: Color = AppTheme.colors.onSecondaryContainer,
     ): AppIconToggleButtonColors = AppIconToggleButtonColors(
         containerColor,
         contentColor,
@@ -343,7 +343,7 @@ fun AppFloatingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = AppTokens.shapes.large,
-    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    containerColor: Color = AppTheme.colors.primaryContainer,
     contentColor: Color = contentColorFor(containerColor),
     shadowElevation: Dp = 6.dp,
     interactionSource: MutableInteractionSource? = null,
@@ -375,7 +375,7 @@ fun AppExtendedFloatingActionButton(
     modifier: Modifier = Modifier,
     expanded: Boolean = true,
     shape: Shape = AppTokens.shapes.large,
-    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    containerColor: Color = AppTheme.colors.primaryContainer,
     contentColor: Color = contentColorFor(containerColor),
     shadowElevation: Dp = 6.dp,
     interactionSource: MutableInteractionSource? = null,

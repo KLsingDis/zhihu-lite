@@ -38,10 +38,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,11 +55,15 @@ import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.platform.PlainTextClipboard
 import com.github.zly2006.zhihu.platform.SettingsStore
 import com.github.zly2006.zhihu.platform.UserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ContentCopy
 import com.github.zly2006.zhihu.ui.icons.Settings
 import com.github.zly2006.zhihu.ui.icons.Share
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 
 /**
  * 通用分享弹窗内容。
@@ -87,7 +87,7 @@ fun ShareDialogContent(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f))
+                .background(AppTheme.colors.scrim.copy(alpha = 0.5f))
                 .clickable { onDismissRequest() },
         ) {
             AnimatedVisibility(
@@ -107,7 +107,7 @@ fun ShareDialogContent(
                         .fillMaxWidth()
                         .clickable(enabled = false) { /* 阻止点击穿透 */ },
                     shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                    color = MaterialTheme.colorScheme.surface,
+                    color = AppTheme.colors.surface,
                 ) {
                     Column(
                         modifier = Modifier
@@ -125,7 +125,7 @@ fun ShareDialogContent(
                                     .width(40.dp)
                                     .height(4.dp)
                                     .background(
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                                        AppTheme.colors.onSurface.copy(alpha = 0.3f),
                                         RoundedCornerShape(2.dp),
                                     ),
                             )
@@ -166,8 +166,8 @@ private fun MenuActionButton(
     icon: ImageVector,
     text: String,
     enabled: Boolean = true,
-    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
-    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    backgroundColor: Color = AppTheme.colors.surfaceVariant,
+    contentColor: Color = AppTheme.colors.onSurfaceVariant,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -193,7 +193,7 @@ private fun MenuActionButton(
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyLarge,
+                style = AppTheme.type.bodyLarge,
                 color = if (enabled) contentColor else contentColor.copy(alpha = 0.5f),
             )
         }

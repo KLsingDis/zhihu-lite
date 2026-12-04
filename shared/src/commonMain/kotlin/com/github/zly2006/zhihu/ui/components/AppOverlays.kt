@@ -39,7 +39,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuBoxScope
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -66,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.PopupProperties
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
@@ -92,10 +92,10 @@ fun AppAlertDialog(
     title: @Composable (() -> Unit)? = null,
     text: @Composable (() -> Unit)? = null,
     shape: Shape = AppTokens.shapes.extraLarge,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    iconContentColor: Color = MaterialTheme.colorScheme.primary,
-    titleContentColor: Color = MaterialTheme.colorScheme.onSurface,
-    textContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    containerColor: Color = AppTheme.colors.surfaceContainerHigh,
+    iconContentColor: Color = AppTheme.colors.primary,
+    titleContentColor: Color = AppTheme.colors.onSurface,
+    textContentColor: Color = AppTheme.colors.onSurfaceVariant,
     tonalElevation: Dp = 0.dp,
     properties: DialogProperties = DialogProperties(),
 ) {
@@ -149,7 +149,7 @@ fun AppAlertDialog(
                                 .padding(bottom = 16.dp)
                                 .align(if (icon != null) Alignment.CenterHorizontally else Alignment.Start),
                         ) {
-                            ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
+                            ProvideTextStyle(AppTheme.type.headlineSmall) {
                                 CompositionLocalProvider(LocalContentColor provides titleContentColor) {
                                     title()
                                 }
@@ -163,7 +163,7 @@ fun AppAlertDialog(
                                 .padding(bottom = 24.dp)
                                 .align(Alignment.Start),
                         ) {
-                            ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                            ProvideTextStyle(AppTheme.type.bodyMedium) {
                                 CompositionLocalProvider(LocalContentColor provides textContentColor) {
                                     text()
                                 }
@@ -171,8 +171,8 @@ fun AppAlertDialog(
                         }
                     }
                     Box(Modifier.align(Alignment.End)) {
-                        ProvideTextStyle(MaterialTheme.typography.labelLarge) {
-                            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
+                        ProvideTextStyle(AppTheme.type.labelLarge) {
+                            CompositionLocalProvider(LocalContentColor provides AppTheme.colors.primary) {
                                 Row {
                                     if (dismissButton != null) {
                                         dismissButton()
@@ -202,7 +202,7 @@ fun AppDropdownMenu(
     scrollState: ScrollState = rememberScrollState(),
     properties: PopupProperties = PopupProperties(focusable = true),
     shape: Shape = AppTokens.shapes.extraLarge,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    containerColor: Color = AppTheme.colors.surfaceContainerHigh,
     tonalElevation: Dp = 0.dp,
     shadowElevation: Dp = 4.dp,
     border: BorderStroke? = null,
@@ -277,7 +277,7 @@ class AppExposedDropdownMenuBoxScope internal constructor(
         scrollState: ScrollState = rememberScrollState(),
         matchAnchorWidth: Boolean = true,
         shape: Shape = AppTokens.shapes.extraLarge,
-        containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor: Color = AppTheme.colors.surfaceContainerHigh,
         tonalElevation: Dp = 0.dp,
         shadowElevation: Dp = 4.dp,
         border: BorderStroke? = null,
@@ -341,7 +341,7 @@ fun AppDropdownMenuItem(
         enabled = enabled,
         shape = AppTokens.shapes.medium,
         color = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentColor = AppTheme.colors.onSurface,
         interactionSource = interactionSource,
     ) {
         Row(
@@ -357,7 +357,7 @@ fun AppDropdownMenuItem(
                 Spacer(Modifier.width(12.dp))
             }
             Box(Modifier.weight(1f)) {
-                ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
+                ProvideTextStyle(AppTheme.type.bodyLarge) {
                     text()
                 }
             }

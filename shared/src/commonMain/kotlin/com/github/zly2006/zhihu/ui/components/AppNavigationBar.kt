@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -48,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Surface
@@ -88,7 +88,7 @@ internal fun AppNavigationItemContent(item: AppNavigationItem) {
                     .size(width = 20.dp, height = 2.dp)
                     .clip(RoundedCornerShape(1.dp))
                     .alpha(indicatorAlpha)
-                    .background(MaterialTheme.colorScheme.primary),
+                    .background(AppTheme.colors.primary),
         )
         Spacer(Modifier.height(4.dp))
         Crossfade(
@@ -101,9 +101,9 @@ internal fun AppNavigationItemContent(item: AppNavigationItem) {
                 contentDescription = null,
                 tint =
                     if (selected) {
-                        MaterialTheme.colorScheme.onSurface
+                        AppTheme.colors.onSurface
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        AppTheme.colors.onSurfaceVariant
                     },
             )
         }
@@ -113,9 +113,9 @@ internal fun AppNavigationItemContent(item: AppNavigationItem) {
             style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, lineHeight = 16.sp),
             color =
                 if (item.selected) {
-                    MaterialTheme.colorScheme.primary
+                    AppTheme.colors.primary
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    AppTheme.colors.onSurfaceVariant
                 },
             maxLines = 1,
         )
@@ -135,7 +135,7 @@ fun AppMainNavigationBar(
     bottomPadding: Dp,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = AppTheme.colors.surfaceContainer,
         modifier = Modifier.height(AppNavigationBarHeight + bottomPadding),
     ) {
         Column {

@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -56,6 +55,7 @@ import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.theme.AppFeedMetrics
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.articleSharedAvatarKey
 import com.github.zly2006.zhihu.ui.articleSharedTitleKey
@@ -133,7 +133,7 @@ internal fun FeedCardAnatomy(
     val sharedArticle = remember(item) { item.navDestination as? Article }
     val sharedTitleKey = sharedArticle?.let(::articleSharedTitleKey)
     val sharedAvatarKey = sharedArticle?.let(::articleSharedAvatarKey)
-    val bodyStyle = MaterialTheme.typography.bodyMedium.copy(
+    val bodyStyle = AppTheme.type.bodyMedium.copy(
         fontSize = 15.sp * fontSizePercent / 100,
         lineHeight = 15.sp * fontSizePercent / 100 * lineHeightPercent / 100,
     )
@@ -156,7 +156,7 @@ internal fun FeedCardAnatomy(
                         Text(
                             text = eyebrowSource,
                             style = eyebrowStyle(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = AppTheme.colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
@@ -166,7 +166,7 @@ internal fun FeedCardAnatomy(
                         Text(
                             text = " · ",
                             style = eyebrowStyle(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                     }
                     if (typeWord != null) {
@@ -174,7 +174,7 @@ internal fun FeedCardAnatomy(
                         Text(
                             text = typeWord,
                             style = eyebrowStyle(),
-                            color = MaterialTheme.colorScheme.primary,
+                            color = AppTheme.colors.primary,
                         )
                     }
                 }
@@ -203,7 +203,7 @@ internal fun FeedCardAnatomy(
                 Text(
                     text = parseEmphasizedHtmlTextWithTheme(summary ?: ""),
                     style = bodyStyle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AppTheme.colors.onSurfaceVariant,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -240,7 +240,7 @@ internal fun FeedCardAnatomy(
 
 /** 眉题：12sp SemiBold，chrome 层固定字阶。 */
 @Composable
-private fun eyebrowStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
+private fun eyebrowStyle(): TextStyle = AppTheme.type.bodyMedium.copy(
     fontSize = 12.sp,
     lineHeight = 16.sp,
     fontWeight = FontWeight.SemiBold,
@@ -248,13 +248,13 @@ private fun eyebrowStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy
 
 /** 署名作者名：13sp Medium（原 15sp Bold 作者行降为署名）。 */
 @Composable
-private fun bylineNameStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
+private fun bylineNameStyle(): TextStyle = AppTheme.type.bodyMedium.copy(
     fontSize = 13.sp,
     fontWeight = FontWeight.Medium,
 )
 
 @Composable
-private fun metaStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
+private fun metaStyle(): TextStyle = AppTheme.type.bodyMedium.copy(
     fontSize = 13.sp,
 )
 
@@ -269,13 +269,13 @@ private fun FeedTitle(
     val baseSize = 22.sp
     Text(
         text = parseEmphasizedHtmlTextWithTheme(item.title),
-        style = MaterialTheme.typography.titleMedium.copy(
+        style = AppTheme.type.titleMedium.copy(
             fontSize = baseSize * fontSizePercent / 100,
             lineHeight = baseSize * 1.3f * fontSizePercent / 100,
             fontWeight = FontWeight.SemiBold,
         ),
         maxLines = 2,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = AppTheme.colors.onSurface,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.sharedFeedElement(sharedKey, crossFade = true),
     )
@@ -312,7 +312,7 @@ private fun FeedBylineRow(
                 Text(
                     text = authorName,
                     style = bylineNameStyle(),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = AppTheme.colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -330,7 +330,7 @@ private fun FeedBylineRow(
                 Text(
                     text = details,
                     style = metaStyle(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AppTheme.colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -379,8 +379,8 @@ private fun FeedBylineAvatar(
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AppTheme.colors.surfaceContainerHighest,
+                contentColor = AppTheme.colors.onSurfaceVariant,
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -388,7 +388,7 @@ private fun FeedBylineAvatar(
                 ) {
                     Text(
                         text = authorName?.take(1) ?: "知",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                        style = AppTheme.type.bodyMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
                     )
                 }
             }
@@ -418,7 +418,7 @@ private fun FeedCardMenuBox(
             Icon(
                 imageVector = AppIcons.MoreVert,
                 contentDescription = "更多选项",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = AppTheme.colors.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -460,7 +460,7 @@ private fun FeedAigcBadge(label: String) {
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium.copy(
+            style = AppTheme.type.bodyMedium.copy(
                 fontSize = 11.sp,
                 lineHeight = 14.sp,
                 fontWeight = FontWeight.SemiBold,

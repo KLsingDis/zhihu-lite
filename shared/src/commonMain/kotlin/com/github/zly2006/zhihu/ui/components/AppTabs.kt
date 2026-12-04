@@ -38,7 +38,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,6 +69,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
 import com.github.zly2006.zhihu.ui.primitives.Surface
@@ -99,7 +99,7 @@ fun AppTab(
     val styledText: @Composable (() -> Unit)? = text?.let {
         @Composable {
             ProvideTextStyle(
-                MaterialTheme.typography.titleSmall.copy(textAlign = TextAlign.Center),
+                AppTheme.type.titleSmall.copy(textAlign = TextAlign.Center),
                 content = text,
             )
         }
@@ -178,8 +178,8 @@ fun AppPrimaryTabRow(
     selectedTabIndex: Int,
     modifier: Modifier = Modifier,
     selectionPosition: Float? = null,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
-    contentColor: Color = MaterialTheme.colorScheme.primary,
+    containerColor: Color = AppTheme.colors.surface,
+    contentColor: Color = AppTheme.colors.primary,
     tabs: @Composable () -> Unit,
 ) {
     val indicatorPosition = animateFloatAsState(
@@ -238,8 +238,8 @@ fun AppPrimaryTabRow(
 fun AppPrimaryScrollableTabRow(
     selectedTabIndex: Int,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
-    contentColor: Color = MaterialTheme.colorScheme.primary,
+    containerColor: Color = AppTheme.colors.surface,
+    contentColor: Color = AppTheme.colors.primary,
     edgePadding: Dp = ScrollableTabRowEdgePadding,
     tabs: @Composable () -> Unit,
 ) {
@@ -322,7 +322,7 @@ private fun TabIndicator() {
         Modifier
             .size(width = TabIndicatorWidth, height = TabIndicatorHeight)
             .clip(RoundedCornerShape(TabIndicatorHeight / 2))
-            .background(MaterialTheme.colorScheme.primary),
+            .background(AppTheme.colors.primary),
     )
 }
 

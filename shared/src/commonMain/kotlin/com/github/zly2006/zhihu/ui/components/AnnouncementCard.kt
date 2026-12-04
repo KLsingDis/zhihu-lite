@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -40,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
@@ -144,14 +144,14 @@ fun AnnouncementCard(
                     }
                     Text(
                         title,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = AppTheme.type.titleLarge,
                     )
                 }
                 if (content != null) {
                     Text(
                         text = content,
                         modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTheme.type.bodyMedium,
                     )
                 }
                 actions()
@@ -163,12 +163,12 @@ fun AnnouncementCard(
 object AnnouncementCardDefaults {
     @Composable
     fun colors(
-        containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
-        iconContainerColor: Color = MaterialTheme.colorScheme.inversePrimary,
-        iconColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-        buttonContainerColor: Color = MaterialTheme.colorScheme.primary,
-        buttonContentColor: Color = MaterialTheme.colorScheme.onPrimary,
+        containerColor: Color = AppTheme.colors.secondaryContainer,
+        contentColor: Color = AppTheme.colors.onSecondaryContainer,
+        iconContainerColor: Color = AppTheme.colors.inversePrimary,
+        iconColor: Color = AppTheme.colors.onPrimaryContainer,
+        buttonContainerColor: Color = AppTheme.colors.primary,
+        buttonContentColor: Color = AppTheme.colors.onPrimary,
     ): AnnouncementCardColors = AnnouncementCardColors(
         containerColor = containerColor,
         contentColor = contentColor,
@@ -180,12 +180,12 @@ object AnnouncementCardDefaults {
 
     @Composable
     fun colorsImportant(
-        containerColor: Color = MaterialTheme.colorScheme.primary,
-        contentColor: Color = MaterialTheme.colorScheme.onPrimary,
-        iconContainerColor: Color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
-        iconColor: Color = MaterialTheme.colorScheme.onPrimary,
-        buttonContainerColor: Color = MaterialTheme.colorScheme.onPrimary,
-        buttonContentColor: Color = MaterialTheme.colorScheme.primary,
+        containerColor: Color = AppTheme.colors.primary,
+        contentColor: Color = AppTheme.colors.onPrimary,
+        iconContainerColor: Color = AppTheme.colors.onPrimary.copy(alpha = 0.2f),
+        iconColor: Color = AppTheme.colors.onPrimary,
+        buttonContainerColor: Color = AppTheme.colors.onPrimary,
+        buttonContentColor: Color = AppTheme.colors.primary,
     ): AnnouncementCardColors = AnnouncementCardColors(
         containerColor = containerColor,
         contentColor = contentColor,

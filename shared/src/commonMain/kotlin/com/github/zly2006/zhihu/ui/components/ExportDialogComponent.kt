@@ -27,11 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,15 +40,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ContentCopy
 import com.github.zly2006.zhihu.ui.icons.GetApp
 import com.github.zly2006.zhihu.ui.icons.Image
 import com.github.zly2006.zhihu.ui.icons.PictureAsPdf
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExportDialogComponent(
     showDialog: Boolean,
@@ -82,7 +80,7 @@ fun ExportDialogComponent(
                     .padding(16.dp),
                 shape = RoundedCornerShape(16.dp),
                 color = AppCardDefaults.cardColors().containerColor,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = AppTheme.colors.onSurface,
             ) {
                 Column(
                     modifier = Modifier
@@ -104,7 +102,7 @@ fun ExportDialogComponent(
                             .padding(vertical = 4.dp),
                         onClick = {},
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        color = AppTheme.colors.surfaceVariant,
                         enabled = false,
                     ) {
                         Row(
@@ -117,19 +115,19 @@ fun ExportDialogComponent(
                                 AppIcons.PictureAsPdf,
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = AppTheme.colors.onSurfaceVariant,
                             )
                             Spacer(modifier = Modifier.width(16.dp))
                             Column {
                                 Text(
                                     text = "导出为 PDF",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = AppTheme.type.bodyLarge,
+                                    color = AppTheme.colors.onSurfaceVariant,
                                 )
                                 Text(
                                     text = "暂时禁用，后续切第三方库实现",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = AppTheme.type.bodySmall,
+                                    color = AppTheme.colors.onSurfaceVariant,
                                 )
                             }
                         }
@@ -153,7 +151,7 @@ fun ExportDialogComponent(
                             }
                         },
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = AppTheme.colors.secondaryContainer,
                         enabled = isHtmlExportSupported && !isExporting,
                     ) {
                         Row(
@@ -166,19 +164,19 @@ fun ExportDialogComponent(
                                 AppIcons.GetApp,
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                tint = AppTheme.colors.onSecondaryContainer,
                             )
                             Spacer(modifier = Modifier.width(16.dp))
                             Column {
                                 Text(
                                     text = "导出为 HTML",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    style = AppTheme.type.bodyLarge,
+                                    color = AppTheme.colors.onSecondaryContainer,
                                 )
                                 Text(
                                     text = "图片会内联为 data URL，便于离线保存",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    style = AppTheme.type.bodySmall,
+                                    color = AppTheme.colors.onSecondaryContainer,
                                 )
                             }
                         }
@@ -203,7 +201,7 @@ fun ExportDialogComponent(
                             }
                         },
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = AppTheme.colors.secondaryContainer,
                         enabled = isImageExportSupported && !isExporting,
                     ) {
                         Row(
@@ -216,13 +214,13 @@ fun ExportDialogComponent(
                                 AppIcons.Image,
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                tint = AppTheme.colors.onSecondaryContainer,
                             )
                             Spacer(modifier = Modifier.width(16.dp))
                             Text(
                                 text = "导出为图片",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                style = AppTheme.type.bodyLarge,
+                                color = AppTheme.colors.onSecondaryContainer,
                             )
                         }
                     }
@@ -237,7 +235,7 @@ fun ExportDialogComponent(
                             onDismiss()
                         },
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = AppTheme.colors.secondaryContainer,
                         enabled = !isExporting,
                     ) {
                         Row(
@@ -250,13 +248,13 @@ fun ExportDialogComponent(
                                 AppIcons.ContentCopy,
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                tint = AppTheme.colors.onSecondaryContainer,
                             )
                             Spacer(modifier = Modifier.width(16.dp))
                             Text(
                                 text = "复制 Markdown",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                style = AppTheme.type.bodyLarge,
+                                color = AppTheme.colors.onSecondaryContainer,
                             )
                         }
                     }
@@ -278,8 +276,8 @@ fun ExportDialogComponent(
                     ) {
                         Text(
                             text = "包含评论数量: $commentCount 条",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
 
                         AppSlider(
@@ -310,7 +308,7 @@ fun ExportDialogComponent(
                             }
                         },
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        color = AppTheme.colors.tertiaryContainer,
                         enabled = isImageExportSupported && !isExporting,
                     ) {
                         Row(
@@ -323,13 +321,13 @@ fun ExportDialogComponent(
                                 AppIcons.GetApp,
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
-                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                tint = AppTheme.colors.onTertiaryContainer,
                             )
                             Spacer(modifier = Modifier.width(16.dp))
                             Text(
                                 text = "导出图片（含评论）",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                style = AppTheme.type.bodyLarge,
+                                color = AppTheme.colors.onTertiaryContainer,
                             )
                         }
                     }
@@ -348,8 +346,8 @@ fun ExportDialogComponent(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "在导出底部加入开源项目说明",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                     }
 
@@ -366,8 +364,8 @@ fun ExportDialogComponent(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "导出中...",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = AppTheme.type.bodySmall,
+                                color = AppTheme.colors.onSurfaceVariant,
                             )
                         }
                     }

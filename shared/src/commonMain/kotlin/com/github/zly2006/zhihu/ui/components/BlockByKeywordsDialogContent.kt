@@ -29,9 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,10 +40,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.nlp.KeywordWithWeight
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.icons.Add
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Check
 import com.github.zly2006.zhihu.ui.icons.Info
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import kotlin.math.roundToInt
 
 /**
@@ -110,19 +110,19 @@ fun BlockByKeywordsDialogContent(
                         ) {
                             Text(
                                 "未能提取到关键词",
-                                color = MaterialTheme.colorScheme.error,
+                                color = AppTheme.colors.error,
                             )
                         }
                     } else {
                         Text(
                             "从内容中提取到以下关键词，选择要屏蔽的关键词：",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = AppTheme.type.bodyMedium,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             "提示：选中的关键词将用空格串联成一个短语进行NLP语义匹配",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = AppTheme.type.bodySmall,
+                            color = AppTheme.colors.primary,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -157,7 +157,7 @@ fun BlockByKeywordsDialogContent(
                             AppCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = AppCardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    containerColor = AppTheme.colors.primaryContainer,
                                 ),
                             ) {
                                 Column(
@@ -165,15 +165,15 @@ fun BlockByKeywordsDialogContent(
                                 ) {
                                     Text(
                                         "短语预览",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        style = AppTheme.type.labelMedium,
+                                        color = AppTheme.colors.onPrimaryContainer,
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         selectedKeywords.sorted().joinToString(" "),
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        style = AppTheme.type.bodyMedium,
                                         fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        color = AppTheme.colors.onPrimaryContainer,
                                     )
                                 }
                             }
@@ -182,8 +182,8 @@ fun BlockByKeywordsDialogContent(
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             "提示：基于NLP语义相似度，即使用词不同，主题相似的内容也会被过滤",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodySmall,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                     }
                 }
@@ -215,7 +215,7 @@ fun BlockByKeywordsDialogContent(
                         if (isAdding) {
                             AppCircularProgressIndicator(
                                 modifier = Modifier.width(16.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = AppTheme.colors.onPrimary,
                             )
                         } else {
                             Text("屏蔽 (${selectedKeywords.size})")
@@ -265,7 +265,7 @@ fun KeywordDetailDialog(
                 AppCard(
                     modifier = Modifier.fillMaxWidth(),
                     colors = AppCardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        containerColor = AppTheme.colors.surfaceVariant,
                     ),
                 ) {
                     Column(
@@ -273,21 +273,21 @@ fun KeywordDetailDialog(
                     ) {
                         Text(
                             "内容预览",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.labelMedium,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             feedTitle,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = AppTheme.type.bodyMedium,
                             fontWeight = FontWeight.Bold,
                         )
                         if (!feedExcerpt.isNullOrBlank()) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 feedExcerpt.take(100) + if (feedExcerpt.length > 100) "..." else "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = AppTheme.type.bodySmall,
+                                color = AppTheme.colors.onSurfaceVariant,
                             )
                         }
                     }
@@ -297,7 +297,7 @@ fun KeywordDetailDialog(
 
                 Text(
                     "提取的关键词（按重要性排序）",
-                    style = MaterialTheme.typography.titleSmall,
+                    style = AppTheme.type.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -316,8 +316,8 @@ fun KeywordDetailDialog(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     "说明：权重值由TextRank算法计算得出，数值越高表示该关键词在内容中越重要",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         },
@@ -340,7 +340,7 @@ fun KeywordInfoItem(
     AppCard(
         modifier = Modifier.fillMaxWidth(),
         colors = AppCardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+            containerColor = AppTheme.colors.secondaryContainer.copy(alpha = 0.5f),
         ),
     ) {
         Column(
@@ -358,30 +358,30 @@ fun KeywordInfoItem(
                 ) {
                     Text(
                         "#$index",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = AppTheme.type.labelSmall,
+                        color = AppTheme.colors.primary,
                         modifier = Modifier
                             .padding(end = 8.dp),
                     )
                     Text(
                         keywordInfo.keyword,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTheme.type.bodyMedium,
                         fontWeight = FontWeight.Medium,
                     )
                 }
                 Text(
                     formatKeywordWeight(keywordInfo.weight),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTheme.type.bodyMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = AppTheme.colors.primary,
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
             AppLinearProgressIndicator(
                 progress = { normalizedWeight },
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                color = AppTheme.colors.primary,
+                trackColor = AppTheme.colors.surfaceVariant,
             )
         }
     }

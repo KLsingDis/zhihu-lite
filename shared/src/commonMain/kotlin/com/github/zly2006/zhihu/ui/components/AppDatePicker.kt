@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowLeft
@@ -77,7 +77,7 @@ fun AppDatePickerDialog(
                 .fillMaxWidth()
                 .padding(16.dp),
             shape = AppTokens.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = AppTheme.colors.surfaceContainerHigh,
             shadowElevation = 4.dp,
         ) {
             Column(Modifier.padding(16.dp)) {
@@ -88,7 +88,7 @@ fun AppDatePickerDialog(
                     Text(
                         "${displayedMonth.year} 年 ${displayedMonth.firstDay.monthNumber} 月",
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = AppTheme.type.titleMedium,
                         textAlign = TextAlign.Center,
                     )
                     AppIconButton(onClick = { displayedMonth = displayedMonth.plusMonth() }) {
@@ -100,8 +100,8 @@ fun AppDatePickerDialog(
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                             Text(
                                 label,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = AppTheme.type.labelMedium,
+                                color = AppTheme.colors.onSurfaceVariant,
                             )
                         }
                     }
@@ -123,18 +123,18 @@ fun AppDatePickerDialog(
                                         modifier = Modifier.size(40.dp),
                                         shape = AppTokens.pill,
                                         color = if (selected) {
-                                            MaterialTheme.colorScheme.primary
+                                            AppTheme.colors.primary
                                         } else {
                                             Color.Transparent
                                         },
                                         contentColor = if (selected) {
-                                            MaterialTheme.colorScheme.onPrimary
+                                            AppTheme.colors.onPrimary
                                         } else {
-                                            MaterialTheme.colorScheme.onSurface
+                                            AppTheme.colors.onSurface
                                         },
                                     ) {
                                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                            Text(day.dayOfMonth.toString(), style = MaterialTheme.typography.bodyMedium)
+                                            Text(day.dayOfMonth.toString(), style = AppTheme.type.bodyMedium)
                                         }
                                     }
                                 }
