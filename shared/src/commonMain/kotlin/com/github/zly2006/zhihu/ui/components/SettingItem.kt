@@ -52,9 +52,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -295,13 +297,18 @@ fun SettingItemOverall(
     onPositioned: ((rootY: Int) -> Unit)? = null,
     bringIntoViewRequester: BringIntoViewRequester? = null,
 ) {
+    val haptic = LocalHapticFeedback.current
     SettingItem(
         modifier = modifier.padding(bottom = 16.dp),
         contentModifier = contentModifier.padding(horizontal = 8.dp),
         title = title,
         description = description,
         icon = icon,
-        onClick = { onCheckedChange(!checked) },
+        onClick = {
+            // 开关触觉带方向：开 ToggleOn、关 ToggleOff（haptics-research #6）。
+            haptic.performHapticFeedback(if (checked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+            onCheckedChange(!checked)
+        },
         endAction = {
             SwitchWithIcon(
                 checked = checked,
@@ -341,12 +348,17 @@ fun SettingItemWithSwitch(
     onPositioned: ((rootY: Int) -> Unit)? = null,
     bringIntoViewRequester: BringIntoViewRequester? = null,
 ) {
+    val haptic = LocalHapticFeedback.current
     SettingItem(
         modifier = modifier,
         title = title,
         description = description,
         icon = icon,
-        onClick = { onCheckedChange(!checked) },
+        onClick = {
+            // 开关触觉带方向：开 ToggleOn、关 ToggleOff（haptics-research #6）。
+            haptic.performHapticFeedback(if (checked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+            onCheckedChange(!checked)
+        },
         endAction = {
             SwitchWithIcon(
                 checked = checked,

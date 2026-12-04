@@ -26,11 +26,14 @@ data class ThemeSnapshot(
     // X 配色是应用身份色，动态取色是用户主动开启的选项。
     val useDynamicColor: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    // 触觉独立于动效：reduce-motion 不联动触觉（haptics-research §九.5）。
+    val hapticEnabled: Boolean = true,
 )
 
 object ThemeManager {
     private val useDynamicColor = mutableStateOf(false)
     private val themeMode = mutableStateOf(ThemeMode.SYSTEM)
+    private val hapticEnabled = mutableStateOf(true)
 
     /** 是否已经有调用方显式加载过主题偏好；见 [loadOnce]。 */
     private var loaded = false
@@ -40,6 +43,9 @@ object ThemeManager {
 
     @Composable
     fun getThemeMode(): ThemeMode = themeMode.value
+
+    @Composable
+    fun getHapticEnabled(): Boolean = hapticEnabled.value
 
     var isDarkTheme: Boolean = false
         private set
@@ -54,6 +60,7 @@ object ThemeManager {
     fun load(snapshot: ThemeSnapshot) {
         useDynamicColor.value = snapshot.useDynamicColor
         themeMode.value = snapshot.themeMode
+        hapticEnabled.value = snapshot.hapticEnabled
         loaded = true
     }
 
@@ -70,6 +77,7 @@ object ThemeManager {
     fun snapshot(): ThemeSnapshot = ThemeSnapshot(
         useDynamicColor = useDynamicColor.value,
         themeMode = themeMode.value,
+        hapticEnabled = hapticEnabled.value,
     )
 
     fun setUseDynamicColor(useDynamic: Boolean) {
@@ -78,6 +86,10 @@ object ThemeManager {
 
     fun setThemeMode(mode: ThemeMode) {
         themeMode.value = mode
+    }
+
+    fun setHapticEnabled(enabled: Boolean) {
+        hapticEnabled.value = enabled
     }
 }
 
@@ -96,6 +108,7 @@ fun readThemeSnapshot(settings: SettingsStore): ThemeSnapshot {
     return ThemeSnapshot(
         useDynamicColor = settings.getBoolean("useDynamicColor", false),
         themeMode = themeMode,
+        hapticEnabled = settings.getBoolean("hapticFeedbackEnabled", true),
     )
 }
 

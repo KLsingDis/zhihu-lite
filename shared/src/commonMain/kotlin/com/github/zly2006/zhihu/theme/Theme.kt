@@ -26,6 +26,9 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import com.github.zly2006.zhihu.platform.rememberReduceMotionEnabled
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 
@@ -71,8 +74,25 @@ fun ZhihuTheme(
 
     // 减少动效信号只在主题根读一次（Android 侧带 ContentObserver），spec 层经 local 读取。
     val reduceMotion = rememberReduceMotionEnabled()
-    CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+    // 触觉总门：关闭时 LocalHapticFeedback 换成静默实例，全部接线点一次生效。
+    // 与 reduce-motion 相互独立（haptics-research §九.5）；系统「触摸振动」是它上面的第一层门。
+    val platformHaptic = LocalHapticFeedback.current
+    val hapticEnabled = ThemeManager.getHapticEnabled()
+    val haptic = remember(platformHaptic, hapticEnabled) {
+        if (hapticEnabled) platformHaptic else SilentHapticFeedback
+    }
+    CompositionLocalProvider(
+        LocalReduceMotion provides reduceMotion,
+        LocalHapticFeedback provides haptic,
+    ) {
         ZhihuMaterialTheme(darkTheme = darkTheme, content = content)
+    }
+}
+
+// 触觉关闭时的静默实例。不从 ui.components 引同构对象，避免 theme 反向依赖 UI 层。
+private object SilentHapticFeedback : HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+        // 无操作。
     }
 }
 

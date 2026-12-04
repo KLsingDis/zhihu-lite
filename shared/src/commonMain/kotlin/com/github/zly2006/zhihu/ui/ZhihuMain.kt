@@ -71,6 +71,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -78,6 +79,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -220,6 +222,7 @@ private fun mainNavigationItems(
     val currentBottomDestination = mainTabPages
         .getOrNull(mainPagerState.targetPage)
         ?.bottomDestination
+    val haptic = LocalHapticFeedback.current
     return bottomBarItems.map { (destination, label, icon) ->
         val selected = currentBottomDestination?.let { it::class == destination::class } == true
         AppNavigationItem(
@@ -246,6 +249,8 @@ private fun mainNavigationItems(
                 if (!selected) {
                     onSelect(destination)
                 } else if (doubleTap && isFeedTab) {
+                    // 双击刷新是明确的用户意图，发「确认」级触觉（haptics-research #2）。
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                     onDoubleTapRefresh()
                 } else if (tapToScrollToTopEnabled) {
                     onReselectCurrent()

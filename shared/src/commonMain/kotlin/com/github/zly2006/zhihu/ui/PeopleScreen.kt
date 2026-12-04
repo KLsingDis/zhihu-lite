@@ -64,10 +64,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -661,6 +663,7 @@ fun PeopleScreen(
 ) {
     val navigator = LocalNavigator.current
     val userMessages = rememberUserMessageSink()
+    val haptic = LocalHapticFeedback.current
     val paginationEnvironment = rememberPaginationEnvironment(allowGuestAccess = false)
     val viewModel = composeViewModel { PersonViewModel(person) }
     val coroutineScope = rememberCoroutineScope()
@@ -755,8 +758,10 @@ fun PeopleScreen(
                                 coroutineScope.launch {
                                     try {
                                         viewModel.toggleFollow(paginationEnvironment)
+                                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                     } catch (e: Exception) {
                                         userMessages.showShortMessage("操作失败: ${e.message}")
+                                        haptic.performHapticFeedback(HapticFeedbackType.Reject)
                                     }
                                 }
                             },

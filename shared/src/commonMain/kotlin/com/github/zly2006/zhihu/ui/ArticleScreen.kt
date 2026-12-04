@@ -74,6 +74,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -194,6 +195,8 @@ fun ArticleScreen(
         getBoolean("autoHideSkipAnswerButton", true)
     }
     val userMessages = rememberUserMessageSink()
+    // 门控触觉实例在组合期捕获，必选传进 ViewModel 回调（结果触觉，haptics-research #8）。
+    val haptic = LocalHapticFeedback.current
     val contentBlocker = rememberContentBlocker()
     var showBlockAuthorDialog by remember(article.type, article.id) { mutableStateOf(false) }
     val density = LocalDensity.current
@@ -538,7 +541,7 @@ fun ArticleScreen(
                                 when (viewModel.voteUpState) {
                                     VoteUpState.Neutral -> {
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Up) },
+                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Up, haptic) },
                                             colors = voteUpNeutralButtonColors(),
                                             shape = RectangleShape,
                                             contentPadding = PaddingValues(horizontal = 0.dp),
@@ -549,7 +552,7 @@ fun ArticleScreen(
                                             Text(text = viewModel.voteUpCount.toString())
                                         }
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Down) },
+                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Down, haptic) },
                                             colors = voteUpNeutralButtonColors(),
                                             shape = RectangleShape,
                                             modifier = Modifier.height(AppButtonDefaults.MinHeight).width(AppButtonDefaults.MinHeight),
@@ -561,7 +564,7 @@ fun ArticleScreen(
 
                                     VoteUpState.Up -> {
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral) },
+                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral, haptic) },
                                             colors = voteUpActiveButtonColors(),
                                             shape = RectangleShape,
                                             contentPadding = PaddingValues(horizontal = 0.dp),
@@ -576,7 +579,7 @@ fun ArticleScreen(
 
                                     VoteUpState.Down -> {
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral) },
+                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral, haptic) },
                                             colors = voteUpActiveButtonColors(),
                                             shape = RectangleShape,
                                             modifier = Modifier.height(AppButtonDefaults.MinHeight),
@@ -1069,7 +1072,7 @@ fun ArticleScreen(
         collections = viewModel.collections,
         onLoadCollections = { viewModel.loadCollections(environment) },
         onToggleFavorite = { collection ->
-            viewModel.toggleFavorite(collection.id, collection.isFavorited, environment)
+            viewModel.toggleFavorite(collection.id, collection.isFavorited, environment, haptic)
         },
         onCreateCollection = { title, description, isPublic ->
             viewModel.createNewCollection(environment, title, description, isPublic)

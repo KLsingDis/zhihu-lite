@@ -21,6 +21,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +37,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -43,6 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -174,6 +179,17 @@ private val IconButtonMinSize: Dp = 40.dp
 // （fillMaxSize Box / Column）里会被撑满整宽，M3 原语义是固定 40/56dp，
 // 调用方显式 Modifier.size 经约束 coerce 仍然生效。
 
+// P2 裁决：只有主按钮（AppButton / FAB / 扩展 FAB）按压发轻 tick（haptics-research #10）。
+// tonal / outlined / text 与图标按钮不发，次要动作密集振动会吵。
+@Composable
+private fun PrimaryPressTick(source: MutableInteractionSource) {
+    val haptic = LocalHapticFeedback.current
+    val pressed by source.collectIsPressedAsState()
+    LaunchedEffect(pressed) {
+        if (pressed) haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+    }
+}
+
 @Composable
 private fun ButtonSurface(
     onClick: () -> Unit,
@@ -217,7 +233,10 @@ fun AppButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    ButtonSurface(onClick, enabled, shape, colors, border, contentPadding, interactionSource, modifier, content)
+    // 外部没传 source 时自建再下传：primitives Surface 对 null 也是自建，行为等价。
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    PrimaryPressTick(source)
+    ButtonSurface(onClick, enabled, shape, colors, border, contentPadding, source, modifier, content)
 }
 
 @Composable
@@ -330,6 +349,8 @@ fun AppFloatingActionButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    PrimaryPressTick(source)
     // FAB 是真浮起（悬浮于内容之上），阴影保留；页面内层级一律底色差（design.md §二）。
     Surface(
         onClick = onClick,
@@ -338,7 +359,7 @@ fun AppFloatingActionButton(
         color = containerColor,
         contentColor = contentColor,
         shadowElevation = shadowElevation,
-        interactionSource = interactionSource,
+        interactionSource = source,
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             content()
@@ -359,6 +380,8 @@ fun AppExtendedFloatingActionButton(
     shadowElevation: Dp = 6.dp,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    PrimaryPressTick(source)
     Surface(
         onClick = onClick,
         modifier = modifier.defaultMinSize(minHeight = 56.dp),
@@ -366,7 +389,7 @@ fun AppExtendedFloatingActionButton(
         color = containerColor,
         contentColor = contentColor,
         shadowElevation = shadowElevation,
-        interactionSource = interactionSource,
+        interactionSource = source,
     ) {
         // animateContentSize 必须挂内容 Row：挂 Surface modifier 会把内层 shadow 的绘制裁进
         // 动画边界，6dp 浮起阴影整体消失且尺寸收敛后也不恢复（E14-c shadowProbe 隔离实证：

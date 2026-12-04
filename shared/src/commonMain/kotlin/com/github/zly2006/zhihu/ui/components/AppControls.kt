@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -64,6 +65,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -334,6 +336,7 @@ fun AppSlider(
     val latestFinished by rememberUpdatedState(onValueChangeFinished)
     val latestRange by rememberUpdatedState(valueRange)
     val latestSteps by rememberUpdatedState(steps)
+    val haptic = LocalHapticFeedback.current
 
     fun snap(raw: Float): Float {
         val range = latestRange
@@ -348,6 +351,16 @@ fun AppSlider(
         val range = latestRange
         val span = range.endInclusive - range.start
         return if (latestSteps > 0) span / (latestSteps + 1) else span / 20f
+    }
+
+    // 拖拽 / 点按 / 键盘三个入口收拢到这里：有档位且真的跨档才发分段 tick，
+    // 连续值滑杆与同档内拖动不发，避免密集振动（haptics-research #7）。
+    fun applyValue(raw: Float) {
+        val snapped = snap(raw)
+        if (latestSteps > 0 && snapped != latestValue) {
+            haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+        }
+        latestOnValueChange(snapped)
     }
 
     BoxWithConstraints(
@@ -391,7 +404,7 @@ fun AppSlider(
                                     state = rememberDraggableState { delta ->
                                         val range = latestRange
                                         val deltaValue = delta / latestTrackPx * (range.endInclusive - range.start)
-                                        latestOnValueChange(snap(latestValue + deltaValue))
+                                        applyValue(latestValue + deltaValue)
                                     },
                                     onDragStopped = { latestFinished?.invoke() },
                                 ).pointerInput(source) {
@@ -415,7 +428,7 @@ fun AppSlider(
                                             val raw = range.start +
                                                 (offset.x - SliderThumbSize.toPx() / 2f) / latestTrackPx *
                                                 (range.endInclusive - range.start)
-                                            latestOnValueChange(snap(raw))
+                                            applyValue(raw)
                                             latestFinished?.invoke()
                                         },
                                     )
@@ -427,7 +440,7 @@ fun AppSlider(
                                         Key.DirectionRight, Key.DirectionUp -> keyboardStep()
                                         else -> return@onKeyEvent false
                                     }
-                                    latestOnValueChange(snap(latestValue + delta))
+                                    applyValue(latestValue + delta)
                                     latestFinished?.invoke()
                                     true
                                 }

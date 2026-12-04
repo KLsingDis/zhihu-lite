@@ -55,6 +55,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -428,6 +430,7 @@ fun TopicScreen(topic: Topic) {
     val navigator = LocalNavigator.current
     val environment = rememberPaginationEnvironment(allowGuestAccess = false)
     val messages = rememberUserMessageSink()
+    val haptic = LocalHapticFeedback.current
     val settings = rememberSettingsStore()
     val executeShareAction = rememberShareActionExecutor()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -498,9 +501,13 @@ fun TopicScreen(topic: Topic) {
                         onRetryDetail = { scope.launch { viewModel.loadDetail(environment) } },
                         onFollowingChange = { following ->
                             scope.launch {
-                                viewModel.setFollowing(environment, following).onFailure {
-                                    messages.showShortMessage("${if (following) "关注" else "取消关注"}失败：${it.message}")
-                                }
+                                viewModel
+                                    .setFollowing(environment, following)
+                                    .onSuccess { haptic.performHapticFeedback(HapticFeedbackType.Confirm) }
+                                    .onFailure {
+                                        messages.showShortMessage("${if (following) "关注" else "取消关注"}失败：${it.message}")
+                                        haptic.performHapticFeedback(HapticFeedbackType.Reject)
+                                    }
                             }
                         },
                         onWritePin = {

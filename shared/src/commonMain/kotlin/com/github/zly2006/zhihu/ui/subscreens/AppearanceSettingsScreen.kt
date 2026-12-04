@@ -943,6 +943,21 @@ fun AppearanceSettingsScreen(
                         }
                     },
                 )
+
+                val hapticFeedbackEnabled = remember { mutableStateOf(settings.getBoolean("hapticFeedbackEnabled", true)) }
+                SettingItemWithSwitch(
+                    title = { Text("触感反馈") },
+                    description = { Text("下拉到位、双击刷新、开关切换等操作时轻微振动。跟随系统「触摸振动」设置，系统关闭时此处无效。") },
+                    checked = hapticFeedbackEnabled.value,
+                    onCheckedChange = {
+                        hapticFeedbackEnabled.value = it
+                        settings.putBoolean("hapticFeedbackEnabled", it)
+                        ThemeManager.setHapticEnabled(it)
+                    },
+                    settingKey = "hapticFeedback",
+                    highlightedKey = settingKey,
+                    bringIntoViewRequester = requesterFor("hapticFeedback"),
+                )
             }
 
             // ── 搜索 ────────────────────────────────────────────────────────────

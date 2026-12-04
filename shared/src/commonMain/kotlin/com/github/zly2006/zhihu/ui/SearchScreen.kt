@@ -60,7 +60,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
@@ -171,6 +173,7 @@ fun SearchScreen(
 ) {
     val navigator = LocalNavigator.current
     val userMessages = rememberUserMessageSink()
+    val haptic = LocalHapticFeedback.current
     val settings = rememberSettingsStore()
     val viewModel = viewModel { SearchViewModel(search.query, search.restrictedMemberHashId) }
     val contentBlocker = rememberContentBlocker(
@@ -745,7 +748,11 @@ fun SearchScreen(
                                             coroutineScope.launch {
                                                 viewModel
                                                     .setTopicFollowing(paginationEnvironment, topic.id, !result.isFollowing)
-                                                    .onFailure { userMessages.showShortMessage("关注操作失败：${it.message}") }
+                                                    .onSuccess { haptic.performHapticFeedback(HapticFeedbackType.Confirm) }
+                                                    .onFailure {
+                                                        userMessages.showShortMessage("关注操作失败：${it.message}")
+                                                        haptic.performHapticFeedback(HapticFeedbackType.Reject)
+                                                    }
                                             }
                                         },
                                     ) { Text(if (result.isFollowing) "已关注" else "关注") }

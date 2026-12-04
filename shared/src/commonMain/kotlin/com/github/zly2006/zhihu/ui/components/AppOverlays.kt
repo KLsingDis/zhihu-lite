@@ -31,9 +31,12 @@ import androidx.compose.material3.ExposedDropdownMenuBoxScope
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MenuItemColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -91,6 +94,12 @@ fun AppDropdownMenu(
     border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
+    // 菜单展开瞬间发一次「上下文点击」（haptics-research #5）。AppExposedDropdownMenu 不加：
+    // 下拉选择框伴随文本框聚焦，再叠触觉会过密。
+    LaunchedEffect(expanded) {
+        if (expanded) haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+    }
     val resolvedShape = shape
     val resolvedContainerColor = containerColor
     DropdownMenu(

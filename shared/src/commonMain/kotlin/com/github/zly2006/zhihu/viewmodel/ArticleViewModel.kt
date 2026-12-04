@@ -24,6 +24,8 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.zly2006.zhihu.data.AigcVoteFlagRequest
@@ -424,7 +426,13 @@ class ArticleViewModel(
         }
     }
 
-    fun toggleFavorite(collectionId: String, remove: Boolean, environment: ZhihuApiEnvironment) {
+    // haptic 由 UI 层捕获门控实例后必选传入：ViewModel 无组合上下文，拿不到 LocalHapticFeedback。
+    fun toggleFavorite(
+        collectionId: String,
+        remove: Boolean,
+        environment: ZhihuApiEnvironment,
+        haptic: HapticFeedback,
+    ) {
         if (httpClient == null) return
         CoroutineScope(Dispatchers.Main.immediate).launch {
             try {
@@ -444,14 +452,17 @@ class ArticleViewModel(
                 if (response.status.isSuccess()) {
                     loadCollections(environment)
                     userMessages.showShortMessage(if (remove) "取消收藏成功" else "收藏成功")
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 } else {
                     userMessages.showShortMessage("收藏操作失败")
+                    haptic.performHapticFeedback(HapticFeedbackType.Reject)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e("ArticleViewModel", "Favorite toggle failed", e)
                 userMessages.showShortMessage("收藏操作失败: ${e.message}")
+                haptic.performHapticFeedback(HapticFeedbackType.Reject)
             }
         }
     }
@@ -637,7 +648,11 @@ class ArticleViewModel(
         }
     }
 
-    fun toggleVoteUp(environment: ZhihuApiEnvironment, newState: VoteUpState) {
+    fun toggleVoteUp(
+        environment: ZhihuApiEnvironment,
+        newState: VoteUpState,
+        haptic: HapticFeedback,
+    ) {
         viewModelScope.launch {
             try {
                 val endpoint = when (article.type) {
@@ -661,11 +676,14 @@ class ArticleViewModel(
                     loadAnswerRelationshipEndorsement(environment)
                     loadMoreVoters(environment, reset = true)
                 }
+                // 成功确认放在 try 末尾：附属刷新失败也走 Reject，不会 Confirm/Reject 双发。
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e("ArticleViewModel", "Vote up failed", e)
                 userMessages.showShortMessage("点赞失败: ${e.message}")
+                haptic.performHapticFeedback(HapticFeedbackType.Reject)
             }
         }
     }

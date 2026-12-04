@@ -28,14 +28,19 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.feed.BaseFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 val LocalPullToRefreshViewModel = compositionLocalOf<BaseFeedViewModel?> {
@@ -67,6 +72,15 @@ fun FeedPullToRefresh(
 ) {
     val state = rememberPullToRefreshState()
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    // 下拉距离越过阈值的上沿发一次「到位」触觉；回穿阈值不发，避免拉动过程连续振动。
+    LaunchedEffect(state) {
+        snapshotFlow { state.distanceFraction >= 1f }
+            .distinctUntilChanged()
+            .collect { reached ->
+                if (reached) haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+            }
+    }
     PullToRefreshBox(
         isRefreshing = viewModel.isPullToRefresh && viewModel.isLoading,
         onRefresh = {
