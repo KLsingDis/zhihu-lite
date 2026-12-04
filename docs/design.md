@@ -254,7 +254,7 @@
 | E14-b 导航与刷新 | 底栏/rail/顶栏/Scaffold 自建、双击刷新、删 feed 球 ×4 | 待做 |
 | E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 待做 |
 | E14-d 弹层与反馈 | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator；sheet internal API 欠债清偿 | 待做 |
-| E14-e 图标与品牌 | Phosphor Bold 重生成、小狐质感重绘 | 待做 |
+| E14-e 图标与品牌 | Phosphor Bold 重生成、品牌图标换用户定稿原画 | 品牌图标已落地（原画不改不重绘、monochrome 删除、launcher 真机观感待签核）；Phosphor Bold 待做 |
 | E14-f 收口 | 业务页 M3 直连扫尾、白名单定稿、5 秒盲测 | 待做 |
 
 迁移期 transient：foundation clickable 已全量走 InkIndication；显式 ripple() 的 M3 组件、Regular 图标与新色板混排，按期序收敛，E14-f 全局走查清零。进度记账在 `docs/roadmap.md` E14。

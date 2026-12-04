@@ -30,7 +30,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | Q10 导航形态 | A 保留底栏 tab 模型 | tab 集合/路由不变；形态完全自由（C 档下不再受 M3 NavigationBar 规格束缚） |
 | Q11 蓝色 | 保留 #1D9BF0 | 用户原话「蓝色保持不变」；执行为种子色，色板改为 tonal 派生（§八） |
 | Q12 字阶身份 | B 全无衬线拉大字阶对比 | 全仓库无自定义字体，衬线需三端打包 Noto Serif CJK，成本否决 |
-| Q13 图标 | C 两者都动 | app 内图标换质感 + 品牌小狐质感重绘（概念与名字保留） |
+| Q13 图标 | C 两者都动 | app 内图标换质感 + 品牌小狐质感重绘（概念与名字保留）；后裁决覆盖：小狐用用户定稿原画不改画（见 §七 item 7） |
 | Q14 A/C 冲突 | C 分层裁决 | 负向质量信号醒目（「替你把关」的视觉证据），中性信息安静 |
 | Q15 刷新范式 | A 新闻 app 全套（用户自提，吸收） | 下拉保留 + 单击回顶部沿用开关 + 双击当前 tab 刷新全部 feed tab |
 | Q16 悬浮球 | A 只删 feed 页（推荐吸收） | 首页/关注×2/热榜删；文章详情刷新球、收藏夹「随机浏览」球（功能入口，语义非刷新）、朗读播放条球保留 |
@@ -73,7 +73,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 4. **形状**：沿用 `AppRadius` 档位（E2 expressive 资产，数值不动），语义注释重写为自有口径；卡片 20dp、缩略图 12dp、控件全圆 pill。
 5. **动效**：E13 供给原样（`MotionScheme` spring、`AppTokens.spatialSpec/effectsSpec`、`LocalReduceMotion`、TabCrossfade）。自建组件一律消费 token spec，禁止裸时长。减少动效承诺不变。
 6. **反馈：去涟漪**。主题根把 `LocalIndication` 换成自有 Indication：按下 = 墨色 tint 加深（无涟漪扩散）、hover = 浅 tint（桌面）、focus = 蓝环。这是全 app 一次性「去 Material 味」的最大单点。减少动效时退 snap。按压反馈可见性须签核（Android 用户肌肉记忆变化）。
-7. **图标**：Phosphor Regular→Bold 全组重生成（`tools/gen_icons.mjs` L311 字重一行改 + vendoring Bold SVG）；选中态 `*Fill` 语义不变；duotone 需生成器加 opacity 支持，列为可选 spike。品牌小狐质感级重绘（概念/名字/围巾保留），2–3 候选签核。
+7. **图标**：Phosphor Regular→Bold 全组重生成（`tools/gen_icons.mjs` L311 字重一行改 + vendoring Bold SVG）；选中态 `*Fill` 语义不变；duotone 需生成器加 opacity 支持，列为可选 spike。品牌小狐：用户裁决用定稿原画、不改画不重绘（原画像素不动，仅按桶统一缩放 + 自适应安全区整幅缩进 6dp/边，露边由取样原画四角的 `#53C5F7` 补齐）；launcher / 应用内 logo / 桌面图标一次换入，monochrome 层删除（彩色定稿无法不改画派生单色），母版 1024 原样入仓。
 8. **色板**：蓝种子 #1D9BF0 不变，X 手抄常量废弃，改种子 tonal 派生（§八）。
 9. **文案**：知乎原生口径；唯一新造词「疑似 AI 生成」（F5 新功能，原生无对应词，待签核）。
 
@@ -184,7 +184,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | **E14-b 导航与刷新范式** | 底栏/rail/顶栏/Scaffold 自建（蓝色眉线选中态）；双击刷新状态机（单测）；删 feed 球 ×4；androidTest 锚点迁移；位置键惰性化 | 门禁；底栏亮暗截图；E13 crossfade/横滑/减少动效真机不回归；双击刷新真机验收 |
 | **E14-c 控件与设置页** | T2 控件全自建；SettingItem 系内部换新（结构/偏好键不动）；设置页走查 | 门禁；每控件四态矩阵（default/pressed/disabled/error+selected）截图核对；桌面焦点/键盘走查 |
 | **E14-d 弹层与反馈** | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator 自建外观；MyModalBottomSheet internal API 欠债清偿；macosMain snackbar 平台文件 | 门禁；弹层亮暗截图；sheet 拖拽/嵌套滚动真机回归；macOS 缺口记 roadmap |
-| **E14-e 图标与品牌** | Phosphor Bold 全组重生成 + 全 app 核对；小狐质感候选→签核→launcher/启动图/关于页 | AppIconsTest 过；18/20/24dp 三尺寸截图核对（粗描边不糊，个别回退 Regular 并注记 manifest）；品牌候选签核记录 |
+| **E14-e 图标与品牌** | Phosphor Bold 全组重生成 + 全 app 核对；品牌图标换用户定稿原画（已落地，不改画） | AppIconsTest 过；18/20/24dp 三尺寸截图核对（粗描边不糊，个别回退 Regular 并注记 manifest）；品牌部分出口=原画各桶 JVM 截图核对（已过）+ launcher 真机掩膜观感签核（待设备许可） |
 | **E14-f 收口与验收** | 业务页 M3 直连扫尾；import 白名单门禁定稿；ui-redesign-x.md 重写收口；六页亮暗真机走查；5 秒盲测 | 盲测两条全过；白名单外零 M3 import；roadmap 收口 |
 
 ## 十、验收口径
@@ -219,7 +219,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | 280dp 上限截断超长标题卡 | 最长标题用例截图核对；截断只允许在摘要行数 |
 | Bold 描边 18dp 发糊 | 三尺寸核对；个别回退 Regular 注记 manifest |
 | 每卡文本布局成本上升 | 基线对比 >10% 回归即定位，不许无基线数字宣布完成 |
-| 品牌重绘签核阻塞 | 候选机制，E14-e 品牌部分可单独顺延，不阻塞其余期 |
+| ~~品牌重绘签核阻塞~~ 已解除：用户裁决用定稿原画不改画，品牌部分已落地 | E14-e 剩 Phosphor Bold，可单独排期，不阻塞其余期 |
 | 窄屏内容转场 gate bug（motion-e13-plan.md §八） | 用户裁决=修，已另立提交落地（六处修复 + JVM 取证）；不并入 E14 |
 
 ## 十三、待用户签核项
@@ -227,7 +227,7 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 1. E14-0：亮暗色板新旧对照；去涟漪按压反馈对照。
 2. E14-b：底栏蓝色眉线选中态形态。
 3. ~~「疑似 AI 生成」徽章文案（唯一新造词）~~ 已签核（2026-12-04 用户裁决：文案定稿「疑似 AI 生成」，M5 feed 级信号接线后渲染）。
-4. 品牌小狐质感候选（2–3 选 1）。
+4. ~~品牌小狐质感候选（2–3 选 1）~~ 已裁决（2026-12-04）：用户定稿原画直接用、不改画，已换入全部图标面；余 launcher 真机掩膜观感待设备许可后签核。
 5. 5 秒盲测的盲测人与上游对照图来源。
 
 ## 十四、外部案例追踪（M3E 参考源，2026-12-04 核实）

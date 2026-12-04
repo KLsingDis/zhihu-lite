@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自适应前景安全区适配：用户定稿原画不改一笔，仅整幅等比缩进 6dp（108dp 画布→96dp），
+     使最外圈星星（半径约 34%）落进 66dp 安全圆（半径 33dp）；露出的边由同色背景
+     （#53C5F7，取样自原画四角）无缝补齐。圆形/方形掩膜下均不裁画。 -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_launcher_foreground"
+    android:insetLeft="6dp"
+    android:insetTop="6dp"
+    android:insetRight="6dp"
+    android:insetBottom="6dp" />
