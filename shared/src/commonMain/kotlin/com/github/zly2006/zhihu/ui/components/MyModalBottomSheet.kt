@@ -15,7 +15,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-// 来源：androidx.compose.material3:material3:1.5.0-alpha17
+// 来源：androidx.compose.material3:material3:1.5.0-alpha17 的 ModalBottomSheet 实现。
+// E14-d 起外观全部改用「这也」语言：顶角 24dp（`AppTokens.radius.lgInc`）、
+// `surfaceContainerHigh` 纸面、既有拖拽手柄保持自有画法、无障碍文案改为自有中文。
+//
+// 锚点力学仍复用 M3 实现：material3 被 force 到 1.10.0-alpha05（理由见
+// shared/build.gradle.kts），没有可用的公开 AnchoredDraggable 面；整套锚点与嵌套滚动
+// 重写在当前无真机回归通道的前提下风险过高，按 E14 方案「sheet internal API 欠债」
+// 一行的口径保留白名单并在此注记。E14-d 已清偿的欠债：文案 getString、
+// confirmValueChange 校验、`anchoredDraggableState.isAnimationRunning`。
+// 具体白名单条目见 tools/m3_import_whitelist.txt；新增 internal 引用前先确认没有公开替代。
 @file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE", "INVISIBLE_SETTER")
 
 package com.github.zly2006.zhihu.ui.components
@@ -43,6 +52,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ConsumeSwipeWithinBottomSheetBoundsNestedScrollConnection
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,9 +66,7 @@ import androidx.compose.material3.SheetValue.PartiallyExpanded
 import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.internal.DraggableAnchors
-import androidx.compose.material3.internal.Strings
 import androidx.compose.material3.internal.draggableAnchors
-import androidx.compose.material3.internal.getString
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.verticalScaleDown
 import androidx.compose.material3.verticalScaleUp
@@ -76,8 +84,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
@@ -99,6 +109,12 @@ import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.min
 
+/** 底部弹层顶角：`largeIncreased`（24dp），只在顶部两角起弧。 */
+private val MyBottomSheetShape = RoundedCornerShape(
+    topStart = AppTokens.radius.lgInc,
+    topEnd = AppTokens.radius.lgInc,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 private val DefaultBottomSheetDragHandle: @Composable () -> Unit = { BottomSheetDefaults.DragHandle() }
 
@@ -110,8 +126,8 @@ fun MyModalBottomSheet(
     sheetState: SheetState = rememberModalBottomSheetState(),
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     sheetGesturesEnabled: Boolean = true,
-    shape: Shape = BottomSheetDefaults.ExpandedShape,
-    containerColor: Color = BottomSheetDefaults.ContainerColor,
+    shape: Shape = MyBottomSheetShape,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor: Color = contentColorFor(containerColor),
     tonalElevation: Dp = 0.dp,
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
@@ -140,22 +156,28 @@ fun MyModalBottomSheet(
         }
     }
     val scope = rememberCoroutineScope()
+    // 触觉走主题根门控实例：关闭开关后这里拿到的是静默实现（theme/Theme.kt）。
+    val haptic = LocalHapticFeedback.current
     val animateToDismiss: () -> Unit = {
-        // 绕过 SheetState.confirmValueChange 不可见的问题，直接调用内部 anchoredDraggableState。
-        if (sheetState.anchoredDraggableState.confirmValueChange.invoke(Hidden)) {
-            scope
-                .launch { sheetState.hide() }
-                .invokeOnCompletion {
-                    if (!sheetState.isVisible) {
-                        onDismissRequest()
-                    }
-                }
-        }
-    }
-    val settleToDismiss: (velocity: Float) -> Unit = {
         scope
-            .launch { sheetState.settle(it) }
-            .invokeOnCompletion { if (!sheetState.isVisible) onDismissRequest() }
+            .launch { sheetState.hide() }
+            .invokeOnCompletion {
+                if (!sheetState.isVisible) {
+                    onDismissRequest()
+                }
+            }
+    }
+    val settleToDismiss: (velocity: Float) -> Unit = { velocity ->
+        // #9 锚点跨越：松手吸附结束且真的换了锚点才发 SegmentTick；同锚点回弹与
+        // 程序化 show/hide 不发，避免密集振动（docs/haptics-research.md #9）。
+        val settleJob = scope.launch {
+            val from = sheetState.currentValue
+            sheetState.settle(velocity)
+            if (sheetState.currentValue != from) {
+                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            }
+        }
+        settleJob.invokeOnCompletion { if (!sheetState.isVisible) onDismissRequest() }
     }
     val predictiveBackProgress = remember { Animatable(initialValue = 0f) }
     // onCancel 的 lambda 非组合上下文，spec 提升到组合期求值。
@@ -266,8 +288,8 @@ fun BottomSheet(
     contentWindowInsets: @Composable () -> WindowInsets = {
         BottomSheetDefaults.windowInsets
     },
-    shape: Shape = BottomSheetDefaults.ExpandedShape,
-    containerColor: Color = BottomSheetDefaults.ContainerColor,
+    shape: Shape = MyBottomSheetShape,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor: Color = contentColorFor(containerColor),
     tonalElevation: Dp = BottomSheetDefaults.Elevation,
     shadowElevation: Dp = 0.dp,
@@ -282,7 +304,7 @@ fun BottomSheet(
         state.anchoredDraggableMotionSpec = anchoredDraggableMotion
     }
 
-    val bottomSheetPaneTitle = getString(string = Strings.BottomSheetPaneTitle)
+    val bottomSheetPaneTitle = "底部弹层"
 
     Surface(
         modifier =
@@ -336,7 +358,7 @@ fun BottomSheet(
                     state = state.anchoredDraggableState.draggableState,
                     orientation = Orientation.Vertical,
                     enabled = gesturesEnabled && state.isVisible,
-                    startDragImmediately = state.anchoredDraggableState.isAnimationRunning,
+                    startDragImmediately = state.isAnimationRunning,
                     onDragStopped = { settleToDismiss(it) },
                 ).semantics {
                     paneTitle = bottomSheetPaneTitle
@@ -377,9 +399,9 @@ fun BottomSheet(
                 }.verticalScaleDown(state),
         ) {
             if (dragHandle != null) {
-                val collapseActionLabel = getString(Strings.BottomSheetPartialExpandDescription)
-                val dismissActionLabel = getString(Strings.BottomSheetDismissDescription)
-                val expandActionLabel = getString(Strings.BottomSheetExpandDescription)
+                val collapseActionLabel = "收起弹层"
+                val dismissActionLabel = "关闭弹层"
+                val expandActionLabel = "展开弹层"
                 Box(
                     modifier =
                         Modifier
@@ -393,16 +415,12 @@ fun BottomSheet(
                                         }
                                         if (currentValue == PartiallyExpanded) {
                                             expand(expandActionLabel) {
-                                                if (anchoredDraggableState.confirmValueChange.invoke(Expanded)) {
-                                                    scope.launch { state.expand() }
-                                                }
+                                                scope.launch { state.expand() }
                                                 true
                                             }
                                         } else if (hasPartiallyExpandedState) {
                                             collapse(collapseActionLabel) {
-                                                if (anchoredDraggableState.confirmValueChange.invoke(PartiallyExpanded)) {
-                                                    scope.launch { partialExpand() }
-                                                }
+                                                scope.launch { partialExpand() }
                                                 true
                                             }
                                         }
@@ -455,7 +473,7 @@ private fun MyBottomSheetScrim(
                 animationSpec = AppTokens.effectsSpec(),
                 label = "ScrimAlphaAnimation",
             )
-        val closeSheet = getString(Strings.CloseSheet)
+        val closeSheet = "关闭弹层"
         val dismissSheet =
             if (dismissEnabled) {
                 Modifier
