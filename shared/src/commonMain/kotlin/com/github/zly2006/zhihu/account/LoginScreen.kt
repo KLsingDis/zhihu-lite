@@ -20,7 +20,6 @@ package com.github.zly2006.zhihu.account
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,6 +41,7 @@ import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
+import com.github.zly2006.zhihu.ui.components.AppSegmentedChoice
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 
 enum class LoginMethod(
@@ -50,7 +50,7 @@ enum class LoginMethod(
 ) {
     Phone("手机号登录", "login_mode_phone"),
     Qr("扫码登录", "login_mode_qr"),
-    Web("备用网页登录", "login_mode_web"),
+    Web("网页登录", "login_mode_web"),
 }
 
 expect val supportedLoginMethods: List<LoginMethod>
@@ -96,19 +96,13 @@ fun LoginScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                supportedLoginMethods.forEach { method ->
-                    LoginMethodButton(
-                        method = method,
-                        selected = method == selectedMethod,
-                        modifier = Modifier.weight(1f),
-                        onClick = { selectedMethod = method },
-                    )
-                }
-            }
+            // 登录方式互斥单选：用分段控件保持 40dp 单行，避免三个按钮被 weight 压窄后中文换行撑高。
+            AppSegmentedChoice(
+                options = supportedLoginMethods.map { it to it.label },
+                selected = selectedMethod,
+                onSelect = { selectedMethod = it },
+                tagFor = { it.tag },
+            )
 
             Box(
                 modifier = Modifier
@@ -135,30 +129,6 @@ fun LoginScreen(
                 }
             },
         )
-    }
-}
-
-@Composable
-private fun LoginMethodButton(
-    method: LoginMethod,
-    selected: Boolean,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    if (selected) {
-        AppButton(
-            onClick = onClick,
-            modifier = modifier.testTag(method.tag),
-        ) {
-            Text(method.label)
-        }
-    } else {
-        AppOutlinedButton(
-            onClick = onClick,
-            modifier = modifier.testTag(method.tag),
-        ) {
-            Text(method.label)
-        }
     }
 }
 
