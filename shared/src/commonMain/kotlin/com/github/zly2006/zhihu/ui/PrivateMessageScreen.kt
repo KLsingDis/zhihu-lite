@@ -46,7 +46,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +81,7 @@ import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
+import com.github.zly2006.zhihu.ui.components.AppPullToRefresh
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
@@ -224,22 +224,11 @@ fun PrivateMessageScreen(destination: Notification.Message) {
             }
         },
     ) { paddingValues ->
-        val pullToRefreshState = androidx.compose.material3.pulltorefresh
-            .rememberPullToRefreshState()
-        PullToRefreshBox(
+        AppPullToRefresh(
             isRefreshing = viewModel.isLoading,
             onRefresh = { viewModel.refresh(environment) },
-            state = pullToRefreshState,
-            indicator = {
-                androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
-                    state = pullToRefreshState,
-                    isRefreshing = viewModel.isLoading,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = paddingValues.calculateTopPadding()),
-                )
-            },
             modifier = Modifier.fillMaxSize(),
+            topPadding = paddingValues.calculateTopPadding(),
         ) {
             PaginatedList(
                 items = viewModel.allData,

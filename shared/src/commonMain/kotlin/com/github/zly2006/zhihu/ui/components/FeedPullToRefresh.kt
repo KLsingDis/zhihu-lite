@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -56,6 +55,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.LocalReduceMotion
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
@@ -91,8 +91,41 @@ fun FeedPullToRefresh(
     padding: PaddingValues = PaddingValues(0.dp),
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val state = rememberPullToRefreshState()
     val scope = rememberCoroutineScope()
+    val isRefreshing = viewModel.isPullToRefresh && viewModel.isLoading
+    AppPullToRefresh(
+        isRefreshing = isRefreshing,
+        onRefresh = {
+            scope.launch {
+                viewModel.pullToRefresh(environment)
+            }
+        },
+        modifier = Modifier.fillMaxSize(),
+        topPadding = padding.calculateTopPadding(),
+    ) {
+        CompositionLocalProvider(LocalPullToRefreshViewModel provides viewModel) {
+            content()
+        }
+    }
+}
+
+/**
+ * 「这也」下拉刷新容器：统一亮暗外观与阈值触觉，替代业务层直连 M3 `PullToRefreshBox`。
+ *
+ * 指示器固定用 [InkPullIndicator]（蓝墨弧），[isRefreshing] 驱动旋转；下拉力学仍走 M3
+ * `PullToRefreshState`，只把「越过阈值」这一事件的触觉接线收进来，各处行为一致。
+ * [topPadding] 用于给顶栏留位，等价于把指示器下移顶栏高度。
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppPullToRefresh(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    topPadding: Dp = 0.dp,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val state = rememberPullToRefreshState()
     val haptic = LocalHapticFeedback.current
     // 下拉距离越过阈值的上沿发一次「到位」触觉；回穿阈值不发，避免拉动过程连续振动。
     LaunchedEffect(state) {
@@ -103,28 +136,21 @@ fun FeedPullToRefresh(
             }
     }
     PullToRefreshBox(
-        isRefreshing = viewModel.isPullToRefresh && viewModel.isLoading,
-        onRefresh = {
-            scope.launch {
-                viewModel.pullToRefresh(environment)
-            }
-        },
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        state = state,
         indicator = {
             InkPullIndicator(
                 state = state,
-                isRefreshing = viewModel.isPullToRefresh && viewModel.isLoading,
+                isRefreshing = isRefreshing,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(padding),
+                    .padding(top = topPadding),
             )
         },
-        state = state,
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        CompositionLocalProvider(LocalPullToRefreshViewModel provides viewModel) {
-            content()
-        }
-    }
+        modifier = modifier,
+        content = content,
+    )
 }
 
 /** 下拉刷新指示器直径与线宽（E14-d2 自绘，plan §六 T5）。 */
@@ -151,7 +177,7 @@ internal fun InkPullIndicator(
     isRefreshing: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val arcColor = MaterialTheme.colorScheme.primary
+    val arcColor = AppTheme.colors.primary
     val rotation: Float
     if (isRefreshing && !LocalReduceMotion.current) {
         val transition = rememberInfiniteTransition(label = "inkPullIndicator")

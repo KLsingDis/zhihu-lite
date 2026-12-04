@@ -36,8 +36,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,6 +67,8 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.TopLevelReselectAction
+import com.github.zly2006.zhihu.ui.components.AppBadge
+import com.github.zly2006.zhihu.ui.components.AppBadgedBox
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppPrimaryTabRow
@@ -286,10 +286,10 @@ fun FollowingUsersRow() {
                                 )
                             }.padding(vertical = 4.dp),
                     ) {
-                        BadgedBox(
+                        AppBadgedBox(
                             badge = {
                                 if (user.unreadCount > 0) {
-                                    Badge()
+                                    AppBadge()
                                 }
                             },
                         ) {

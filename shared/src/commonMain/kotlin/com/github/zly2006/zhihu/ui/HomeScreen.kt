@@ -43,8 +43,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -96,6 +94,8 @@ import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AnnouncementCard
 import com.github.zly2006.zhihu.ui.components.AnnouncementCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
+import com.github.zly2006.zhihu.ui.components.AppBadge
+import com.github.zly2006.zhihu.ui.components.AppBadgedBox
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppFloatingActionButton
@@ -453,12 +453,13 @@ fun HomeScreen(
                                 .testTag(HOME_NOTIFICATION_BUTTON_CONTENT_TAG),
                             contentAlignment = Alignment.Center,
                         ) {
-                            BadgedBox(
+                            AppBadgedBox(
                                 badge = {
                                     if (showUnreadBadge && unreadCount > 0) {
-                                        Badge(modifier = Modifier.testTag(HOME_NOTIFICATION_BADGE_TAG)) {
-                                            Text("$unreadCount")
-                                        }
+                                        AppBadge(
+                                            modifier = Modifier.testTag(HOME_NOTIFICATION_BADGE_TAG),
+                                            text = "$unreadCount",
+                                        )
                                     }
                                 },
                             ) {

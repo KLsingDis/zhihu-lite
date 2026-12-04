@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +52,7 @@ import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
+import com.github.zly2006.zhihu.ui.components.AppPullToRefresh
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
@@ -317,8 +317,6 @@ fun CollectionBrowseScreen(
                 }
             }
             else -> {
-                val pullToRefreshState = androidx.compose.material3.pulltorefresh
-                    .rememberPullToRefreshState()
                 val combinedPadding = PaddingValues(
                     top = innerPadding.calculateTopPadding(),
                     bottom = maxOf(
@@ -326,7 +324,7 @@ fun CollectionBrowseScreen(
                         contentPadding.calculateBottomPadding(),
                     ),
                 )
-                PullToRefreshBox(
+                AppPullToRefresh(
                     isRefreshing = collectionsViewModel.isLoading || contentViewModel.isLoading,
                     onRefresh = {
                         if (!useLocalCollections) {
@@ -338,19 +336,10 @@ fun CollectionBrowseScreen(
                             }
                         }
                     },
-                    state = pullToRefreshState,
-                    indicator = {
-                        androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
-                            state = pullToRefreshState,
-                            isRefreshing = collectionsViewModel.isLoading || contentViewModel.isLoading,
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = innerPadding.calculateTopPadding()),
-                        )
-                    },
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag(COLLECTION_BROWSE_PULL_TO_REFRESH_TAG),
+                    topPadding = innerPadding.calculateTopPadding(),
                 ) {
                     if (contentViewModel.allData.isEmpty() && contentViewModel.isEnd) {
                         Box(

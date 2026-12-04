@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,10 +70,10 @@ import com.github.zly2006.zhihu.ui.components.AppCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDatePickerDialog
 import com.github.zly2006.zhihu.ui.components.AppIconButton
+import com.github.zly2006.zhihu.ui.components.AppPullToRefresh
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
-import com.github.zly2006.zhihu.ui.components.InkPullIndicator
 import com.github.zly2006.zhihu.ui.icons.AccessTime
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.DateRange
@@ -270,22 +269,11 @@ fun DailyScreen(
             )
         },
     ) { scaffoldPadding ->
-        val pullToRefreshState = androidx.compose.material3.pulltorefresh
-            .rememberPullToRefreshState()
-        PullToRefreshBox(
+        AppPullToRefresh(
             isRefreshing = isRefreshing,
             onRefresh = doRefresh,
-            state = pullToRefreshState,
-            indicator = {
-                InkPullIndicator(
-                    state = pullToRefreshState,
-                    isRefreshing = isRefreshing,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = scaffoldPadding.calculateTopPadding()),
-                )
-            },
             modifier = Modifier.fillMaxSize(),
+            topPadding = scaffoldPadding.calculateTopPadding(),
         ) {
             when {
                 viewModel.isLoading -> {

@@ -32,11 +32,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -70,8 +67,11 @@ import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.ui.components.AppBadge
+import com.github.zly2006.zhihu.ui.components.AppBadgedBox
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppIconButton
+import com.github.zly2006.zhihu.ui.components.AppPullToRefresh
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
@@ -160,22 +160,11 @@ fun NotificationScreen() {
             )
         },
     ) { paddingValues ->
-        val pullToRefreshState = androidx.compose.material3.pulltorefresh
-            .rememberPullToRefreshState()
-        PullToRefreshBox(
+        AppPullToRefresh(
             isRefreshing = viewModel.isLoading,
             onRefresh = { viewModel.refresh(environment) },
-            state = pullToRefreshState,
-            indicator = {
-                androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
-                    state = pullToRefreshState,
-                    isRefreshing = viewModel.isLoading,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = paddingValues.calculateTopPadding()),
-                )
-            },
             modifier = Modifier.fillMaxSize(),
+            topPadding = paddingValues.calculateTopPadding(),
         ) {
             PaginatedList(
                 items = viewModel.allData,
@@ -251,13 +240,11 @@ private fun NotificationCategoryRow(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                BadgedBox(
+                AppBadgedBox(
                     badge = {
                         val unreadCount = unreadCounts[category] ?: 0
                         if (showUnreadBadges && unreadCount > 0) {
-                            Badge {
-                                Text(formatUnreadCount(unreadCount))
-                            }
+                            AppBadge(text = formatUnreadCount(unreadCount))
                         }
                     },
                 ) {
@@ -322,9 +309,7 @@ private fun NotificationInvitationRow(
             }
         }
         if (showUnreadBadge && invitation.unreadCount > 0) {
-            Badge {
-                Text(formatUnreadCount(invitation.unreadCount))
-            }
+            AppBadge(text = formatUnreadCount(invitation.unreadCount))
         }
     }
 }
@@ -395,9 +380,7 @@ private fun NotificationConversationRow(
         }
         if (showUnreadBadge && notification.unreadCount > 0) {
             Spacer(Modifier.width(8.dp))
-            Badge {
-                Text(formatUnreadCount(notification.unreadCount))
-            }
+            AppBadge(text = formatUnreadCount(notification.unreadCount))
         }
     }
 }
