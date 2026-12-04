@@ -35,8 +35,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -74,6 +72,7 @@ import com.github.zly2006.zhihu.ui.components.AppPullToRefresh
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.icons.AccessTime
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.DateRange
@@ -97,7 +96,7 @@ import kotlin.time.ExperimentalTime
  * 顶部提供日期切换和刷新，主体展示指定日期的日报内容并支持继续加载历史日期。日报条目可能跳转到站内内容或外部链接，
  * 因此页面同时依赖 [LocalNavigator] 和系统 URI 打开能力。
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
+@OptIn(ExperimentalTime::class)
 @Composable
 fun DailyScreen(
     scrollToTopTrigger: Int = 0,
@@ -262,7 +261,7 @@ fun DailyScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
+                colors = AppTopBarDefaults.topAppBarColors(
                     containerColor = AppTheme.colors.surface,
                     titleContentColor = AppTheme.colors.onSurface,
                 ),

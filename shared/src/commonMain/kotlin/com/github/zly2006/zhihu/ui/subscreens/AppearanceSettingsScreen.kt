@@ -41,7 +41,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -87,6 +86,7 @@ import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppSegmentedChoice
 import com.github.zly2006.zhihu.ui.components.AppSlider
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
@@ -244,7 +244,7 @@ fun AppearanceSettingsScreen(
     val navigator = LocalNavigator.current
 
     val bringIntoViewRequesters = remember { mutableStateMapOf<String, BringIntoViewRequester>() }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = AppTopBarDefaults.exitUntilCollapsedScrollBehavior()
 
     var scrolledSetting by remember { mutableStateOf<String?>(null) }
 
@@ -302,7 +302,7 @@ fun AppearanceSettingsScreen(
                     }
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors().copy(
+                colors = AppTopBarDefaults.topAppBarColors().copy(
                     containerColor = AppTheme.colors.surfaceContainer,
                     scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),

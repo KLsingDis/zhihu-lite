@@ -37,7 +37,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,6 +71,7 @@ import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
@@ -121,7 +121,7 @@ fun ContentFilterSettingsScreen(
     val highlightedSetting = setting.orEmpty()
 
     val scrollState = rememberScrollState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = AppTopBarDefaults.exitUntilCollapsedScrollBehavior()
 
     LaunchedEffect(highlightedSetting) {
         if (highlightedSetting.isNotEmpty()) {
@@ -149,7 +149,7 @@ fun ContentFilterSettingsScreen(
                     }
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors().copy(
+                colors = AppTopBarDefaults.topAppBarColors().copy(
                     containerColor = AppTheme.colors.surfaceContainer,
                     scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),

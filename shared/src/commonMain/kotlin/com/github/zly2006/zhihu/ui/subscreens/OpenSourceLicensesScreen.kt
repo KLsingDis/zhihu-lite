@@ -19,8 +19,6 @@ package com.github.zly2006.zhihu.ui.subscreens
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -32,6 +30,7 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppScaffold
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.icons.AppIcons
@@ -138,12 +137,11 @@ expect fun rememberShowFullVariantLicenses(): Boolean
  *
  * 页面包装许可证列表、返回按钮和滚动行为，并根据当前变体决定是否展示 Full variant 的手工许可证项。它是账号页“开源许可”入口的终点。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OpenSourceLicensesScreen() {
     val navigator = LocalNavigator.current
     val uriHandler = LocalUriHandler.current
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = AppTopBarDefaults.exitUntilCollapsedScrollBehavior()
     val manualLibraries = if (rememberShowFullVariantLicenses()) fullVariantManualLibraries else emptyList()
 
     AppScaffold(
@@ -166,7 +164,7 @@ fun OpenSourceLicensesScreen() {
                     }
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors().copy(
+                colors = AppTopBarDefaults.topAppBarColors().copy(
                     containerColor = AppTheme.colors.surfaceContainer,
                     scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),

@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +38,7 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppScaffold
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
 import com.github.zly2006.zhihu.ui.icons.AppIcons
@@ -59,14 +58,13 @@ object NotificationPreferences {
  * 系统通知控制是否向 OS 发通知，应用内显示控制通知中心是否展示某类消息。这里使用 [NotificationSettingsStore]，
  * 不要和普通偏好设置 key 混用。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationSettingsScreen(
     setting: String? = null,
 ) {
     val navigator = LocalNavigator.current
     val settingsStore = rememberNotificationSettingsStore()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = AppTopBarDefaults.exitUntilCollapsedScrollBehavior()
     val highlightedSetting = setting.orEmpty()
     val scrollState = rememberScrollState()
 
@@ -106,7 +104,7 @@ fun NotificationSettingsScreen(
                     }
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors().copy(
+                colors = AppTopBarDefaults.topAppBarColors().copy(
                     containerColor = AppTheme.colors.surfaceContainer,
                     scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),

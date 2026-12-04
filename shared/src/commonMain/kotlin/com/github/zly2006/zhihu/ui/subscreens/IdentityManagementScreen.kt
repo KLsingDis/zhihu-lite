@@ -30,8 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -69,6 +67,7 @@ import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.icons.Add
@@ -119,7 +118,6 @@ data class IdentityManagementState(
  * 账号列表来自 `/people/account/list`。切换和创建都会签发一套新的会话凭证，并由账户 store 原子替换当前会话和
  * 与它绑定的客户端。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IdentityManagementScreen() {
     val accountStore = rememberZhihuAccountStore()
@@ -128,7 +126,7 @@ fun IdentityManagementScreen() {
         val navigator = LocalNavigator.current
         val userMessages = rememberUserMessageSink()
         val coroutineScope = rememberCoroutineScope()
-        val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+        val scrollBehavior = AppTopBarDefaults.exitUntilCollapsedScrollBehavior()
         var state by remember(accountStore) {
             mutableStateOf(
                 IdentityManagementState(
@@ -201,7 +199,7 @@ fun IdentityManagementScreen() {
                         }
                     },
                     scrollBehavior = scrollBehavior,
-                    colors = TopAppBarDefaults.topAppBarColors().copy(
+                    colors = AppTopBarDefaults.topAppBarColors().copy(
                         containerColor = AppTheme.colors.surfaceContainer,
                         scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                     ),

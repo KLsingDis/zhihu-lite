@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +51,7 @@ import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.icons.AppIcons
@@ -294,7 +293,6 @@ private val settingsSearchEntries = buildList {
  * 这里维护的是“可搜索标签 -> 已有设置页 route”的轻量索引，不复制设置项实现。新增设置如果已经支持 `settingKey`
  * 高亮，应补一条索引；不支持高亮的页面级入口只跳到对应页面。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsSearchScreen() {
     val navigator = LocalNavigator.current
@@ -316,7 +314,7 @@ fun SettingsSearchScreen() {
             .filter { entry -> entry.id != "developer.page" || developerModeEnabled }
             .filter { entry -> entry.matches(query) }
     }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = AppTopBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
 
     AppScaffold(
@@ -337,7 +335,7 @@ fun SettingsSearchScreen() {
                     }
                 },
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors().copy(
+                colors = AppTopBarDefaults.topAppBarColors().copy(
                     containerColor = AppTheme.colors.surfaceContainer,
                     scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),

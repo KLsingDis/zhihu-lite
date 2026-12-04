@@ -24,11 +24,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBarColors
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,22 +34,22 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 
 /**
  * 单行顶栏（E14-b 自建）：64dp 标题行，机械与两行顶栏同源——
  * 容器色随 collapsedFraction 走 FastOutLinearIn 插值，拖拽跟手复用 [rememberAppBarDragModifier]。
- * M3 只剩色彩管道与力学类型（TopAppBarColors / ScrollBehavior / Defaults），布局不再依赖 M3。
+ * 外观、色彩与折叠状态全部走本项目类型，M3 只在 [AppTopBarDefaults] 内部充当力学引擎。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SingleRowTopAppBar(
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    windowInsets: WindowInsets = AppTopBarDefaults.windowInsets,
+    colors: AppTopBarColors = AppTopBarDefaults.topAppBarColors(),
+    scrollBehavior: AppTopBarScrollBehavior? = null,
     titleHorizontalAlignment: Alignment.Horizontal = Alignment.Start,
 ) {
     val colorTransitionFraction = { scrollBehavior?.state?.collapsedFraction ?: 0f }
@@ -84,9 +79,9 @@ private fun SingleRowTopAppBar(
             actionIconContentColor = colors.actionIconContentColor,
             subtitleContentColor = colors.subtitleContentColor,
             title = title,
-            titleTextStyle = MaterialTheme.typography.titleLarge,
+            titleTextStyle = AppTheme.type.titleLarge,
             subtitle = null,
-            subtitleTextStyle = MaterialTheme.typography.titleSmall,
+            subtitleTextStyle = AppTheme.type.titleSmall,
             titleAlpha = { 1f },
             titleVerticalArrangement = Arrangement.Center,
             titleHorizontalAlignment = titleHorizontalAlignment,
@@ -100,22 +95,21 @@ private fun SingleRowTopAppBar(
                     content = actions,
                 )
             },
-            height = 64.dp,
-            contentPadding = TopAppBarDefaults.ContentPadding,
+            height = AppTopBarDefaults.collapsedHeight,
+            contentPadding = AppTopBarDefaults.contentPadding,
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopAppBar(
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    windowInsets: WindowInsets = AppTopBarDefaults.windowInsets,
+    colors: AppTopBarColors = AppTopBarDefaults.topAppBarColors(),
+    scrollBehavior: AppTopBarScrollBehavior? = null,
 ) {
     SingleRowTopAppBar(
         title = title,
@@ -129,16 +123,15 @@ fun AppTopAppBar(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppCenterAlignedTopAppBar(
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    windowInsets: WindowInsets = AppTopBarDefaults.windowInsets,
+    colors: AppTopBarColors = AppTopBarDefaults.topAppBarColors(),
+    scrollBehavior: AppTopBarScrollBehavior? = null,
 ) {
     SingleRowTopAppBar(
         title = title,
@@ -153,33 +146,32 @@ fun AppCenterAlignedTopAppBar(
 }
 
 /** 大顶栏：展开 152dp headlineMedium、收起 64dp titleLarge，折叠机械委托两行顶栏。 */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppLargeTopAppBar(
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    windowInsets: WindowInsets = AppTopBarDefaults.windowInsets,
+    colors: AppTopBarColors = AppTopBarDefaults.topAppBarColors(),
+    scrollBehavior: AppTopBarScrollBehavior? = null,
 ) {
     TwoRowsTopAppBar(
         modifier = modifier,
         title = title,
-        titleTextStyle = MaterialTheme.typography.headlineMedium,
+        titleTextStyle = AppTheme.type.headlineMedium,
         titleBottomPadding = 0.dp,
         smallTitle = title,
-        smallTitleTextStyle = MaterialTheme.typography.titleLarge,
+        smallTitleTextStyle = AppTheme.type.titleLarge,
         subtitle = null,
-        subtitleTextStyle = MaterialTheme.typography.titleSmall,
+        subtitleTextStyle = AppTheme.type.titleSmall,
         smallSubtitle = null,
-        smallSubtitleTextStyle = MaterialTheme.typography.titleSmall,
+        smallSubtitleTextStyle = AppTheme.type.titleSmall,
         titleHorizontalAlignment = Alignment.Start,
         navigationIcon = navigationIcon,
         actions = actions,
-        collapsedHeight = 64.dp,
-        expandedHeight = 152.dp,
+        collapsedHeight = AppTopBarDefaults.collapsedHeight,
+        expandedHeight = AppTopBarDefaults.largeExpandedHeight,
         windowInsets = windowInsets,
         colors = colors,
         scrollBehavior = scrollBehavior,

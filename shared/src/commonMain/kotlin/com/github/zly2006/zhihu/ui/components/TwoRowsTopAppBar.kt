@@ -41,13 +41,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.TopAppBarState
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
@@ -93,6 +88,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastFirst
 import androidx.compose.ui.util.fastMaxOfOrNull
 import androidx.compose.ui.util.fastSumBy
+import com.github.zly2006.zhihu.theme.AppTheme
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -108,15 +104,15 @@ fun ZhihuTwoRowsTopAppBar(
     titleHorizontalAlignment: Alignment.Horizontal = Alignment.Start,
     collapsedHeight: Dp = Dp.Unspecified,
     expandedHeight: Dp = Dp.Unspecified,
-    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    windowInsets: WindowInsets = AppTopBarDefaults.windowInsets,
+    colors: AppTopBarColors = AppTopBarDefaults.topAppBarColors(),
+    scrollBehavior: AppTopBarScrollBehavior? = null,
 ) {
     val styledModifier = modifier
     val resolvedColors = colors
     // 标题对齐时间线的层级：展开 24sp 半粗，收起 17sp 半粗，正文交给页面内容。
-    val resolvedTitleTextStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
-    val resolvedSmallTitleTextStyle = MaterialTheme.typography.titleMedium.copy(
+    val resolvedTitleTextStyle = AppTheme.type.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
+    val resolvedSmallTitleTextStyle = AppTheme.type.titleMedium.copy(
         fontSize = 17.sp,
         fontWeight = FontWeight.SemiBold,
     )
@@ -128,9 +124,9 @@ fun ZhihuTwoRowsTopAppBar(
         smallTitleTextStyle = resolvedSmallTitleTextStyle,
         modifier = styledModifier,
         subtitle = { subtitle?.invoke(true) },
-        subtitleTextStyle = MaterialTheme.typography.labelLarge,
+        subtitleTextStyle = AppTheme.type.labelLarge,
         smallSubtitle = { subtitle?.invoke(false) },
-        smallSubtitleTextStyle = MaterialTheme.typography.labelMedium,
+        smallSubtitleTextStyle = AppTheme.type.labelMedium,
         titleHorizontalAlignment = titleHorizontalAlignment,
         navigationIcon = {
             navigationIcon()
@@ -140,16 +136,16 @@ fun ZhihuTwoRowsTopAppBar(
         },
         collapsedHeight =
             if (collapsedHeight == Dp.Unspecified || collapsedHeight == Dp.Infinity) {
-                TopAppBarDefaults.MediumAppBarCollapsedHeight
+                AppTopBarDefaults.collapsedHeight
             } else {
                 collapsedHeight
             },
         expandedHeight =
             if (expandedHeight == Dp.Unspecified || expandedHeight == Dp.Infinity) {
                 if (subtitle != null) {
-                    TopAppBarDefaults.MediumFlexibleAppBarWithSubtitleExpandedHeight
+                    AppTopBarDefaults.expandedHeightWithSubtitle
                 } else {
-                    TopAppBarDefaults.MediumFlexibleAppBarWithoutSubtitleExpandedHeight
+                    AppTopBarDefaults.expandedHeightWithoutSubtitle
                 }
             } else {
                 expandedHeight
@@ -167,16 +163,16 @@ fun ZhihuTwoRowsTopAppBar(
  * settle 通道）的两点差异：
  * - 松手终点按手势方向 commit——上滑惯性展开、下滑惯性收起、慢速松手就近，
  *   不再使用旧的「位移不足 35dp 一律弹回收起」规则（该规则会让小幅上滑看起来"顶栏回不来"）；
- * - heightOffset 直接走 [TopAppBarState] 的 setter 钳制（[heightOffsetLimit, 0f]），overscroll 不会把顶栏推出屏幕。
+ * - heightOffset 直接走 [AppTopBarState] 的 setter 钳制（[heightOffsetLimit, 0f]），overscroll 不会把顶栏推出屏幕。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun rememberEnterAlwaysScrollBehavior(
-    state: TopAppBarState = rememberTopAppBarState(),
+    state: AppTopBarState = rememberAppTopBarState(),
     canScroll: () -> Boolean = { true },
-): TopAppBarScrollBehavior {
+): AppTopBarScrollBehavior {
     val defaultBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
-        state = state,
+        state = state.m3State,
         canScroll = canScroll,
     )
     return remember(state, canScroll, defaultBehavior.snapAnimationSpec, defaultBehavior.flingAnimationSpec) {
@@ -193,9 +189,8 @@ fun rememberEnterAlwaysScrollBehavior(
  * 顶栏拖拽跟手 modifier：非 pinned 的 scrollBehavior 才挂 draggable，松手走 [settleAppBar]。
  * 单行顶栏（AppTopBar）与两行顶栏共用，保证折叠手势机械一致。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun rememberAppBarDragModifier(scrollBehavior: TopAppBarScrollBehavior?): Modifier =
+internal fun rememberAppBarDragModifier(scrollBehavior: AppTopBarScrollBehavior?): Modifier =
     if (scrollBehavior != null && !scrollBehavior.isPinned) {
         Modifier.draggable(
             orientation = Orientation.Vertical,
@@ -216,7 +211,6 @@ internal fun rememberAppBarDragModifier(scrollBehavior: TopAppBarScrollBehavior?
         Modifier
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TwoRowsTopAppBar(
     modifier: Modifier = Modifier,
@@ -235,8 +229,8 @@ internal fun TwoRowsTopAppBar(
     collapsedHeight: Dp,
     expandedHeight: Dp,
     windowInsets: WindowInsets,
-    colors: TopAppBarColors,
-    scrollBehavior: TopAppBarScrollBehavior?,
+    colors: AppTopBarColors,
+    scrollBehavior: AppTopBarScrollBehavior?,
 ) {
     require(collapsedHeight.isSpecified && collapsedHeight.isFinite) {
         "The collapsedHeight is expected to be specified and finite"
@@ -305,7 +299,7 @@ internal fun TwoRowsTopAppBar(
                 navigationIcon = navigationIcon,
                 actions = actionsRow,
                 height = collapsedHeight,
-                contentPadding = TopAppBarDefaults.ContentPadding,
+                contentPadding = AppTopBarDefaults.contentPadding,
             )
             TopAppBarLayout(
                 modifier =
@@ -330,14 +324,13 @@ internal fun TwoRowsTopAppBar(
                 navigationIcon = {},
                 actions = {},
                 height = expandedHeight - collapsedHeight,
-                contentPadding = TopAppBarDefaults.ContentPadding,
+                contentPadding = AppTopBarDefaults.contentPadding,
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-private fun Modifier.adjustHeightOffsetLimit(scrollBehavior: TopAppBarScrollBehavior?) =
+private fun Modifier.adjustHeightOffsetLimit(scrollBehavior: AppTopBarScrollBehavior?) =
     scrollBehavior?.state?.let {
         onSizeChanged { size ->
             val offset = size.height.toFloat() - it.heightOffset
@@ -345,13 +338,12 @@ private fun Modifier.adjustHeightOffsetLimit(scrollBehavior: TopAppBarScrollBeha
         }
     } ?: this
 
-@OptIn(ExperimentalMaterial3Api::class)
 private class EnterAlwaysScrollBehavior(
-    override val state: TopAppBarState,
+    override val state: AppTopBarState,
     override val snapAnimationSpec: AnimationSpec<Float>?,
     override val flingAnimationSpec: DecayAnimationSpec<Float>?,
     val canScroll: () -> Boolean,
-) : TopAppBarScrollBehavior {
+) : AppTopBarScrollBehavior {
     override val isPinned: Boolean = false
     override var nestedScrollConnection =
         object : NestedScrollConnection {
@@ -670,9 +662,8 @@ private class TopAppBarMeasurePolicy(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 internal suspend fun settleAppBar(
-    state: TopAppBarState,
+    state: AppTopBarState,
     velocity: Float,
     flingAnimationSpec: DecayAnimationSpec<Float>?,
     snapAnimationSpec: AnimationSpec<Float>?,

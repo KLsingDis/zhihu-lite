@@ -46,9 +46,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -118,6 +116,7 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
 import com.github.zly2006.zhihu.ui.components.CollectionDialogComponent
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
@@ -165,7 +164,6 @@ private val ScrollThresholdDp = SCROLL_THRESHOLD.dp
  * `buttonSkipAnswer`、`autoHideArticleBottomBar` 和 `titleAutoHide`。
  */
 @OptIn(
-    ExperimentalMaterial3Api::class,
     ExperimentalFoundationApi::class,
     ExperimentalMaterial3ExpressiveApi::class,
     ExperimentalLayoutApi::class,
@@ -307,7 +305,6 @@ fun ArticleScreen(
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun MainContent() {
         val scrollBehavior = rememberEnterAlwaysScrollBehavior()
@@ -512,7 +509,7 @@ fun ArticleScreen(
                                 }
                             },
                             scrollBehavior = if (scrollStateMaxValue > 0) scrollBehavior else null,
-                            colors = TopAppBarDefaults.topAppBarColors().copy(
+                            colors = AppTopBarDefaults.topAppBarColors().copy(
                                 scrolledContainerColor = if (AppTheme.colors.surfaceContainer != AppTheme.colors.background) {
                                     AppTheme.colors.surfaceContainer
                                 } else {

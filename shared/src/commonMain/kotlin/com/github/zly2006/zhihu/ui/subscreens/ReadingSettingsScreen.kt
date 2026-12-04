@@ -31,8 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +59,7 @@ import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
 import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
@@ -95,7 +94,6 @@ private val queueLimitPresets = listOf(5, 10, 20)
  * 设置修改后立即写入 [com.github.zly2006.zhihu.reading.READING_PREFERENCES_KEY]，播放器创建新会话时读取同一份
  * [ReadingPreferences]，避免 UI 与后台播放各自维护一套配置。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReadingSettingsScreen() {
     val scrollState = rememberScrollState()
@@ -131,7 +129,7 @@ fun ReadingSettingsScreen() {
         persist(preferences.copy(fieldOrder = reordered))
     }
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = AppTopBarDefaults.exitUntilCollapsedScrollBehavior()
 
     AppScaffold(
         modifier = Modifier
@@ -153,7 +151,7 @@ fun ReadingSettingsScreen() {
                         Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors().copy(
+                colors = AppTopBarDefaults.topAppBarColors().copy(
                     containerColor = AppTheme.colors.surfaceContainer,
                     scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),
