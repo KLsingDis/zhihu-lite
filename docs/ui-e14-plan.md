@@ -143,9 +143,10 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 - **下拉刷新**：保留（FeedPullToRefresh/PullToRefreshBox 全覆盖），indicator 换自有蓝墨弧。
 - **单击当前 tab**：回顶部，沿用 `tapToScrollToTopEnabled` 开关与 `scrollToTopTrigger`（ZhihuMain L239/L730），不变。
 - **双击当前 tab（新增）**：~300ms 窗口内第二次点击 = 回顶部 + 刷新，对全部 feed tab 生效（首页/关注/热榜/日报）；不受回顶部开关限制；同 tab 重选本就不触发 E13 crossfade，无冲突。**双击窗口判定是纯时间窗状态机，须单测**。桌面鼠标双击同逻辑，三端一致。
-- **删 feed 悬浮球 ×4**：HomeScreen/FollowScreen×2/HotListScreen 的 DraggableRefreshButton 移除；位置偏好键（`fabRefresh-x/-y` 等）按 E9 先例成惰性垃圾（不读不写不迁移）。悬浮球是上游知乎++的标志性元素，删除本身即强第一眼差异。
-- **保留球 ×3**：文章详情刷新球、收藏夹「随机浏览」球（COLLECTION_BROWSE_RANDOM_REFRESH_BUTTON_TAG，功能入口语义非刷新）、朗读播放条球；外观随新语言换质感。
+- **删 feed 悬浮球 ×5**：HomeScreen/FollowScreen×2/HotListScreen/SearchScreen 的 DraggableRefreshButton 移除（搜索页为清单外第 5 处，用户裁决 2026-12-04 并入：push 页面非底栏 tab、已有 FeedPullToRefresh 兜底）；位置偏好键（`fabRefresh-x/-y` 等）按 E9 先例成惰性垃圾（不读不写不迁移）。悬浮球是上游知乎++的标志性元素，删除本身即强第一眼差异。
+- **保留球 ×3 + debug 球 ×1**：文章详情刷新球、收藏夹「随机浏览」球（COLLECTION_BROWSE_RANDOM_REFRESH_BUTTON_TAG，功能入口语义非刷新）、朗读播放条球；外观随新语言换质感。HomeScreen「copyAll」球为 debug-only 开发者工具（isDebuggable 门控，release 不可见，复制调试数据唯一入口），用户裁决保留。
 - **androidTest 锚点迁移**：ReadingPlayerUiInstrumentedTest 现用 HOME_REFRESH_BUTTON_TAG 定位播放条，迁移到底栏 `nav_tab_*` tag。
+- **触觉接线后置**：下拉阈值 tick（#1）与双击刷新 Confirm（#2）的锚点在本期组件，但 b 期只做结构迁移，触觉统一在 E14-d 接线（`docs/haptics-research.md` §五/§九裁决）。
 
 ## 八、Token 与色板变更
 
@@ -181,9 +182,9 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | --- | --- | --- |
 | **E14-0 语言基座** | design.md 重写为这也语言；`ui/primitives/` 基元；自有 Indication（去涟漪）+ 主题根注入；token 门面；种子色板派生 + 字阶表 | 门禁；亮暗色板对照签核；按压/hover/focus 反馈签核；基元白名单外零 M3 import |
 | **E14-a feed 身份** | AppFeedMetrics 新值；FeedCard 自建重写（拆容器/解剖/想法图三件）；眉题类型推导（单测）；质量信号分层；骨架屏镜像；共享元素挂键迁移 | 门禁；首页/热榜/想法卡/长标题/屏蔽条目截图核对；feed_first_frame 同机况背靠背 A/B 无 >10% 回归（已落地：23.464→19.089ms，−18.6%；旧基线 29.7/21.080 随机况漂移，判定口径见 §8.1 与 roadmap） |
-| **E14-b 导航与刷新范式** | 底栏/rail/顶栏/Scaffold 自建（蓝色眉线选中态）；双击刷新状态机（单测）；删 feed 球 ×4；androidTest 锚点迁移；位置键惰性化 | 门禁；底栏亮暗截图；E13 crossfade/横滑/减少动效真机不回归；双击刷新真机验收 |
+| **E14-b 导航与刷新范式** | 底栏/rail/顶栏/Scaffold 自建（蓝色眉线选中态）；双击刷新状态机（单测）；删 feed 球 ×5（含搜索页，裁决 2026-12-04）；androidTest 锚点迁移；位置键惰性化 | 门禁；底栏亮暗截图；E13 crossfade/横滑/减少动效真机不回归；双击刷新真机验收 |
 | **E14-c 控件与设置页** | T2 控件全自建；SettingItem 系内部换新（结构/偏好键不动）；设置页走查 | 门禁；每控件四态矩阵（default/pressed/disabled/error+selected）截图核对；桌面焦点/键盘走查 |
-| **E14-d 弹层与反馈** | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator 自建外观；MyModalBottomSheet internal API 欠债清偿；macosMain snackbar 平台文件 | 门禁；弹层亮暗截图；sheet 拖拽/嵌套滚动真机回归；macOS 缺口记 roadmap |
+| **E14-d 弹层与反馈** | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator 自建外观；MyModalBottomSheet internal API 欠债清偿；macosMain snackbar 平台文件；**触觉落地**（调研定稿 `docs/haptics-research.md`，用户裁决 2026-12-04：P0 全 + P1 + 主按钮按压轻 tick，卡片整体按压不加；主题根门控 + 新键 `hapticFeedbackEnabled` 默认开、跟随系统触摸振动；b 期锚点 #1 下拉阈值 / #2 双击刷新在本期接线；macOS 触觉不做） | 门禁；弹层亮暗截图；sheet 拖拽/嵌套滚动真机回归；触觉四象限真机取证（系统开关 × app 开关，须物理手指，adb 注入 tap 不触发手势触觉）；macOS 缺口记 roadmap |
 | **E14-e 图标与品牌** | Phosphor Bold 全组重生成 + 全 app 核对；品牌图标换用户定稿原画（已落地，不改画） | AppIconsTest 过；18/20/24dp 三尺寸截图核对（粗描边不糊，个别回退 Regular 并注记 manifest）；品牌部分出口=原画各桶 JVM 截图核对（已过）+ launcher 真机掩膜观感签核（待设备许可） |
 | **E14-f 收口与验收** | 业务页 M3 直连扫尾；import 白名单门禁定稿；ui-redesign-x.md 重写收口；六页亮暗真机走查；5 秒盲测 | 盲测两条全过；白名单外零 M3 import；roadmap 收口 |
 

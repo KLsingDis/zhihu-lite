@@ -196,7 +196,7 @@
 
 ### U4 反馈
 
-1. 点击反馈：所有主要按钮与卡片可点击区域启用 `LocalHapticFeedback`，设置项可关闭；清理 13 处 `indication = null`，统一走 `AppTokens` 的 ripple。
+1. 点击反馈：主按钮按压启用 `LocalHapticFeedback`（2026-12-04 裁决收敛：卡片整体按压不加；范围/门控/接线见 `docs/haptics-research.md`，E14-d 落地），设置项可关闭（新键 `hapticFeedbackEnabled` 默认开，跟随系统触摸振动开关）；清理 13 处 `indication = null`，统一走 `AppTokens` 的 ripple。
 2. 操作结果轻动效：点赞/收藏/关注成功时图标 scale 弹一下（`animateFloatAsState` 弹簧）+ 一次轻触觉，不再用 Toast 播报成功。
 3. 统一消息通道：把 `UserMessageSink` 扩成语义接口（`notifySuccess` / `notifyError` / `notifyUndo`），实现层接 `AppScaffold` 预留的 `snackbarHost` 槽位，Snackbar 支持「撤销」（取消屏蔽、取消不感兴趣）；逐步替换 202 处调用点与 25 处裸 Toast。
 4. 错误/空态/离线：与 F1/F2 共用同一组件族（`AppErrorState` / `AppEmptyState` / `AppOfflineBanner`）。
