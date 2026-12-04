@@ -65,3 +65,6 @@ tools/zhihu-formula-corpus/
 
 # Local Maven publications are build inputs, never source dependencies.
 third_party/native-maven/
+
+# 色板/图标生成工具的本地 npm 依赖（tools/package.json）
+tools/node_modules/

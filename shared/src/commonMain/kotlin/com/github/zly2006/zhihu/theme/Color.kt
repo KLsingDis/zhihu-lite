@@ -20,67 +20,26 @@ package com.github.zly2006.zhihu.theme
 import androidx.compose.ui.graphics.Color
 
 /*
- * X（Twitter）调色板。
+ * 「这也」身份色与语义色。
  *
- * 应用身份色是 X 蓝 [XBlue]，链接、按钮、选中态都从它派生；浅色 / dim 暗色两档各自
- * 成组。未开启 Material You 动态取色时（桌面端、Android 11 及以下，或用户
- * 主动关闭），Material3 兜底配色由这组常量派生，不再回落到 Material 默认的紫色基线。
+ * 完整色板（primary/secondary/tertiary/中性灰阶全族）由品牌蓝种子经 tonal 派生，
+ * 见 Palette.kt（tools/gen_palette.mjs 生成）。这里只保留两类手写常量：
+ * 种子本身，与不跟随种子 / 动态取色的状态语义色。
  */
 
-/** X 身份蓝（浅色与暗色同一色值）。 */
-val XBlue = Color(0xFF1D9BF0)
-
-/** X 蓝的深一档，用于浅色下的反色强调。 */
-val XBlueDim = Color(0xFF1A8CD8)
-
-/** X 的「喜欢」粉，只用于第三强调色。 */
-val XLikePink = Color(0xFFF91880)
+/** 品牌蓝种子（用户裁决「蓝色保持不变」）。亮色 primary 钉死此值，其余角色由它派生。 */
+val BrandBlue = Color(0xFF1D9BF0)
 
 // 语义色：与主题种子色无关，亮暗同一色值，只表达状态。
 
 /** 成功 / 进行中，例如朗读。 */
-val XSuccess = Color(0xFF00BA7C)
+val AppSuccess = Color(0xFF00BA7C)
 
 /** 收藏、警告一类需要独立于主色的暖色强调。 */
-val XWarning = Color(0xFFFF7A00)
+val AppWarning = Color(0xFFFF7A00)
 
-// 浅色
+/** 删除、危险操作。 */
+val AppDanger = Color(0xFFF4212E)
 
-val XBackgroundLight = Color(0xFFFFFFFF)
-val XSurfaceContainerLowLight = Color(0xFFF7F9F9)
-val XSurfaceContainerLight = Color(0xFFF2F5F6)
-val XSurfaceContainerHighLight = Color(0xFFECF0F1)
-val XSurfaceContainerHighestLight = Color(0xFFE6EBED)
-val XTextLight = Color(0xFF0F1419)
-val XTextSecondaryLight = Color(0xFF536471)
-val XOutlineLight = Color(0xFFCFD9DE)
-val XDividerLight = Color(0xFFEFF3F4)
-val XRedLight = Color(0xFFF4212E)
-val XBlueContainerLight = Color(0xFFD7EEFC)
-val XBlueOnContainerLight = Color(0xFF0A3D5C)
-val XInversePrimaryLight = Color(0xFF7CC7F7)
-val XTertiaryContainerLight = Color(0xFFFCE0EC)
-val XOnTertiaryContainerLight = Color(0xFF5C0A2E)
-val XErrorContainerLight = Color(0xFFFDE8EA)
-val XOnErrorContainerLight = Color(0xFF8B0F18)
-
-// 暗色（X dim）
-
-val XBackgroundDim = Color(0xFF15202B)
-val XSurfaceContainerLowestDim = Color(0xFF101A24)
-val XSurfaceContainerLowDim = Color(0xFF1A242F)
-val XSurfaceContainerDim = Color(0xFF1E2732)
-val XSurfaceContainerHighDim = Color(0xFF263340)
-val XSurfaceContainerHighestDim = Color(0xFF2C3A48)
-val XTextDim = Color(0xFFF7F9F9)
-val XTextSecondaryDim = Color(0xFF8B98A5)
-val XOutlineDim = Color(0xFF6B7A88)
-val XDividerDim = Color(0xFF38444D)
-val XRedDim = Color(0xFFFF5C67)
-val XBlueContainerDim = Color(0xFF0B3A55)
-val XBlueOnContainerDim = Color(0xFFCFE9FB)
-val XOnErrorDim = Color(0xFF3A0A0F)
-val XTertiaryContainerDim = Color(0xFF4A0F28)
-val XOnTertiaryContainerDim = Color(0xFFFBD3E2)
-val XErrorContainerDim = Color(0xFF5C1319)
-val XOnErrorContainerDim = Color(0xFFFBD3D6)
+/** 「喜欢」粉，只用于喜欢语义（AppTokens.semantic.like）。 */
+val AppLike = Color(0xFFF91880)

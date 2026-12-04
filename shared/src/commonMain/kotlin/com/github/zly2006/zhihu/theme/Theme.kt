@@ -17,118 +17,27 @@
 
 package com.github.zly2006.zhihu.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import com.github.zly2006.zhihu.platform.rememberReduceMotionEnabled
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 
-private val DarkColorScheme = xColorScheme(dark = true)
-
-private val LightColorScheme = xColorScheme(dark = false)
-
 /**
- * 由 X 调色板派生的完整 Material3 配色，也是应用的默认身份配色。
+ * 默认身份配色 = 品牌蓝种子 [BrandBlue] 经 tonal 派生的完整色板（Palette.kt，
+ * tools/gen_palette.mjs 生成），必须覆盖全部角色；只改 primary 会让次要容器、
+ * 错误色等回落到 Material 默认的紫色基线。
  *
- * 用户主动开启动态取色时，仅强调族由系统壁纸色覆盖（见 [mergeDynamicAccents]），
- * 中性层仍是这里的 X 灰阶。
- * 必须覆盖全部角色；只改 primary 会让次要容器、错误色等回落到 Material 默认的
- * 紫色基线，暗色下表现为「背景明明是黑的，卡片和按钮却泛紫」。
- */
-private fun xColorScheme(dark: Boolean): ColorScheme = if (dark) {
-    darkColorScheme(
-        primary = XBlue,
-        onPrimary = Color.White,
-        primaryContainer = XBlueContainerDim,
-        onPrimaryContainer = XBlueOnContainerDim,
-        inversePrimary = XBlueDim,
-        secondary = XTextSecondaryDim,
-        onSecondary = XBackgroundDim,
-        secondaryContainer = XSurfaceContainerHighDim,
-        onSecondaryContainer = XTextDim,
-        tertiary = XLikePink,
-        onTertiary = Color.White,
-        tertiaryContainer = XTertiaryContainerDim,
-        onTertiaryContainer = XOnTertiaryContainerDim,
-        background = XBackgroundDim,
-        onBackground = XTextDim,
-        surface = XBackgroundDim,
-        onSurface = XTextDim,
-        surfaceVariant = XSurfaceContainerDim,
-        onSurfaceVariant = XTextSecondaryDim,
-        // X 的卡片只靠灰阶分层，不叠加主色着色（M3 tonal elevation 会往表面叠蓝）。
-        surfaceTint = XBackgroundDim,
-        inverseSurface = XTextDim,
-        inverseOnSurface = XTextLight,
-        error = XRedDim,
-        onError = XOnErrorDim,
-        errorContainer = XErrorContainerDim,
-        onErrorContainer = XOnErrorContainerDim,
-        outline = XOutlineDim,
-        outlineVariant = XDividerDim,
-        scrim = Color.Black,
-        surfaceBright = XSurfaceContainerHighestDim,
-        surfaceDim = XSurfaceContainerLowestDim,
-        surfaceContainer = XSurfaceContainerDim,
-        surfaceContainerHigh = XSurfaceContainerHighDim,
-        surfaceContainerHighest = XSurfaceContainerHighestDim,
-        surfaceContainerLow = XSurfaceContainerLowDim,
-        surfaceContainerLowest = XSurfaceContainerLowestDim,
-    )
-} else {
-    lightColorScheme(
-        primary = XBlue,
-        onPrimary = Color.White,
-        primaryContainer = XBlueContainerLight,
-        onPrimaryContainer = XBlueOnContainerLight,
-        inversePrimary = XInversePrimaryLight,
-        secondary = XTextSecondaryLight,
-        onSecondary = Color.White,
-        secondaryContainer = XSurfaceContainerHighLight,
-        onSecondaryContainer = XTextLight,
-        tertiary = XLikePink,
-        onTertiary = Color.White,
-        tertiaryContainer = XTertiaryContainerLight,
-        onTertiaryContainer = XOnTertiaryContainerLight,
-        background = XBackgroundLight,
-        onBackground = XTextLight,
-        surface = XBackgroundLight,
-        onSurface = XTextLight,
-        surfaceVariant = XSurfaceContainerLowLight,
-        onSurfaceVariant = XTextSecondaryLight,
-        surfaceTint = XBackgroundLight,
-        inverseSurface = XTextLight,
-        inverseOnSurface = XSurfaceContainerLowLight,
-        error = XRedLight,
-        onError = Color.White,
-        errorContainer = XErrorContainerLight,
-        onErrorContainer = XOnErrorContainerLight,
-        outline = XOutlineLight,
-        outlineVariant = XDividerLight,
-        scrim = Color.Black,
-        surfaceBright = XBackgroundLight,
-        surfaceDim = XSurfaceContainerHighestLight,
-        surfaceContainer = XSurfaceContainerLight,
-        surfaceContainerHigh = XSurfaceContainerHighLight,
-        surfaceContainerHighest = XSurfaceContainerHighestLight,
-        surfaceContainerLow = XSurfaceContainerLowLight,
-        surfaceContainerLowest = XBackgroundLight,
-    )
-}
-
-/**
- * 动态取色只接管强调族，中性层恒用 X 灰阶。
- *
- * Material You 的 Monet 会把 `background` / `surface*` / `outline*` 一起染上壁纸色相，
- * 结果是「用户换了壁纸，信息流的灰阶也跟着泛色」，X 的分层观感随之消失。这里只取
- * 动态配色的 primary / secondary / tertiary 及其容器与前景色，其余角色（含 error）
+ * 动态取色只接管强调族，中性层恒用种子派生灰阶：Material You 的 Monet 会把
+ * `background` / `surface*` / `outline*` 一起染上壁纸色相，结果是「用户换了壁纸，
+ * 信息流的灰阶也跟着泛色」，纸面分层观感随之消失。这里只取动态配色的
+ * primary / secondary / tertiary 及其容器与前景色，其余角色（含 error）
  * 全部保留 [base] —— 中性层与语义色不随壁纸变化。
  */
 internal fun mergeDynamicAccents(dynamic: ColorScheme, base: ColorScheme): ColorScheme = base.copy(
@@ -177,12 +86,11 @@ private fun ZhihuMaterialTheme(
     val platformDynamicColorScheme = platformDynamicColorScheme(darkTheme)
 
     val baseColorScheme = when {
-        // 动态取色只让强调族跟壁纸，中性层仍是 X 灰阶，避免信息流表面被壁纸色污染。
+        // 动态取色只让强调族跟壁纸，中性层仍是种子派生灰阶，避免信息流表面被壁纸色污染。
         useDynamicColor && platformDynamicColorScheme != null ->
-            mergeDynamicAccents(platformDynamicColorScheme, if (darkTheme) DarkColorScheme else LightColorScheme)
-        // 默认身份色直接用 X 手工调好的完整调色板，保留 X 的中性表面（#15202B 等）。
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+            mergeDynamicAccents(platformDynamicColorScheme, if (darkTheme) SeedDarkColorScheme else SeedLightColorScheme)
+        darkTheme -> SeedDarkColorScheme
+        else -> SeedLightColorScheme
     }
 
     // 根节点换成 Expressive 主题：注入 MotionScheme.expressive()，组件的官方
@@ -194,8 +102,17 @@ private fun ZhihuMaterialTheme(
         motionScheme = MotionScheme.expressive(),
         typography = Typography,
         shapes = AppTokens.shapes,
-        content = content,
-    )
+    ) {
+        // M3 主题根内部会把 LocalIndication 设成 ripple；在 content 里再覆盖一次，
+        // 全 app 的 foundation clickable 默认走自有墨色反馈（去涟漪，design.md §反馈）。
+        // 显式传 ripple() 的 M3 组件在迁移期仍混排，属 transient，随 E14 分期收敛。
+        // 焦点环色在组合期捕获（Node draw 里读不到 internal 的 LocalColorScheme）。
+        val primary = MaterialTheme.colorScheme.primary
+        val inkIndication = remember(primary) { InkIndication(primary) }
+        CompositionLocalProvider(LocalIndication provides inkIndication) {
+            content()
+        }
+    }
 }
 
 @Composable

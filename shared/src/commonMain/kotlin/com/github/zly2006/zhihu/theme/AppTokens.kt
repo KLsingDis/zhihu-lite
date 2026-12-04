@@ -39,15 +39,15 @@ import androidx.compose.ui.unit.dp
  */
 @Immutable
 data class AppSemanticColors(
-    val success: Color = XSuccess,
+    val success: Color = AppSuccess,
     val onSuccess: Color = Color.White,
-    val danger: Color = XRedLight,
+    val danger: Color = AppDanger,
     val onDanger: Color = Color.White,
-    val bookmark: Color = XWarning,
+    val bookmark: Color = AppWarning,
     val onBookmark: Color = Color.White,
-    val like: Color = XLikePink,
+    val like: Color = AppLike,
     val onLike: Color = Color.White,
-    val warning: Color = XWarning,
+    val warning: Color = AppWarning,
     val onWarning: Color = Color.White,
 )
 
@@ -94,7 +94,7 @@ data class AppRadius(
  */
 @Immutable
 data class AppMotion(
-    /** 即时反馈：按下高亮、涟漪。 */
+    /** 即时反馈：按下墨色 tint。 */
     val instant: Int = 50,
     /** 小范围状态切换：图标切换、指示条。 */
     val fast: Int = 150,
@@ -121,8 +121,9 @@ data class AppScale(
 )
 
 /**
- * 信息流条目的尺寸。取值参考 X（Twitter）的时间线：左头像列 + 右内容列，
- * 分割线只铺内容列宽。信息流、关注、热榜、搜索共用同一套间距。
+ * 信息流条目的尺寸。当前结构：左头像列 + 右内容列，分割线只铺内容列宽。
+ * 信息流、关注、热榜、搜索共用同一套间距。
+ * E14-a 翻转为杂志式单列（眉题→标题→摘要→底部署名行），届时更新取值与语义。
  */
 @Immutable
 data class AppFeedMetrics(
@@ -140,7 +141,7 @@ data class AppFeedMetrics(
     /** 更多按钮的触控区，Material 最小点击尺寸为 40dp。 */
     val iconButtonSize: Dp = 40.dp,
 ) {
-    /** 分割线起始缩进 = 左边距 + 头像 + 间距，与 X 一致。 */
+    /** 分割线起始缩进 = 左边距 + 头像 + 间距（E14-a 删除，改全宽）。 */
     val dividerInset: Dp
         get() = rowPaddingH + avatarSize + avatarGap
 }

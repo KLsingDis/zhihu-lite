@@ -21,8 +21,10 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ThemeColorSchemeTest {
     private val wallpaperAccents = lightColorScheme(
@@ -82,7 +84,7 @@ class ThemeColorSchemeTest {
         assertEquals(wallpaperAccents.tertiaryContainer, merged.tertiaryContainer)
         assertEquals(wallpaperAccents.onTertiaryContainer, merged.onTertiaryContainer)
 
-        // 中性层保持 X 灰阶，不能被壁纸色污染。
+        // 中性层保持种子派生灰阶，不能被壁纸色污染。
         assertEquals(base.background, merged.background)
         assertEquals(base.onBackground, merged.onBackground)
         assertEquals(base.surface, merged.surface)
@@ -115,4 +117,46 @@ class ThemeColorSchemeTest {
 
     @Test
     fun mergeDynamicAccentsKeepsNeutralsInDarkTheme() = assertMerged(darkColorScheme())
+
+    // 种子色板派生不变量（Palette.kt 由 tools/gen_palette.mjs 生成；
+    // 重新生成参数跑偏时在这里红，而不是等视觉走查）。
+
+    @Test
+    fun seedLightPrimaryIsPinnedToBrandBlue() {
+        // 用户裁决「蓝色保持不变」：亮色 primary 钉死种子，不走 TonalSpot 的 tone40。
+        assertEquals(BrandBlue, SeedLightColorScheme.primary)
+    }
+
+    @Test
+    fun surfaceTintEqualsSurfaceInBothSchemes() {
+        // 纸面分层不叠主色：tonal elevation 叠加恒等。
+        assertEquals(SeedLightColorScheme.surface, SeedLightColorScheme.surfaceTint)
+        assertEquals(SeedDarkColorScheme.surface, SeedDarkColorScheme.surfaceTint)
+    }
+
+    @Test
+    fun darkSurfaceIsDarkerThanLightSurface() {
+        assertTrue(SeedDarkColorScheme.surface.luminance() < SeedLightColorScheme.surface.luminance())
+    }
+
+    @Test
+    fun darkPrimaryIsLighterThanLightPrimary() {
+        // 暗色 primary 是 tone80 浅蓝（暗色下的品牌蓝表达），亮色钉死种子。
+        assertTrue(SeedDarkColorScheme.primary.luminance() > SeedLightColorScheme.primary.luminance())
+    }
+
+    @Test
+    fun surfaceContainerLadderIsMonotonic() {
+        val light = SeedLightColorScheme
+        assertTrue(light.surfaceContainerLowest.luminance() > light.surfaceContainerLow.luminance())
+        assertTrue(light.surfaceContainerLow.luminance() > light.surfaceContainer.luminance())
+        assertTrue(light.surfaceContainer.luminance() > light.surfaceContainerHigh.luminance())
+        assertTrue(light.surfaceContainerHigh.luminance() > light.surfaceContainerHighest.luminance())
+
+        val dark = SeedDarkColorScheme
+        assertTrue(dark.surfaceContainerLowest.luminance() < dark.surfaceContainerLow.luminance())
+        assertTrue(dark.surfaceContainerLow.luminance() < dark.surfaceContainer.luminance())
+        assertTrue(dark.surfaceContainer.luminance() < dark.surfaceContainerHigh.luminance())
+        assertTrue(dark.surfaceContainerHigh.luminance() < dark.surfaceContainerHighest.luminance())
+    }
 }

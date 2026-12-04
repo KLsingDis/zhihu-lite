@@ -1,8 +1,20 @@
-# 设计系统
+# 设计系统：「这也」语言
 
-面向单一 Material 3 Expressive 外观。Miuix 与 Liquid Glass 两套风格已按决策移除，`UiStyle` 抽象随之删除（见 `docs/roadmap.md` E1）。
+> 状态：E14-0 语言基座已提交（签核通过），E14-a…f 迁移进行中。迁移期新旧组件混排属 transient，按期序收敛（见 §十二）。
+> 方案唯一入口：`docs/ui-e14-plan.md`（C 档全自建语言的决策记录、分期、验收）。本文是语言规范；具体数值以 `theme/AppTokens.kt`、`theme/Palette.kt` 为准，本文与代码冲突时以代码为准并同步修正本文。
 
-改任何视觉或动效前先读这一页；具体数值以 `theme/AppTokens.kt` 与 `theme/Color.kt` 为准，本文与代码冲突时以代码为准并同步修正本文。
+**隐喻：纸面、墨字、蓝批注。** 内容是要读的刊物，蓝色是编辑的批注墨，交互反馈是纸面受压。这套语言回答「都是知乎第三方客户端，为什么用这也」：内容掌控（替你把关）+ 设计溢价（最好看的知乎客户端）。
+
+架构分层（M3 只剩看不见的物理管道）：
+
+| 层 | 内容 | M3 关系 |
+| --- | --- | --- |
+| L0 物理管道 | Compose foundation/runtime/animation、`MaterialExpressiveTheme` 主题根（motion scheme + 色彩传输）、material3-adaptive 窗口度量、Coil | 保留 |
+| L1 适配层 | `theme/`（token 门面 + 种子色板 + InkIndication）、`ui/primitives/`（Text/Icon/Surface/HorizontalDivider） | 唯一 M3 接触点 |
+| L2 语义组件 | `ui/components/` 的 App* 组件，内部逐步换自建实现 | 目标零 M3 组件 |
+| L3 业务页面 | 只 import L1/L2 | 目标零 M3 import |
+
+可执行门禁：`node tools/check_m3_imports.mjs`，白名单外文件出现 `androidx.compose.material3.*` import 即红（白名单 `tools/m3_import_whitelist.txt`，随分期收缩）。
 
 ## 一、原则
 
@@ -10,12 +22,28 @@
 2. **一致**：同类信息在首页、关注、热榜、搜索、历史里长得一样。卡片、行、标题、间距都走同一份 token。
 3. **有反馈**：每个可点区域在按下、成功、失败时都有可见响应；无响应的地方不放可点样式。
 4. **克制**：动效解释空间关系，不做装饰性表演。一次交互只用一个主动效。
+5. **层级：内容→人**（E14 新增）。眉题（来源/话题·类型）→ hero 标题 → 摘要 → 底部署名行。作者从主角变署名，直接承载「替你把关」论点。
 
 ## 二、颜色
 
+### 取色来源：种子 tonal 派生
+
+品牌蓝种子 **#1D9BF0**（`BrandBlue`，用户裁决「蓝色保持不变」）。完整色板由种子经 M3E 原生 tonal 派生算法（`SchemeTonalSpot`，contrast 0.0）产出，vendored 在 `theme/Palette.kt`，生成器 `tools/gen_palette.mjs`（`cd tools && npm install && node gen_palette.mjs`）。算法是 M3E 的工具，派生结果是我们自己的色板；X 手抄常量已废弃。
+
+| 情形 | 规则 |
+| --- | --- |
+| 亮色默认 | 种子派生；**primary 钉死种子色值**（TonalSpot 原生给 tone40 深蓝，违背「蓝色不变」裁决） |
+| 暗色默认 | 全族 tonal 派生；primary 为 tone80 浅蓝（#9CCBFB），是暗色下的品牌蓝表达 |
+| 动态取色开启（Android 12+） | 只取壁纸的强调族（primary/secondary/tertiary 及其容器）；中性层仍为种子派生灰阶 |
+| 桌面 / 原生 | 无壁纸取色，直出种子色板 |
+
+**纸面分层**：`surfaceTint = surface`，tonal elevation 叠加恒等——表面只靠 `surfaceContainer*` 档位底色分层，不叠主色。暗色底是中性近黑（#101418），不再是 X dim 蓝灰（#15202B）；亮色底是微蓝白（#F7F9FF），不再是纯白。这是「抛去 X 参考」的直接后果，已经用户签核。
+
+派生不变量由 `ThemeColorSchemeTest` 单测守护（primary 钉种子、surfaceTint 恒等、暗底更暗、容器阶梯单调）。
+
 ### 语义角色
 
-统一使用 M3 语义角色，业务代码不写死色值：
+业务代码不写死色值，统一走 M3 语义角色（角色名是传输管道，色值是我们的）：
 
 | 场景 | 角色 |
 | --- | --- |
@@ -26,147 +54,159 @@
 | 次要文字（作者、时间、来源） | `onSurfaceVariant` |
 | 分割线 | `outlineVariant` |
 | 选中态 | `secondaryContainer` / `onSecondaryContainer` |
-| 强调操作 | `primary` |
+| 强调操作、眉题类型词、底栏眉线、焦点环 | `primary` |
 | 错误 | `error` / `onErrorContainer` |
 
-### 取色来源
-
-默认直接产出 X 调色板；动态取色是可选项，且只接管强调族。
-
-| 情形 | 规则 |
-| --- | --- |
-| 默认（未开启动态取色） | 直出 X 调色板 `#1D9BF0` + 中性灰阶 |
-| 动态取色开启（Android 12+） | 只取壁纸的强调族（`primary` / `secondary` / `tertiary` 及其容器）；中性层仍为 X 灰阶 |
-| 桌面 / 原生 | 无壁纸取色，直出 X 调色板 |
-
-暗色层级必须保持可见的通道差：卡片与背景至少相差 6~10 个通道值。自定义主题色与自定义背景色（含纯黑 lights-out 档）已随外观收敛删除，见 `docs/roadmap.md` E9。
+注意两处与旧版的差异：`tertiary` 现在是种子派生的第三强调（紫调），**不再指向喜欢粉**；喜欢粉只走 `AppTokens.semantic.like`。`error` 角色是派生红（亮 #BA1A1A / 暗 #FFB4AB），删除等危险操作用 `semantic.danger`（#F4212E）。
 
 ### 语义色
 
-状态色表达的是语义而不是品牌，统一从 `AppTokens.semantic` 取，**不跟随种子色 / 动态取色**，亮暗主题用同一套值：
+状态色表达语义而不是品牌，统一从 `AppTokens.semantic` 取，**不跟随种子色 / 动态取色**，亮暗同一套值：
 
 | Token | 值 | 用途 |
 | --- | --- | --- |
 | `success` / `onSuccess` | `#00BA7C` / `#FFFFFF` | 朗读中、成功提示 |
 | `danger` / `onDanger` | `#F4212E` / `#FFFFFF` | 删除、危险操作 |
 | `bookmark` / `onBookmark` | `#FF7A00` / `#FFFFFF` | 收藏已选中 |
-| `like` / `onLike` | `#F91880` / `#FFFFFF` | 喜欢（`tertiary` 同步指向它） |
-| `warning` / `onWarning` | `#FF7A00` / `#FFFFFF` | 需要留意的提示 |
+| `like` / `onLike` | `#F91880` / `#FFFFFF` | 喜欢 |
+| `warning` / `onWarning` | `#FF7A00` / `#FFFFFF` | 需要留意的提示（含「疑似 AI 生成」徽章） |
 
-## 三、形状
+### 对比度口径
 
-统一从 `AppTokens.shapes` 取，禁止写裸 `RoundedCornerShape(16.dp)`。档位与 Material 3 Expressive 官方 8 档一致。
+品牌蓝底白字对比度 ≈ 3.0:1：只允许用于按钮等大字/粗体短标签（AA 大字档），**正文禁止白字蓝底**；这是品牌保真权衡，与旧版同口径。暗色 primary（浅蓝）配深蓝字（#003354）对比度充足。正文与背景 ≥ 4.5:1、次要文字 ≥ 3:1 的承诺不变（§十）。
+
+## 三、反馈：去涟漪（InkIndication）
+
+全 app 一次性「去 Material 味」的最大单点。主题根在 `MaterialExpressiveTheme` 的 content 内把 `LocalIndication` 换成 `theme/InkIndication.kt`：
+
+| 状态 | 表现 |
+| --- | --- |
+| 按下 | 墨色（`LocalContentColor`）tint **0.10**，无涟漪扩散；纸面受压 |
+| hover（桌面） | 浅 tint **0.06**；按下时让位给按压层 |
+| 键盘焦点 | **2dp 品牌蓝描边环**，沿组件圆角走（`LocalInkShape`），内缩半描边宽不被外层 clip 切掉 |
+| 减少动效 | alpha 过渡退 snap |
+
+- alpha 过渡走 `AppTokens.motion.instant`（50ms）；实现为 `IndicationNodeFactory` + Modifier.Node，draw 内零堆分配（Color 是 value class，焦点环 Stroke 按描边宽缓存）。
+- tint 尊重外层 clip：组件先 `clip(shape)` 再 `clickable`。
+- 显式传 `ripple()` 的 M3 组件在迁移期仍混排（transient），随 E14 分期收敛。
+- 按压反馈可见性已经用户签核（Android 肌肉记忆变化）；不满意可回调 tint 强度。
+
+## 四、形状
+
+统一从 `AppTokens.shapes` / `AppTokens.radius` 取，禁止写裸 `RoundedCornerShape(16.dp)`。档位数值沿用 E2 资产，语义是自有口径：
 
 | 档 | 圆角 | 用在哪 |
 | --- | --- | --- |
 | extraSmall | 4dp | 徽标、小标签 |
-| small | 8dp | 输入框内元素、缩略图 |
-| medium | 12dp | 小卡片、菜单项 |
-| large | 16dp | 信息流卡片、分组卡、浮层工具条 |
-| extraLarge | 20dp | 弹层、对话框 |
+| small | 8dp | 输入框内元素 |
+| medium | 12dp | 缩略图、菜单项 |
+| large | 16dp | 分组卡、浮层工具条 |
+| extraLarge | 20dp | 信息流卡片（card 样式）、弹层、对话框 |
 | largeIncreased | 24dp | 大对话框、底部弹层 |
 | extraLargeIncreased | 28dp | 全屏浮层顶部、评论面板顶角 |
 | extraExtraLarge | 32dp | 特大型沉浸式容器 |
-| full | 50% | 按钮、胶囊、筛选 chip、头像 |
+| full | 50% | 按钮、胶囊、筛选 chip、头像（`AppTokens.pill`） |
 
-Expressive 的"软"来自大圆角和连续曲率，不来自阴影。
+输入框用 `AppTokens.radius.field`（16dp 独立语义位）。纸面的「软」来自大圆角与留白，不来自阴影。
 
-输入框用 `AppTokens.radius.field`（16dp，与 `large` 同值的独立语义位），和 Expressive 文本域观感一致。全圆不是阶梯里的一档，从 `AppTokens.pill` 取 `CircleShape`。
+## 五、动效
 
-## 四、动效
+### 供给（E13，原样保留）
 
-### 供给
+主题根 `MaterialExpressiveTheme` 注入全局一份 `MotionScheme.expressive()`：
 
-Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `MotionScheme.expressive()`：
+- **spatial**（位移、形变、尺寸变化）：`AppTokens.spatialSpec()`
+- **effects**（淡入淡出、颜色、透明度）：`AppTokens.effectsSpec()`
+- 更快位移（列表项入列、指示条跟手）：`AppTokens.fastSpatialSpec()`
 
-- **spatial**（位移、形变、尺寸变化）：用 `AppTokens.spatialSpec()`
-- **effects**（淡入淡出、颜色、透明度）：用 `AppTokens.effectsSpec()`
-- 列表项入列、指示条跟手这类要更快的位移用 `AppTokens.fastSpatialSpec()`
+三者都是 `@Composable` 泛型函数，内部读 `MotionScheme` 官方 spec；不自造 spring 参数。需要显式时长时取 `AppTokens.motion`：fast/base（150/200ms）、页面级弹层 slow（300ms）、环境动效 ambient（900ms）。
 
-三者都是 `@Composable` 泛型函数（`<T> FiniteAnimationSpec<T>`），内部读
-`MotionScheme` 的 `defaultSpatialSpec()` / `defaultEffectsSpec()` / `fastSpatialSpec()`，
-因为 `animateItem`、`animateContentSize` 需要 `IntOffset` / `IntSize` 的 spec，
-不能用写死 `Float` 的属性。spatial 两档另读 `LocalReduceMotion`，减少动效时退化为 `snap()`（见下文）。
-
-不自造 spring 参数。交互式位移/形变走官方 spec；需要显式时长时取 `AppTokens.motion`：
-首屏渐入与显式过渡用 fast/base（150/200ms），页面级弹层用 slow（300ms），
-骨架呼吸等环境动效用 ambient（900ms）。
-
-页面栈转场收敛在 `ui/AppNavTransitions.kt` 一份实现里，Android / Desktop / macOS 的平台 adapter 不再自持转场代码（E11-4 前的三份 `tween(300)` 副本已删）。
-
-卡片→文章的共享元素收敛在 `ui/AppSharedTransition.kt`：`SharedTransitionLayout` 只罩列表 NavHost，作用域与可见性经 `LocalSharedTransitionScope` / `LocalNavAnimatedVisibilityScope` 注入；共享键由 `Article(type, id)` 派生（`articleSharedTitleKey` / `articleSharedAvatarKey`），不能用 `navDestinationJson`（文章页重序列化不保证一致，且 `navDestination` getter 每次访问都解码 JSON，键必须 `remember(item)`）。大屏分栏的详情栏在作用域外，自动退化为普通转场，不需要额外开关。
+页面栈转场收敛在 `ui/AppNavTransitions.kt`；卡片→文章共享元素收敛在 `ui/AppSharedTransition.kt`（共享键由 `Article(type, id)` 派生，`remember(item)`；首字回退块不挂键）。大屏分栏详情栏在作用域外自动退化普通转场。
 
 ### 交互映射
 
 | 交互 | 动效 |
 | --- | --- |
-| 按下 | 形状/颜色即时反馈（涟漪/高亮），按压跟手位移用 `snap()`；缩放档只用于浮层覆盖与小部件进出场（`AppTokens.scale`：overlay 0.985 / menuEnter 0.92 / menuExit 0.96），按下本身不做缩放 |
-| 页面转场（进详情） | 横向 spatial spring 滑入 + effects 淡入，退出的页面同步淡出 |
-| 卡片→文章共享元素 | 标题 `sharedBounds` 交叉淡化（文本不拉伸）、作者头像 `sharedElement` hero 缩放；两端类型必须一致，卡片头像为首字回退块时不挂键（色块不飞向网络头像），无匹配伙伴的页面照常普通转场 |
-| 回答切换 | 新页从手势方向滑入 + 淡入，旧页朝反方向滑走 + 淡出；默认方向退场从「不退出」改为淡出（方向映射见 `AppNavTransitions.articleSwitchEnter/Exit`） |
-| 页面返回 | 反向 spatial spring 滑出，被返回的页面 effects 淡入 |
+| 按下 | InkIndication 墨色 tint（§三）；按压跟手位移用 `snap()`；缩放档只用于浮层覆盖与小部件进出场（`AppTokens.scale`），按下本身不做缩放 |
+| 页面转场（进详情） | 横向 spatial spring 滑入 + effects 淡入，退出页同步淡出 |
+| 卡片→文章共享元素 | 标题 `sharedBounds` 交叉淡化、头像 `sharedElement` hero；E14-a 头像挂键移底部元数据行（降级预案=不挂键） |
+| 回答切换 | 新页从手势方向滑入 + 淡入，旧页反向滑走 + 淡出 |
+| 页面返回 | 反向 spatial spring 滑出，被返回页 effects 淡入 |
 | 列表项出现 | effects 淡入 + 8dp 上移，只在首屏 |
-| 下拉刷新 | 指示器跟手，松手后 effects 回弹 |
+| 下拉刷新 | 指示器跟手（E14-d 换自有蓝墨弧），松手后 effects 回弹 |
 | 底部弹层 | spatial 上滑，遮罩 effects 同步淡入 |
 | 对话框 | spatial 放大 0.9→1，与遮罩同步 |
-| Tab 切换 | 指示条 spatial 移动；点击 = 200ms 独立 crossfade（`ui/TabCrossfade.kt`：来源/目标页原位叠放、无空间位移，fade 期预组合真实实例、结束即回收）；横滑 = 纯空间跟手、不淡化（这版 foundation 无 `PageTransition` API，手动 graphicsLayer 实现） |
-| 长文顶栏折叠 | enterAlways：下滑立即收起、上滑立即展开跟手；松手终点按手势方向 commit（上滑展开 / 下滑收起 / 近零速度就近吸附），不做「位移不足阈值弹回收起」 |
+| Tab 切换 | 点击 = 200ms 独立 crossfade（`ui/TabCrossfade.kt`）；横滑 = 纯空间跟手不淡化 |
+| 双击当前 tab（E14-b） | ~300ms 窗口内第二次点击 = 回顶部 + 刷新全部 feed tab；不受回顶部开关限制 |
+| 长文顶栏折叠 | enterAlways 跟手；松手终点按手势方向 commit |
 | Snackbar | spatial 从底部滑入，可撤销 |
 | 骨架呼吸 | tween 900ms 反向无限，透明度 0.06→0.12 |
 
-**减少动效**：系统开启「移除动画 / 减少动态效果」时（Android 读 `ANIMATOR_DURATION_SCALE==0`，ContentObserver 实时跟随；macOS/iOS 读辅助功能开关，随下次重组生效；JVM 桌面无系统信号，恒关），`AppTokens.spatialSpec()` / `fastSpatialSpec()` 集中退化为 `snap()`，effects（颜色/透明度）过渡保留。信号由主题根读取一次、经 `LocalReduceMotion` 注入，不在 spec 调用点重复读系统设置。边界：显式 `tween` 的空间动画（如私信气泡滑入）与第三方库内置动效不在集中退化范围内。
+**减少动效**：系统开启「移除动画 / 减少动态效果」时（Android 读 `ANIMATOR_DURATION_SCALE==0` 实时跟随；macOS 读辅助功能开关；JVM 桌面恒关），`AppTokens.spatialSpec()` / `fastSpatialSpec()` 与 InkIndication alpha 过渡集中退化为 `snap()`，effects 过渡保留。信号由主题根读取一次、经 `LocalReduceMotion` 注入。边界：显式 `tween` 的空间动画与第三方库内置动效不在集中退化范围内。
 
-## 五、间距与排版
+## 六、间距与排版
 
-间距档位：4 / 8 / 12 / 16 / 24 / 32。页面左右边距 16dp，卡片内边距 12~16dp，同组元素 8dp，组间 24dp。
+间距档位：4 / 8 / 12 / 16 / 24 / 32（`AppTokens.spacing`）。页面左右边距 16dp，同组元素 8dp，组间 24dp。
+
+### 字阶：四档对比（E14 目标）
 
 | 层级 | 字号 / 字重 | 用在哪 |
 | --- | --- | --- |
-| 大标题 | 26sp / Bold | 首页、关注、热榜的页标题 |
-| 卡片标题 | 17sp / SemiBold | 信息流条目标题，最多 3 行 |
-| 正文 | 15sp / Normal，行高 1.6 | 回答与文章 |
-| 作者名 | 15sp / SemiBold | 卡片作者行 |
-| 次要信息 | 13sp / Normal | 时间、赞同数、来源 |
-| 分组标题 | 13sp / SemiBold，`onSurfaceVariant` | 设置页分组 |
-| 说明文字 | 13sp / Normal，`onSurfaceVariant` | 设置项描述 |
+| hero 标题 | **22sp / SemiBold**，行高 1.3，≤2 行 | 信息流条目标题（E14-a 落地，现 17sp） |
+| 正文 / 摘要 | 15sp / Normal，摘要 ≤3 行 | 回答、文章、卡片摘要 |
+| 元数据 | 13sp / Medium（作者）/ Normal（details） | 底部署名行、时间、赞同数 |
+| 眉题 | **12sp / SemiBold** | 来源/话题 + 类型词（蓝）（E14-a 落地） |
+| 大标题 | 26sp / Bold | 页标题（现状保留） |
+| 分组标题 / 说明 | 13sp / SemiBold / Normal | 设置页 |
 
-长文本必须给上限并省略，不许把卡片撑成整屏；正文允许自然换行。
+字重上限 **600**（E10 裁决：中文 700 在桌面/macOS 合成加粗糊笔画）。系统字体，零打包成本。长文本必须给上限并省略；截断只允许发生在摘要行数，不允许切掉元数据行。字号/行高偏好（PREF_FONT_SIZE/PREF_LINE_HEIGHT）只缩放内容层，眉题与元数据行不随缩放。
 
-### Expressive 双层字阶（E10）
+### Expressive 双层字阶（E10，不动）
 
-主题根字阶在 `theme/Type.kt` 按 M3 Expressive 官方 30 档接线：baseline 15 档沿用库默认（与 M3E 一致，组件内部高度按它计算，不许改字号），emphasized 15 档**同字号、同行高，字重升一档**——display*/headline*/titleLarge/body* 400→500，titleMedium/titleSmall/label* 500→**SemiBold(600)**（官方是 700，中文在 macOS/桌面合成加粗会糊笔画，降到 600 与卡片标题口径一致）。要强调而不跳动（选中态标签、分段按钮文字）优先引用 `MaterialTheme.typography.*Emphasized`，别手写 `FontWeight.Bold`。当前 material3 版本的 `MaterialExpressiveTheme` 还不自动给 emphasized 值（库源码 TODO），删掉 `Type.kt` 的接线会静默退回 baseline。
+主题根字阶在 `theme/Type.kt`：baseline 15 档沿用库默认（组件内部高度按它计算，不许改字号），emphasized 15 档同字号同行高、字重升一档（400→500，500→600）。要强调而不跳动优先引用 `MaterialTheme.typography.*Emphasized`，别手写 `FontWeight.Bold`。当前 material3 版本的 `MaterialExpressiveTheme` 不自动给 emphasized 值，删掉 `Type.kt` 接线会静默退回 baseline。
 
-## 六、组件
+### 信息流尺寸（AppFeedMetrics）
 
-业务页面只用 `ui/components/` 下的语义组件：
+现值仍是旧解剖（左头像列 40dp + 缩进分割线）；E14-a 翻转为杂志式单列：avatarSize 24dp（署名头像）、rowPaddingH 20 / V 16、thumbnailSize 96dp、dividerInset 删除（全宽）、新增 eyebrowGap 4 / titleGap 8 / metaGapTop 12dp。规格明细见 `docs/ui-e14-plan.md` §五、§八。
 
-`AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`FeedTopBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider` / `AppSegmentedChoice`、`AppCard`、`AppTextField`、`AppPrimaryTabRow`、`AppAlertDialog` / `AppDropdownMenu`、`MyModalBottomSheet`、`SettingItem*`、`FeedCard`、`AppSkeleton`、`AppErrorState`、`AppOfflineBanner`。
+## 七、组件
 
-设置类 2~4 项互斥单选一律用 `AppSegmentedChoice`（M3 Expressive 段形：`AppRadius.sm` 8dp 段角、选中项 secondaryContainer 底 + `labelLargeEmphasized`，不带勾选图标——勾选是多选语义）。下拉框只保留给选项集合动态或 5 项以上的场景（如应用启动默认页）。
+### L1 基元（ui/primitives/，已落地）
+
+`Text`（含 AnnotatedString 重载）、`Icon`（painter/ImageVector）、`Surface`（含 clickable 重载）、`HorizontalDivider`——foundation 实现，与 M3 同名同签名，业务侧迁移只换 import。内部读 M3 locals（LocalContentColor/LocalTextStyle/contentColorFor）属 L1 白名单。`Surface.tonalElevation` 仅为签名兼容保留（surfaceTint=surface 使叠加恒等）。Badge/Progress 基元随首个消费者落地（E14-c/d），不预建死代码。
+
+### L2 语义组件（ui/components/）
+
+业务页面只用语义组件：`AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`FeedTopBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider` / `AppSegmentedChoice`、`AppCard`、`AppTextField`、`AppPrimaryTabRow`、`AppAlertDialog` / `AppDropdownMenu`、`MyModalBottomSheet`、`SettingItem*`、`FeedCard`、`AppSkeleton`、`AppErrorState`、`AppOfflineBanner`。
+
+迁移缝 = 现有 App* 包装层：包装内部换自建实现，业务页只换 import。分期见 §十二。设置类 2~4 项互斥单选一律 `AppSegmentedChoice`；下拉框只留给选项动态或 5 项以上场景。
 
 ### 图标
 
-- 唯一来源是 `ui/icons/` 下的 `AppIcons`，图形来自 Phosphor Icons 2.1.1（MIT，`third_party/phosphor/`），由 `tools/gen_icons.mjs` 从 SVG 生成 `ImageVector`。
-- 默认描边（Regular）；只有「选中 / 已激活 / 已收藏」语义才用 `*Fill` 实心版，例如底栏当前项、已收藏、已点赞、已喜欢。
-- 同一组并排入口统一描边或统一实心，不许一行里混用（通知页四个分类入口即全描边）。
-- 视觉尺寸统一 24dp、viewport 256；缩放走 `Modifier.size()`，不改 path。
-- 禁止直接使用 `androidx.compose.material.icons` 与裸 `Icons.*`；`AppIconsTest` 会静态拦截旧引用。
-- 新增或替换图标：改 `tools/icons/manifest.json` 并放入 SVG，跑 `node tools/gen_icons.mjs`，不手改生成文件。
-- 第三方品牌 logo（GitHub / Discord / Telegram / 许可协议等）保持原样，不套用 Phosphor 风格。
+- 唯一来源 `ui/icons/` 的 `AppIcons`，Phosphor Icons 2.1.1（MIT），`tools/gen_icons.mjs` 生成。
+- E14-e 全组 Regular→**Bold** 重生成；选中态 `*Fill` 语义不变。当前仍 Regular（迁移期）。
+- 同一组并排入口统一描边或统一实心；视觉尺寸 24dp、viewport 256，缩放走 `Modifier.size()`。
+- 禁止 `androidx.compose.material.icons` 与裸 `Icons.*`（`AppIconsTest` 静态拦截）。
+- 新增/替换：改 `tools/icons/manifest.json` + SVG，跑生成器，不手改生成文件。第三方品牌 logo 保持原样。
+
+### 蓝墨水签名（自有母题）
+
+- 眉题中的内容类型词（回答/文章/想法/视频）用 `primary` 蓝；
+- 底栏选中态 = 图标上方**蓝色眉线**（2dp×20dp）+ Fill 图标 + 蓝标签；未选中 Bold 描边灰（E14-b 落地，形态待签核）；
+- 键盘焦点环 = 2dp 蓝描边（§三）。
 
 ### 关键尺寸
 
 | 位置 | 尺寸 |
 | --- | --- |
-| 底栏高度 | `AppNavigationBarHeight` = 80dp（不含系统手势区），必须有文字，不许压到 64dp |
+| 底栏高度 | `AppNavigationBarHeight` = 80dp（不含系统手势区），必须有文字 |
 | 信息流顶栏 | 64dp，标题 `headlineSmall` + Bold，左右 20dp |
-| 信息流卡片 | 圆角 20dp，头像列固定占位，分线从正文左边缘起 |
 | 设置页图标块 | 36dp 圆角方块，分组容器 20dp，开关行整行可点 |
-| 开关滑块 | 开启时画对勾，关闭态不画图标（避免"×"被读成不可用） |
+| 开关滑块 | 开启时画对勾，关闭态不画图标 |
 
-### 状态契约
+## 八、状态契约
 
-每个会取数据的区域必须同时定义四种状态，不允许只画"有数据"那一种：
+每个会取数据的区域必须同时定义四种状态，不允许只画「有数据」那一种：
 
 | 状态 | 表现 |
 | --- | --- |
@@ -178,16 +218,43 @@ Material3 风格在根节点使用 `MaterialExpressiveTheme`，全局一份 `Mot
 
 错误态优先级高于骨架屏；有内容时优先横幅而非整页错误。
 
-## 七、无障碍
+## 九、质量信号分层（Q14=C）
 
-- 可点区域至少 48dp × 48dp，图标按钮的可点范围可大于视觉尺寸。
-- 正文与背景对比度 ≥ 4.5:1，次要文字 ≥ 3:1。
+负向质量信号醒目（「替你把关」的视觉证据），中性信息安静：
+
+| 信号 | 呈现 | 位置 |
+| --- | --- | --- |
+| AIGC 疑似（F5） | 醒目：warning 色小徽章「疑似 AI 生成」（文案待签核） | 眉题行右端 |
+| 质量屏蔽条目 | 醒目：现有遮罩/降透明度形态保留 | 整卡 |
+| 内容类型、话题/来源 | 安静：12sp 眉题文字（类型词蓝） | 眉题行 |
+| 官方徽章 | 安静：compact 随作者名 | 底部元数据行 |
+
+## 十、无障碍
+
+- 可点区域至少 48dp × 48dp，图标按钮可点范围可大于视觉尺寸。
+- 正文与背景对比度 ≥ 4.5:1，次要文字 ≥ 3:1（品牌蓝底白字例外口径见 §二）。
 - 图标按钮必须有中文 `contentDescription`；装饰性图标用 `null`。
 - 不靠颜色单独传达状态（错误、选中都同时改变图标或文字）。
+- 键盘焦点必须可见：InkIndication 2dp 蓝环（桌面）。
 
-## 八、禁止
+## 十一、禁止
 
-- 禁止在业务页面直接使用原生 Material 3 控件绕过语义组件。
-- 禁止写裸 dp 圆角、裸毫秒时长、裸 `Color(0xFF...)`（主题色与状态色除外）。
-- 禁止用阴影表达层级；用底色差。
-- 禁止给纯展示层补单测；视觉核对用临时截图用例，核对后删除。
+- 禁止业务页面绕过语义组件直连 M3 控件；白名单外 M3 import 门禁红（`tools/check_m3_imports.mjs`）。
+- 禁止写裸 dp 圆角、裸毫秒时长、裸 `Color(0xFF...)`（种子与语义色常量除外）。
+- 禁止用阴影表达页面内层级；用底色差。
+- 禁止给纯展示层补单测；视觉核对用临时截图用例，核对后删除。纯逻辑（状态机、推导、派生不变量）必须单测。
+- 禁止手改 `theme/Palette.kt` 与 `ui/icons/` 生成文件；改生成器重跑。
+
+## 十二、迁移状态（E14）
+
+| 期 | 内容 | 状态 |
+| --- | --- | --- |
+| E14-0 语言基座 | 种子色板 + InkIndication + L1 基元 + import 门禁 + 本文重写 | **已提交（亮暗色板 + 去涟漪反馈签核通过）** |
+| E14-a feed 身份 | FeedCard 杂志式单列重写、眉题类型推导、AppFeedMetrics 新值 | 待做 |
+| E14-b 导航与刷新 | 底栏/rail/顶栏/Scaffold 自建、双击刷新、删 feed 球 ×4 | 待做 |
+| E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 待做 |
+| E14-d 弹层与反馈 | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator；sheet internal API 欠债清偿 | 待做 |
+| E14-e 图标与品牌 | Phosphor Bold 重生成、小狐质感重绘 | 待做 |
+| E14-f 收口 | 业务页 M3 直连扫尾、白名单定稿、5 秒盲测 | 待做 |
+
+迁移期 transient：foundation clickable 已全量走 InkIndication；显式 ripple() 的 M3 组件、旧 FeedCard 解剖、Regular 图标与新色板混排，按期序收敛，E14-f 全局走查清零。进度记账在 `docs/roadmap.md` E14。
