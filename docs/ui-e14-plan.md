@@ -227,3 +227,14 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 3. 「疑似 AI 生成」徽章文案（唯一新造词）。
 4. 品牌小狐质感候选（2–3 选 1）。
 5. 5 秒盲测的盲测人与上游对照图来源。
+
+## 十四、外部案例追踪（M3E 参考源，2026-12-04 核实）
+
+Q18=C 口径下这些源只作**物理与布局案例**参考：可见词汇仍 100% 自建，不抄 M3E 组件外观；动效一律消费 E13 token，禁止从案例引入裸时长。
+
+| 源 | 是什么 | 对本项目的用法 |
+| --- | --- | --- |
+| MYAL（<https://myal.vercel.app/app>） | Material You App List，1168 个 app 的索引站；Tag filters 可勾 `MD3E`，另有 FOSS 开关与 Hide archived。数据源仓库 <https://github.com/nyas1/Material-You-app-list> | 每期开工前按分类筛 MD3E+FOSS 的内容类 app 做形态对照。已核实的高相关案例：Summit for Lemmy（idunnololz/summit-for-lemmy，feed+导航）、Heron（tunjid/heron，Bluesky）、MonoGram（monogram-android/monogram，Telegram）、Flare（DimensionDev/Flare）、Ilay for Reddit（bennybar/LuliReddit） |
+| sameerasw/android-common | MIT。Essentials/AirSync 生态的**模式知识库**（Markdown 指南+代码片段，不是可直接依赖的组件库）；topics 含 m3e / material-expressive | 对照自建组件的布局策略：`ui/layout/swipe-navigation.md`（返回手势）、`ui/components/toolbar/floating-toolbar.md` 与 `top-app-bar.md`（E14-b 顶栏）、`ui/components/sheets/`（E14-d 弹层）、`ui/components/pickers/picker.md`（分段选择）、`ui/theme.md`。注意：`native-progressive-blur.md` 面向 Compose 1.13+（本项目 1.12.2，暂只作前瞻）；`liquid-ripple.md` 是 Android-only AGSL 且本项目已去涟漪，只作物理参考 |
+
+追踪节奏：E14 各期（a–f）开工时各查一次新增 MD3E 案例；发现与「这也」语言冲突的形态记入当期决策，不默认采纳。
