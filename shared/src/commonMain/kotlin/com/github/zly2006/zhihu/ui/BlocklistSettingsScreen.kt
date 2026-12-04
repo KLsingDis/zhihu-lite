@@ -33,8 +33,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +61,7 @@ import com.github.zly2006.zhihu.ui.components.AppCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppFloatingActionButton
 import com.github.zly2006.zhihu.ui.components.AppIconButton
+import com.github.zly2006.zhihu.ui.components.AppListItem
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppPrimaryTabRow
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -665,11 +664,8 @@ fun BlockedKeywordsList(
                 modifier = Modifier.testTag(BlocklistSettingsTestTags.KEYWORD_LIST),
             ) {
                 items(keywords, key = { it.id }) { keyword ->
-                    ListItem(
+                    AppListItem(
                         modifier = Modifier.testTag("blocklistSettings:keywords:item:${keyword.id}"),
-                        colors = ListItemDefaults.colors(
-                            containerColor = ListItemDefaults.containerColor,
-                        ),
                         headlineContent = { Text(keyword.keyword) },
                         supportingContent = {
                             val options = mutableListOf<String>()
@@ -759,13 +755,10 @@ private fun <T> BlockedPeopleList(
             ) {
                 items(users, key = userId) { user ->
                     val id = userId(user)
-                    ListItem(
+                    AppListItem(
                         modifier = Modifier
                             .testTag("blocklistSettings:$category:item:$id")
                             .clickable { onNavigate(user) },
-                        colors = ListItemDefaults.colors(
-                            containerColor = ListItemDefaults.containerColor,
-                        ),
                         headlineContent = { Text(userName(user)) },
                         supportingContent = { Text("ID: $id") },
                         leadingContent = {
@@ -998,11 +991,8 @@ fun BlockedTopicsList(
                 modifier = Modifier.testTag(BlocklistSettingsTestTags.TOPIC_LIST),
             ) {
                 items(topics, key = { it.topicId }) { topic ->
-                    ListItem(
+                    AppListItem(
                         modifier = Modifier.testTag("blocklistSettings:topics:item:${topic.topicId}"),
-                        colors = ListItemDefaults.colors(
-                            containerColor = ListItemDefaults.containerColor,
-                        ),
                         headlineContent = { Text(topic.topicName) },
                         supportingContent = { Text("ID: ${topic.topicId}") },
                         trailingContent = {
@@ -1125,11 +1115,8 @@ fun BlockedContentsList(
                 modifier = Modifier.testTag(BlocklistSettingsTestTags.BLOCKED_CONTENT_LIST),
             ) {
                 items(filtered.take(visibleCount), key = { it.id }) { content ->
-                    ListItem(
+                    AppListItem(
                         modifier = Modifier.testTag("blocklistSettings:blockedContents:item:${content.id}"),
-                        colors = ListItemDefaults.colors(
-                            containerColor = ListItemDefaults.containerColor,
-                        ),
                         headlineContent = {
                             Text(content.title.ifBlank { "（无标题内容）" }, maxLines = 2)
                         },

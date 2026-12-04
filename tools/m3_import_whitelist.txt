@@ -18,7 +18,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/theme/Theme.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/theme/Type.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/AccountSettingScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/ArticleScreen.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/BlocklistSettingsScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/CollectionBrowseScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/CollectionContentScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/CollectionScreen.kt
@@ -36,6 +35,7 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppCard.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppControls.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppDatePicker.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppErrorState.kt
+shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppListItem.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppNavigationBar.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppNavigationRail.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppOverlays.kt
@@ -61,7 +61,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/MarkdownShot
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/MyModalBottomSheet.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/PaginatedList.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/PinFeedImages.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ReadingPlayerBar.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/RiskControlPromptHost.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/SettingItem.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ShareDialogComponent.kt
@@ -69,7 +68,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/TwoRowsTopAp
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/UiComponentSupport.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/UndoMessageHost.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/VerticalReadingProgressBar.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/VotersSheet.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/WriteContentEditor.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/HorizontalDivider.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/Surface.kt

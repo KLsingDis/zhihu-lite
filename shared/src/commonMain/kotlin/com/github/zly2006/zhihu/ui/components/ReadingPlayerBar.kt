@@ -30,8 +30,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -392,7 +390,7 @@ fun ReadingQueueSheet(
                 key = { _, item -> item.key },
             ) { index, item ->
                 val isCurrent = index == state.currentIndex
-                ListItem(
+                AppListItem(
                     headlineContent = {
                         Text(
                             text = item.displayTitle,
@@ -424,13 +422,11 @@ fun ReadingQueueSheet(
                             Text("${index + 1}")
                         }
                     },
-                    colors = ListItemDefaults.colors(
-                        containerColor = if (isCurrent) {
-                            AppTheme.colors.secondaryContainer
-                        } else {
-                            AppTheme.colors.surfaceContainerLow
-                        },
-                    ),
+                    containerColor = if (isCurrent) {
+                        AppTheme.colors.secondaryContainer
+                    } else {
+                        AppTheme.colors.surfaceContainerLow
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag(readingQueueItemTag(index))

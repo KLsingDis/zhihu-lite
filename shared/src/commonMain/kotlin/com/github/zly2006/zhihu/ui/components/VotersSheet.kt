@@ -32,11 +32,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,9 +42,10 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.navigation.Person
+import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.ui.primitives.Text
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 fun VotersSheet(
     show: Boolean,
     title: String,
@@ -72,7 +68,7 @@ fun VotersSheet(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
+                style = AppTheme.type.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
@@ -110,8 +106,8 @@ fun VotersSheet(
                         ) {
                             Text(
                                 text = "加载失败：$errorMessage",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
+                                style = AppTheme.type.bodyMedium,
+                                color = AppTheme.colors.error,
                             )
                             AppTextButton(onClick = onRetry) {
                                 Text("重试")
@@ -133,8 +129,8 @@ fun VotersSheet(
                     item("empty") {
                         Text(
                             text = "暂无可查看的赞同者",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 24.dp),
                         )
                     }
@@ -167,21 +163,18 @@ private fun VoterRow(
         {
             Text(
                 text = headline,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodySmall,
+                color = AppTheme.colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
     }
-    ListItem(
+    AppListItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
-        colors = ListItemDefaults.colors(
-            containerColor = ListItemDefaults.containerColor,
-        ),
         leadingContent = {
             AsyncImage(
                 model = voter.avatarUrl,
@@ -194,7 +187,7 @@ private fun VoterRow(
         headlineContent = {
             Text(
                 text = voter.name,
-                style = MaterialTheme.typography.titleSmall,
+                style = AppTheme.type.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
