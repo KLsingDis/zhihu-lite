@@ -68,6 +68,7 @@ internal val appIconBuilders: List<Pair<String, () -> ImageVector>> = listOf(
     "Info" to { AppIcons.Info },
     "Keyboard" to { AppIcons.Keyboard },
     "KeyboardArrowDown" to { AppIcons.KeyboardArrowDown },
+    "KeyboardArrowLeft" to { AppIcons.KeyboardArrowLeft },
     "KeyboardArrowRight" to { AppIcons.KeyboardArrowRight },
     "KeyboardArrowUp" to { AppIcons.KeyboardArrowUp },
     "Lock" to { AppIcons.Lock },

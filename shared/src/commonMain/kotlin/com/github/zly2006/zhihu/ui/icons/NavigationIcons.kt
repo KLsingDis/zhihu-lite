@@ -254,6 +254,32 @@ val AppIcons.KeyboardArrowUp: ImageVector by lazy {
         }.build()
 }
 
+val AppIcons.KeyboardArrowLeft: ImageVector by lazy {
+    ImageVector
+        .Builder(
+            name = "AppIcons.KeyboardArrowLeft",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 256f,
+            viewportHeight = 256f,
+        ).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(74.34f, 133.66f)
+                lineTo(154.34f, 213.66f)
+                curveTo(157.47f, 216.79f, 162.53f, 216.79f, 165.66f, 213.66f)
+                curveTo(168.79f, 210.53f, 168.79f, 205.47f, 165.66f, 202.34f)
+                lineTo(91.31f, 128f)
+                lineTo(165.66f, 53.66f)
+                curveTo(168.79f, 50.53f, 168.79f, 45.47f, 165.66f, 42.34f)
+                curveTo(162.53f, 39.21f, 157.47f, 39.21f, 154.34f, 42.34f)
+                lineTo(74.34f, 122.34f)
+                curveTo(72.84f, 123.84f, 71.99f, 125.88f, 71.99f, 128f)
+                curveTo(71.99f, 130.12f, 72.84f, 132.16f, 74.34f, 133.66f)
+                close()
+            }
+        }.build()
+}
+
 val AppIcons.KeyboardArrowRight: ImageVector by lazy {
     ImageVector
         .Builder(

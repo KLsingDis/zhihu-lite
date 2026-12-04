@@ -35,16 +35,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,15 +71,17 @@ import com.github.zly2006.zhihu.platform.isLiteVariant
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
+import com.github.zly2006.zhihu.ui.components.AppDatePickerDialog
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
+import com.github.zly2006.zhihu.ui.components.InkPullIndicator
 import com.github.zly2006.zhihu.ui.icons.AccessTime
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.DateRange
 import com.github.zly2006.zhihu.util.formatDailyDate
-import com.github.zly2006.zhihu.util.twoDigitString
+import com.github.zly2006.zhihu.util.formatDailyDateSelection
 import com.github.zly2006.zhihu.viewmodel.DailyViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import kotlinx.coroutines.Dispatchers
@@ -93,7 +91,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
 
 /**
  * 知乎日报页面。
@@ -158,8 +155,8 @@ fun DailyScreen(
         LaunchedEffect(showDatePicker, pendingDateSelection) {
             if (showDatePicker) return@LaunchedEffect
             val selectedDate = pendingDateSelection ?: return@LaunchedEffect
-            // DatePickerDialog is hosted in a platform window. Delay page replacement until the closing
-            // dialog has yielded its focus and measure work back to the main content window.
+            // AppDatePickerDialog 宿主在平台窗口中。推迟页面替换，等关闭中的对话框
+            // 把焦点与测量工作交还主内容窗口，避免同帧抢占。
             withFrameNanos { }
             viewModel.loadDate(httpClient, selectedDate)
             listState.scrollToItem(0)
@@ -202,31 +199,15 @@ fun DailyScreen(
     }
 
     if (!isLiteVariant && showDatePicker) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = Clock.System.now().toEpochMilliseconds(),
-        )
-
-        val datePickerColors = DatePickerDefaults.colors(
-            containerColor = DatePickerDefaults.colors().containerColor,
-        )
-        DatePickerDialog(
+        val now = Clock.System.now()
+        AppDatePickerDialog(
+            initialDate = now.toLocalDateTime(TimeZone.currentSystemDefault()).date,
             onDismissRequest = { showDatePicker = false },
-            shape = DatePickerDefaults.shape,
-            colors = datePickerColors,
-            confirmButton = {
-                AppTextButton(onClick = {
-                    showDatePicker = false
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        pendingDateSelection = formatDailyDatePickerSelection(millis)
-                    }
-                }) { Text("确认") }
+            onConfirm = { date ->
+                showDatePicker = false
+                pendingDateSelection = formatDailyDateSelection(date)
             },
-            dismissButton = {
-                AppTextButton(onClick = { showDatePicker = false }) { Text("取消") }
-            },
-        ) {
-            DatePicker(state = datePickerState, colors = datePickerColors)
-        }
+        )
     }
 
     missingOriginStoryUrl?.let { storyUrl ->
@@ -296,7 +277,7 @@ fun DailyScreen(
             onRefresh = doRefresh,
             state = pullToRefreshState,
             indicator = {
-                androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
+                InkPullIndicator(
                     state = pullToRefreshState,
                     isRefreshing = isRefreshing,
                     modifier = Modifier
@@ -555,16 +536,6 @@ private fun resolveViewingDate(
         count += 1 + section.stories.size
     }
     return ""
-}
-
-private fun formatDailyDatePickerSelection(millis: Long): String {
-    val date = Instant
-        .fromEpochMilliseconds(millis)
-        .toLocalDateTime(TimeZone.currentSystemDefault())
-        .date
-    return date.year.toString().padStart(4, '0') +
-        (date.month.ordinal + 1).twoDigitString() +
-        date.day.twoDigitString()
 }
 
 private const val DAILY_SCREEN_TITLE_TAG = "daily_screen_title"

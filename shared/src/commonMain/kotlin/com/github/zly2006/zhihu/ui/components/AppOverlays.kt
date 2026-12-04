@@ -17,33 +17,63 @@
 
 package com.github.zly2006.zhihu.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBoxScope
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.MenuItemColors
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.PopupProperties
+import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.primitives.Surface
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * 「这也」对话框（E14-d2 自建，plan §六 T4）：foundation Dialog + primitives Surface。
+ *
+ * 宽度力学复刻 M3 BasicAlertDialog：外层 Box `sizeIn(280, 560)` + `propagateMinConstraints`，
+ * 让纸面至少撑到 280dp、至多 560dp。进场微缩放 0.9→1（spatial）叠淡入（effects）；
+ * Dialog 离组合即消失，与 M3 一样不做自定义退场。
+ *
+ * [tonalElevation] 仅为签名兼容保留：色板 surfaceTint = surface，tonal 叠加恒等，
+ * 浮起一律走 4dp 真实阴影（primitives Surface 分层口径）。
+ */
 @Composable
 fun AppAlertDialog(
     onDismissRequest: () -> Unit,
@@ -53,32 +83,108 @@ fun AppAlertDialog(
     icon: @Composable (() -> Unit)? = null,
     title: @Composable (() -> Unit)? = null,
     text: @Composable (() -> Unit)? = null,
-    shape: Shape = AlertDialogDefaults.shape,
-    containerColor: Color = AlertDialogDefaults.containerColor,
-    iconContentColor: Color = AlertDialogDefaults.iconContentColor,
-    titleContentColor: Color = AlertDialogDefaults.titleContentColor,
-    textContentColor: Color = AlertDialogDefaults.textContentColor,
-    tonalElevation: Dp = AlertDialogDefaults.TonalElevation,
+    shape: Shape = AppTokens.shapes.extraLarge,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    iconContentColor: Color = MaterialTheme.colorScheme.primary,
+    titleContentColor: Color = MaterialTheme.colorScheme.onSurface,
+    textContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    tonalElevation: Dp = 0.dp,
     properties: DialogProperties = DialogProperties(),
 ) {
-    androidx.compose.material3.AlertDialog(
+    Dialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
-        modifier = modifier,
-        dismissButton = dismissButton,
-        icon = icon,
-        title = title,
-        text = text,
-        shape = shape,
-        containerColor = containerColor,
-        iconContentColor = iconContentColor,
-        titleContentColor = titleContentColor,
-        textContentColor = textContentColor,
-        tonalElevation = tonalElevation,
         properties = properties,
-    )
+    ) {
+        var entered by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { entered = true }
+        val scale by animateFloatAsState(
+            targetValue = if (entered) 1f else 0.9f,
+            animationSpec = AppTokens.spatialSpec(),
+            label = "alertDialogScale",
+        )
+        val alpha by animateFloatAsState(
+            targetValue = if (entered) 1f else 0f,
+            animationSpec = AppTokens.effectsSpec(),
+            label = "alertDialogAlpha",
+        )
+        Box(
+            modifier = modifier
+                .sizeIn(minWidth = 280.dp, maxWidth = 560.dp)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    this.alpha = alpha
+                }.semantics { paneTitle = "对话框" },
+            propagateMinConstraints = true,
+        ) {
+            Surface(
+                shape = shape,
+                color = containerColor,
+                contentColor = titleContentColor,
+                shadowElevation = 4.dp,
+            ) {
+                Column(Modifier.padding(24.dp)) {
+                    if (icon != null) {
+                        Box(
+                            Modifier
+                                .padding(bottom = 16.dp)
+                                .align(Alignment.CenterHorizontally),
+                        ) {
+                            CompositionLocalProvider(LocalContentColor provides iconContentColor) {
+                                icon()
+                            }
+                        }
+                    }
+                    if (title != null) {
+                        Box(
+                            Modifier
+                                .padding(bottom = 16.dp)
+                                .align(if (icon != null) Alignment.CenterHorizontally else Alignment.Start),
+                        ) {
+                            ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
+                                CompositionLocalProvider(LocalContentColor provides titleContentColor) {
+                                    title()
+                                }
+                            }
+                        }
+                    }
+                    if (text != null) {
+                        Box(
+                            Modifier
+                                .weight(1f, fill = false)
+                                .padding(bottom = 24.dp)
+                                .align(Alignment.Start),
+                        ) {
+                            ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                                CompositionLocalProvider(LocalContentColor provides textContentColor) {
+                                    text()
+                                }
+                            }
+                        }
+                    }
+                    Box(Modifier.align(Alignment.End)) {
+                        ProvideTextStyle(MaterialTheme.typography.labelLarge) {
+                            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
+                                Row {
+                                    if (dismissButton != null) {
+                                        dismissButton()
+                                        Spacer(Modifier.width(8.dp))
+                                    }
+                                    confirmButton()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
+/**
+ * 下拉菜单容器。Popup 定位/滚动/焦点力学保留 M3 [DropdownMenu]（plan §六 T5 白名单），
+ * 外观槽位全换「这也」语言：extraLarge 圆角、surfaceContainerHigh 纸面、4dp 真实阴影。
+ */
 @Composable
 fun AppDropdownMenu(
     expanded: Boolean,
@@ -87,10 +193,10 @@ fun AppDropdownMenu(
     offset: DpOffset = DpOffset(0.dp, 0.dp),
     scrollState: ScrollState = rememberScrollState(),
     properties: PopupProperties = PopupProperties(focusable = true),
-    shape: Shape = MenuDefaults.shape,
-    containerColor: Color = MenuDefaults.containerColor,
-    tonalElevation: Dp = MenuDefaults.TonalElevation,
-    shadowElevation: Dp = MenuDefaults.ShadowElevation,
+    shape: Shape = AppTokens.shapes.extraLarge,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    tonalElevation: Dp = 0.dp,
+    shadowElevation: Dp = 4.dp,
     border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -100,8 +206,6 @@ fun AppDropdownMenu(
     LaunchedEffect(expanded) {
         if (expanded) haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
     }
-    val resolvedShape = shape
-    val resolvedContainerColor = containerColor
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
@@ -109,8 +213,8 @@ fun AppDropdownMenu(
         offset = offset,
         scrollState = scrollState,
         properties = properties,
-        shape = resolvedShape,
-        containerColor = resolvedContainerColor,
+        shape = shape,
+        containerColor = containerColor,
         tonalElevation = tonalElevation,
         shadowElevation = shadowElevation,
         border = border,
@@ -118,6 +222,7 @@ fun AppDropdownMenu(
     )
 }
 
+/** 暴露式下拉菜单（文本框锚定）。锚点/宽度匹配力学保留 M3，外观同 [AppDropdownMenu]。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExposedDropdownMenuBoxScope.AppExposedDropdownMenu(
@@ -126,23 +231,21 @@ fun ExposedDropdownMenuBoxScope.AppExposedDropdownMenu(
     modifier: Modifier = Modifier,
     scrollState: ScrollState = rememberScrollState(),
     matchAnchorWidth: Boolean = true,
-    shape: Shape = MenuDefaults.shape,
-    containerColor: Color = MenuDefaults.containerColor,
-    tonalElevation: Dp = MenuDefaults.TonalElevation,
-    shadowElevation: Dp = MenuDefaults.ShadowElevation,
+    shape: Shape = AppTokens.shapes.extraLarge,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    tonalElevation: Dp = 0.dp,
+    shadowElevation: Dp = 4.dp,
     border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val resolvedShape = shape
-    val resolvedContainerColor = containerColor
     ExposedDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         scrollState = scrollState,
         matchAnchorWidth = matchAnchorWidth,
-        shape = resolvedShape,
-        containerColor = resolvedContainerColor,
+        shape = shape,
+        containerColor = containerColor,
         tonalElevation = tonalElevation,
         shadowElevation = shadowElevation,
         border = border,
@@ -150,6 +253,10 @@ fun ExposedDropdownMenuBoxScope.AppExposedDropdownMenu(
     )
 }
 
+/**
+ * 菜单项（E14-d2 全自建）：整行可点 Surface + 墨色反馈，medium 圆角、透明底。
+ * 48dp 最小触控高度，禁用态整行 0.38 alpha。leading/trailing 图标与文本间距 12dp。
+ */
 @Composable
 fun AppDropdownMenuItem(
     text: @Composable () -> Unit,
@@ -158,19 +265,40 @@ fun AppDropdownMenuItem(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
-    colors: MenuItemColors = MenuDefaults.itemColors(),
-    contentPadding: PaddingValues = MenuDefaults.DropdownMenuItemContentPadding,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    DropdownMenuItem(
-        text = text,
+    Surface(
         onClick = onClick,
-        modifier = modifier,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp),
         enabled = enabled,
-        colors = colors,
-        contentPadding = contentPadding,
+        shape = AppTokens.shapes.medium,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         interactionSource = interactionSource,
-    )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 48.dp)
+                .padding(horizontal = 12.dp)
+                .alpha(if (enabled) 1f else 0.38f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leadingIcon != null) {
+                leadingIcon()
+                Spacer(Modifier.width(12.dp))
+            }
+            Box(Modifier.weight(1f)) {
+                ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
+                    text()
+                }
+            }
+            if (trailingIcon != null) {
+                Spacer(Modifier.width(12.dp))
+                trailingIcon()
+            }
+        }
+    }
 }
