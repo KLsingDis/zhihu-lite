@@ -40,6 +40,8 @@ import com.github.zly2006.zhihu.account.ZhihuAccountClient
 import com.github.zly2006.zhihu.account.ZhihuRequestProfile
 import com.github.zly2006.zhihu.account.accountHttpClientEngineForTesting
 import com.github.zly2006.zhihu.account.androidZhihuAccountStore
+import com.github.zly2006.zhihu.account.requestRiskControlPrompt
+import com.github.zly2006.zhihu.account.toRiskControlPrompt
 import com.github.zly2006.zhihu.data.AIGC_MARKING_ENABLED_PREFERENCE_KEY
 import com.github.zly2006.zhihu.data.AccountData
 import com.github.zly2006.zhihu.data.AigcVoteVoter
@@ -207,6 +209,11 @@ open class SharedAndroidPaginationEnvironment(
             if (tryShowLoginExpiredDialog(error)) {
                 return
             }
+            // 40352 已由账号层尝试续期；走到这里说明续期没解决，交给真人验证入口。
+            error.toRiskControlPrompt()?.let { prompt ->
+                requestRiskControlPrompt(prompt)
+                return
+            }
             showDebugErrorDialog(error)
         }
         Log.e(tag, "Failed to fetch feeds", error)
@@ -215,6 +222,10 @@ open class SharedAndroidPaginationEnvironment(
 
     override suspend fun handleMobileHomeFeedFailure(error: Exception) {
         Log.e("AndroidHomeFeedViewModel", "Failed to fetch feeds", error)
+        (error as? HttpStatusException)?.toRiskControlPrompt()?.let { prompt ->
+            requestRiskControlPrompt(prompt)
+            return
+        }
         userMessageSink.showShortMessage("安卓端推荐加载失败: ${error.message}")
     }
 

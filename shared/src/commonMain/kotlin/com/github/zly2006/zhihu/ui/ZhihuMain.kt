@@ -151,6 +151,7 @@ import com.github.zly2006.zhihu.ui.components.LocalUndoMessageHost
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.ReadingPlayerBar
 import com.github.zly2006.zhihu.ui.components.ReadingQueueSheet
+import com.github.zly2006.zhihu.ui.components.RiskControlPromptHost
 import com.github.zly2006.zhihu.ui.components.UndoMessageHost
 import com.github.zly2006.zhihu.ui.components.UndoMessageHostState
 import com.github.zly2006.zhihu.ui.icons.AppIcons
@@ -1176,6 +1177,9 @@ fun ZhihuMain(
                     )
                 }
             }
+
+            // 风控验证入口盖在所有页面与浮层之上；没有待处理提示时它不占布局。
+            RiskControlPromptHost()
         }
     }
 

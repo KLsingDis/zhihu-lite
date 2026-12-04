@@ -81,6 +81,7 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/MyModalBotto
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/PaginatedList.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/PinFeedImages.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ReadingPlayerBar.kt
+shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/RiskControlPromptHost.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/SegmentHighlight.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/SettingItem.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ShareDialogComponent.kt

@@ -20,6 +20,8 @@ package com.github.zly2006.zhihu.viewmodel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.github.zly2006.zhihu.account.ZhihuAccountClient
+import com.github.zly2006.zhihu.account.requestRiskControlPrompt
+import com.github.zly2006.zhihu.account.toRiskControlPrompt
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.data.Feed
 import com.github.zly2006.zhihu.data.FeedDisplayItem
@@ -38,6 +40,7 @@ import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.notification.NotificationSettingsStore
 import com.github.zly2006.zhihu.notification.desktopNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.desktopSettingsStore
+import com.github.zly2006.zhihu.util.HttpStatusException
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.util.buildArticleExportFileName
 import com.github.zly2006.zhihu.util.buildCollectionExportZipFileName
@@ -137,6 +140,9 @@ class DesktopPaginationEnvironment(
         error: Exception,
     ) {
         Log.e(tag ?: "PaginationViewModel", "Failed to fetch feeds", error)
+        (error as? HttpStatusException)?.toRiskControlPrompt()?.let { prompt ->
+            requestRiskControlPrompt(prompt)
+        }
     }
 
     override fun feedDisplaySettings(): FeedDisplaySettings = FeedDisplaySettings(
