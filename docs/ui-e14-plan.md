@@ -1,184 +1,229 @@
-# E14 全局 UI 重设计方案：内容刊物身份
+# E14 全局 UI 重设计方案：自建「这也」设计语言（C 档）
 
-> 状态：方案已定稿（grill-me 访谈收口，用户裁决「执行」，2026-12-04），待实现。
-> 进度记账在 `docs/roadmap.md` E14；本文是唯一方案入口：决策记录、卡片解剖、token 数值、分期、影响面、验收都在这里。
-> 前置阅读：`docs/design.md`（现行设计系统）、`docs/ui-redesign-x.md`（将被本文推翻的 X 时间线决策）、`docs/secondary-dev-prd.md`（产品论点来源）。
+> 状态：方案定稿 v2（2026-12-04）。用户指令「根据 m3e 抛去原版参考和约束去做」+ Q18 裁决 **C 全自建语言**，覆盖 v1（X 借鉴框架内的自主层重设计）。
+> 进度记账在 `docs/roadmap.md` E14；本文是唯一方案入口：决策记录、语言定义、组件清单、刷新范式、分期、影响面、验收都在这里。
+> 前置阅读：`docs/design.md`（将被重写为这也语言文档）、`docs/ui-redesign-x.md`（决策已全部作废，保留作历史推导）、`docs/secondary-dev-prd.md`（产品论点来源）。
 
 ## 一、要回答的问题
 
 **「都是知乎第三方客户端，为什么用这也、不用知乎++？」**
 
-功能军备竞赛必输：数据源相同、功能集重叠，上游随时抄走。抄不走的只有两样——产品论点，和把论点做进骨架的视觉身份。本方案的论点（Q6=A+C 双论点）：
+功能军备竞赛必输：数据源相同、功能集重叠，上游随时抄走。抄不走的只有产品论点，和把论点做进骨架的视觉身份。论点（Q6=A+C）：
 
-1. **A「你想看的知乎」**：替你把关、内容掌控。PRD F3 反娱乐化、F4 屏蔽补全、F5 AIGC 判定、F6 偏好/负反馈全指向它。
-2. **C「最好看的知乎客户端」**：设计溢价本身是卖点，视觉完成度要做到上游达不到。
+1. **A「你想看的知乎」**：替你把关、内容掌控（PRD F3 反娱乐化、F4 屏蔽补全、F5 AIGC 判定、F6 偏好/负反馈）。
+2. **C「最好看的知乎客户端」**：设计溢价本身是卖点。
 
-**关键推论：视觉层级必须服从论点。** 现行 X 身份是「人→内容」（作者行顶在最上，社交时间线逻辑），与「内容质量优先」的论点相反。**第一刀 = 把信息层级从「社交时间线」翻成「内容刊物」：标题成 hero，作者/赞同数降为底部元数据。**
+v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google 设计风格难区分」后，裁决升级到 **C：全部可见组件词汇自建**，整个 app 划过去都不像 Material。M3E 保留为看不见的物理管道（motion scheme、tonal 派生算法、无障碍模式），这同时满足「根据 m3e」与「抛去原版参考和约束」两条指令。
 
-文案按知乎原生 App 口径（赞同/收藏/不感兴趣照旧），主动放弃术语差异这条廉价路——差异全部由**层级 + 字阶 + 留白 + 图标质感**承担。蓝色保留（X 蓝 `#1D9BF0`），色板零改动。
+**纠错记录**：早期成本陈述「放弃 M3 会让 E13 动效管道和 M7 大屏适配作废」说过头了。E13 crossfade 是纯状态机 + pager 透明度逻辑，M7 断点/分栏是自有布局代码，两者都不依赖 M3 组件，C 档下原样保留。真实代价见 §十二。
 
 ## 二、决策记录（grill-me 访谈，2026-12-04）
 
 | 问 | 裁决 | 说明 |
 | --- | --- | --- |
-| Q1 改动深度 | **B 骨架+皮都动** | 只换皮到不了「一眼两个软件」；交互范式不换（C 级风险，E13/M7 刚收口） |
-| Q2 视觉锚点 | 杂志/编辑排版风 | 后并入 Q6/Q9：刊物感是 A+C 的视觉载体 |
-| Q3 文案 | **按知乎原生口径**（推翻早期「术语重构」推荐） | 零学习成本；不造新术语 |
-| Q4→Q13 品牌与图标 | **C 两者都动**：app 内图标系统换质感 + 品牌小狐质感级重绘 | 名字「这也」与小狐概念保留；早期「品牌不动」推荐被用户修订 |
-| Q5 神圣约束 | 全保留 | 账号数据/路由树/设置偏好键/E13 动效供给/M7 大屏/三端共享代码不动，只重做表现层 |
-| Q6 产品论点 | **A+C**：内容掌控 + 设计溢价 | 最新裁决覆盖早期单选 A |
-| Q7 默认确认 | ①③确认；②被 Q13 修订 | |
-| Q8 验收 | **5 秒盲测** | 并排首页截图：①指出 ≥1 结构差异（不能只说颜色）②一句话说出「为什么用你」 |
-| Q9 第一屏载体 | **A 杂志式单列** | 首页是扁平排序推荐流（PaginationViewModel），digest 分区会重组推荐语义、与数据模型打架；双栏对长回答不友好 |
-| Q10 导航形态 | **A 保留底栏 tab 模型，重设计形态** | tab 集合/路由不变；M7 rail 同源复用 |
-| Q11 色板 | **B 保留 X 蓝**（用户原话「蓝色保持不变」） | 本方案执行为最强形式：`Color.kt` 零改动，差异全靠层级/字阶/留白/图标 |
-| Q12 字阶身份 | **B 全无衬线，拉大标题字阶对比** | 已核实全仓库无自定义字体；衬线需三端打包 Noto Serif CJK（每字重十几 MB），成本否决 |
-| Q14 A/C 冲突 | **C 分层裁决** | 负向质量信号（AIGC 疑似、质量屏蔽）醒目——那是「替你把关」的视觉证据；正向/中性信息（类型、话题）安静融入排版 |
+| Q1 改动深度 | B 骨架+皮都动 | 后被 Q18=C 升级覆盖 |
+| Q3 文案 | 按知乎原生口径 | 赞同/收藏/不感兴趣照旧，不造新术语 |
+| Q5 神圣约束 | 全保留 | 账号数据/路由树/设置偏好键/E13 动效供给/M7 大屏逻辑/三端共享架构不动 |
+| Q6 产品论点 | A+C | 内容掌控 + 设计溢价 |
+| Q8 验收 | 5 秒盲测 | ≥1 结构差异 + 一句话说出「为什么用你」 |
+| Q9 第一屏载体 | A 杂志式单列 | 首页是扁平排序推荐流（PaginationViewModel），digest 分区与数据模型打架 |
+| Q10 导航形态 | A 保留底栏 tab 模型 | tab 集合/路由不变；形态完全自由（C 档下不再受 M3 NavigationBar 规格束缚） |
+| Q11 蓝色 | 保留 #1D9BF0 | 用户原话「蓝色保持不变」；执行为种子色，色板改为 tonal 派生（§八） |
+| Q12 字阶身份 | B 全无衬线拉大字阶对比 | 全仓库无自定义字体，衬线需三端打包 Noto Serif CJK，成本否决 |
+| Q13 图标 | C 两者都动 | app 内图标换质感 + 品牌小狐质感重绘（概念与名字保留） |
+| Q14 A/C 冲突 | C 分层裁决 | 负向质量信号醒目（「替你把关」的视觉证据），中性信息安静 |
+| Q15 刷新范式 | A 新闻 app 全套（用户自提，吸收） | 下拉保留 + 单击回顶部沿用开关 + 双击当前 tab 刷新全部 feed tab |
+| Q16 悬浮球 | A 只删 feed 页（推荐吸收） | 首页/关注×2/热榜删；文章详情刷新球、收藏夹「随机浏览」球（功能入口，语义非刷新）、朗读播放条球保留 |
+| Q17→Q18 基座档位 | **C 全自建语言** | 用户在 corrected 代价表面前显式选 C；B（身份面自建）/A（M3E 自主层）被否 |
 
-## 三、第一眼差异的三根支柱
+## 三、C 档执行口径：词汇自建，物理白名单
 
-蓝色不变、文案不变之后，「一眼两个软件」由三件事承担，全部长在第一屏：
+**架构分层**（自建全部可见词汇，M3 只剩三类白名单管道）：
 
-1. **层级翻转**：上游/现版第一行是「头像+作者名+灰赞同数」；新版第一行是眉题、第二行是 22sp 大标题。扫列表时先读到内容，作者退到卡片底部。
-2. **字阶对比**：标题 17sp→22sp，与正文 15sp、元数据 13sp、眉题 12sp 拉开四档；现版三档挤在一起没有对比。
-3. **质感**：图标全组换 Phosphor Bold 粗描边（现版 Regular 细描边与上游同源）；底栏选中态换 pill 容器；留白加大（行边距 16→20dp、行内上下 12→16dp）。
+| 层 | 内容 | M3 关系 |
+| --- | --- | --- |
+| L0  invisible 管道 | Compose foundation/runtime/animation、`MaterialExpressiveTheme` 主题根（motion scheme + 色彩传输）、material3-adaptive 窗口度量（M7）、Coil | 保留 |
+| L1 适配层 | `theme/`：token 门面 + 种子色板派生 + 自有 Indication；`ui/primitives/`：Text/Icon/Surface/Divider 基元（foundation 实现，同名换 import） | 唯一 M3 接触点 |
+| L2 自建组件库 | `ui/components/`：现有 App* 包装层内部全部换成自建实现 | 零 M3 组件 |
+| L3 业务页面 | 只 import L1/L2；残留的 M3 直连（§六清单）逐期清理 | 零 M3 import |
 
-## 四、FeedCard 新解剖（杂志式单列）
+**白名单物理管道**（不可见力学，保留 M3 实现、外观 100% 换自有）：
 
-### 4.1 结构图
+- sheet 拖拽锚点与平台窗口集成（`ModalBottomSheetProperties`、四端 `ModalBottomSheetDialog` actuals）——外观经 shape/containerColor/scrimColor/dragHandle 槽位全换；
+- 顶栏折叠 nested-scroll（`TopAppBarScrollBehavior`/`rememberTopAppBarState`）——bar 外观自建，读其 heightOffset；
+- 下拉刷新力学（`PullToRefreshBox`）——indicator 槽位换自有；
+- snackbar 队列状态（`SnackbarHostState`）——host 外观自建；
+- 菜单弹窗定位（`DropdownMenu` Popup 力学）——容器/行外观经参数与自有行内容全换；
+- 动态取色（`dynamicLight/DarkColorScheme`，Android 12+ 可选项，只接管强调族）。
+
+**非目标**：删除 material3 依赖本身。sheet 平台集成与 adaptive 度量仍需要它，删库零身份收益、纯增风险。
+
+**可执行门禁**：新增 import 白名单检查脚本（`tools/check_m3_imports.*`），白名单 = L1 适配层 + 上述物理管道文件；业务代码出现白名单外 `androidx.compose.material3.*` import 即门禁红。白名单随分期收缩，E14-f 定稿。
+
+## 四、「这也」设计语言定义
+
+隐喻：**纸面、墨字、蓝批注**。内容是要读的刊物，蓝色是编辑的批注墨，交互反馈是纸面受压。
+
+1. **层级：内容→人**。眉题（来源/话题 · 类型）→ hero 标题 → 摘要 → 底部署名行（头像+作者+赞同数）。作者从主角变署名，直接承载 A 论点。
+2. **字阶：四档对比**。hero 22sp SemiBold / 正文 15sp / 元数据 13sp / 眉题 12sp。字重上限 600（E10 裁决：中文 700 在桌面/macOS 合成加粗糊笔画）。系统字体，零打包成本。
+3. **蓝墨水签名**（自有母题，蓝从按钮色升级为排版语言）：
+   - 眉题中的内容类型词（回答/文章/想法/视频）用 `primary` 蓝；
+   - 底栏选中态 = 图标上方 **蓝色眉线**（2dp×20dp 短横线，刊物「当前栏目」记号）+ Fill 图标 + 蓝色标签；未选中 Bold 描边灰；
+   - 键盘焦点环 = 2dp 蓝描边（桌面无障碍）。
+4. **形状**：沿用 `AppRadius` 档位（E2 expressive 资产，数值不动），语义注释重写为自有口径；卡片 20dp、缩略图 12dp、控件全圆 pill。
+5. **动效**：E13 供给原样（`MotionScheme` spring、`AppTokens.spatialSpec/effectsSpec`、`LocalReduceMotion`、TabCrossfade）。自建组件一律消费 token spec，禁止裸时长。减少动效承诺不变。
+6. **反馈：去涟漪**。主题根把 `LocalIndication` 换成自有 Indication：按下 = 墨色 tint 加深（无涟漪扩散）、hover = 浅 tint（桌面）、focus = 蓝环。这是全 app 一次性「去 Material 味」的最大单点。减少动效时退 snap。按压反馈可见性须签核（Android 用户肌肉记忆变化）。
+7. **图标**：Phosphor Regular→Bold 全组重生成（`tools/gen_icons.mjs` L311 字重一行改 + vendoring Bold SVG）；选中态 `*Fill` 语义不变；duotone 需生成器加 opacity 支持，列为可选 spike。品牌小狐质感级重绘（概念/名字/围巾保留），2–3 候选签核。
+8. **色板**：蓝种子 #1D9BF0 不变，X 手抄常量废弃，改种子 tonal 派生（§八）。
+9. **文案**：知乎原生口径；唯一新造词「疑似 AI 生成」（F5 新功能，原生无对应词，待签核）。
+
+## 五、FeedCard 新解剖（杂志式单列）
+
+### 5.1 结构图
 
 ```
 ┌ 20 ┬──────────────────────────────────────────────────────┐
-│    │ 眉题：来源/话题 · 内容类型        [负向质量徽章]      │  12sp SemiBold，安静
+│    │ 眉题：来源/话题 · 类型词(蓝)      [负向质量徽章]      │  12sp SemiBold
 │    │ 标题 hero（22sp，≤2 行，行高 1.3）                    │  主角，onSurface
 │    │ 摘要（15sp，≤3 行，行高随阅读设置）    ┌────────┐    │  onSurfaceVariant
 │    │                                        │ 96×96  │    │  右缩略图，12dp 圆角
 │    │                                        └────────┘    │
 │    │ (24dp 头像) 作者名(13sp) · 徽章 · 1.2万赞同   [⋯]    │  底部元数据行，40dp 触控
 └────┴──────────────────────────────────────────────────────┘
-      ← 分割线全宽（不再缩进 68dp），1dp outlineVariant
+      ← 分割线全宽，1dp outlineVariant
 ```
 
-### 4.2 逐元素规格（对照现状）
+### 5.2 逐元素规格（对照现状 `FeedCard.kt`，690 行，本期顺带拆文件）
 
-| 元素 | 现状（`FeedCard.kt`） | 新版 | 理由 |
+| 元素 | 现状 | 新版 | 理由 |
 | --- | --- | --- | --- |
-| 左头像列 | 40dp 永远占位，顶部对齐（L368-410） | **删除左列**；头像降为底部元数据行 24dp 圆形 | 层级翻转的主刀；首字回退块规则保留（无头像时退首字，不挂共享元素） |
-| 作者行 | 粗体 15sp 名 + 徽章 + 灰 details + ⋯，卡片第一行（L419-473） | 降为**底部元数据行**：24dp 头像 + 13sp Medium 名 + 徽章(compact) + 13sp 灰 details + ⋯（40dp 触控不变） | 作者从「主角」变「署名」 |
-| 标题 | 17sp SemiBold ≤2 行（L476-498） | **22sp SemiBold ≤2 行，行高 1.3**，卡片视觉主角 | Q12=B 尺度对比；字重沿用 600（E10 裁决：中文 700 在 macOS/桌面合成加粗糊笔画） |
-| 眉题行 | 可选来源行 13sp（L290-299，仅 `showSourceLabel=true`） | **12sp SemiBold 眉题**：来源/话题 + 内容类型词（回答/文章/想法/视频，原生术语，从 `feed.target` 类型推导）；有信息才显示 | 刊物「眉题」语义；类型推导是纯数据变换，**须单测** |
-| 摘要 | 15sp ≤3/4 行 + 右 88dp 缩略图（L326-346） | 15sp ≤3 行不变；缩略图 88→**96dp**、12dp 圆角不变 | 缩略图不做全宽大图：feed 接口只给小尺寸缩略图 URL，16:9 裁切放大必糊 |
-| 想法九宫格 | ≤9 图 3 列（L552-634） | 保留，位置随摘要之后不变 | 想法形态不动 |
-| 分割线 | 68dp 缩进只铺内容列（L193-197） | **全宽** 1dp `outlineVariant` | 左头像列没了，缩进语义随之消失 |
-| 容器双样式 | divider（默认）/ card（16dp 圆角+1dp 发丝边、零阴影） | **保留双样式与 `feedCardStyle` 偏好键**；card 内解剖同步换新 | Q5 设置键不动；不新增设置项 |
-| 高度上限 | `maxHeight=240dp`（想法图卡豁免） | 默认 **280dp**（hero 标题+摘要+元数据行更高），想法图卡仍豁免 | 防长标题卡被截断；实现时以最长标题用例核对 |
-| 选中态 | `secondaryContainer` 0.55 铺满整行 | 不变 | |
-| 字号/行高偏好 | `PREF_FONT_SIZE`/`PREF_LINE_HEIGHT` 缩放标题与摘要 | 不变，眉题与元数据行**不随字号缩放**（ chrome 层） | 阅读偏好只管内容层 |
-| 共享元素 | 标题 `sharedBounds` crossfade + 头像 `sharedElement` hero（E11） | 键与推导口径不变；**头像挂键位置移到底部元数据行** | 真机回归项：hero 从底部 24dp 飞向文章页作者区，首字回退不挂键规则保留 |
+| 左头像列 | 40dp 永远占位（L368-410） | **删除**；头像降底部元数据行 24dp 圆形 | 层级翻转主刀；首字回退块规则保留（不挂共享元素） |
+| 作者行 | 卡片第一行，15sp 粗名+徽章+details+⋯ | 降为**底部元数据行**：24dp 头像 + 13sp Medium 名 + compact 徽章 + 13sp 灰 details + ⋯（40dp 触控） | 作者变署名 |
+| 标题 | 17sp SemiBold ≤2 行 | **22sp SemiBold ≤2 行，行高 1.3** | 字阶对比 |
+| 眉题行 | 可选来源行 13sp（仅 showSourceLabel） | **12sp SemiBold**：来源/话题 + 类型词（蓝）；类型从 `feed.target` 推导，**纯逻辑须单测**；无法识别的类型不显示类型词，不造词 | 刊物眉题 + 蓝墨水签名 |
+| 摘要/缩略图 | 15sp ≤3/4 行 + 右 88dp | 15sp ≤3 行；缩略图 88→**96dp** | feed 接口只给小尺寸缩略图 URL，不做全宽大图（放大必糊） |
+| 想法九宫格 | ≤9 图 3 列 | 保留，位置不变 | 想法形态不动 |
+| 分割线 | 68dp 缩进只铺内容列 | **全宽** 1dp | 左列没了，缩进语义消失 |
+| 容器双样式 | divider（默认）/ card（16dp 圆角+发丝边） | 保留双样式与 `feedCardStyle` 偏好键；card 内解剖同步换新，圆角走 token 20dp | Q5 设置键不动 |
+| 高度上限 | maxHeight 240dp（想法图卡豁免） | **280dp**，想法图卡仍豁免 | 截断只允许发生在摘要行数，不允许切掉元数据行 |
+| 选中态 | secondaryContainer 0.55 铺满 | 不变 | |
+| 字号/行高偏好 | PREF_FONT_SIZE/PREF_LINE_HEIGHT 缩放标题与摘要 | 不变；眉题与元数据行不随缩放（chrome 层） | 阅读偏好只管内容层 |
+| 共享元素 | 标题 sharedBounds + 头像 sharedElement（E11） | 键与推导口径不变；**头像挂键移底部元数据行** | 真机回归项；降级预案=头像不挂键只留标题 crossfade |
+| 按压反馈 | M3 涟漪 | 自有 Indication 墨色 tint | §四.6 |
 
-### 4.3 质量信号分层（Q14=C 落地）
+### 5.3 质量信号分层（Q14=C）
 
 | 信号 | 呈现 | 位置 |
 | --- | --- | --- |
-| AIGC 疑似（F5） | **醒目**：`warning` 色小徽章「疑似 AI 生成」 | 眉题行右端 |
-| 质量屏蔽条目（`isFiltered`） | **醒目**：现有遮罩/降透明度形态保留 | 整卡 |
-| 内容类型、话题/来源 | **安静**：12sp `onSurfaceVariant` 眉题文字，不加色块 | 眉题行 |
-| 官方徽章 | 安静：compact 徽章随作者名 | 底部元数据行 |
+| AIGC 疑似（F5） | **醒目**：warning 色小徽章「疑似 AI 生成」 | 眉题行右端 |
+| 质量屏蔽条目（isFiltered） | **醒目**：现有遮罩/降透明度形态保留 | 整卡 |
+| 内容类型、话题/来源 | **安静**：12sp 眉题文字（类型词蓝） | 眉题行 |
+| 官方徽章 | 安静：compact 随作者名 | 底部元数据行 |
 
-「疑似 AI 生成」是唯一新造文案（功能本身是新增、原生无对应词），自解释、待用户签核；其余全部原生术语。
+## 六、组件自建清单（事实盘点：99 文件 import M3，107 符号，87 文件在 commonMain）
 
-## 五、Token 变更（`AppTokens.kt`，色板零改动）
+**迁移缝 = 现有 App* 包装层**。业务页面大多已走包装（AGENTS.md 规则），包装内部换自建实现，业务侧只换 import。
 
-`AppFeedMetrics` 改值 + 新增眉题/hero 间距位（语义注释同步重写，删「参考 X 时间线」口径）：
-
-| Token | 现值 | 新值 | 说明 |
+|  tier | 组件 | 现状载体 | 自建口径 |
 | --- | --- | --- | --- |
-| `avatarSize` | 40dp | **24dp** | 语义变为「元数据行署名头像」 |
-| `avatarGap` | 12dp | **8dp** | 元数据行内头像与名字间距 |
-| `rowPaddingH` | 16dp | **20dp** | 刊物留白 |
-| `rowPaddingV` | 12dp | **16dp** | 同上 |
-| `thumbnailSize` | 88dp | **96dp** | |
-| `dividerInset` | 68dp 缩进 | **删除**（分割线全宽） | 消费者：FeedCard、FeedSkeletonList |
-| 新增 `eyebrowGap` | — | 4dp | 眉题→标题 |
-| 新增 `titleGap` | — | 8dp | 标题→摘要 |
-| 新增 `metaGapTop` | — | 12dp | 摘要/图→元数据行 |
-| `cardPadding` / `hairline` / `thumbnailCorner` / `iconButtonSize` / `metaGap` | 14/1/12/40/6dp | 不变 | |
+| T1 基元 | Text/Icon/Surface/HorizontalDivider/Badge/Progress | M3 直连（Text 69 文件、Icon 54、Surface 28） | `ui/primitives/` 同名自建（foundation BasicText/Image/Box），业务侧仅换 import；Progress 自绘 |
+| T2 控件 | AppButton 系 9 个、AppSwitch/Checkbox/RadioButton/Slider/FilterChip/SegmentedButton、AppTextField/OutlinedTextField | `AppButtons.kt`/`AppControls.kt` 包 M3 | 全部 foundation 自建：clickable/draggable/BasicTextField + 自有外观与状态色；四态矩阵逐个验收 |
+| T3 导航 | AppMainNavigationBar/AppNavigationRail/AppTopAppBar 系 3/AppTab 系 4/FeedTopBar/AppScaffold | 包 M3 NavigationBar/Rail/TopAppBar/Tab/Scaffold | **完全自建**（身份关键）：底栏蓝色眉线选中态；rail 同源语言；顶栏外观自建、折叠力学白名单；Scaffold 用 foundation Box+insets 自建 |
+| T4 弹层 | AppAlertDialog/AppDropdownMenu 系/MyModalBottomSheet/SettingItem 系 4/snackbar host/DatePicker（DailyScreen）/PullToRefresh indicator | `AppOverlays.kt`/`MyModalBottomSheet.kt`/平台 actuals | Dialog 用 foundation Dialog 自建；菜单外观全换、Popup 力学白名单；sheet 外观全换、锚点力学白名单；**MyModalBottomSheet 现用 M3 internal API（DraggableAnchors/Strings/getString，L58-61）是欠债，本期清偿**；DatePicker 日历网格自建、日期状态纯逻辑自有；snackbar host 自建（含 macosMain 平台文件） |
+| T5 物理白名单 | sheet 锚点/平台窗口、顶栏折叠、下拉力学、snackbar 队列、菜单定位、动态取色、adaptive 度量 | §三清单 | 保留，外观槽位全换 |
 
-字阶（`design.md` 第五节表同步）：卡片标题 17→**22sp**；作者名 15sp SemiBold→**13sp Medium**；新增眉题 **12sp SemiBold**；正文 15sp、次要 13sp 不变。主题根双层字阶（E10 接线）不动。
+**业务页 M3 直连清理**（包装层之外的残留，逐期随触碰迁移，E14-f 扫尾）：ArticleScreen、FollowScreen（Badge/BadgedBox/TabRowDefaults）、DailyScreen（DatePicker 全家）、CommentScreen（ExposedDropdownMenuBox）、BlocklistSettingsScreen（ListItem）、CollectionBrowseScreen、PinScreen、WritePinScreen、AccountSettingScreen、account/*（LoginScreen/QrLogin/PhoneLoginPane）、markdown/RenderMarkdown、util/HtmlText、util/ProvideContentColorTextStyle、AdaptiveListDetail、AnswerEndorsementChip、article/ArticleActionsMenu、article/ArticleSheets、ZhihuMain（ScaffoldDefaults）。
 
-间距/形状/动效/语义色档位全部沿用；`Color.kt` 与 `AppSemanticColors` **一行不改**。
+**平台文件**（macOS 本机不可编译，改动最小化 + 阻塞记账）：四端 `ModalBottomSheetDialog.*.kt`（Properties 白名单保留）、`MacosUserMessageHost.kt`（snackbar 外观）、`PlatformTheme.*.kt`/`AndroidThemeSupport.kt`（色板派生接线）。
 
-## 六、导航与顶栏（Q10=A）
+**测试迁移**：`JvmPerfBaselineTest`（harness 现渲染 M3 NavigationBar，随组件迁移并记录测量口径连续性）、`ThemeColorSchemeTest`（色板派生纯逻辑，重写断言）、`QrLoginPaneTest`/`AppErrorStateJvmTest`（harness import 迁移）、`ReadingPlayerUiInstrumentedTest`（刷新球锚点迁移，§七）。
 
-- **底栏**（`AppNavigationBar.kt`）：80dp 高度与文字标签保留（已锁决策不推翻）；容器色 `surfaceContainer`→`surface` + 顶部 1dp 发丝线；选中态改 **pill 容器**（`secondaryContainer` 胶囊托住图标，M3E 形态）+ Fill 图标 `primary` 色 + 标签 `primary` SemiBold；未选中 Bold 描边 `onSurfaceVariant`。tab 集合、路由、crossfade（E13 `TabCrossfade`）全不动。
-- **M7 大屏 rail**：同源消费同一选中态语言，断点与分栏逻辑不动。
-- **FeedTopBar**：64dp 标题行形态保留，标题字阶随 design.md 大标题档；不做日期副行（避免顶栏长高、与 enterAlways 折叠管线打架）。第一屏差异由 feed 承担，顶栏只随图标字重换新。
+## 七、刷新范式（Q15=A / Q16=A，新闻 app 标准）
 
-## 七、图标系统与品牌图标（Q13=C）
+- **下拉刷新**：保留（FeedPullToRefresh/PullToRefreshBox 全覆盖），indicator 换自有蓝墨弧。
+- **单击当前 tab**：回顶部，沿用 `tapToScrollToTopEnabled` 开关与 `scrollToTopTrigger`（ZhihuMain L239/L730），不变。
+- **双击当前 tab（新增）**：~300ms 窗口内第二次点击 = 回顶部 + 刷新，对全部 feed tab 生效（首页/关注/热榜/日报）；不受回顶部开关限制；同 tab 重选本就不触发 E13 crossfade，无冲突。**双击窗口判定是纯时间窗状态机，须单测**。桌面鼠标双击同逻辑，三端一致。
+- **删 feed 悬浮球 ×4**：HomeScreen/FollowScreen×2/HotListScreen 的 DraggableRefreshButton 移除；位置偏好键（`fabRefresh-x/-y` 等）按 E9 先例成惰性垃圾（不读不写不迁移）。悬浮球是上游知乎++的标志性元素，删除本身即强第一眼差异。
+- **保留球 ×3**：文章详情刷新球、收藏夹「随机浏览」球（COLLECTION_BROWSE_RANDOM_REFRESH_BUTTON_TAG，功能入口语义非刷新）、朗读播放条球；外观随新语言换质感。
+- **androidTest 锚点迁移**：ReadingPlayerUiInstrumentedTest 现用 HOME_REFRESH_BUTTON_TAG 定位播放条，迁移到底栏 `nav_tab_*` tag。
 
-- **app 内图标**：Phosphor **Regular→Bold** 全组重生成。已核实管道：`tools/gen_icons.mjs` L311 字重硬编码 `"regular"`，改一行 + 重新 vendoring Bold SVG（`tools/icons/phosphor/bold/`）+ 重跑生成器；选中态 `*Fill` 语义不变；24dp/256 viewport 不变，`AppIconsTest` 防回归继续生效。⋯ 等 18dp 小尺寸用法需截图核对粗描边不糊。
-  - **duotone 双色质感 = 可选 spike，不入默认范围**：生成器现只输出单色 `SolidColor` path，duotone 需加 `fill-opacity` 解析；若 Bold 质感签核不满意再立项。
-- **品牌小狐**：质感级重绘（概念、名字、围巾保留），覆盖 launcher foreground/monochrome、启动图、关于页（E3 完成记录已挂账「launcher 仍是旧素材」）。产出 2–3 个质感候选交用户挑选后落地；候选未签核不阻塞 E14-a/b。
+## 八、Token 与色板变更
 
-## 八、全局页面质感统一
+### 8.1 AppFeedMetrics（`AppTokens.kt`，语义注释删「参考 X」口径）
 
-| 页面 | 改动 | 不动 |
+| Token | 现值 | 新值 |
 | --- | --- | --- |
-| 首页/关注/热榜/搜索/历史 | 共用 FeedCard，自动继承新解剖；热榜无头像路径：元数据行退「来源+热度 details」；骨架屏 `FeedSkeletonList` 镜像新解剖 | 关注双 pager、搜索 Tab、路由 |
-| 详情页 | 作者区与元数据行字阶随新表；眉题语言统一 | 「顶栏+作者区+正文+评论」骨架、enterAlways、阅读偏好 |
-| 设置页 | 图标随 Bold 重生成自动换新；分组卡/行高/分段按钮形态保留 | SettingItem 结构、偏好键 |
-| 空/错误/离线态 | 契约不变，字阶随新表 | 四态契约、UserFacingError 口径 |
+| avatarSize | 40dp | **24dp**（语义=署名头像） |
+| avatarGap | 12dp | **8dp** |
+| rowPaddingH | 16dp | **20dp** |
+| rowPaddingV | 12dp | **16dp** |
+| thumbnailSize | 88dp | **96dp** |
+| dividerInset | 68dp 缩进 | **删除**（全宽；消费者 FeedCard/FeedSkeletonList） |
+| 新增 eyebrowGap / titleGap / metaGapTop | — | 4 / 8 / 12dp |
+| cardPadding / hairline / thumbnailCorner / iconButtonSize / metaGap | 14/1/12/40/6dp | 不变 |
 
-## 九、分期与提交拆分
+字阶：卡片标题 17→**22sp**；作者名 15sp SemiBold→**13sp Medium**；新增眉题 **12sp SemiBold**；正文 15sp、次要 13sp 不变。主题根双层字阶（E10）不动。间距/形状/动效档位沿用。
 
-每期独立提交、门禁全绿、临时 JVM 截图核对后即删；docs 随每期同步。
+### 8.2 色板：X 手抄 → 种子 tonal 派生（`Color.kt` 重写）
+
+- **种子 #1D9BF0 不变**（用户「蓝色保持不变」）；primary/secondary/tertiary/neutral/neutralVariant 全族由种子经 M3 tonal 派生算法产出（算法是 M3E 原生工具，派生结果是我们的色板），浅色/暗色各一套，替代 X 手抄常量与 X dim 暗色。
+- **语义色值保留**（success #00BA7C / warning #FF7A00 / danger #F4212E / like #F91880，亮暗同值、不跟种子），常量改名去 X 前缀（XSuccess→AppSuccess 等），`AppSemanticColors` 结构不变。
+- 动态取色可选项不变（只接管强调族）；`ThemeColorSchemeTest` 重写为派生断言（纯逻辑单测）。
+- **签核门**：E14-0 落地前出亮/暗新旧对照截图，用户点头才提交（灰阶与暗色底会整体偏移，这是「抛去 X 参考」的直接后果，蓝主色相不变）。
+
+## 九、分期（7 期，各自独立提交、门禁全绿、临时 JVM 截图核对后即删）
+
+> 工期诚实口径：C 档按月计。每期结束 app 可运行可发布；期间存在 transient 不一致（新 feed + 旧控件），按期序收敛，E14-f 全局走查清零。
 
 | 期 | 内容 | 关键验收 |
 | --- | --- | --- |
-| **E14-a 信息层级翻转** | `AppFeedMetrics` 新值；FeedCard 解剖重写（**顺带拆文件**：现 690 行，拆容器/解剖/想法图三件）；眉题类型推导（纯逻辑，单测）；质量信号分层；骨架屏镜像；共享元素挂键迁移 | 门禁四连；首页/热榜/想法卡/长标题/屏蔽条目 JVM 截图核对；`feed_first_frame` 对基线（29.7ms）无 >10% 回归 |
-| **E14-b 导航质感** | 底栏 pill 选中态 + 容器发丝线；rail 同步；FeedTopBar 字阶 | 门禁；底栏亮暗截图；E13 crossfade/横滑/减少动效不回归（真机） |
-| **E14-c 图标与品牌** | Bold 全组重生成 + 全 app 图标核对；小狐质感候选→用户签核→launcher/启动图/关于页 | `AppIconsTest` 过；18/20/24dp 三尺寸截图核对；品牌候选签核记录 |
-| **E14-d 统一与验收** | 详情/设置/搜索/关注质感走查；design.md / ui-redesign-x.md 已锁决策重写收口；5 秒盲测 | 盲测两条全过；六页亮暗真机截图签核；roadmap 收口 |
+| **E14-0 语言基座** | design.md 重写为这也语言；`ui/primitives/` 基元；自有 Indication（去涟漪）+ 主题根注入；token 门面；种子色板派生 + 字阶表 | 门禁；亮暗色板对照签核；按压/hover/focus 反馈签核；基元白名单外零 M3 import |
+| **E14-a feed 身份** | AppFeedMetrics 新值；FeedCard 自建重写（拆容器/解剖/想法图三件）；眉题类型推导（单测）；质量信号分层；骨架屏镜像；共享元素挂键迁移 | 门禁；首页/热榜/想法卡/长标题/屏蔽条目截图核对；feed_first_frame 对基线（29.7ms）无 >10% 回归 |
+| **E14-b 导航与刷新范式** | 底栏/rail/顶栏/Scaffold 自建（蓝色眉线选中态）；双击刷新状态机（单测）；删 feed 球 ×4；androidTest 锚点迁移；位置键惰性化 | 门禁；底栏亮暗截图；E13 crossfade/横滑/减少动效真机不回归；双击刷新真机验收 |
+| **E14-c 控件与设置页** | T2 控件全自建；SettingItem 系内部换新（结构/偏好键不动）；设置页走查 | 门禁；每控件四态矩阵（default/pressed/disabled/error+selected）截图核对；桌面焦点/键盘走查 |
+| **E14-d 弹层与反馈** | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator 自建外观；MyModalBottomSheet internal API 欠债清偿；macosMain snackbar 平台文件 | 门禁；弹层亮暗截图；sheet 拖拽/嵌套滚动真机回归；macOS 缺口记 roadmap |
+| **E14-e 图标与品牌** | Phosphor Bold 全组重生成 + 全 app 核对；小狐质感候选→签核→launcher/启动图/关于页 | AppIconsTest 过；18/20/24dp 三尺寸截图核对（粗描边不糊，个别回退 Regular 并注记 manifest）；品牌候选签核记录 |
+| **E14-f 收口与验收** | 业务页 M3 直连扫尾；import 白名单门禁定稿；ui-redesign-x.md 重写收口；六页亮暗真机走查；5 秒盲测 | 盲测两条全过；白名单外零 M3 import；roadmap 收口 |
 
 ## 十、验收口径
 
-1. **5 秒盲测（Q8，最终出口）**：没看过的人并排看两个 app 首页截图，①立刻说出「不是同一个」并指出 ≥1 **结构**差异；②一句话说出这也「为什么用你」。对照图来源：上游 GitHub 仓库 README/Release 截图（验收时取证；仓库内现无上游截图），取不到则请用户提供，**不得用本 fork 旧截图冒充上游**。
-2. **门禁**：`assembleLiteDebug` + 4×ktlint + `:shared:jvmTest`；动 androidTest 引用面加跑 `:app:compileLiteDebugAndroidTestKotlin`。
-3. **测试纪律**：纯展示层不写单测；眉题类型推导、质量信号分层判定等数据变换必须有单测。
-4. **真机**（Xiaomi 2210132C 通道已打通）：共享元素 hero 迁移、底栏 crossfade 不回归、滚动掉帧观感；设备级缺口照实记 roadmap，不得用构建冒充。
-5. **性能**：标题字阶变大增加每卡文本布局成本，E14-a 前后跑 `JvmPerfBaselineTest` 对比 `feed_first_frame`（口径见 `docs/perf-baseline.md`）。
+1. **5 秒盲测（最终出口）**：没看过的人并排看两个 app 首页截图，①立刻说出「不是同一个」并指出 ≥1 **结构**差异；②一句话说出这也「为什么用你」。对照图从上游 GitHub README/Release 取证（仓库内现无上游截图），取不到请用户提供，**不得用本 fork 旧截图冒充上游**。
+2. **门禁**：`assembleLiteDebug` + 4×ktlint + `:shared:jvmTest` + **import 白名单检查**；动 androidTest 引用面加跑 `:app:compileLiteDebugAndroidTestKotlin`。
+3. **测试纪律**：纯展示层不写单测；双击窗口状态机、眉题类型推导、色板派生、日期状态等纯逻辑必须有单测。
+4. **组件状态完整性**：每个自建控件过四态矩阵 + 桌面焦点/键盘；无响应的地方不放可点样式（design.md 契约延续）。
+5. **真机**（Xiaomi 2210132C 通道已打通，操作前须用户许可）：共享元素 hero 迁移、底栏 crossfade、双击刷新、sheet 拖拽、按压反馈观感、滚动掉帧。设备级缺口照实记 roadmap，不得用构建冒充。
+6. **性能**：自建 Indication 禁止每帧分配；E14-a 前后跑 `JvmPerfBaselineTest` 对比 `feed_first_frame`（口径见 `docs/perf-baseline.md`），harness 迁移记录测量连续性。
 
-## 十一、影响面：被推翻的已锁决策
+## 十一、影响面
 
-**`docs/ui-redesign-x.md`**（随 E14-a/d 重写，保留历史推导于提交历史）：
+**文档**：`docs/design.md` 重写为这也语言文档（E14-0）；`docs/ui-redesign-x.md` 全部决策作废（已加横幅，E14-f 重写收口）；`docs/roadmap.md` E14 行随分期更新。
 
-- 「人→内容」顺序（§二/四）→ **内容→人**。
-- 「全站 3 档字号 20/15/13」→ 四档 22/15/13/12。
-- 「分割线只铺内容列、68dp 缩进」→ 全宽。
-- 「标题降级为引用式 17sp」→ 标题升 hero 22sp。
-- 「时间线为唯一卡片布局」→ 杂志式单列为唯一布局（仍不新增设置项，`feedCardStyle` 双容器保留）。
+**代码**（99 文件 M3 import 面）：`theme/`（Color/AppTokens/Theme/Type + 平台 actuals）、`ui/primitives/`（新增）、`ui/components/`（包装层内部重建 + FeedCard 拆分）、业务页直连清理（§六清单）、`tools/gen_icons.mjs` + `tools/icons/`、launcher/启动图素材、import 检查脚本（新增）。
 
-**`docs/design.md`**：字阶表（卡片标题/作者名/新增眉题）、关键尺寸表（头像列→底部元数据）、图标节（Regular→Bold）、信息流卡片行；底栏 80dp 必须有字、无阴影靠底色差、四态契约、减少动效承诺**保留不推翻**。
+**明确不动**：`NavDestination.kt` 路由树、全部设置偏好键（含 feedCardStyle/tapToScrollToTopEnabled/dynamicColor；球位置键惰性化）、账号数据、E13 动效供给（MotionScheme/spec 函数/TabCrossfade/LocalReduceMotion）、M7 断点与分栏逻辑、三端共享架构（commonMain 承载组件，平台 actual 只动物理必需处）。
 
-**代码影响面**：`theme/AppTokens.kt`（feed metrics）、`ui/components/FeedCard.kt`（拆分重写）、`AppSkeleton.kt`、`AppNavigationBar.kt`、`FeedTopBar.kt`、`ArticleScreen.kt`（作者区字阶）、`tools/gen_icons.mjs` + `tools/icons/`、launcher/启动图素材。
+## 十二、风险与真实代价（C 档代价表，用户已知情选择）
 
-**明确不动**：`NavDestination.kt` 路由树、全部设置偏好键、账号数据、`Color.kt` 色板、语义色、E13 动效供给（motion 档位/spec 函数/TabCrossfade/LocalReduceMotion）、M7 断点与分栏、三端共享架构。
-
-## 十二、风险与待验证项
-
-| 风险 | 处置 |
+| 风险/代价 | 处置 |
 | --- | --- |
-| 共享元素头像挂键位置迁移，hero 观感可能变差 | E14-a 真机回归；不达标则头像不挂键、只保留标题 crossfade（降级预案） |
-| 280dp 上限仍截断超长标题卡 | 最长标题用例截图核对；截断只允许发生在摘要行数，不允许切掉元数据行 |
-| Bold 描边在 18dp 小图标发糊 | 三尺寸截图核对；个别图标回退 Regular 并在 manifest 注记 |
-| 眉题「类型词」推导依赖 `feed.target` 类型覆盖度 | 实现时盘点全部 target 类型；无法识别的类型不显示类型词，不造词 |
-| 品牌重绘是设计资产，签核可能阻塞 | 候选机制，E14-c 内品牌部分可单独顺延，不阻塞 a/b/d |
-| 每卡文本布局成本上升 | 基线对比 >10% 回归即定位（perf-baseline 口径），不许无基线数字宣布完成 |
-| 窄屏内容转场 gate bug（`motion-e13-plan.md` §八） | 与本轮无关、不并入 E14；修复候选仍留用户裁决 |
-| macOS 侧验证本机不可用 | 照实记 roadmap 阻塞，待 mac 设备 |
+| 工期按月计 | 7 期各自独立可发布；身份关键面（feed/导航）前置，先拿盲测收益 |
+| 交互原语自建（按压/焦点/无障碍/触控区） | Indication 与基元在 E14-0 一次做对；四态矩阵逐控件验收；foundation 提供手势/焦点/语义底座，不重造物理 |
+| macOS 盲区（本机不可编译） | 平台文件改动最小化（sheet Properties 白名单保留、snackbar 仅换外观）；缺口照实记 roadmap 阻塞 |
+| 去涟漪改变 Android 肌肉记忆 | 墨色 tint 必须清晰可见；E14-0 反馈对照签核，不满意可回调 tint 强度 |
+| transient 不一致（迁移期新旧混排） | 期序按可见面分组；每期内部自洽；E14-f 走查清零 |
+| 色板整体偏移（灰阶/暗色底） | E14-0 亮暗对照签核门；蓝主色相不变 |
+| sheet internal API 欠债 | E14-d 清偿；若力学重建成本失控，白名单保留 M3 锚点实现并注记（外观仍全自有） |
+| 共享元素头像挂键迁移观感 | E14-a 真机回归；降级预案=头像不挂键只留标题 crossfade |
+| 280dp 上限截断超长标题卡 | 最长标题用例截图核对；截断只允许在摘要行数 |
+| Bold 描边 18dp 发糊 | 三尺寸核对；个别回退 Regular 注记 manifest |
+| 每卡文本布局成本上升 | 基线对比 >10% 回归即定位，不许无基线数字宣布完成 |
+| 品牌重绘签核阻塞 | 候选机制，E14-e 品牌部分可单独顺延，不阻塞其余期 |
+| 窄屏内容转场 gate bug（motion-e13-plan.md §八） | 与本轮无关、不并入 E14；修复候选仍留用户裁决 |
 
-## 十三、待用户签核项（实现前不阻塞 a/b，落地前须点头）
+## 十三、待用户签核项
 
-1. 「疑似 AI 生成」徽章文案（唯一新造词）。
-2. 品牌小狐质感候选（2–3 选 1）。
-3. 5 秒盲测的盲测人与上游对照图来源。
+1. E14-0：亮暗色板新旧对照；去涟漪按压反馈对照。
+2. E14-b：底栏蓝色眉线选中态形态。
+3. 「疑似 AI 生成」徽章文案（唯一新造词）。
+4. 品牌小狐质感候选（2–3 选 1）。
+5. 5 秒盲测的盲测人与上游对照图来源。
