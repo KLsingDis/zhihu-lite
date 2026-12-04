@@ -186,9 +186,11 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 | **E14-a feed 身份** | AppFeedMetrics 新值；FeedCard 自建重写（拆容器/解剖/想法图三件）；眉题类型推导（单测）；质量信号分层；骨架屏镜像；共享元素挂键迁移 | 门禁；首页/热榜/想法卡/长标题/屏蔽条目截图核对；feed_first_frame 同机况背靠背 A/B 无 >10% 回归（已落地：23.464→19.089ms，−18.6%；旧基线 29.7/21.080 随机况漂移，判定口径见 §8.1 与 roadmap） |
 | **E14-b 导航与刷新范式** | 底栏/rail/顶栏/Scaffold 自建（蓝色眉线选中态）；双击刷新状态机（单测）；删 feed 球 ×5（含搜索页，裁决 2026-12-04）；androidTest 锚点迁移；位置键惰性化 | 门禁；底栏亮暗截图；E13 crossfade/横滑/减少动效真机不回归；双击刷新真机验收。**状态：代码已落地（含单测 8 例、锚点迁移、白名单收缩）；眉线截图签核通过（2026-12-04）；真机验收通过（2026-12-04，Xiaomi 2210132C：眉线选中态、双击刷新回顶+拉新，证据包签核）** |
 | **E14-c 控件与设置页** | T2 控件全自建；SettingItem 系内部换新（结构/偏好键不动）；设置页走查 | 门禁；每控件四态矩阵（default/pressed/disabled/error+selected）截图核对；桌面焦点/键盘走查。**状态：代码已落地（15 控件自建、SettingItem 换新、23 文件迁移、app 2 处补漏）；run9 矩阵全绿 + 键盘走查 9/9，10 张关键截图签核通过（2026-12-04），临时用例与截图已删；5 缺陷像素实证闭环、衬环裁决落地；真机走查通过（2026-12-04：账号页 SettingItem/搜索框/品牌 logo、外观页分段/开关/滑杆/pill 按钮），full/macOS 阻塞记 roadmap** |
-| **E14-d 弹层与反馈** | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator 自建外观；MyModalBottomSheet internal API 欠债清偿；macosMain snackbar 平台文件；**触觉落地**（调研定稿 `docs/haptics-research.md`，用户裁决 2026-12-04：P0 全 + P1 + 主按钮按压轻 tick，卡片整体按压不加；主题根门控 + 新键 `hapticFeedbackEnabled` 默认开、跟随系统触摸振动；b 期锚点 #1 下拉阈值 / #2 双击刷新在本期接线；macOS 触觉不做） | 门禁；弹层亮暗截图；sheet 拖拽/嵌套滚动真机回归；触觉四象限真机取证（系统开关 × app 开关，须物理手指，adb 注入 tap 不触发手势触觉）；macOS 缺口记 roadmap。**状态：d3 sheet 重建已落地并签核（2026-12-04，24dp 顶角 + `surfaceContainerHigh` 亮暗两图）；其余 d 项未开工** |
+| **E14-d 弹层与反馈** | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator 自建外观；MyModalBottomSheet internal API 欠债清偿；macosMain snackbar 平台文件；**触觉落地**（调研定稿 `docs/haptics-research.md`，用户裁决 2026-12-04：P0 全 + P1 + 主按钮按压轻 tick，卡片整体按压不加；主题根门控 + 新键 `hapticFeedbackEnabled` 默认开、跟随系统触摸振动；b 期锚点 #1 下拉阈值 / #2 双击刷新在本期接线；macOS 触觉不做） | 门禁；弹层亮暗截图；sheet 拖拽/嵌套滚动真机回归；触觉四象限真机取证（系统开关 × app 开关，须物理手指，adb 注入 tap 不触发手势触觉）；macOS 缺口记 roadmap。**状态：d1 触觉门控与接线、d2 弹层外观自建、d3 sheet 重建均已提交；d3 外观签核通过（2026-12-04，24dp 顶角 + `surfaceContainerHigh` 亮暗两图）；待真机触觉四象限（物理手指）与 sheet 拖拽/嵌套滚动回归** |
 | **E14-e 图标与品牌** | Phosphor Bold 全组重生成 + 全 app 核对；品牌图标换用户定稿原画（已落地，不改画） | AppIconsTest 过；18/20/24dp 三尺寸截图核对（粗描边不糊，个别回退 Regular 并注记 manifest）；品牌部分出口=原画各桶 JVM 截图核对（已过）+ launcher 真机掩膜观感签核通过（2026-12-04，HyperOS squircle 裁切放大无裁切） |
 | **E14-f 收口与验收** | 业务页 M3 直连扫尾；import 白名单门禁定稿；ui-redesign-x.md 重写收口；六页亮暗真机走查；5 秒盲测 | 盲测两条全过；白名单外零 M3 import；roadmap 收口 |
+
+**落地口径（E14-d，2026-12-04）**：d1 触觉——新增 `hapticFeedbackEnabled` 默认开，主题根把 `LocalHapticFeedback` 换成静默实例，关闭时全部接线点一次生效；与 reduce-motion 相互独立，系统「触摸振动」是其上第一层门。P0 接线：下拉到位阈值、双击刷新、菜单展开、赞/收藏/关注结果（ViewModel 无组合上下文，显式传入门控实例；Confirm 只在 try 末尾发一次防双发）；P1：设置开关带方向 ToggleOn/ToggleOff，档位滑杆跨段 SegmentFrequentTick，连续滑杆与同档内不发；P2：主按钮（AppButton/FAB/扩展 FAB）按压轻 tick，次要按钮与图标按钮不发；卡片与 Surface.onClick 不加触觉，macOS 不做。d2 弹层——`AppAlertDialog`、菜单项、`AppSnackbar`、`AppDatePickerDialog` 与下拉指示器外观自建，日期网格纯逻辑落在 `calendarGrid` 并有单测，macosMain snackbar 平台文件同步换外观，M3 只留 Popup/队列/下拉力学与 Popup 定位白名单。d3 sheet——见 §十三.7。剩余为设备级验收，不阻塞其余期。
 
 ## 十、验收口径
 
@@ -234,7 +236,8 @@ v1 方案在 M3 组件语法内做自主层；用户质疑「同一个 Google �
 5. ~~品牌小狐质感候选（2–3 选 1）~~ 已裁决（2026-12-04）：用户定稿原画直接用、不改画，已换入全部图标面；launcher 真机掩膜观感同日签核（见第 6 项）。
 6. ~~E14-b/c 真机验收包（眉线选中态/双击刷新/账号页/外观控件/launcher 掩膜）~~ 已签核（2026-12-04，Xiaomi 2210132C · API 36 · HyperOS V816）：5 项证据呈现通过，临时截图已删；附带发现更新通道 404 复现记 roadmap 阻塞项。
 7. ~~E14-d：sheet 新外观（24dp 顶角 + `surfaceContainerHigh` 纸面 + 自有拖拽手柄 + 中文 a11y）~~ 已签核（2026-12-04）：临时 JVM 亮暗两图（`shared/build/e14d3-visual/`）呈现通过，临时用例与截图已删。
-8. 5 秒盲测的盲测人与上游对照图来源。
+8. E14-d 真机验收包：对话框/菜单/snackbar/日期选择/下拉指示器亮暗观感、sheet 拖拽与嵌套滚动不回归、触觉四象限（系统开关 × app 开关，须物理手指）——待设备与用户在场。
+9. 5 秒盲测的盲测人与上游对照图来源。
 
 ## 十四、外部案例追踪（M3E 参考源，2026-12-04 核实）
 
