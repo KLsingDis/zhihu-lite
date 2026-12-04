@@ -17,11 +17,20 @@
 
 package com.github.zly2006.zhihu.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,15 +40,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.ui.TopLevelReselectAction
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
+import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -51,6 +64,7 @@ import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.MoreVert
+import com.github.zly2006.zhihu.ui.icons.Person
 import com.github.zly2006.zhihu.ui.topLevelReselectAction
 import com.github.zly2006.zhihu.viewmodel.feed.OnlineHistoryViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
@@ -73,6 +87,7 @@ fun OnlineHistoryScreen(
     navigationPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val viewModel: OnlineHistoryViewModel = viewModel { OnlineHistoryViewModel() }
+    val account = rememberAccountSettingsAccountState().value
     val readingQueueSourceId = "history:online"
     if (isActive) {
         RegisterReadingQueueSource(
@@ -88,18 +103,20 @@ fun OnlineHistoryScreen(
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showActionsMenu by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        if (viewModel.displayItems.isEmpty()) {
+    // 浏览历史只存在知乎账号里：未登录时不能发请求。底栏会预组合相邻页面，
+    // 过去游客态也会在这里拉一次接口，拿回 400 后弹出整屏错误框。
+    LaunchedEffect(account.login) {
+        if (account.login && viewModel.displayItems.isEmpty()) {
             viewModel.refresh(paginationEnvironment)
         }
     }
 
-    LaunchedEffect(scrollToTopTrigger, isActive) {
+    LaunchedEffect(scrollToTopTrigger, isActive, account.login) {
         val action = topLevelReselectAction(
             triggerDelta = scrollToTopTrigger - cachedScrollToTopTrigger,
             isAtTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0,
         )
-        if (isActive) {
+        if (isActive && account.login) {
             when (action) {
                 TopLevelReselectAction.Refresh -> viewModel.refresh(paginationEnvironment)
                 TopLevelReselectAction.ScrollToTop -> listState.animateScrollToItem(0)
@@ -119,29 +136,31 @@ fun OnlineHistoryScreen(
             AppTopAppBar(
                 title = { Text("历史记录") },
                 actions = {
-                    PlatformBackHandler(enabled = showActionsMenu) {
-                        showActionsMenu = false
-                    }
-                    AppIconButton(
-                        modifier = Modifier.testTag(ONLINE_HISTORY_OVERFLOW_TAG),
-                        onClick = { showActionsMenu = true },
-                    ) {
-                        Icon(
-                            AppIcons.MoreVert,
-                            contentDescription = "更多选项",
-                        )
-
-                        AppDropdownMenu(
-                            expanded = showActionsMenu,
-                            onDismissRequest = { showActionsMenu = false },
+                    if (account.login) {
+                        PlatformBackHandler(enabled = showActionsMenu) {
+                            showActionsMenu = false
+                        }
+                        AppIconButton(
+                            modifier = Modifier.testTag(ONLINE_HISTORY_OVERFLOW_TAG),
+                            onClick = { showActionsMenu = true },
                         ) {
-                            AppDropdownMenuItem(
-                                text = { Text("清除历史记录") },
-                                onClick = {
-                                    showActionsMenu = false
-                                    showClearHistoryDialog = true
-                                },
+                            Icon(
+                                AppIcons.MoreVert,
+                                contentDescription = "更多选项",
                             )
+
+                            AppDropdownMenu(
+                                expanded = showActionsMenu,
+                                onDismissRequest = { showActionsMenu = false },
+                            ) {
+                                AppDropdownMenuItem(
+                                    text = { Text("清除历史记录") },
+                                    onClick = {
+                                        showActionsMenu = false
+                                        showClearHistoryDialog = true
+                                    },
+                                )
+                            }
                         }
                     }
                 },
@@ -179,41 +198,89 @@ fun OnlineHistoryScreen(
                 navigationPadding.calculateBottomPadding(),
             ),
         )
-        FeedPullToRefresh(viewModel, paginationEnvironment, padding = listPadding) {
-            PaginatedList(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("online_history_list"),
-                contentPadding = listPadding,
-                items = viewModel.displayItems,
-                listState = listState,
-                onLoadMore = { viewModel.loadMore(paginationEnvironment) },
-                isEnd = { viewModel.isEnd },
-                key = { item -> item.stableKey },
-            ) { item ->
-                FeedCard(
-                    item,
-                    readingQueueSourceId = readingQueueSourceId.takeIf { isActive },
-                    menuItems = { dismissMenu ->
-                        AppDropdownMenuItem(
-                            text = { Text("删除该条历史记录") },
-                            onClick = {
-                                dismissMenu()
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.deleteItem(paginationEnvironment, item)
-                                        userMessages.showShortMessage("已删除")
-                                    } catch (error: CancellationException) {
-                                        throw error
-                                    } catch (_: Exception) {
-                                        userMessages.showShortMessage("操作失败")
+        if (account.login) {
+            FeedPullToRefresh(viewModel, paginationEnvironment, padding = listPadding) {
+                PaginatedList(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("online_history_list"),
+                    contentPadding = listPadding,
+                    items = viewModel.displayItems,
+                    listState = listState,
+                    onLoadMore = { viewModel.loadMore(paginationEnvironment) },
+                    isEnd = { viewModel.isEnd },
+                    key = { item -> item.stableKey },
+                ) { item ->
+                    FeedCard(
+                        item,
+                        readingQueueSourceId = readingQueueSourceId.takeIf { isActive },
+                        menuItems = { dismissMenu ->
+                            AppDropdownMenuItem(
+                                text = { Text("删除该条历史记录") },
+                                onClick = {
+                                    dismissMenu()
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.deleteItem(paginationEnvironment, item)
+                                            userMessages.showShortMessage("已删除")
+                                        } catch (error: CancellationException) {
+                                            throw error
+                                        } catch (_: Exception) {
+                                            userMessages.showShortMessage("操作失败")
+                                        }
                                     }
-                                }
-                            },
-                        )
-                    },
-                )
+                                },
+                            )
+                        },
+                    )
+                }
             }
+        } else {
+            OnlineHistoryGuestState(listPadding)
+        }
+    }
+}
+
+/** 游客态的浏览历史页：只说明需要登录，不发任何账号请求。 */
+@Composable
+private fun OnlineHistoryGuestState(contentPadding: PaddingValues) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .padding(horizontal = 32.dp, vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
+            Icon(
+                imageVector = AppIcons.Person,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .padding(16.dp)
+                    .size(32.dp),
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = "登录后查看浏览历史",
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "浏览历史保存在知乎账号中，登录后可在这里查看并清理。",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(24.dp))
+        AppButton(onClick = ::requestLoginNavigation) {
+            Text("登录知乎")
         }
     }
 }
