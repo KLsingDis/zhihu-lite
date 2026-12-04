@@ -1,6 +1,6 @@
 # 动效体系重做方案（E12 更名 + E13 动效）
 
-状态：已完成（2026-12-04）。本文是 E12/E13 的唯一方案入口，决策记录、竞品证据、实现机制、验收口径都在这里；进度记账在 `docs/roadmap.md`。执行结果见 §六，已知缺口（窄屏内容转场 gate bug）见 §八，留用户裁决。
+状态：已完成（2026-12-04）。本文是 E12/E13 的唯一方案入口，决策记录、竞品证据、实现机制、验收口径都在这里；进度记账在 `docs/roadmap.md`。执行结果见 §六，窄屏内容转场 gate bug 经用户裁决=修、已另立提交修复，见 §八。
 
 ## 〇、委托记录
 
@@ -159,18 +159,41 @@ deeplink 回 tab（L589）与 tab 列表重建校正（L606）目前是 `scrollT
 
 docs（本提交）→ E12 三提交逐个门禁 → E13-a（TabCrossfade + 单测 → H 收编 → 裸 spec → Coil 对称）→ E13-b（密度 + 漂移裁决）→ 每步门禁 + JVM 截图核对即删 → 真机验收 → Release 发版 → 手机装正式包 → ff master 推 Gitee → roadmap 收口 + 总结。
 
-## 八、已知缺口：窄屏内容 push/pop 无空间转场（gate bug，记录不修，留用户裁决）
+## 八、窄屏内容 push/pop 无空间转场（gate bug，用户裁决=修，已修）
 
 **现象**：手机上点信息流卡片进详情、边缘返回，内容区是硬换出（无滑动转场）；底栏 tab crossfade 与横滑不受影响。
 
-**定因**（provenance：上游 `80ba0a71`，#754 大屏分栏）：
+**定因一**（provenance：上游 `80ba0a71`，#754 大屏分栏）：
 
 - `ZhihuMain.kt` L354 `useSecondaryContentNavigation = enableLandscapeListDetail && isListPaneContext` **缺窄屏守卫**；Android adapter 硬编码 `enableLandscapeListDetail = true`（`ZhihuMainAndroidContent.kt` L43）。
 - 于是窄屏上内容 push/pop 也走 secondary content navigation 路径：`showDetailPane=false` 时不进主 NavHost 转场，pane 直接硬换出（L756 / L1022）。日志实证 `handoff route=…MainTabs large=false enable=true … showDetailPane=false`。
 - 与用户 `forceSingleColumn=ON` 无关（该开关只影响分栏比例，不改此 gate）。
 
-**守卫实验（临时，已回退）**：L354 与 L726 两处补 `isLargeLandscape &&` 后装机录屏——内容 push/pop 回主栈，pop 恢复 ~270ms 空间滑动（`exp_push.mp4` 抽帧 ~4 帧渐进，`exp_push_frames.png` / `exp_pop_frames.png`）。证明修复候选有效。
+**定因二（JVM 取证新发现）**：navigation-compose 在 entry 缺 `popExitTransition` 时回退 entry 级 `exitTransition`；Article 挂的 `articleSwitchExit` DEFAULT 只淡出，于是即使回到主栈，pop 仍无空间退场（实测 pop 中途帧绿色淡出罩全屏、零位移）。scratch 验证：临时摘掉 exitTransition override 后 pop 位移立即恢复，证实回退链。
 
-**裁决：记录不修、不阻塞发版**。理由：该 gate 属上游 #754 导航形态变更，改动影响返回栈、听读、评论 pane、共享元素与 deeplink 交接，超出 E12/E13「动效重做」委托范围；实验代码已 `git checkout --` 全部回退，发版包不含此改动。
+**「2 守卫」实验口径更正**：当年守卫实验只改 gate 与 handoff 两处；渲染条件（主栈 `composable<Article>` / `composable<Pin>`）仍看 `enableLandscapeListDetail`，只改 gate 会让窄屏主栈不渲染内容→白页。完整修复必须六处同改。
 
-**修复候选（供醒后裁决）**：`useSecondaryContentNavigation` 与 L726 direct-reading 分支补 `isLargeLandscape` 守卫（实验已验证形态正确）；若采纳，需按导航变更口径补返回栈 / 听读 / 评论 pane / deeplink 回归验收，另立提交与里程碑。
+**裁决：修**（用户明确裁决，另立提交，不并入 E14）。修复六处（均 `ZhihuMain.kt`）：
+
+1. `useSecondaryContentNavigation` 改 `isLargeLandscape && isListPaneContext`（与 `showListDetail` 同式）；
+2. direct-reading handoff effect 改 `isLargeLandscape`；
+3. 主栈 `composable<Article>` 渲染条件改 `!isLargeLandscape`；
+4. `composable<Pin>` 同改；
+5. 主栈 `composable<Article>` 显式补 `popExitTransition = navPopExit`（exitTransition 保留给回答切换方向性退场）；
+6. 详情栈 `composable<Article>` 同补。
+
+**JVM 证据**（临时用例 `GateFixRegressionShots`，25ms 密采样，核对后已删）：
+
+- 窄屏 390x768 文章 push：`pushEdges` 390→354→281→202→133→80→42→19→5→0（位移窗口约请求后 75~275ms）；
+- 窄屏 pop：`popEdges` 0→36→109→退出（位移检出窗口约 75~125ms，淡出先跌破绿色检出阈值）；Article→Article pop 红 marker 0→36→109→188→退出；
+- 窄屏 Pin push：PinScreen 顶栏渲染（非白页）；
+- 宽屏 1000x600 + forceSingleColumn：不 handoff，全宽滑入 1000→909→720→525→340→204→112→49→12→0；
+- 宽屏直推 handoff：回 MainTabs、左栏 chrome 完整。
+- 基线对照（stash 修复后跑同用例）：窄屏 push 单帧闪现后白页、宽屏 forceSingleColumn 同白页——白页是基线行为，空间转场是修复后行为。
+- 目视：push/pop 中途帧呈「左半清晰列表 + 右半滑动色层」边界，与设计承诺同构。
+
+**上游既有发现（非回归、本次不修）**：宽屏直推路径下主栈 Article 帧期间 `showListDetail`/`showDetailPane` 同帧皆 false → detail Row 卸载（L1015），handoff 后 detail NavHost 重挂被 `setGraph` 重置回 EmptyDetail（「选择左侧内容」）。修复前后宽屏 gate 同式、行为一致，属上游 #754 handoff 缺陷，另记候选。
+
+**forceSingleColumn 后果**：ON 时宽屏也回主栈导航（不分栏）；窄屏卡片→文章共享元素 morph 恢复。已写进提交说明。
+
+**真机缺口**：返回栈 / 听读 / 评论 pane / deeplink 回归清单需设备许可，JVM 证据不覆盖；见 `docs/roadmap.md` 阻塞表。

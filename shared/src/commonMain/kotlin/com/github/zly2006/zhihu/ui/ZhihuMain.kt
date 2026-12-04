@@ -340,7 +340,10 @@ fun ZhihuMain(
     val showDetailPane = hasOpenSecondaryDetail &&
         (showListDetail || navEntry?.id == detailOwnerEntryId)
     val hasOpenDetail = showDetailPane && selectedContentDestination != null
-    val useSecondaryContentNavigation = enableLandscapeListDetail && isListPaneContext
+    // 窄屏守卫（gate bug 修复，上游 #754 缺守卫）：secondary 路径只在真正分栏时启用。
+    // 此前只看 enableLandscapeListDetail（Android 硬编码 true），窄屏内容 push/pop 也走
+    // pane 硬换出、丢主栈空间转场；isLargeLandscape 已含 enabled/forceSingleColumn/断点三重判定。
+    val useSecondaryContentNavigation = isLargeLandscape && isListPaneContext
     val detailLifecycleOwner = rememberLifecycleOwner(
         maxLifecycle = if (showListDetail || showDetailPane) Lifecycle.State.RESUMED else Lifecycle.State.CREATED,
     )
@@ -653,6 +656,8 @@ fun ZhihuMain(
                     typeMap = mapOf(typeOf<ArticleType>() to ArticleTypeNavType),
                     enterTransition = { articleSwitchEnter(pageSlideSpec, pageFadeSpec) },
                     exitTransition = { articleSwitchExit(pageSlideSpec, pageFadeSpec) },
+                    // 同主栈：缺 popExit 会回退 exitTransition 吞掉 pop 右滑出，见主栈注册处注释。
+                    popExitTransition = { navPopExit(pageSlideSpec, pageFadeSpec) },
                 ) { entry ->
                     articleContent(entry.toRoute(), entry)
                 }
@@ -707,7 +712,7 @@ fun ZhihuMain(
             }
             LaunchedEffect(navEntry, isLargeLandscape, hasOpenSecondaryDetail, isListPaneContext) {
                 val directReadingDestination = navEntry.readingDestinationOrNull()?.takeIf { it.isDirectDetailReadingDestination() }
-                if (enableLandscapeListDetail && directReadingDestination != null) {
+                if (isLargeLandscape && directReadingDestination != null) {
                     navController.popBackStack()
                     if (navController.currentBackStackEntry == null) navController.navigate(MainTabs)
                     detailOwnerEntryId = navController.currentBackStackEntry?.id
@@ -883,10 +888,16 @@ fun ZhihuMain(
                                                 typeMap = mapOf(typeOf<ArticleType>() to ArticleTypeNavType),
                                                 enterTransition = { articleSwitchEnter(pageSlideSpec, pageFadeSpec) },
                                                 exitTransition = { articleSwitchExit(pageSlideSpec, pageFadeSpec) },
+                                                // navigation-compose 缺 popExitTransition 时回退 entry 级 exitTransition：
+                                                // articleSwitchExit 的 DEFAULT 只淡出，会吞掉页面级 pop 右滑出
+                                                // （JVM 取证：pop 中途帧全程无空间位移）。显式补回 navPopExit；
+                                                // exitTransition 保留给回答切换的方向性退场。
+                                                popExitTransition = { navPopExit(pageSlideSpec, pageFadeSpec) },
                                             ) { navEntry ->
                                                 val article: Article = navEntry.toRoute()
-                                                // 启用自适应导航时由 effect 转交详情栈，不创建会抢先消费一次性交接数据的临时页面。
-                                                if (!enableLandscapeListDetail) {
+                                                // 宽屏分栏时由 effect 转交详情栈，不创建会抢先消费一次性交接数据的临时页面；
+                                                // 窄屏（含强制单列）内容留在主栈，必须在此渲染，否则 push 出来是白页。
+                                                if (!isLargeLandscape) {
                                                     CompositionLocalProvider(
                                                         LocalNavAnimatedVisibilityScope provides this@composable,
                                                     ) {
@@ -976,7 +987,7 @@ fun ZhihuMain(
                                             }
                                             composable<Pin> { navEntry ->
                                                 val pin: Pin = navEntry.toRoute()
-                                                if (!enableLandscapeListDetail) PinScreen(pin)
+                                                if (!isLargeLandscape) PinScreen(pin)
                                             }
                                             accountSettings(reloadBottomBarPreferences, blocklistSettingsNlpContent)
                                             composable<Notification> {
