@@ -59,6 +59,9 @@ import kotlin.test.Test
  *
  * 默认跳过（`JVM_PERF_BASELINE=1` 才跑），因为它测的是耗时而不是正确性，
  * 混进日常 `jvmTest` 会拖慢门禁并放大 CI 抖动。数据记在 `docs/perf-baseline.md`。
+ *
+ * M3 对照必须留着：本基线测的就是「M3 NavigationBar + NavigationBarItem」与
+ * AppMainNavigationBar 的成本差，迁到自有组件会让对照组消失。
  */
 class JvmPerfBaselineTest {
     private fun enabled() = System.getenv("JVM_PERF_BASELINE") == "1"

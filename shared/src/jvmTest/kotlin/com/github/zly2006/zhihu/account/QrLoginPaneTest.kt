@@ -1,6 +1,5 @@
 package com.github.zly2006.zhihu.account
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
@@ -9,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.github.zly2006.zhihu.data.installZhihuCommonClientConfig
+import com.github.zly2006.zhihu.theme.ZhihuTheme
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -54,7 +54,7 @@ class QrLoginPaneTest {
         try {
             runDesktopComposeUiTest(width = 480, height = 640) {
                 setContent {
-                    MaterialTheme {
+                    ZhihuTheme {
                         SharedQrLoginPane(
                             client = client,
                             cookies = cookies,
@@ -98,7 +98,7 @@ class QrLoginPaneTest {
         try {
             runDesktopComposeUiTest(width = 480, height = 640) {
                 setContent {
-                    MaterialTheme {
+                    ZhihuTheme {
                         SharedQrLoginPane(client = client, cookies = mutableMapOf(), onLoginSuccess = { false })
                     }
                 }
@@ -132,7 +132,7 @@ class QrLoginPaneTest {
         try {
             runDesktopComposeUiTest(width = 480, height = 640) {
                 setContent {
-                    MaterialTheme {
+                    ZhihuTheme {
                         SharedQrLoginPane(
                             client = client,
                             cookies = mutableMapOf(),

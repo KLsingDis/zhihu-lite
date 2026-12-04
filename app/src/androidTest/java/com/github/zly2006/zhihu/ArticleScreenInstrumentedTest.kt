@@ -110,6 +110,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
+// 这个测试刻意保留 M3：需要自定义 M3 色板（outlineVariant=Magenta）验证分隔线取色，
+// 并用 M3 Scaffold 当纯容器；迁到自有组件会让被测条件消失。
 @RunWith(AndroidJUnit4::class)
 class ArticleScreenInstrumentedTest {
     @get:Rule

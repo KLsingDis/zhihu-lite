@@ -22,9 +22,6 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,7 +85,10 @@ import com.github.zly2006.zhihu.ui.FOLLOW_SCREEN_PAGER_TAG
 import com.github.zly2006.zhihu.ui.PREFERENCE_NAME
 import com.github.zly2006.zhihu.ui.QUESTION_SCREEN_LIST_TAG
 import com.github.zly2006.zhihu.ui.ZhihuMain
+import com.github.zly2006.zhihu.ui.components.AppAlertDialog
+import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.READING_QUEUE_SHEET_TAG
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.rememberAndroidZhihuMainPreferenceState
 import com.github.zly2006.zhihu.ui.subscreens.BOTTOM_BAR_ITEMS_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.COLLECTION_DIRECT_BROWSE_PREFERENCE_KEY
@@ -517,27 +517,27 @@ class ZhihuMainNavigationInstrumentedTest {
                         var expanded by rememberSaveable { mutableStateOf(false) }
                         var dialogVisible by rememberSaveable { mutableStateOf(false) }
                         if (dialogVisible) {
-                            AlertDialog(
+                            AppAlertDialog(
                                 onDismissRequest = { dialogVisible = false },
                                 text = { Text("详情窗口") },
                                 confirmButton = {
-                                    Button(onClick = { navigator.onNavigate(Question(318L, "测试问题")) }) {
+                                    AppButton(onClick = { navigator.onNavigate(Question(318L, "测试问题")) }) {
                                         Text("从弹窗打开问题")
                                     }
                                 },
                             )
                         }
                         Column(Modifier.fillMaxSize().testTag("article_content")) {
-                            Button(onClick = { dialogVisible = true }, modifier = Modifier.testTag("article_dialog")) {
+                            AppButton(onClick = { dialogVisible = true }, modifier = Modifier.testTag("article_dialog")) {
                                 Text("打开窗口")
                             }
-                            Button(onClick = { expanded = true }, modifier = Modifier.testTag("article_state")) {
+                            AppButton(onClick = { expanded = true }, modifier = Modifier.testTag("article_state")) {
                                 Text(if (expanded) "状态已保留" else "更改状态")
                             }
-                            Button(onClick = { navigator.onNavigate(Video(1L)) }, modifier = Modifier.testTag("article_video_link")) {
+                            AppButton(onClick = { navigator.onNavigate(Video(1L)) }, modifier = Modifier.testTag("article_video_link")) {
                                 Text("播放视频")
                             }
-                            Button(
+                            AppButton(
                                 onClick = {
                                     navigator.onNavigate(Question(318L, "测试问题"))
                                 },

@@ -36,11 +36,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -59,12 +54,14 @@ import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.nlp.ModelState
 import com.github.zly2006.zhihu.nlp.NLPService
 import com.github.zly2006.zhihu.nlp.SentenceEmbeddingManager
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCard
 import com.github.zly2006.zhihu.ui.components.AppCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppFilterChip
 import com.github.zly2006.zhihu.ui.components.AppIconButton
+import com.github.zly2006.zhihu.ui.components.AppListItem
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppPrimaryTabRow
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -87,6 +84,9 @@ import com.github.zly2006.zhihu.ui.icons.Add
 import com.github.zly2006.zhihu.ui.icons.Edit
 import com.github.zly2006.zhihu.ui.icons.Delete
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowUp
+import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
 import com.github.zly2006.zhihu.ui.icons.Check
 
@@ -155,7 +155,7 @@ fun NLPKeywordManagementScreen(
     AppScaffold(
         contentWindowInsets = androidx.compose.foundation.layout
             .WindowInsets(0, 0, 0, 0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = AppTheme.colors.background,
     ) { scaffoldPadding ->
         Column(
             modifier = Modifier
@@ -402,7 +402,7 @@ fun NLPPhraseManagementTab(
                 ) {
                     Text(
                         "Transformer 模型",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = AppTheme.type.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                     val statusText = when (modelState) {
@@ -412,19 +412,19 @@ fun NLPPhraseManagementTab(
                         is ModelState.Error -> "当前状态：加载失败"
                         is ModelState.Downloading -> "当前状态：下载中 ${modelState.progress}%"
                     }
-                    Text(statusText, style = MaterialTheme.typography.bodyMedium)
+                    Text(statusText, style = AppTheme.type.bodyMedium)
                     if (modelState is ModelState.Error) {
                         Text(
                             text = modelState.message,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
+                            color = AppTheme.colors.error,
+                            style = AppTheme.type.bodySmall,
                         )
                     }
                     if (isModelBusy) {
                         Text(
                             text = "提示：正在进行关键词任务，卸载暂不可用",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodySmall,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                     }
                     Row(
@@ -451,7 +451,7 @@ fun NLPPhraseManagementTab(
         item {
             AppCard(
                 colors = AppCardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    containerColor = AppTheme.colors.primaryContainer,
                 ),
             ) {
                 Column(
@@ -459,14 +459,14 @@ fun NLPPhraseManagementTab(
                 ) {
                     Text(
                         "NLP智能屏蔽",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = AppTheme.type.titleMedium,
+                        color = AppTheme.colors.onPrimaryContainer,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         "基于自然语言处理技术，通过组合多个关键词成短语来表达与逻辑。例如：\"政治 敏感\" 将匹配同时包含这两个主题的内容。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = AppTheme.type.bodyMedium,
+                        color = AppTheme.colors.onPrimaryContainer,
                     )
                 }
             }
@@ -480,7 +480,7 @@ fun NLPPhraseManagementTab(
                 ) {
                     Text(
                         "相似度阈值: ${String.format("%.2f", similarityThreshold)}",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = AppTheme.type.titleSmall,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     AppSlider(
@@ -491,8 +491,8 @@ fun NLPPhraseManagementTab(
                     )
                     Text(
                         "阈值越高，匹配越严格；阈值越低，匹配越宽松",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                     )
                 }
             }
@@ -506,7 +506,7 @@ fun NLPPhraseManagementTab(
                 ) {
                     Text(
                         "提取关键词",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = AppTheme.type.titleSmall,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     AppOutlinedTextField(
@@ -544,7 +544,7 @@ fun NLPPhraseManagementTab(
                         ) {
                             Text(
                                 "提取的关键词",
-                                style = MaterialTheme.typography.titleSmall,
+                                style = AppTheme.type.titleSmall,
                             )
                             AppTextButton(onClick = onAddAllKeywords) {
                                 Text("组合为短语并添加")
@@ -553,8 +553,8 @@ fun NLPPhraseManagementTab(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             "提示：所有关键词将用空格连接成一个短语",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodySmall,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         FlowRow(
@@ -572,8 +572,8 @@ fun NLPPhraseManagementTab(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             "预览: ${extractedKeywords.joinToString(" ")}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.primary,
                         )
                     }
                 }
@@ -593,7 +593,7 @@ fun NLPPhraseManagementTab(
                     ) {
                         Text(
                             "已屏蔽短语 (${blockedKeywords.size})",
-                            style = MaterialTheme.typography.titleSmall,
+                            style = AppTheme.type.titleSmall,
                         )
                         Row {
                             AppTextButton(onClick = onShowAddDialog) {
@@ -603,7 +603,7 @@ fun NLPPhraseManagementTab(
                             }
                             if (blockedKeywords.isNotEmpty()) {
                                 AppTextButton(onClick = onClearAll) {
-                                    Text("清空全部", color = MaterialTheme.colorScheme.error)
+                                    Text("清空全部", color = AppTheme.colors.error)
                                 }
                             }
                         }
@@ -622,20 +622,20 @@ fun NLPPhraseManagementTab(
                 ) {
                     Text(
                         "暂无NLP屏蔽短语",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodyLarge,
+                        color = AppTheme.colors.onSurfaceVariant,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         "在上方提取关键词或手动添加",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodyMedium,
+                        color = AppTheme.colors.onSurfaceVariant,
                     )
                 }
             }
         } else {
             items(blockedKeywords) { keyword ->
-                ListItem(
+                AppListItem(
                     headlineContent = {
                         Text(
                             keyword.keyword,
@@ -651,7 +651,7 @@ fun NLPPhraseManagementTab(
                                     java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault())
                                         .format(java.util.Date(keyword.createdTime))
                                 }",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = AppTheme.type.bodySmall,
                             )
                         }
                     },
@@ -661,14 +661,14 @@ fun NLPPhraseManagementTab(
                                 Icon(
                                     AppIcons.Edit,
                                     contentDescription = "编辑",
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = AppTheme.colors.primary,
                                 )
                             }
                             AppIconButton(onClick = { onDeleteKeyword(keyword) }) {
                                 Icon(
                                     AppIcons.Delete,
                                     contentDescription = "删除",
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = AppTheme.colors.error,
                                 )
                             }
                         }
@@ -702,11 +702,11 @@ fun BlockedRecordsTab(
                     ) {
                         Text(
                             "最近100条被屏蔽记录",
-                            style = MaterialTheme.typography.titleSmall,
+                            style = AppTheme.type.titleSmall,
                         )
                         if (records.isNotEmpty()) {
                             AppTextButton(onClick = onClearAll) {
-                                Text("清空全部", color = MaterialTheme.colorScheme.error)
+                                Text("清空全部", color = AppTheme.colors.error)
                             }
                         }
                     }
@@ -724,8 +724,8 @@ fun BlockedRecordsTab(
                 ) {
                     Text(
                         "暂无屏蔽记录",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodyLarge,
+                        color = AppTheme.colors.onSurfaceVariant,
                     )
                 }
             }
@@ -775,21 +775,21 @@ fun BlockedRecordItem(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         record.title,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = AppTheme.type.titleSmall,
                         fontWeight = FontWeight.Medium,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         "${record.contentType} · ${record.authorName ?: "未知作者"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                     )
                     Text(
                         java.text
                             .SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault())
                             .format(java.util.Date(record.blockedTime)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                     )
                 }
                 AppIconButton(onClick = { expanded = !expanded }) {
@@ -807,14 +807,14 @@ fun BlockedRecordItem(
                 if (!record.excerpt.isNullOrBlank()) {
                     Text(
                         "摘要",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = AppTheme.type.labelMedium,
+                        color = AppTheme.colors.primary,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     SelectionContainer {
                         Text(
                             record.excerpt!!,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = AppTheme.type.bodyMedium,
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
@@ -823,8 +823,8 @@ fun BlockedRecordItem(
                 // 显示匹配的关键词
                 Text(
                     "匹配的关键词（前3个）",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = AppTheme.type.labelMedium,
+                    color = AppTheme.colors.primary,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 matchedKeywords.forEach { match ->
@@ -837,14 +837,14 @@ fun BlockedRecordItem(
                         SelectionContainer {
                             Text(
                                 match.keyword,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = AppTheme.type.bodyMedium,
                                 modifier = Modifier.weight(1f),
                             )
                         }
                         Text(
                             String.format("%.2f%%", match.similarity * 100),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.tertiary,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.tertiary,
                             fontWeight = FontWeight.Bold,
                         )
                     }
@@ -889,8 +889,8 @@ fun AddPhraseDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "提示：用空格分隔多个关键词来表达与逻辑。例如：\"政治 敏感\" 将匹配同时包含这两个主题的内容。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         },
@@ -942,8 +942,8 @@ fun EditPhraseDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "提示：用空格分隔多个关键词来表达与逻辑。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         },

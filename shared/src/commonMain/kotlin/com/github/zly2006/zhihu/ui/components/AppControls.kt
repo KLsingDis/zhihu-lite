@@ -318,6 +318,10 @@ private val SliderSlotHeight: Dp = 40.dp
 /**
  * 「这也」滑杆：draggable 跟手 + 点按跳值 + 键盘方向键（桌面走查承诺）。
  * 键盘步长：有 steps 按档走，无 steps 按全程 1/20。
+ *
+ * [track] 用于媒体播放器等需要自绘轨道的场景：传入后替换默认的 4dp 双色轨，
+ * 轨道区域仍按 thumb 半径内缩、与 thumb 位置同源；thumb 与手势逻辑不变。
+ * [slotHeight] 供这类紧凑浮层收紧触控槽（默认 40dp）。
  */
 @Composable
 fun AppSlider(
@@ -329,6 +333,8 @@ fun AppSlider(
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
+    slotHeight: Dp = SliderSlotHeight,
+    track: (@Composable () -> Unit)? = null,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val latestValue by rememberUpdatedState(value)
@@ -366,7 +372,7 @@ fun AppSlider(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(SliderSlotHeight)
+            .height(slotHeight)
             .semantics {
                 progressBarRangeInfo = ProgressBarRangeInfo(value, valueRange, steps)
             },
@@ -457,19 +463,29 @@ fun AppSlider(
                         .align(Alignment.CenterStart)
                         .offset(x = thumbRadius)
                         .width(trackWidth)
-                        .height(SliderTrackHeight)
-                        .clip(AppTokens.pill)
-                        .background(inactiveColor),
-                )
-                Box(
-                    Modifier
-                        .align(Alignment.CenterStart)
-                        .offset(x = thumbRadius)
-                        .width(thumbOffset + thumbRadius)
-                        .height(SliderTrackHeight)
-                        .clip(AppTokens.pill)
-                        .background(activeColor),
-                )
+                        .height(slotHeight),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (track != null) {
+                        track()
+                    } else {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(SliderTrackHeight)
+                                .clip(AppTokens.pill)
+                                .background(inactiveColor),
+                        )
+                        Box(
+                            Modifier
+                                .align(Alignment.CenterStart)
+                                .width(thumbOffset + thumbRadius)
+                                .height(SliderTrackHeight)
+                                .clip(AppTokens.pill)
+                                .background(activeColor),
+                        )
+                    }
+                }
                 Box(
                     Modifier
                         .align(Alignment.CenterStart)

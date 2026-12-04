@@ -36,10 +36,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.github.zly2006.zhihu.QRCodeScanActivity.Companion.LOGIN_PREFIX
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.ZhihuTheme
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
@@ -61,6 +58,8 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.clipboardManager
 import com.github.zly2006.zhihu.util.enableEdgeToEdgeCompat
 import com.journeyapps.barcodescanner.ScanContract
@@ -100,7 +99,6 @@ class QRCodeScanActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QRCodeScanScreen(
     onBack: () -> Unit,
@@ -169,23 +167,23 @@ private fun QRCodeScanScreen(
                 imageVector = AppIcons.QrCodeScanner,
                 contentDescription = "扫码登录",
                 modifier = Modifier.size(120.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = AppTheme.colors.primary,
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
                 text = "扫描电脑端登录二维码",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = AppTheme.type.titleMedium,
+                color = AppTheme.colors.onSurface,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = "在电脑浏览器中打开知乎网站，使用此功能扫描登录二维码",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant,
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -218,7 +216,7 @@ private fun QRCodeScanScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = if (hasCameraPermission) "开始扫描" else "授权相机权限",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = AppTheme.type.titleMedium,
                 )
             }
         }
@@ -260,13 +258,13 @@ private fun QRResultDialog(
                 AppCard(
                     modifier = Modifier.fillMaxWidth(),
                     colors = AppCardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = AppTheme.colors.surfaceContainerHigh,
                     ),
                 ) {
                     Text(
                         text = result,
                         modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTheme.type.bodyMedium,
                     )
                 }
             }

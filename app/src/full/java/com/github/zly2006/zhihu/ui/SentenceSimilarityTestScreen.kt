@@ -29,11 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.nlp.ModelState
 import com.github.zly2006.zhihu.nlp.SentenceEmbeddingManager
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -58,15 +54,17 @@ import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.sqrt
-import com.github.zly2006.zhihu.ui.icons.AppIcons
-import com.github.zly2006.zhihu.ui.icons.ArrowBack
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SentenceSimilarityTestScreen() {
     val navigator = LocalNavigator.current
@@ -136,7 +134,7 @@ fun SentenceSimilarityTestScreen() {
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
                                     text = "下载中 ${(modelState.progress * 100).toInt()}%",
-                                    style = MaterialTheme.typography.labelMedium,
+                                    style = AppTheme.type.labelMedium,
                                     modifier = Modifier.padding(end = 16.dp),
                                 )
                                 AppLinearProgressIndicator(
@@ -148,29 +146,29 @@ fun SentenceSimilarityTestScreen() {
                         is ModelState.Error -> {
                             Text(
                                 text = "加载失败",
-                                style = MaterialTheme.typography.labelMedium,
+                                style = AppTheme.type.labelMedium,
                                 modifier = Modifier.padding(end = 16.dp),
-                                color = MaterialTheme.colorScheme.error,
+                                color = AppTheme.colors.error,
                             )
                         }
                         ModelState.Ready -> {
                             Text(
                                 text = "MiniLM",
-                                style = MaterialTheme.typography.labelMedium,
+                                style = AppTheme.type.labelMedium,
                                 modifier = Modifier.padding(end = 16.dp),
                             )
                         }
                         ModelState.Uninitialized -> {
                             Text(
                                 text = "未加载",
-                                style = MaterialTheme.typography.labelMedium,
+                                style = AppTheme.type.labelMedium,
                                 modifier = Modifier.padding(end = 16.dp),
                             )
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                colors = AppTopBarDefaults.topAppBarColors(
+                    containerColor = AppTheme.colors.surface,
                 ),
             )
         },
@@ -185,7 +183,7 @@ fun SentenceSimilarityTestScreen() {
         ) {
             Text(
                 text = "这个页面基于 text2vec-base-chinese 模型，实现与参考 Demo 类似的语义相似度计算，方便在设备上快速验证算法效果。",
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.type.bodyMedium,
             )
 
             Column(
@@ -201,12 +199,12 @@ fun SentenceSimilarityTestScreen() {
                     ModelState.Ready -> "当前状态：模型已就绪"
                     is ModelState.Error -> "当前状态：加载失败"
                 }
-                Text(statusText, style = MaterialTheme.typography.bodyMedium)
+                Text(statusText, style = AppTheme.type.bodyMedium)
                 if (modelError != null) {
                     Text(
                         text = modelError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
+                        color = AppTheme.colors.error,
+                        style = AppTheme.type.bodySmall,
                     )
                 }
                 Row(
@@ -280,15 +278,15 @@ fun SentenceSimilarityTestScreen() {
             computeError?.let { error ->
                 Text(
                     text = "计算失败：$error",
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
+                    color = AppTheme.colors.error,
+                    style = AppTheme.type.bodySmall,
                 )
             }
 
             similarity?.let { score ->
                 val normalized = ((score + 1f) / 2f).coerceIn(0f, 1f)
-                Text("余弦相似度：${"%.4f".format(score)}", style = MaterialTheme.typography.titleMedium)
-                inferenceTimeMs?.let { Text("推理耗时：$it ms", style = MaterialTheme.typography.bodyMedium) }
+                Text("余弦相似度：${"%.4f".format(score)}", style = AppTheme.type.titleMedium)
+                inferenceTimeMs?.let { Text("推理耗时：$it ms", style = AppTheme.type.bodyMedium) }
                 AppLinearProgressIndicator(
                     progress = { normalized },
                     modifier = Modifier.fillMaxWidth(),

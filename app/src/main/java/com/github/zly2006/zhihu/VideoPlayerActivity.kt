@@ -57,16 +57,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -97,6 +87,15 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.github.zly2006.zhihu.platform.androidSettingsStore
+import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
+import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
+import com.github.zly2006.zhihu.ui.components.AppIconButton
+import com.github.zly2006.zhihu.ui.components.AppSlider
+import com.github.zly2006.zhihu.ui.components.AppTopAppBar
+import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.enableEdgeToEdgeCompat
 import kotlinx.coroutines.delay
 import kotlin.math.abs
@@ -214,14 +213,13 @@ class VideoPlayerActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PortraitOverlay(toolbarColor: Color, onBack: () -> Unit) {
     val c = if (toolbarColor.luminance() > 0.5f) Color.Black else Color.White
-    TopAppBar(
+    AppTopAppBar(
         title = { Text("视频播放", color = c) },
-        navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, "返回", tint = c) } },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = toolbarColor, navigationIconContentColor = c, titleContentColor = c),
+        navigationIcon = { AppIconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, "返回", tint = c) } },
+        colors = AppTopBarDefaults.topAppBarColors(containerColor = toolbarColor, navigationIconContentColor = c, titleContentColor = c),
         modifier = Modifier.statusBarsPadding(),
     )
 }
@@ -241,7 +239,6 @@ private fun formatTime(ms: Long): String {
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 private fun VideoPlayerView(
     videoUrl: String,
     savedPosition: Long,
@@ -466,14 +463,15 @@ private fun VideoPlayerView(
         AnimatedVisibility(visible = controlsVisible, enter = EnterTransition.None, exit = ExitTransition.None, modifier = Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.23f)) {
             Surface(Modifier.fillMaxWidth().fillMaxHeight(), color = Color.Black.copy(alpha = 0.55f)) {
                 Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.Center) {
-                    Slider(
+                    AppSlider(
                         value = if (duration > 0) currentPosition.toFloat() / duration else 0f,
                         onValueChange = {
                             val pos = (it * duration).toLong()
                             safeSeekTo(pos)
                             currentPosition = safeGetMediaTime(currentPosition) { this.currentPosition }
                         },
-                        modifier = Modifier.fillMaxWidth().height(20.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        slotHeight = 20.dp,
                         track = {
                             val frac = if (duration > 0) currentPosition.toFloat() / duration else 0f
                             Canvas(Modifier.fillMaxWidth().height(8.dp)) {
@@ -486,14 +484,14 @@ private fun VideoPlayerView(
                         },
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = {
-                            val p = mediaPlayer ?: return@IconButton
+                        AppIconButton(onClick = {
+                            val p = mediaPlayer ?: return@AppIconButton
                             if (p.isPlaying) p.pause() else resumeOrRestart()
                         }, modifier = Modifier.size(36.dp)) {
                             Icon(if (isPlayingState.value) AppIcons.Pause else AppIcons.PlayArrow, if (isPlayingState.value) "暂停" else "播放", tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         Text("${formatTime(currentPosition)} / ${formatTime(duration)}", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
-                        IconButton(onClick = {
+                        AppIconButton(onClick = {
                             val url = videoUrl
                             val pos = currentPosition
                             Thread {
@@ -523,14 +521,14 @@ private fun VideoPlayerView(
                         }, modifier = Modifier.size(36.dp)) {
                             Icon(AppIcons.CameraAlt, "截图", tint = Color.White, modifier = Modifier.size(20.dp))
                         }
-                        IconButton(onClick = {
+                        AppIconButton(onClick = {
                             screenLocked = true
                             controlsVisible = false
                             lockHintVisible = true
                         }, modifier = Modifier.size(36.dp)) {
                             Icon(AppIcons.LockOpen, "锁定", tint = Color.White, modifier = Modifier.size(20.dp))
                         }
-                        IconButton(onClick = {
+                        AppIconButton(onClick = {
                             val dm = ctx.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
                             dm.enqueue(
                                 android.app.DownloadManager.Request(Uri.parse(videoUrl)).apply {
@@ -551,10 +549,10 @@ private fun VideoPlayerView(
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.padding(8.dp).clickable { speedMenuExpanded = true },
                             )
-                            DropdownMenu(expanded = speedMenuExpanded, onDismissRequest = { speedMenuExpanded = false }, modifier = Modifier.background(Color(0xFF2D2D2D), RoundedCornerShape(8.dp))) {
+                            AppDropdownMenu(expanded = speedMenuExpanded, onDismissRequest = { speedMenuExpanded = false }, shape = RoundedCornerShape(8.dp), containerColor = Color(0xFF2D2D2D)) {
                                 floatArrayOf(0.75f, 1f, 1.25f, 1.5f, 2f).forEach { sp ->
                                     val sel = sp == playbackSpeed
-                                    DropdownMenuItem(
+                                    AppDropdownMenuItem(
                                         text = { Text("${sp}x", color = if (sel) Color(0xFFA78BFA) else Color.White.copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal) },
                                         onClick = {
                                             playbackSpeed = sp

@@ -1,14 +1,6 @@
 # E14 import 白名单（tools/check_m3_imports.mjs 读取）。每行一个仓库相对路径。
 # 初始种子 = E14-0 盘点时的全部 M3 import 文件 + L1 适配层；随分期收缩，E14-f 定稿。
 app/src/androidTest/java/com/github/zly2006/zhihu/ArticleScreenInstrumentedTest.kt
-app/src/androidTest/java/com/github/zly2006/zhihu/ZhihuMainNavigationInstrumentedTest.kt
-app/src/full/java/com/github/zly2006/zhihu/ui/NLPKeywordManagementScreen.kt
-app/src/full/java/com/github/zly2006/zhihu/ui/SentenceSimilarityTestScreen.kt
-app/src/lite/java/com/github/zly2006/zhihu/ui/NLPKeywordManagementScreen.kt
-app/src/lite/java/com/github/zly2006/zhihu/ui/SentenceSimilarityTestScreen.kt
-app/src/main/java/com/github/zly2006/zhihu/QRCodeScanActivity.kt
-app/src/main/java/com/github/zly2006/zhihu/VideoPlayerActivity.kt
-app/src/main/java/com/github/zly2006/zhihu/WebviewActivity.kt
 shared/src/androidMain/kotlin/com/github/zly2006/zhihu/theme/AndroidThemeSupport.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/theme/AppTheme.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/theme/AppTokens.kt
@@ -77,9 +69,7 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/ColorSchemeS
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/util/ProvideContentColorTextStyle.kt
 shared/src/commonTest/kotlin/com/github/zly2006/zhihu/theme/ThemeColorSchemeTest.kt
 shared/src/jvmMain/kotlin/com/github/zly2006/zhihu/theme/PlatformTheme.jvm.kt
-shared/src/jvmTest/kotlin/com/github/zly2006/zhihu/account/QrLoginPaneTest.kt
 shared/src/jvmTest/kotlin/com/github/zly2006/zhihu/perf/JvmPerfBaselineTest.kt
-shared/src/jvmTest/kotlin/com/github/zly2006/zhihu/ui/components/AppErrorStateJvmTest.kt
 shared/src/macosMain/kotlin/com/github/zly2006/zhihu/platform/MacosUserMessageHost.kt
 shared/src/nativeMain/kotlin/com/github/zly2006/zhihu/theme/PlatformTheme.native.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/Icon.kt
