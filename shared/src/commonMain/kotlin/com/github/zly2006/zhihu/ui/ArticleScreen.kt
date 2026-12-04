@@ -311,6 +311,13 @@ fun ArticleScreen(
     @Composable
     fun MainContent() {
         val scrollBehavior = rememberEnterAlwaysScrollBehavior()
+        // 双行顶栏的收起行与展开行是同帧组合的：同一个共享键若两行都挂，共享元素会
+        // 匹配到另一行（通常是收起行）的目标位置，过渡结束再瞬移回本行，表现为
+        // 「打开文章标题栏乱跳」。这里让当前可见的那一行独占共享键：展开时给展开行，
+        // 收起后给收起行，保证从已滚动的文章返回时共享元素仍从可见位置起飞。
+        val sharedOnExpandedRow by remember(scrollBehavior) {
+            derivedStateOf { scrollBehavior.state.collapsedFraction < 0.5f }
+        }
         // 记录历史最大滚动范围，避免顶栏展开/收起时 maxValue 短暂变化导致 scrollBehavior 抖动。
         var scrollStateMaxValue by remember { mutableIntStateOf(0) }
         LaunchedEffect(scrollState) {
@@ -377,7 +384,10 @@ fun ArticleScreen(
                                                 }
                                             }
                                             // E11-5：与卡片标题交叉淡化互变（同键两端必须同为 sharedBounds）。
-                                            .sharedFeedElement(articleSharedTitleKey(article), crossFade = true),
+                                            .sharedFeedElement(
+                                                articleSharedTitleKey(article).takeIf { expanded == sharedOnExpandedRow },
+                                                crossFade = true,
+                                            ),
                                         maxLines = if (expanded) Int.MAX_VALUE else 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -408,7 +418,9 @@ fun ArticleScreen(
                                                 .size(if (expanded) 40.dp else 20.dp)
                                                 .clip(CircleShape)
                                                 // E11-5：与卡片头像 hero 缩放互变（两端同为 sharedElement）。
-                                                .sharedFeedElement(articleSharedAvatarKey(article)),
+                                                .sharedFeedElement(
+                                                    articleSharedAvatarKey(article).takeIf { expanded == sharedOnExpandedRow },
+                                                ),
                                         )
                                     } else {
                                         if (viewModel.isLoading) {
