@@ -37,10 +37,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -77,8 +73,9 @@ import com.github.zly2006.zhihu.ui.COMMENT_STYLE_DEFAULT
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.FORCE_SINGLE_COLUMN_KEY
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
+import com.github.zly2006.zhihu.ui.components.AppDropdownChevron
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
-import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
+import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenuBox
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
@@ -230,7 +227,6 @@ internal fun bottomBarItemOrderFromPreference(
  * 底部导航栏相关设置会影响 [com.github.zly2006.zhihu.ui.ZhihuMain] 的主壳状态；页面退出时必须通过 [onExit]
  * 触发上层重新读取设置，而不是直接重建 NavHost。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceSettingsScreen(
     setting: String?,
@@ -702,7 +698,7 @@ fun AppearanceSettingsScreen(
                     title = { Text("应用启动默认页面") },
                     description = { Text("仅可选择已在底部导航栏中显示的页面。") },
                     endAction = {
-                        ExposedDropdownMenuBox(
+                        AppExposedDropdownMenuBox(
                             expanded = startDestinationExpanded,
                             onExpandedChange = {
                                 if (startDestinationItems.isNotEmpty()) {
@@ -715,9 +711,9 @@ fun AppearanceSettingsScreen(
                                 onValueChange = {},
                                 readOnly = true,
                                 enabled = startDestinationItems.isNotEmpty(),
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = startDestinationExpanded) },
+                                trailingIcon = { AppDropdownChevron(expanded = startDestinationExpanded) },
                                 modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .menuAnchor()
                                     .width(160.dp)
                                     .testTag(APPEARANCE_SETTINGS_START_DESTINATION_TAG),
                             )
@@ -911,7 +907,7 @@ fun AppearanceSettingsScreen(
                     highlightedKey = settingKey,
                     bringIntoViewRequester = requesterFor("shareAction"),
                     endAction = {
-                        ExposedDropdownMenuBox(
+                        AppExposedDropdownMenuBox(
                             expanded = shareActionExpanded,
                             onExpandedChange = { shareActionExpanded = it },
                         ) {
@@ -919,9 +915,9 @@ fun AppearanceSettingsScreen(
                                 value = shareActionOptions.find { it.first == shareActionMode.value }?.second ?: "询问",
                                 onValueChange = {},
                                 readOnly = true,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = shareActionExpanded) },
+                                trailingIcon = { AppDropdownChevron(expanded = shareActionExpanded) },
                                 modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .menuAnchor()
                                     .width(160.dp),
                             )
                             AppExposedDropdownMenu(

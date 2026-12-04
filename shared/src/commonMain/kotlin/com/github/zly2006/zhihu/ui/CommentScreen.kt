@@ -62,9 +62,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -145,7 +142,7 @@ import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
-import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
+import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenuBox
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.CommentAccountSelection
@@ -457,7 +454,6 @@ private fun ClickableImageWithMenu(
  * 页面根据 [content] 指向的文章、问题、想法或片段选择对应评论 ViewModel，展示父评论和子评论层级，并提供发送回复、图片预览、
  * 长按图片菜单等交互。因为评论页经常以底部弹窗形式被其他页面嵌入，布局和状态不能假设自己拥有完整 NavHost。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommentScreen(
     content: () -> NavDestination,
@@ -1222,7 +1218,7 @@ fun CommentScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 if (rootContent !is SegmentCommentHolder) {
-                                    ExposedDropdownMenuBox(
+                                    AppExposedDropdownMenuBox(
                                         expanded = showSyncDefaultMenu,
                                         onExpandedChange = { showSyncDefaultMenu = it },
                                     ) {
@@ -1230,7 +1226,7 @@ fun CommentScreen(
                                             modifier = Modifier
                                                 .sizeIn(minHeight = 48.dp)
                                                 // 只复用锚点定位，是否打开菜单由下方的勾选动作决定。
-                                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = false)
+                                                .menuAnchor(enabled = false)
                                                 .toggleable(
                                                     value = syncToPin || showSyncDefaultMenu,
                                                     enabled = !isSending,

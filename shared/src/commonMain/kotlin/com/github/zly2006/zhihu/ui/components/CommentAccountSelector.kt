@@ -26,13 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -60,10 +53,14 @@ import com.github.zly2006.zhihu.account.createAccountHttpClient
 import com.github.zly2006.zhihu.account.identitySuccessBody
 import com.github.zly2006.zhihu.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.data.ZhihuJson
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Check
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
 import com.github.zly2006.zhihu.ui.icons.Person
+import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import io.ktor.client.request.get
 import kotlinx.coroutines.CancellationException
 
@@ -78,7 +75,6 @@ private data class CommentAccountOption(
 )
 
 /** 选择当前评论的发送身份，独立于应用当前登录身份与文字草稿。 */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CommentAccountSelector(
     selectedAccount: CommentAccountSelection?,
@@ -156,7 +152,7 @@ internal fun CommentAccountSelector(
         }
     }
 
-    ExposedDropdownMenuBox(
+    AppExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (enabled) expanded = it },
     ) {
@@ -164,8 +160,8 @@ internal fun CommentAccountSelector(
             modifier = Modifier
                 .widthIn(min = 48.dp)
                 .heightIn(min = 48.dp)
-                .clip(MaterialTheme.shapes.small)
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = enabled)
+                .clip(AppTheme.shapes.small)
+                .menuAnchor(enabled = enabled)
                 .semantics {
                     contentDescription = if (selectedName.isBlank()) "选择发表评论的账号" else "发表评论的账号：$selectedName，选择账号"
                 }.testTag("comment_account_selector")
@@ -184,8 +180,8 @@ internal fun CommentAccountSelector(
         ) {
             Text(
                 text = "选择发表评论的账号",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.labelLarge,
+                color = AppTheme.colors.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
             )
             HorizontalDivider()
@@ -215,12 +211,12 @@ internal fun CommentAccountSelector(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AppCircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                    Text("正在加载马甲号…", style = MaterialTheme.typography.bodySmall)
+                    Text("正在加载马甲号…", style = AppTheme.type.bodySmall)
                 }
             }
             if (failedSources.isNotEmpty() && !loading) {
                 AppDropdownMenuItem(
-                    text = { Text("部分账号的马甲号加载失败，点击重试", style = MaterialTheme.typography.bodySmall) },
+                    text = { Text("部分账号的马甲号加载失败，点击重试", style = AppTheme.type.bodySmall) },
                     modifier = Modifier.testTag("comment_account_retry"),
                     onClick = {
                         attemptedSources = attemptedSources - failedSources
@@ -235,7 +231,7 @@ internal fun CommentAccountSelector(
 @Composable
 private fun CommentAccountAvatar(avatarUrl: String?) {
     Box(
-        modifier = Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        modifier = Modifier.size(24.dp).clip(CircleShape).background(AppTheme.colors.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
         if (avatarUrl.isNullOrBlank()) {

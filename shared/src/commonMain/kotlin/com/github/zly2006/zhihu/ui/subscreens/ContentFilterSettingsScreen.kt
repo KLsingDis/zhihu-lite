@@ -33,10 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,8 +59,9 @@ import com.github.zly2006.zhihu.ui.AUTO_REFRESH_HOME_ON_STARTUP_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
+import com.github.zly2006.zhihu.ui.components.AppDropdownChevron
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
-import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
+import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenuBox
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
@@ -108,7 +105,6 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * [setting] 用于从其他 UI 入口跳转并高亮具体设置项，新增过滤能力时应保持这个参数可用，方便用户从提示或弹窗直接回到相关配置。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContentFilterSettingsScreen(
     setting: String? = null,
@@ -180,7 +176,7 @@ fun ContentFilterSettingsScreen(
                         }
                         var expanded by remember { mutableStateOf(false) }
 
-                        ExposedDropdownMenuBox(
+                        AppExposedDropdownMenuBox(
                             expanded = expanded,
                             onExpandedChange = { expanded = !expanded },
                             modifier = Modifier.width(256.dp),
@@ -189,9 +185,9 @@ fun ContentFilterSettingsScreen(
                                 value = currentRecommendationMode.value.displayName,
                                 onValueChange = { },
                                 readOnly = true,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                                trailingIcon = { AppDropdownChevron(expanded = expanded) },
                                 modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
+                                    .menuAnchor()
                                     .testTag("contentFilterSettings:recommendationModeField"),
                             )
                             AppExposedDropdownMenu(
@@ -272,7 +268,7 @@ fun ContentFilterSettingsScreen(
                     settingKey = QUALITY_FILTER_MODE_PREFERENCE_KEY,
                     highlightedKey = highlightedSetting,
                     endAction = {
-                        ExposedDropdownMenuBox(
+                        AppExposedDropdownMenuBox(
                             expanded = qualityFilterModeExpanded,
                             onExpandedChange = { qualityFilterModeExpanded = it },
                         ) {
@@ -281,10 +277,10 @@ fun ContentFilterSettingsScreen(
                                 onValueChange = {},
                                 readOnly = true,
                                 trailingIcon = {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = qualityFilterModeExpanded)
+                                    AppDropdownChevron(expanded = qualityFilterModeExpanded)
                                 },
                                 modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .menuAnchor()
                                     .width(160.dp),
                             )
                             AppExposedDropdownMenu(

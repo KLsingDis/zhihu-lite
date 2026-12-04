@@ -35,10 +35,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -67,8 +63,9 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
+import com.github.zly2006.zhihu.ui.components.AppDropdownChevron
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
-import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
+import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenuBox
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
@@ -101,7 +98,6 @@ const val SYSTEM_SETTINGS_AIGC_MARKING_TAG = "system_settings_aigc_marking"
  * 更新相关状态与动作由细粒度平台能力提供，防沉迷间隔写入 [CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY]，
  * 改动时要同时考虑 Android 更新管理器和 Desktop 运行时。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SystemAndUpdateSettingsScreen(
     setting: String? = null,
@@ -466,7 +462,7 @@ fun SystemAndUpdateSettingsScreen(
                     settingKey = CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY,
                     highlightedKey = highlightedSetting,
                     endAction = {
-                        ExposedDropdownMenuBox(
+                        AppExposedDropdownMenuBox(
                             expanded = reminderExpanded,
                             onExpandedChange = { reminderExpanded = it },
                         ) {
@@ -477,10 +473,10 @@ fun SystemAndUpdateSettingsScreen(
                                 onValueChange = {},
                                 readOnly = true,
                                 trailingIcon = {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = reminderExpanded)
+                                    AppDropdownChevron(expanded = reminderExpanded)
                                 },
                                 modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .menuAnchor()
                                     .width(160.dp),
                             )
                             AppExposedDropdownMenu(

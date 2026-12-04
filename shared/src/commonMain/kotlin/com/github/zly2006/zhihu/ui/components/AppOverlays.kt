@@ -29,11 +29,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuBoxScope
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +44,7 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -62,6 +67,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.PopupProperties
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
+import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Surface
 
 /**
@@ -222,34 +230,92 @@ fun AppDropdownMenu(
     )
 }
 
-/** 暴露式下拉菜单（文本框锚定）。锚点/宽度匹配力学保留 M3，外观同 [AppDropdownMenu]。 */
+/**
+ * 暴露式下拉菜单容器（文本框 / 整行锚定）。
+ *
+ * 锚点定位、宽度匹配与弹窗焦点力学保留 M3 [ExposedDropdownMenuBox]（plan §六 T5 白名单），
+ * 业务层不再接触 M3 的锚点类型与默认 trailing 图标：锚点类型统一为 `PrimaryNotEditable`
+ * （本项目所有下拉都是只读展示 + 选择），菜单外观与箭头都走本项目组件。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExposedDropdownMenuBoxScope.AppExposedDropdownMenu(
+fun AppExposedDropdownMenuBox(
     expanded: Boolean,
-    onDismissRequest: () -> Unit,
+    onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    scrollState: ScrollState = rememberScrollState(),
-    matchAnchorWidth: Boolean = true,
-    shape: Shape = AppTokens.shapes.extraLarge,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    tonalElevation: Dp = 0.dp,
-    shadowElevation: Dp = 4.dp,
-    border: BorderStroke? = null,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable AppExposedDropdownMenuBoxScope.() -> Unit,
 ) {
-    ExposedDropdownMenu(
+    ExposedDropdownMenuBox(
         expanded = expanded,
-        onDismissRequest = onDismissRequest,
+        onExpandedChange = onExpandedChange,
         modifier = modifier,
-        scrollState = scrollState,
-        matchAnchorWidth = matchAnchorWidth,
-        shape = shape,
-        containerColor = containerColor,
-        tonalElevation = tonalElevation,
-        shadowElevation = shadowElevation,
-        border = border,
-        content = content,
+    ) {
+        AppExposedDropdownMenuBoxScope(this).content()
+    }
+}
+
+/** [AppExposedDropdownMenuBox] 的作用域：锚点修饰符与配套菜单，外观仍由本文件决定。 */
+@Stable
+@OptIn(ExperimentalMaterial3Api::class)
+class AppExposedDropdownMenuBoxScope internal constructor(
+    private val scope: ExposedDropdownMenuBoxScope,
+) {
+    /**
+     * 把当前节点设为下拉锚点。`enabled = false` 表示只复用锚点位置，
+     * 是否展开交给节点自身的勾选 / 点击动作（评论页「同时发布到想法」）。
+     */
+    fun Modifier.menuAnchor(enabled: Boolean = true): Modifier =
+        with(scope) { this@menuAnchor.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled) }
+
+    /** 暴露式下拉菜单。锚点 / 宽度匹配力学保留 M3，外观同 [AppDropdownMenu]。 */
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun AppExposedDropdownMenu(
+        expanded: Boolean,
+        onDismissRequest: () -> Unit,
+        modifier: Modifier = Modifier,
+        scrollState: ScrollState = rememberScrollState(),
+        matchAnchorWidth: Boolean = true,
+        shape: Shape = AppTokens.shapes.extraLarge,
+        containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation: Dp = 0.dp,
+        shadowElevation: Dp = 4.dp,
+        border: BorderStroke? = null,
+        content: @Composable ColumnScope.() -> Unit,
+    ) {
+        with(scope) {
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = onDismissRequest,
+                modifier = modifier,
+                scrollState = scrollState,
+                matchAnchorWidth = matchAnchorWidth,
+                shape = shape,
+                containerColor = containerColor,
+                tonalElevation = tonalElevation,
+                shadowElevation = shadowElevation,
+                border = border,
+                content = content,
+            )
+        }
+    }
+}
+
+/**
+ * 下拉选择框的展开指示箭头：图标走本项目注册表（Phosphor Bold），展开时旋转 180°。
+ * 尺寸与 M3 `ExposedDropdownMenuDefaults.TrailingIcon` 同为 24dp，颜色取 `LocalContentColor`。
+ */
+@Composable
+fun AppDropdownChevron(
+    expanded: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Icon(
+        AppIcons.KeyboardArrowDown,
+        contentDescription = null,
+        modifier = modifier
+            .size(24.dp)
+            .rotate(if (expanded) 180f else 0f),
     )
 }
 

@@ -23,7 +23,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/BlocklistSettingsScreen
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/CollectionBrowseScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/CollectionContentScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/CollectionScreen.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/CommentScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/FollowScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/HomeScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/OnlineHistoryScreen.kt
@@ -55,7 +54,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppTextField
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/BlockByKeywordsDialogContent.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/BlockUserDialog.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CollectionDialogComponent.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CommentAccountSelector.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CommentScreenComponent.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ContentBlockActions.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CreateCollectionDialog.kt
@@ -83,11 +81,8 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/WriteContent
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/HorizontalDivider.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/Surface.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/Text.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/AppearanceSettingsScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/BlockedFeedHistoryScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/ColorSchemeScreen.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/ContentFilterSettingsScreen.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/SystemAndUpdateSettingsScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/util/ProvideContentColorTextStyle.kt
 shared/src/commonTest/kotlin/com/github/zly2006/zhihu/theme/ThemeColorSchemeTest.kt
 shared/src/iosMain/kotlin/com/github/zly2006/zhihu/ui/components/MacosModalBottomSheetDialog.ios.kt
