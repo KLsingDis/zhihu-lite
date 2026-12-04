@@ -65,3 +65,6 @@ tools/zhihu-formula-corpus/
 
 # Local Maven publications are build inputs, never source dependencies.
 third_party/native-maven/
+
+# 临时预览产物
+*-tmp/
