@@ -36,9 +36,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -68,6 +65,7 @@ import com.github.zly2006.zhihu.data.DailyStory
 import com.github.zly2006.zhihu.data.fetchDailyStoryDestination
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.isLiteVariant
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
@@ -80,6 +78,8 @@ import com.github.zly2006.zhihu.ui.components.InkPullIndicator
 import com.github.zly2006.zhihu.ui.icons.AccessTime
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.DateRange
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.formatDailyDate
 import com.github.zly2006.zhihu.util.formatDailyDateSelection
 import com.github.zly2006.zhihu.viewmodel.DailyViewModel
@@ -237,7 +237,7 @@ fun DailyScreen(
                     Column {
                         Text(
                             "知乎日报",
-                            style = MaterialTheme.typography.titleLarge.copy(
+                            style = AppTheme.type.titleLarge.copy(
                                 fontWeight = FontWeight.Bold,
                             ),
                             modifier = Modifier.testTag(DAILY_SCREEN_TITLE_TAG),
@@ -245,8 +245,8 @@ fun DailyScreen(
                         if (currentViewingDate.isNotEmpty()) {
                             Text(
                                 currentViewingDate,
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                style = AppTheme.type.bodySmall.copy(
+                                    color = AppTheme.colors.onSurface.copy(alpha = 0.6f),
                                 ),
                                 modifier = Modifier.testTag(DAILY_SCREEN_CURRENT_DATE_TAG),
                             )
@@ -264,8 +264,8 @@ fun DailyScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = AppTheme.colors.surface,
+                    titleContentColor = AppTheme.colors.onSurface,
                 ),
             )
         },
@@ -304,8 +304,8 @@ fun DailyScreen(
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
                                 "正在加载...",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                style = AppTheme.type.bodyMedium,
+                                color = AppTheme.colors.onSurface.copy(alpha = 0.6f),
                             )
                         }
                     }
@@ -321,7 +321,7 @@ fun DailyScreen(
                     ) {
                         Text(
                             viewModel.error.orEmpty(),
-                            color = MaterialTheme.colorScheme.error,
+                            color = AppTheme.colors.error,
                         )
                     }
                 }
@@ -336,8 +336,8 @@ fun DailyScreen(
                     ) {
                         Text(
                             "暂无内容",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                            style = AppTheme.type.bodyLarge,
+                            color = AppTheme.colors.onSurface.copy(alpha = 0.6f),
                         )
                     }
                 }
@@ -429,13 +429,13 @@ fun DateHeader(
                 modifier = Modifier
                     .weight(1f)
                     .height(1.dp)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
+                    .background(AppTheme.colors.onSurface.copy(alpha = 0.2f)),
             )
             Text(
                 text = date,
-                style = MaterialTheme.typography.titleMedium.copy(
+                style = AppTheme.type.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = AppTheme.colors.primary,
                 ),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -443,7 +443,7 @@ fun DateHeader(
                 modifier = Modifier
                     .weight(1f)
                     .height(1.dp)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
+                    .background(AppTheme.colors.onSurface.copy(alpha = 0.2f)),
             )
         }
     }
@@ -462,7 +462,7 @@ fun DailyStoryCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         colors = AppCardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = AppTheme.colors.surface,
         ),
     ) {
         Row(
@@ -491,13 +491,13 @@ fun DailyStoryCard(
                 // 标题
                 Text(
                     text = story.title,
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    style = AppTheme.type.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp,
                     ),
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = AppTheme.colors.onSurface,
                 )
 
                 // 底部信息
@@ -508,15 +508,15 @@ fun DailyStoryCard(
                         imageVector = AppIcons.AccessTime,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        tint = AppTheme.colors.onSurface.copy(alpha = 0.6f),
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = story.hint,
-                        style = MaterialTheme.typography.bodySmall.copy(
+                        style = AppTheme.type.bodySmall.copy(
                             fontSize = 12.sp,
                         ),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = AppTheme.colors.onSurface.copy(alpha = 0.6f),
                     )
                 }
             }

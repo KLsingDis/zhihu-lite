@@ -44,9 +44,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -97,6 +94,7 @@ import com.github.zly2006.zhihu.platform.rememberImagePreviewOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
@@ -108,6 +106,8 @@ import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Search
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.util.jsonObject
 import com.github.zly2006.zhihu.util.raiseForStatus
@@ -829,7 +829,7 @@ fun PeopleScreen(
                         .alpha(collapsedFraction)
                         .background(
                             Brush.horizontalGradient(
-                                colors = listOf(Color.Transparent, MaterialTheme.colorScheme.surface),
+                                colors = listOf(Color.Transparent, AppTheme.colors.surface),
                             ),
                         ).pointerInput(Unit) {
                             awaitPointerEventScope {
@@ -1146,8 +1146,8 @@ private fun FollowingSubscriptionsPage(
                     shape = RoundedCornerShape(8.dp),
                     colors = if (selectedPage == index) {
                         AppButtonDefaults.outlinedButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            containerColor = AppTheme.colors.primaryContainer,
+                            contentColor = AppTheme.colors.onPrimaryContainer,
                         )
                     } else {
                         AppButtonDefaults.outlinedButtonColors()
@@ -1240,12 +1240,12 @@ private fun CollectionListItem(
     ) {
         Text(
             text = collection.title,
-            style = MaterialTheme.typography.titleMedium,
+            style = AppTheme.type.titleMedium,
         )
         Text(
             text = "${collection.answerCount} 内容 · ${collection.followerCount} 关注",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AppTheme.type.bodySmall,
+            color = AppTheme.colors.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
@@ -1267,12 +1267,12 @@ private fun QuestionListItem(
     ) {
         Text(
             text = question.title,
-            style = MaterialTheme.typography.titleMedium,
+            style = AppTheme.type.titleMedium,
         )
         Text(
             text = "${question.answerCount} 回答 · ${question.followerCount} 关注",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AppTheme.type.bodySmall,
+            color = AppTheme.colors.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
@@ -1302,14 +1302,14 @@ private fun PinListItem(
         val text = remember { Ksoup.parse(pin.excerptTitle).text() }
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyMedium,
+            style = AppTheme.type.bodyMedium,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = "${pin.likeCount} 赞 · ${pin.commentCount} 评论",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AppTheme.type.bodySmall,
+            color = AppTheme.colors.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
@@ -1333,15 +1333,15 @@ private fun ColumnListItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = column.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = AppTheme.type.titleMedium,
             )
             if (column.description.isNotEmpty()) {
                 Text(
                     text = column.description,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppTheme.type.bodySmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AppTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -1352,8 +1352,8 @@ private fun ColumnListItem(
             if (counts.isNotEmpty()) {
                 Text(
                     text = counts.joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -1376,7 +1376,7 @@ private fun FollowedQuestionListItem(question: FollowedQuestion) {
     ) {
         Text(
             text = question.title,
-            style = MaterialTheme.typography.titleMedium,
+            style = AppTheme.type.titleMedium,
         )
     }
 }
@@ -1406,7 +1406,7 @@ private fun FollowedTopicListItem(topic: FollowedTopic) {
         )
         Text(
             text = topic.displayName,
-            style = MaterialTheme.typography.titleMedium,
+            style = AppTheme.type.titleMedium,
             modifier = Modifier.weight(1f),
         )
     }
@@ -1448,7 +1448,7 @@ private fun PeopleListItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = people.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = AppTheme.type.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -1465,10 +1465,10 @@ private fun PeopleListItem(
             if (people.headline.isNotEmpty()) {
                 Text(
                     text = people.headline,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppTheme.type.bodySmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
             Row(
@@ -1477,18 +1477,18 @@ private fun PeopleListItem(
             ) {
                 Text(
                     text = "${people.answerCount} 回答",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
                 Text(
                     text = "${people.articlesCount} 文章",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
                 Text(
                     text = "${people.followerCount} 粉丝",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         }
@@ -1519,8 +1519,8 @@ private fun StatItem(label: String, value: Int, onClick: () -> Unit = {}, tag: S
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp),
     ) {
-        Text(text = value.toString(), style = MaterialTheme.typography.titleMedium)
-        Text(text = label, style = MaterialTheme.typography.labelMedium)
+        Text(text = value.toString(), style = AppTheme.type.titleMedium)
+        Text(text = label, style = AppTheme.type.labelMedium)
     }
 }
 
@@ -1547,8 +1547,8 @@ private fun OfficialBadgeDetails(
                 }
                 Text(
                     text = "${badge.peopleDetailTitle}: ${badge.description}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1584,8 +1584,8 @@ private fun SortBar(
             shape = RoundedCornerShape(8.dp),
             colors = if (currentSort == "voteups") {
                 AppButtonDefaults.outlinedButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = AppTheme.colors.primaryContainer,
+                    contentColor = AppTheme.colors.onPrimaryContainer,
                 )
             } else {
                 AppButtonDefaults.outlinedButtonColors()
@@ -1601,8 +1601,8 @@ private fun SortBar(
             shape = RoundedCornerShape(8.dp),
             colors = if (currentSort == "created") {
                 AppButtonDefaults.outlinedButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = AppTheme.colors.primaryContainer,
+                    contentColor = AppTheme.colors.onPrimaryContainer,
                 )
             } else {
                 AppButtonDefaults.outlinedButtonColors()
@@ -1672,7 +1672,7 @@ private fun UserInfoHeader(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         viewModel.name,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = AppTheme.type.titleLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
@@ -1691,7 +1691,7 @@ private fun UserInfoHeader(
                 ) {
                     Text(
                         viewModel.headline,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTheme.type.bodyMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1718,15 +1718,15 @@ private fun UserInfoHeader(
                             Text(
                                 text = githubSocial.title,
                                 modifier = Modifier.weight(1f, fill = false),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = AppTheme.type.labelMedium,
+                                color = AppTheme.colors.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = "· ${githubSocial.starCount} stars",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = AppTheme.type.labelMedium,
+                                color = AppTheme.colors.onSurfaceVariant,
                                 maxLines = 1,
                             )
                         }

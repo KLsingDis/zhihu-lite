@@ -33,10 +33,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -58,6 +54,7 @@ import com.github.zly2006.zhihu.navigation.WriteAnswer
 import com.github.zly2006.zhihu.navigation.resolveContent
 import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -67,6 +64,9 @@ import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Edit
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.viewmodel.NotificationTimelineViewModel
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
@@ -108,7 +108,7 @@ fun NotificationTimelineScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = AppTheme.colors.surface,
                 ),
             )
         },
@@ -145,7 +145,7 @@ fun NotificationTimelineScreen(
                     notification.type == "empty" -> {
                         Text(
                             text = notification.emptyInfo?.text.orEmpty(),
-                            style = MaterialTheme.typography.titleLarge,
+                            style = AppTheme.type.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                         )
@@ -236,13 +236,13 @@ private fun InvitationAnswerItem(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                        .background(AppTheme.colors.surfaceVariant),
                 )
             } else {
                 Surface(
                     modifier = Modifier.size(44.dp),
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                    color = AppTheme.colors.primaryContainer,
                 ) {}
             }
             Spacer(Modifier.width(10.dp))
@@ -250,7 +250,7 @@ private fun InvitationAnswerItem(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = authorName,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = AppTheme.type.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -259,12 +259,12 @@ private fun InvitationAnswerItem(
                         Spacer(Modifier.width(6.dp))
                         Surface(
                             shape = RoundedCornerShape(4.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = AppTheme.colors.primaryContainer,
                         ) {
                             Text(
                                 text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                style = AppTheme.type.labelSmall,
+                                color = AppTheme.colors.primary,
                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
                             )
                         }
@@ -274,8 +274,8 @@ private fun InvitationAnswerItem(
                     text = listOf(notification.content?.subTitle.orEmpty(), notification.invitationTime())
                         .filter { it.isNotBlank() }
                         .joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         }
@@ -286,14 +286,14 @@ private fun InvitationAnswerItem(
                 .fillMaxWidth()
                 .clickable(onClick = onQuestionClick),
             shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = AppTheme.colors.surfaceContainerLow,
         ) {
             Column(Modifier.padding(14.dp)) {
                 if (rewardText.isNotBlank()) {
                     Text(
                         text = rewardText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodyMedium,
+                        color = AppTheme.colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -305,7 +305,7 @@ private fun InvitationAnswerItem(
                         ?.ifBlank {
                             notification.targetSource?.text.orEmpty()
                         }.orEmpty(),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = AppTheme.type.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(10.dp))
@@ -316,8 +316,8 @@ private fun InvitationAnswerItem(
                 ) {
                     Text(
                         text = notification.targetSource?.subText.orEmpty(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodyMedium,
+                        color = AppTheme.colors.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(10.dp))

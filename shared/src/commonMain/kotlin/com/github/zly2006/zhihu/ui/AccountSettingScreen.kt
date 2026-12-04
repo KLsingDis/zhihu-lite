@@ -43,10 +43,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -72,6 +68,7 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberSystemUrlOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.isReadingPlayerSupported
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalIconButton
@@ -99,6 +96,9 @@ import com.github.zly2006.zhihu.ui.icons.Search
 import com.github.zly2006.zhihu.ui.icons.Settings
 import com.github.zly2006.zhihu.ui.icons.SwitchAccount
 import com.github.zly2006.zhihu.ui.icons.VolumeUp
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
 import com.github.zly2006.zhihu.ui.subscreens.rememberSystemUpdateState
 import com.github.zly2006.zhihu.util.Log
@@ -164,7 +164,7 @@ fun AccountSettingScreen(
     AppScaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = AppTheme.colors.surfaceContainer,
     ) {
         Column(
             modifier = Modifier
@@ -207,13 +207,13 @@ fun AccountSettingScreen(
                         contentDescription = "头像",
                         modifier = Modifier
                             .size(64.dp)
-                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                            .background(AppTheme.colors.primaryContainer, CircleShape)
                             .clip(CircleShape),
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = data.username,
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = AppTheme.type.headlineSmall,
                         modifier = Modifier.testTag(ACCOUNT_SETTINGS_PROFILE_NAME_TAG),
                     )
                     Spacer(Modifier.weight(1f))
@@ -232,8 +232,8 @@ fun AccountSettingScreen(
                         },
                         modifier = Modifier.size(40.dp),
                         colors = AppIconButtonDefaults.iconButtonColors().copy(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            containerColor = AppTheme.colors.errorContainer,
+                            contentColor = AppTheme.colors.onErrorContainer,
                         ),
                     ) {
                         Icon(
@@ -253,7 +253,7 @@ fun AccountSettingScreen(
                         .fillMaxWidth()
                         .testTag(ACCOUNT_SETTINGS_LOGIN_ITEM_TAG),
                     shape = AppTokens.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = AppTheme.colors.surfaceContainerLow,
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -262,13 +262,13 @@ fun AccountSettingScreen(
                         Box(
                             modifier = Modifier
                                 .size(64.dp)
-                                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                                .background(AppTheme.colors.primaryContainer, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 AppIcons.Person,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                tint = AppTheme.colors.onPrimaryContainer,
                                 modifier = Modifier.size(36.dp),
                             )
                         }
@@ -276,19 +276,19 @@ fun AccountSettingScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "登录知乎",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = AppTheme.type.titleMedium,
                             )
                             Text(
                                 text = "登录后可同步收藏、关注和推荐",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = AppTheme.type.bodySmall,
+                                color = AppTheme.colors.onSurfaceVariant,
                             )
                         }
                         Spacer(Modifier.width(12.dp))
                         Icon(
                             AppIcons.KeyboardArrowRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = AppTheme.colors.onSurfaceVariant,
                         )
                     }
                 }
@@ -333,7 +333,7 @@ fun AccountSettingScreen(
                     shape = RoundedCornerShape(
                         24.dp,
                     ),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = AppTheme.colors.surfaceVariant,
                     onClick = {
                         navigator.onNavigate(Account.SettingsSearch)
                     },
@@ -347,13 +347,13 @@ fun AccountSettingScreen(
                         Icon(
                             AppIcons.Search,
                             contentDescription = "搜索",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = AppTheme.colors.onSurfaceVariant,
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = "搜索设置项",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyLarge,
+                            color = AppTheme.colors.onSurfaceVariant,
+                            style = AppTheme.type.bodyLarge,
                         )
                     }
                 }
@@ -487,7 +487,7 @@ fun AccountSettingScreen(
                         Icon(
                             AppIcons.ArrowOutward,
                             null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = AppTheme.colors.onSurfaceVariant,
                         )
                     },
                 )

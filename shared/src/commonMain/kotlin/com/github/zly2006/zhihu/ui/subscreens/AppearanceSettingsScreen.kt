@@ -41,9 +41,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -72,6 +69,7 @@ import com.github.zly2006.zhihu.navigation.TopLevelDestination
 import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.theme.ThemeMode
@@ -96,6 +94,8 @@ import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowUp
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -286,7 +286,7 @@ fun AppearanceSettingsScreen(
 
     AppScaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = AppTheme.colors.surfaceContainer,
         topBar = {
             AppLargeTopAppBar(
                 title = { Text("外观与阅读体验") },
@@ -294,8 +294,8 @@ fun AppearanceSettingsScreen(
                     AppIconButton(
                         onClick = navigator.onNavigateBack,
                         colors = AppIconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            containerColor = AppTheme.colors.surfaceVariant,
+                            contentColor = AppTheme.colors.onSurfaceVariant,
                         ),
                     ) {
                         Icon(AppIcons.ArrowBack, contentDescription = "返回")
@@ -303,8 +303,8 @@ fun AppearanceSettingsScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors().copy(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = AppTheme.colors.surfaceContainer,
+                    scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),
             )
         },
@@ -813,11 +813,11 @@ fun AppearanceSettingsScreen(
                                         )
                                         Text(
                                             text = label,
-                                            style = MaterialTheme.typography.bodyLarge,
+                                            style = AppTheme.type.bodyLarge,
                                             color = if (isEnabled) {
-                                                MaterialTheme.colorScheme.onSurface
+                                                AppTheme.colors.onSurface
                                             } else {
-                                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                                                AppTheme.colors.onSurface.copy(alpha = 0.38f)
                                             },
                                         )
                                     }

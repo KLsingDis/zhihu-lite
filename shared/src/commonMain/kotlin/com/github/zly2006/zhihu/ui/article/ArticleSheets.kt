@@ -30,18 +30,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,7 +67,7 @@ internal fun ArticleSummarySheet(
                 .padding(16.dp)
                 .verticalScroll(scrollState),
         ) {
-            Text("总结本文", style = MaterialTheme.typography.titleLarge)
+            Text("总结本文", style = AppTheme.type.titleLarge)
             Spacer(modifier = Modifier.height(12.dp))
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (loading && summaryText.isBlank()) {
@@ -85,7 +85,7 @@ internal fun ArticleSummarySheet(
                 }
                 if (!errorMessage.isNullOrBlank()) {
                     if (summaryText.isNotBlank()) Spacer(modifier = Modifier.height(12.dp))
-                    Text(errorMessage, color = MaterialTheme.colorScheme.error)
+                    Text(errorMessage, color = AppTheme.colors.error)
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -133,13 +133,13 @@ internal fun AigcFlagSheet(
                 )
             Text(
                 text = "标记疑似 AIGC",
-                style = MaterialTheme.typography.headlineSmall,
+                style = AppTheme.type.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 text = "每浏览 20 篇内容获得 1 点投票积分，最多保留 ${viewModel.aigcVoteCap} 点。标记会上传当前正文 HTML、编辑时间和投票人身份，服务端按内容版本统计。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant,
             )
             Text(
                 text = if (!viewModel.aigcVoteAvailable) {
@@ -149,8 +149,8 @@ internal fun AigcFlagSheet(
                 } else {
                     "投票人：${viewModel.aigcVoterName}"
                 },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant,
             )
             Text(
                 text = if (viewModel.aigcCreditBypassAvailable) {
@@ -158,7 +158,7 @@ internal fun AigcFlagSheet(
                 } else {
                     "积分 ${viewModel.aigcVoteCredit}/${viewModel.aigcVoteCap} · 进度 ${viewModel.aigcVoteProgress}/20"
                 },
-                style = MaterialTheme.typography.titleMedium,
+                style = AppTheme.type.titleMedium,
             )
             Text(
                 text = if (viewModel.aigcEffectiveFlagCount > 0) {
@@ -166,22 +166,22 @@ internal fun AigcFlagSheet(
                 } else {
                     "当前还没有有效标记"
                 },
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.type.bodyMedium,
             )
             if (viewModel.aigcNamedVoters.isNotEmpty()) {
                 Text(
                     text = "记名投票：" + viewModel.aigcNamedVoters.joinToString("、") { voter ->
                         if (voter.creditBypassed) "${voter.voterName}（免积分）" else voter.voterName
                     },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
             viewModel.aigcVoteError?.let { error ->
                 Text(
                     text = error,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.colors.error,
+                    style = AppTheme.type.bodyMedium,
                 )
             }
             Row(

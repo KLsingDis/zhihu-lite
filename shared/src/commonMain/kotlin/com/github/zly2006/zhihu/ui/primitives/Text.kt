@@ -18,6 +18,7 @@
 package com.github.zly2006.zhihu.ui.primitives
 
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
@@ -72,7 +73,7 @@ fun Text(
     )
 }
 
-/** [Text] 的 AnnotatedString 重载（链接、富文本、内联样式）。 */
+/** [Text] 的 AnnotatedString 重载（链接、富文本、内联样式、内联表情）。 */
 @Composable
 fun Text(
     text: AnnotatedString,
@@ -90,6 +91,7 @@ fun Text(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
+    inlineContent: Map<String, InlineTextContent> = mapOf(),
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
 ) {
@@ -102,6 +104,7 @@ fun Text(
         softWrap = softWrap,
         maxLines = maxLines,
         minLines = minLines,
+        inlineContent = inlineContent,
     )
 }
 

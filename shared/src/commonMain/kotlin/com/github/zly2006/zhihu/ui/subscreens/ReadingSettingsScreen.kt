@@ -32,10 +32,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,6 +54,7 @@ import com.github.zly2006.zhihu.reading.ReadingTemplateField
 import com.github.zly2006.zhihu.reading.buildReadingTemplatePreview
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.saveReadingPreferences
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppFilterChip
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
@@ -72,6 +69,9 @@ import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowUp
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 
 const val READING_SETTINGS_SCROLL_TAG = "readingSettings.scroll"
 const val READING_SETTINGS_FIELD_TAG_PREFIX = "readingSettings.field."
@@ -137,7 +137,7 @@ fun ReadingSettingsScreen() {
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = AppTheme.colors.surfaceContainer,
         topBar = {
             AppLargeTopAppBar(
                 title = { Text("朗读与播放") },
@@ -146,16 +146,16 @@ fun ReadingSettingsScreen() {
                     AppIconButton(
                         onClick = navigator.onNavigateBack,
                         colors = AppIconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            containerColor = AppTheme.colors.surfaceVariant,
+                            contentColor = AppTheme.colors.onSurfaceVariant,
                         ),
                     ) {
                         Icon(AppIcons.ArrowBack, contentDescription = "返回")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors().copy(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = AppTheme.colors.surfaceContainer,
+                    scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),
             )
         },
@@ -173,8 +173,8 @@ fun ReadingSettingsScreen() {
             Text(
                 text = "设置会在下次开始朗读时生效；当前会话和已经生成的播放队列不会随之改变。",
                 modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant,
             )
 
             SettingItemGroup(
@@ -421,8 +421,8 @@ fun ReadingSettingsScreen() {
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 "可用占位符：{index} 下一条序号，{total} 队列总数，{contentType} 内容类型，{title} 标题，{author} 作者。",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = AppTheme.type.bodySmall,
+                                color = AppTheme.colors.onSurfaceVariant,
                             )
                         }
                     },
@@ -442,12 +442,12 @@ fun ReadingSettingsScreen() {
                                     .fillMaxWidth()
                                     .padding(top = 12.dp)
                                     .testTag(READING_SETTINGS_TEMPLATE_PREVIEW_TAG),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                color = AppTheme.colors.surfaceContainerHighest,
                             ) {
                                 Text(
                                     text = buildReadingTemplatePreview(preferences),
                                     modifier = Modifier.padding(16.dp),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = AppTheme.type.bodyMedium,
                                 )
                             }
                         }

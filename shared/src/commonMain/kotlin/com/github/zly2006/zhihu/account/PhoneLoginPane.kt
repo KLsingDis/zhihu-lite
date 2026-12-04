@@ -31,8 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -50,11 +48,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
+import com.github.zly2006.zhihu.ui.primitives.Text
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -150,12 +150,12 @@ fun PhoneLoginPane(onLoginSuccess: (String) -> Unit) {
     ) {
         Text(
             text = "手机号登录",
-            style = MaterialTheme.typography.headlineSmall,
+            style = AppTheme.type.headlineSmall,
         )
         Text(
             text = "使用知乎官方 Android 登录协议。是否需要图形验证码由知乎风控实时决定。",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AppTheme.type.bodyMedium,
+            color = AppTheme.colors.onSurfaceVariant,
         )
 
         AppOutlinedTextField(
@@ -316,7 +316,7 @@ fun PhoneLoginPane(onLoginSuccess: (String) -> Unit) {
             )
             Text(
                 text = "我已阅读并同意《知乎协议》《个人信息保护指引》",
-                style = MaterialTheme.typography.bodySmall,
+                style = AppTheme.type.bodySmall,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -365,8 +365,8 @@ fun PhoneLoginPane(onLoginSuccess: (String) -> Unit) {
         errorMessage?.let { message ->
             Text(
                 text = message,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
+                color = AppTheme.colors.error,
+                style = AppTheme.type.bodyMedium,
                 modifier = Modifier.testTag("phone_login_error"),
             )
         }

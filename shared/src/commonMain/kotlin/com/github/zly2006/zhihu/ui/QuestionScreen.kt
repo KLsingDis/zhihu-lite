@@ -44,9 +44,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -90,6 +87,7 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
@@ -124,6 +122,8 @@ import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowUp
 import com.github.zly2006.zhihu.ui.icons.Share
 import com.github.zly2006.zhihu.ui.icons.Visibility
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.viewmodel.ContentLoadEnvironment
 import com.github.zly2006.zhihu.viewmodel.addReadHistory
 import com.github.zly2006.zhihu.viewmodel.feed.QuestionFeedViewModel
@@ -425,7 +425,7 @@ private fun QuestionHeaderSection(
         SelectionContainer(modifier = Modifier.questionSelectionWorkaround()) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = AppTheme.type.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.testTag(QUESTION_TITLE_TAG),
             )
@@ -566,7 +566,7 @@ private fun QuestionAnimatedBodyHeader(
                     ) {
                         Text(
                             text = "$answerCount 回答",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = AppTheme.type.titleMedium,
                             fontWeight = FontWeight.Medium,
                         )
                         Spacer(Modifier.weight(1f))
@@ -746,7 +746,7 @@ private fun QuestionDetailWithTopics(
 
 @Composable
 private fun QuestionDetailOverlayMask(alpha: Float, modifier: Modifier = Modifier) {
-    val surfaceColor = MaterialTheme.colorScheme.surface
+    val surfaceColor = AppTheme.colors.surface
     Box(
         modifier =
             modifier
@@ -800,8 +800,8 @@ private fun QuestionPrimaryActions(
             modifier = Modifier.weight(1f).testTag(QUESTION_WRITE_ANSWER_BUTTON_TAG),
             colors =
                 AppButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = AppTheme.colors.secondaryContainer,
+                    contentColor = AppTheme.colors.onSecondaryContainer,
                 ),
         ) {
             Icon(AppIcons.Edit, contentDescription = "写回答")
@@ -817,8 +817,8 @@ private fun QuestionPrimaryActions(
             colors =
                 if (isFollowing) {
                     AppButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        containerColor = AppTheme.colors.tertiaryContainer,
+                        contentColor = AppTheme.colors.onTertiaryContainer,
                     )
                 } else {
                     AppButtonDefaults.filledTonalButtonColors()
@@ -841,14 +841,14 @@ private fun StatItem(icon: ImageVector, text: String, modifier: Modifier = Modif
             imageVector = icon,
             contentDescription = null, // 装饰性图标不需要无障碍描述
             modifier = Modifier.size(16.dp), // 图标稍微小一点，匹配辅助文字
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = AppTheme.colors.onSurfaceVariant,
         )
         Spacer(Modifier.width(4.dp)) // 图标和文字的间距
         Text(
             text = text,
             // 辅助信息通常使用更小一号的字重，比如 bodySmall 或 labelMedium
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AppTheme.type.bodySmall,
+            color = AppTheme.colors.onSurfaceVariant,
         )
     }
 }

@@ -31,9 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,6 +60,7 @@ import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
@@ -81,6 +79,8 @@ import com.github.zly2006.zhihu.ui.icons.ErrorOutline
 import com.github.zly2006.zhihu.ui.icons.Login
 import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.ui.icons.SwitchAccount
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import io.ktor.client.request.get
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -185,7 +185,7 @@ fun IdentityManagementScreen() {
                 .fillMaxSize()
                 .testTag(IDENTITY_MANAGEMENT_SCREEN_TAG)
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = AppTheme.colors.surfaceContainer,
             topBar = {
                 AppLargeTopAppBar(
                     title = { Text("身份管理") },
@@ -193,8 +193,8 @@ fun IdentityManagementScreen() {
                         AppIconButton(
                             onClick = navigator.onNavigateBack,
                             colors = AppIconButtonDefaults.iconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                containerColor = AppTheme.colors.surfaceVariant,
+                                contentColor = AppTheme.colors.onSurfaceVariant,
                             ),
                         ) {
                             Icon(AppIcons.ArrowBack, contentDescription = "返回")
@@ -202,8 +202,8 @@ fun IdentityManagementScreen() {
                     },
                     scrollBehavior = scrollBehavior,
                     colors = TopAppBarDefaults.topAppBarColors().copy(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = AppTheme.colors.surfaceContainer,
+                        scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                     ),
                 )
             },
@@ -277,8 +277,8 @@ fun IdentityManagementScreen() {
                                         isSwitching -> AppCircularProgressIndicator(Modifier.size(20.dp))
                                         isCurrent -> Text(
                                             "当前登录",
-                                            color = MaterialTheme.colorScheme.primary,
-                                            style = MaterialTheme.typography.labelLarge,
+                                            color = AppTheme.colors.primary,
+                                            style = AppTheme.type.labelLarge,
                                         )
                                         else -> Icon(AppIcons.SwitchAccount, contentDescription = "切换")
                                     }

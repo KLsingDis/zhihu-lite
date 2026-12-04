@@ -28,9 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +44,7 @@ import com.github.zly2006.zhihu.data.Collection
 import com.github.zly2006.zhihu.navigation.CollectionContent
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppCard
 import com.github.zly2006.zhihu.ui.components.AppFloatingActionButton
@@ -61,6 +59,8 @@ import com.github.zly2006.zhihu.ui.icons.Add
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Delete
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.viewmodel.CollectionsViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import kotlinx.coroutines.launch
@@ -173,7 +173,7 @@ fun CollectionScreen(
                 ) {
                     Text(
                         text = collection.title,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = AppTheme.type.titleMedium,
                         modifier = Modifier.weight(1f),
                     )
                     if (!collection.isDefault) {
@@ -188,7 +188,7 @@ fun CollectionScreen(
                             Icon(
                                 AppIcons.Delete,
                                 contentDescription = "删除${collection.title}",
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = AppTheme.colors.error,
                             )
                         }
                     }
@@ -238,7 +238,7 @@ fun CollectionScreen(
                     viewModel.deleteCollectionError?.let {
                         Text(
                             text = it,
-                            color = MaterialTheme.colorScheme.error,
+                            color = AppTheme.colors.error,
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }

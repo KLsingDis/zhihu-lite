@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,8 +43,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.data.ZHIHU_ME_URL
 import com.github.zly2006.zhihu.data.ZhihuJson
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.ZHIHU_WEB_ZSE93
 import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.HttpClient
@@ -475,7 +475,7 @@ fun SharedQrLoginPane(
         ) {
             Text(
                 text = riskControlMessage ?: "请先完成知乎的网络环境验证",
-                style = MaterialTheme.typography.bodyLarge,
+                style = AppTheme.type.bodyLarge,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -544,7 +544,7 @@ fun SharedQrLoginPane(
 
         Text(
             text = statusText,
-            style = MaterialTheme.typography.bodyLarge,
+            style = AppTheme.type.bodyLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -556,7 +556,7 @@ fun SharedQrLoginPane(
             Spacer(modifier = Modifier.size(12.dp))
             Text(
                 text = riskControlMessage.orEmpty(),
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.type.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )

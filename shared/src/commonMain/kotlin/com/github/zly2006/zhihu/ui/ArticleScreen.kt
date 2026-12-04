@@ -48,9 +48,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -98,6 +95,7 @@ import com.github.zly2006.zhihu.platform.isArticleHtmlExportSupported
 import com.github.zly2006.zhihu.platform.isArticleImageExportSupported
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
 import com.github.zly2006.zhihu.ui.adaptive.contentMaxWidth
@@ -138,6 +136,8 @@ import com.github.zly2006.zhihu.ui.icons.BookmarkFill
 import com.github.zly2006.zhihu.ui.icons.Comment
 import com.github.zly2006.zhihu.ui.icons.MoreVert
 import com.github.zly2006.zhihu.ui.icons.SkipNext
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.util.formatFullDateTime
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
@@ -432,7 +432,7 @@ fun ArticleScreen(
                                                 modifier = Modifier
                                                     .size(if (expanded) 40.dp else 20.dp)
                                                     .clip(CircleShape)
-                                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                                    .background(AppTheme.colors.surfaceVariant),
                                             )
                                         }
                                     }
@@ -449,7 +449,7 @@ fun ArticleScreen(
                                                         .width(96.dp)
                                                         .height(
                                                             with(density) {
-                                                                (if (expanded) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium).lineHeight.toDp()
+                                                                (if (expanded) AppTheme.type.titleSmall else AppTheme.type.labelMedium).lineHeight.toDp()
                                                             },
                                                         ).padding(vertical = 4.dp),
                                                 )
@@ -457,14 +457,14 @@ fun ArticleScreen(
                                                 Text(
                                                     text = viewModel.authorName,
                                                     style = if (expanded) {
-                                                        MaterialTheme.typography.bodyMedium.copy(
+                                                        AppTheme.type.bodyMedium.copy(
                                                             fontSize = 15.sp,
                                                             fontWeight = FontWeight.SemiBold,
                                                         )
                                                     } else {
-                                                        MaterialTheme.typography.labelMedium
+                                                        AppTheme.type.labelMedium
                                                     },
-                                                    color = if (expanded) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    color = if (expanded) AppTheme.colors.onSurface else AppTheme.colors.onSurfaceVariant,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
                                                     modifier = Modifier.weight(1f, fill = false),
@@ -484,7 +484,7 @@ fun ArticleScreen(
                                                     .fillMaxWidth(0.65f)
                                                     .height(
                                                         with(density) {
-                                                            MaterialTheme.typography.bodyMedium.lineHeight
+                                                            AppTheme.type.bodyMedium.lineHeight
                                                                 .toDp()
                                                         },
                                                     ).padding(vertical = 4.dp)
@@ -493,8 +493,8 @@ fun ArticleScreen(
                                         } else if (viewModel.authorBio.isNotEmpty() && expanded) {
                                             Text(
                                                 text = viewModel.authorBio,
-                                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = AppTheme.type.bodyMedium.copy(fontSize = 13.sp),
+                                                color = AppTheme.colors.onSurfaceVariant,
                                             )
                                         }
                                     }
@@ -513,10 +513,10 @@ fun ArticleScreen(
                             },
                             scrollBehavior = if (scrollStateMaxValue > 0) scrollBehavior else null,
                             colors = TopAppBarDefaults.topAppBarColors().copy(
-                                scrolledContainerColor = if (MaterialTheme.colorScheme.surfaceContainer != MaterialTheme.colorScheme.background) {
-                                    MaterialTheme.colorScheme.surfaceContainer
+                                scrolledContainerColor = if (AppTheme.colors.surfaceContainer != AppTheme.colors.background) {
+                                    AppTheme.colors.surfaceContainer
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                    AppTheme.colors.surfaceContainerHigh
                                 },
                             ),
                         )
@@ -543,9 +543,9 @@ fun ArticleScreen(
                                     .clip(AppTokens.pill)
                                     .background(
                                         color = if (viewModel.voteUpState == VoteUpState.Neutral) {
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                                            AppTheme.colors.primary.copy(alpha = 0.1f)
                                         } else {
-                                            MaterialTheme.colorScheme.primary
+                                            AppTheme.colors.primary
                                         },
                                     ),
                                 horizontalArrangement = Arrangement.Start,
@@ -609,8 +609,8 @@ fun ArticleScreen(
                                 AppIconButton(
                                     onClick = { showCollectionDialog = true },
                                     colors = AppIconButtonDefaults.iconButtonColors(
-                                        containerColor = if (viewModel.isFavorited) AppTokens.semantic.bookmark else MaterialTheme.colorScheme.secondaryContainer,
-                                        contentColor = if (viewModel.isFavorited) AppTokens.semantic.onBookmark else MaterialTheme.colorScheme.onSecondaryContainer,
+                                        containerColor = if (viewModel.isFavorited) AppTokens.semantic.bookmark else AppTheme.colors.secondaryContainer,
+                                        contentColor = if (viewModel.isFavorited) AppTokens.semantic.onBookmark else AppTheme.colors.onSecondaryContainer,
                                     ),
                                 ) {
                                     Icon(if (viewModel.isFavorited) AppIcons.BookmarkFill else AppIcons.Bookmark, contentDescription = "收藏")
@@ -628,8 +628,8 @@ fun ArticleScreen(
                                 AppIconButton(
                                     onClick = { showActionsMenu = true },
                                     colors = AppIconButtonDefaults.iconButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        containerColor = AppTheme.colors.surfaceVariant,
+                                        contentColor = AppTheme.colors.onSurfaceVariant,
                                     ),
                                 ) {
                                     Icon(
@@ -702,14 +702,14 @@ fun ArticleScreen(
                                         modifier = Modifier
                                             .size(24.dp)
                                             .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                                            .background(AppTheme.colors.surfaceVariant),
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = viewModel.authorName,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = AppTheme.type.labelLarge,
+                                    color = AppTheme.colors.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -725,7 +725,7 @@ fun ArticleScreen(
                             if (viewModel.createdAt > 0L) {
                                 Text(
                                     "发布于 " + formatFullDateTime(viewModel.createdAt),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = AppTheme.colors.onSurfaceVariant,
                                     fontSize = 11.sp,
                                 )
                             } else if (viewModel.isLoading) {
@@ -740,7 +740,7 @@ fun ArticleScreen(
                             if (viewModel.updatedAt > 0L && viewModel.createdAt != viewModel.updatedAt) {
                                 Text(
                                     "编辑于 " + formatFullDateTime(viewModel.updatedAt),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = AppTheme.colors.onSurfaceVariant,
                                     fontSize = 11.sp,
                                 )
                             }
@@ -754,7 +754,7 @@ fun ArticleScreen(
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             // 次要信息统一 13sp，和时间线卡片的 meta 行一致。
-                            val votersStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp)
+                            val votersStyle = AppTheme.type.bodyMedium.copy(fontSize = 13.sp)
                             // 切换回答时正文先从缓存恢复，赞同信息稍后加载；先预留一行，避免正文跳动。
                             Box(
                                 modifier = Modifier.fillMaxWidth().height(
@@ -780,7 +780,7 @@ fun ArticleScreen(
                                 Text(
                                     text = text,
                                     style = votersStyle,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = AppTheme.colors.onSurfaceVariant,
                                     modifier = votersTextModifier,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -791,7 +791,7 @@ fun ArticleScreen(
                                 Text(
                                     text = "有 ${formatCompactCount(viewModel.aigcSupportVoterCount)} 人认为此${contentLabel}包含AIGC内容",
                                     style = votersStyle,
-                                    color = MaterialTheme.colorScheme.error,
+                                    color = AppTheme.colors.error,
                                 )
                             }
                         }
@@ -810,7 +810,7 @@ fun ArticleScreen(
                             } else if (viewModel.previewExcerpt.isNotBlank()) {
                                 Text(
                                     text = parseEmphasizedHtmlTextWithTheme(viewModel.previewExcerpt),
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = AppTheme.type.bodyLarge,
                                     modifier = Modifier.fillMaxWidth().testTag("article_preview"),
                                 )
                                 Spacer(Modifier.height(16.dp))
@@ -898,7 +898,7 @@ fun ArticleScreen(
                                         if (viewModel.ipInfo != null) {
                                             Text(
                                                 "IP属地：${viewModel.ipInfo}",
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                color = AppTheme.colors.onSurfaceVariant,
                                                 fontSize = 11.sp,
                                             )
                                         }
@@ -915,7 +915,7 @@ fun ArticleScreen(
                     )
                     // 状态栏渐变遮罩：无条件绘制，压住正文滚到顶时与状态栏图标的硬叠加。
                     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-                    val surfaceColor = MaterialTheme.colorScheme.surfaceContainer
+                    val surfaceColor = AppTheme.colors.surfaceContainer
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

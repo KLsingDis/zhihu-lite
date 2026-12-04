@@ -65,11 +65,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -141,6 +136,7 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.ReadingCommentOrder
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.saveReadingPreferences
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
@@ -169,6 +165,10 @@ import com.github.zly2006.zhihu.ui.icons.Send
 import com.github.zly2006.zhihu.ui.icons.SentimentSatisfied
 import com.github.zly2006.zhihu.ui.icons.ThumbUp
 import com.github.zly2006.zhihu.ui.icons.ThumbUpFill
+import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FONT_SIZE
 import com.github.zly2006.zhihu.ui.subscreens.PREF_LINE_HEIGHT
 import com.github.zly2006.zhihu.util.twoDigitString
@@ -263,7 +263,7 @@ fun SwipeToReplyContainer(
             // 决定背景颜色和对齐方式
             val align = if (isRightSwipe) Alignment.CenterStart else Alignment.CenterEnd
             val icon = if (isRightSwipe) archiveIcon else replyIcon
-            val iconTint = if (isRightSwipe) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
+            val iconTint = if (isRightSwipe) AppTheme.colors.onSurfaceVariant else AppTheme.colors.primary
 
             Box(
                 modifier = Modifier
@@ -583,10 +583,10 @@ fun CommentScreen(
         }
     }
 
-    val commentBackgroundColor = MaterialTheme.colorScheme.surfaceContainerLow
-    val commentInputBarColor = MaterialTheme.colorScheme.surfaceContainer
-    val actionChipColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    val actionChipIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val commentBackgroundColor = AppTheme.colors.surfaceContainerLow
+    val commentInputBarColor = AppTheme.colors.surfaceContainer
+    val actionChipColor = AppTheme.colors.surfaceContainerHigh
+    val actionChipIconColor = AppTheme.colors.onSurfaceVariant
 
     commentPendingDeletion?.let { target ->
         AppAlertDialog(
@@ -604,7 +604,7 @@ fun CommentScreen(
                     deleteCommentError?.let { message ->
                         Text(
                             text = message,
-                            color = MaterialTheme.colorScheme.error,
+                            color = AppTheme.colors.error,
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
@@ -631,7 +631,7 @@ fun CommentScreen(
                         )
                     },
                 ) {
-                    Text("删除", color = MaterialTheme.colorScheme.error)
+                    Text("删除", color = AppTheme.colors.error)
                 }
             },
             dismissButton = {
@@ -779,7 +779,7 @@ fun CommentScreen(
 
                         viewModel.errorMessage != null && viewModel.allData.isEmpty() -> {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(viewModel.errorMessage!!, color = MaterialTheme.colorScheme.error)
+                                Text(viewModel.errorMessage!!, color = AppTheme.colors.error)
                             }
                         }
 
@@ -883,7 +883,7 @@ fun CommentScreen(
                                                 shape = AppTokens.pill,
                                                 colors = AppButtonDefaults.buttonColors(
                                                     containerColor = actionChipColor,
-                                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                                    contentColor = AppTheme.colors.onSurface,
                                                 ),
                                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                                             ) {
@@ -963,9 +963,9 @@ fun CommentScreen(
                                                     Text(
                                                         "最热",
                                                         color = if (viewModel.sortOrder == CommentSortOrder.SCORE) {
-                                                            MaterialTheme.colorScheme.primary
+                                                            AppTheme.colors.primary
                                                         } else {
-                                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                                            AppTheme.colors.onSurfaceVariant
                                                         },
                                                         fontWeight = if (viewModel.sortOrder == CommentSortOrder.SCORE) {
                                                             FontWeight.SemiBold
@@ -992,9 +992,9 @@ fun CommentScreen(
                                                     Text(
                                                         "最新",
                                                         color = if (viewModel.sortOrder == CommentSortOrder.TIME) {
-                                                            MaterialTheme.colorScheme.primary
+                                                            AppTheme.colors.primary
                                                         } else {
-                                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                                            AppTheme.colors.onSurfaceVariant
                                                         },
                                                         fontWeight = if (viewModel.sortOrder == CommentSortOrder.TIME) {
                                                             FontWeight.SemiBold
@@ -1087,7 +1087,7 @@ fun CommentScreen(
                             exit = shrinkVertically() + fadeOut(),
                         ) {
                             Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                color = AppTheme.colors.secondaryContainer,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag(COMMENT_REPLY_BANNER_TAG),
@@ -1102,13 +1102,13 @@ fun CommentScreen(
                                         AppIcons.Reply,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp),
-                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        tint = AppTheme.colors.onSecondaryContainer,
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = "回复 ${replyToComment?.item?.author?.name ?: ""}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        style = AppTheme.type.bodySmall,
+                                        color = AppTheme.colors.onSecondaryContainer,
                                         modifier = Modifier.weight(1f),
                                     )
                                     AppIconButton(
@@ -1121,7 +1121,7 @@ fun CommentScreen(
                                             AppIcons.Close,
                                             contentDescription = "取消回复",
                                             modifier = Modifier.size(16.dp),
-                                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            tint = AppTheme.colors.onSecondaryContainer,
                                         )
                                     }
                                 }
@@ -1163,9 +1163,9 @@ fun CommentScreen(
                                         "选择表情"
                                     },
                                     tint = if (showEmojiPicker) {
-                                        MaterialTheme.colorScheme.primary
+                                        AppTheme.colors.primary
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        AppTheme.colors.onSurfaceVariant
                                     },
                                 )
                             }
@@ -1201,7 +1201,7 @@ fun CommentScreen(
                                 textStyle = TextStyle.Default.copy(
                                     fontSize = 16.sp,
                                     lineHeight = 18.sp,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = AppTheme.colors.onSurface,
                                 ),
                             )
 
@@ -1252,7 +1252,7 @@ fun CommentScreen(
                                                 enabled = !isSending,
                                                 modifier = Modifier.padding(end = 8.dp),
                                             )
-                                            Text("同时发布到想法", style = MaterialTheme.typography.bodySmall)
+                                            Text("同时发布到想法", style = AppTheme.type.bodySmall)
                                         }
                                         AppExposedDropdownMenu(
                                             expanded = showSyncDefaultMenu,
@@ -1313,7 +1313,7 @@ fun CommentScreen(
                                 ) {
                                     Text(
                                         text = "暂无可用表情",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = AppTheme.colors.onSurfaceVariant,
                                     )
                                 }
                             } else {
@@ -1383,16 +1383,16 @@ private fun CommentSendIconButton(
             AppCircularProgressIndicator(
                 modifier = Modifier.size(16.dp),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.primary,
+                color = AppTheme.colors.primary,
             )
         } else {
             Icon(
                 AppIcons.Send,
                 contentDescription = "发送评论",
                 tint = if (hasText) {
-                    MaterialTheme.colorScheme.primary
+                    AppTheme.colors.primary
                 } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    AppTheme.colors.onSurface.copy(alpha = 0.38f)
                 },
             )
         }
@@ -1481,7 +1481,7 @@ private fun CommentItem(
                         Text(
                             "回复",
                             fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
@@ -1511,7 +1511,7 @@ private fun CommentItem(
                 // 收集所有使用的emoji
                 val emojisUsed = remember { mutableSetOf<String>() }
                 val openExternalUrl = rememberExternalUrlOpener()
-                val linkColor = MaterialTheme.colorScheme.primary
+                val linkColor = AppTheme.colors.primary
                 val string = remember(commentData.content, linkColor) {
                     emojisUsed.clear()
                     buildAnnotatedString {
@@ -1577,7 +1577,7 @@ private fun CommentItem(
             Text(
                 text = formattedTime,
                 fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AppTheme.colors.onSurfaceVariant,
             )
 
             val ipInfo = comment.item.commentTag
@@ -1590,7 +1590,7 @@ private fun CommentItem(
                 Text(
                     text = ipInfo,
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
 
@@ -1608,7 +1608,7 @@ private fun CommentItem(
                             AppIcons.MoreVert,
                             contentDescription = "更多操作",
                             modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = AppTheme.colors.onSurfaceVariant,
                         )
                     }
                     AppDropdownMenu(
@@ -1617,12 +1617,12 @@ private fun CommentItem(
                     ) {
                         AppDropdownMenuItem(
                             modifier = Modifier.testTag("comment_delete_menu_item_${commentData.id}"),
-                            text = { Text("删除", color = MaterialTheme.colorScheme.error) },
+                            text = { Text("删除", color = AppTheme.colors.error) },
                             leadingIcon = {
                                 Icon(
                                     AppIcons.Delete,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = AppTheme.colors.error,
                                 )
                             },
                             onClick = {
@@ -1651,7 +1651,7 @@ private fun CommentItem(
                         AppIcons.Comment,
                         contentDescription = "回复",
                         modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = AppTheme.colors.onSurfaceVariant,
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
@@ -1660,7 +1660,7 @@ private fun CommentItem(
                         text = comment.item.childCommentCount.toString(),
                         modifier = Modifier.testTag("comment_reply_count_${commentData.id}"),
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = AppTheme.colors.onSurfaceVariant,
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                 }
@@ -1685,9 +1685,9 @@ private fun CommentItem(
                     contentDescription = "点赞",
                     modifier = Modifier.size(16.dp),
                     tint = if (isLiked) {
-                        MaterialTheme.colorScheme.primary
+                        AppTheme.colors.primary
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        AppTheme.colors.onSurfaceVariant
                     },
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -1696,9 +1696,9 @@ private fun CommentItem(
                     modifier = Modifier.testTag("comment_like_count_${commentData.id}"),
                     fontSize = 12.sp,
                     color = if (isLiked) {
-                        MaterialTheme.colorScheme.primary
+                        AppTheme.colors.primary
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        AppTheme.colors.onSurfaceVariant
                     },
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -1815,7 +1815,7 @@ fun AuthorTag(authorTag: String) {
         modifier = Modifier
             .border(
                 width = 0.5.dp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AppTheme.colors.onSurfaceVariant,
                 shape = AppTokens.shapes.extraSmall,
             ).padding(horizontal = 3.dp),
     ) {
@@ -1823,7 +1823,7 @@ fun AuthorTag(authorTag: String) {
             text = authorTag,
             fontSize = 12.sp,
             lineHeight = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = AppTheme.colors.onSurfaceVariant,
         )
     }
 }

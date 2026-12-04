@@ -31,8 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
@@ -54,7 +52,9 @@ import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Search
 import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.platform.SettingsStore
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.adaptive.AppWindowSizeClass
+import com.github.zly2006.zhihu.ui.primitives.Text
 import org.jetbrains.compose.resources.painterResource
 import zhihu.shared.generated.resources.Res
 import zhihu.shared.generated.resources.ic_launcher_foreground
@@ -183,7 +183,7 @@ internal fun StaticPaneDivider(
             Modifier
                 .fillMaxHeight()
                 .width(1.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant),
+                .background(AppTheme.colors.outlineVariant),
         )
     }
 }
@@ -226,7 +226,7 @@ internal fun ListDetailDivider(
             Modifier
                 .fillMaxHeight()
                 .width(1.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant),
+                .background(AppTheme.colors.outlineVariant),
         )
     }
 }
@@ -236,7 +236,7 @@ internal fun EmptyDetailPane(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(AppTheme.colors.surface)
             .testTag("detail_pane_empty"),
         contentAlignment = Alignment.Center,
     ) {
@@ -252,8 +252,8 @@ internal fun EmptyDetailPane(modifier: Modifier = Modifier) {
             )
             Text(
                 text = "选择左侧内容",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.titleMedium,
+                color = AppTheme.colors.onSurfaceVariant,
             )
         }
     }

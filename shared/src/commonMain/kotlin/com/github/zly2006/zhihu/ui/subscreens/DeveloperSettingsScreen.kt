@@ -31,9 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,6 +54,7 @@ import com.github.zly2006.zhihu.platform.isSentenceSimilaritySupported
 import com.github.zly2006.zhihu.platform.rememberPlainTextClipboard
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.TtsState
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
@@ -72,6 +70,8 @@ import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Visibility
 import com.github.zly2006.zhihu.ui.icons.VisibilityOff
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.launch
@@ -109,7 +109,7 @@ fun DeveloperSettingsScreen() {
 
     AppScaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = AppTheme.colors.surfaceContainer,
         topBar = {
             AppLargeTopAppBar(
                 title = { Text("开发者选项") },
@@ -118,8 +118,8 @@ fun DeveloperSettingsScreen() {
                         modifier = Modifier.testTag(DEVELOPER_SETTINGS_BACK_BUTTON_TAG),
                         onClick = navigator.onNavigateBack,
                         colors = AppIconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            containerColor = AppTheme.colors.surfaceVariant,
+                            contentColor = AppTheme.colors.onSurfaceVariant,
                         ),
                     ) {
                         Icon(AppIcons.ArrowBack, contentDescription = "返回")
@@ -127,8 +127,8 @@ fun DeveloperSettingsScreen() {
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors().copy(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = AppTheme.colors.surfaceContainer,
+                    scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),
             )
         },
@@ -208,7 +208,7 @@ fun DeveloperSettingsScreen() {
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
                 colors = AppCardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    containerColor = AppTheme.colors.surfaceContainer,
                 ),
             ) {
                 Column(
@@ -216,8 +216,8 @@ fun DeveloperSettingsScreen() {
                 ) {
                     Text(
                         "语音朗读引擎信息",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = AppTheme.type.titleMedium,
+                        color = AppTheme.colors.onSurface,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -227,13 +227,13 @@ fun DeveloperSettingsScreen() {
                     ) {
                         Text(
                             "当前引擎",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.onSurface,
                         )
                         Text(
                             runtimeInfo.currentTtsEngineLabel,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.primary,
                         )
                     }
 
@@ -243,8 +243,8 @@ fun DeveloperSettingsScreen() {
                     ) {
                         Text(
                             "引擎状态",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.onSurface,
                         )
                         Text(
                             if (runtimeInfo.ttsState.isSpeaking) {
@@ -254,11 +254,11 @@ fun DeveloperSettingsScreen() {
                             } else {
                                 "未就绪"
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = AppTheme.type.bodyMedium,
                             color = when {
-                                runtimeInfo.ttsState.isSpeaking -> MaterialTheme.colorScheme.tertiary
-                                runtimeInfo.ttsState != TtsState.Uninitialized -> MaterialTheme.colorScheme.primary
-                                else -> MaterialTheme.colorScheme.error
+                                runtimeInfo.ttsState.isSpeaking -> AppTheme.colors.tertiary
+                                runtimeInfo.ttsState != TtsState.Uninitialized -> AppTheme.colors.primary
+                                else -> AppTheme.colors.error
                             },
                         )
                     }
@@ -269,16 +269,16 @@ fun DeveloperSettingsScreen() {
                     ) {
                         Text(
                             "引擎列表",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.onSurface,
                         )
                         Text(
                             runtimeInfo.availableTtsEngineLabels.joinToString(),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = AppTheme.type.bodyMedium,
                             color = when {
-                                runtimeInfo.ttsState.isSpeaking -> MaterialTheme.colorScheme.tertiary
-                                runtimeInfo.ttsState != TtsState.Uninitialized -> MaterialTheme.colorScheme.primary
-                                else -> MaterialTheme.colorScheme.error
+                                runtimeInfo.ttsState.isSpeaking -> AppTheme.colors.tertiary
+                                runtimeInfo.ttsState != TtsState.Uninitialized -> AppTheme.colors.primary
+                                else -> AppTheme.colors.error
                             },
                         )
                     }
@@ -301,8 +301,8 @@ fun DeveloperSettingsScreen() {
                 Column {
                     Text(
                         "请输入完整的Cookie字符串，格式类似于document.cookie，使用 \"; \" 分割各个cookie项",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 16.dp),
                     )
                     AppOutlinedTextField(
@@ -392,8 +392,8 @@ fun DeveloperSettingsScreen() {
                 Column {
                     Text(
                         "输入需要签名的GET请求URL，将自动添加签名头并发送请求",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 16.dp),
                     )
                     AppOutlinedTextField(
@@ -409,13 +409,13 @@ fun DeveloperSettingsScreen() {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             "响应内容:",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = AppTheme.type.labelMedium,
+                            color = AppTheme.colors.primary,
                         )
                         SelectionContainer {
                             Text(
                                 responseText,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = AppTheme.type.bodySmall,
                                 modifier = Modifier.padding(top = 8.dp),
                                 maxLines = 10,
                             )

@@ -22,10 +22,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,11 +31,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.zly2006.zhihu.data.DataHolder
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowRight
 import com.github.zly2006.zhihu.ui.icons.Tag
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 
 private data class ZhihuEndorsementColorToken(
     val light: Color,
@@ -114,7 +114,7 @@ internal fun AnswerEndorsementChip(
 ) {
     val contentColor = zhihuEndorsementColor(
         color = endorsement.textColor,
-        fallback = MaterialTheme.colorScheme.primary,
+        fallback = AppTheme.colors.primary,
     )
     val backgroundColor = zhihuEndorsementColor(
         color = endorsement.backgroundColor,

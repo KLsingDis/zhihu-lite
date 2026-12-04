@@ -25,9 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,6 +45,7 @@ import com.github.zly2006.zhihu.navigation.Notification
 import com.github.zly2006.zhihu.notification.NotificationType
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.FORCE_SINGLE_COLUMN_KEY
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -61,6 +59,8 @@ import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.ArrowForward
 import com.github.zly2006.zhihu.ui.icons.Search
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.viewmodel.QUALITY_FILTER_MODE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.viewmodel.filter.HIDE_ADVERTISEMENT_PREFERENCE_KEY
 import com.github.zly2006.zhihu.viewmodel.filter.HIDE_HOT_LIST_PREFERENCE_KEY
@@ -321,7 +321,7 @@ fun SettingsSearchScreen() {
 
     AppScaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = AppTheme.colors.surfaceContainer,
         topBar = {
             AppLargeTopAppBar(
                 title = { Text("搜索设置项") },
@@ -329,8 +329,8 @@ fun SettingsSearchScreen() {
                     AppIconButton(
                         onClick = navigator.onNavigateBack,
                         colors = AppIconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            containerColor = AppTheme.colors.surfaceVariant,
+                            contentColor = AppTheme.colors.onSurfaceVariant,
                         ),
                     ) {
                         Icon(AppIcons.ArrowBack, contentDescription = "返回")
@@ -338,8 +338,8 @@ fun SettingsSearchScreen() {
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors().copy(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = AppTheme.colors.surfaceContainer,
+                    scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),
             )
         },
@@ -371,8 +371,8 @@ fun SettingsSearchScreen() {
                     Text(
                         text = "没有找到相关设置",
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodyMedium,
+                        color = AppTheme.colors.onSurfaceVariant,
                     )
                 }
             } else {
@@ -388,8 +388,8 @@ fun SettingsSearchScreen() {
                                     Text(entry.title)
                                     Text(
                                         text = entry.section,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        style = AppTheme.type.labelMedium,
+                                        color = AppTheme.colors.primary,
                                     )
                                 }
                             },
@@ -405,7 +405,7 @@ fun SettingsSearchScreen() {
                                 Icon(
                                     AppIcons.ArrowForward,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = AppTheme.colors.onSurfaceVariant,
                                 )
                             },
                         )

@@ -45,10 +45,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -81,6 +77,7 @@ import com.github.zly2006.zhihu.navigation.resolveContent
 import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -92,6 +89,9 @@ import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Send
 import com.github.zly2006.zhihu.ui.icons.SentimentSatisfied
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.formatFullDateTime
 import com.github.zly2006.zhihu.util.formatRelativeTime
 import com.github.zly2006.zhihu.viewmodel.PrivateMessageViewModel
@@ -165,13 +165,13 @@ fun PrivateMessageScreen(destination: Notification.Message) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = AppTheme.colors.surface,
                 ),
             )
         },
         bottomBar = {
             Surface(
-                color = MaterialTheme.colorScheme.surface,
+                color = AppTheme.colors.surface,
                 tonalElevation = 2.dp,
             ) {
                 Row(
@@ -197,7 +197,7 @@ fun PrivateMessageScreen(destination: Notification.Message) {
                         Icon(
                             AppIcons.SentimentSatisfied,
                             contentDescription = "表情（暂不可用）",
-                            tint = MaterialTheme.colorScheme.outline,
+                            tint = AppTheme.colors.outline,
                         )
                     }
                     AppIconButton(
@@ -293,7 +293,7 @@ private fun PrivateMessageBubble(
 ) {
     val navigator = LocalNavigator.current
     val openWebUrl = rememberZhihuWebUrlOpener()
-    val linkColor = MaterialTheme.colorScheme.primary
+    val linkColor = AppTheme.colors.primary
     val displayText = remember(message.content, message.plugin, linkColor, navigator, openWebUrl) {
         message.displayContent(linkColor) { url ->
             resolveContent(url)?.let(navigator.onNavigate) ?: openWebUrl(url)
@@ -316,7 +316,7 @@ private fun PrivateMessageBubble(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .background(AppTheme.colors.surfaceVariant),
             )
             Spacer(Modifier.width(8.dp))
         }
@@ -337,15 +337,15 @@ private fun PrivateMessageBubble(
                         bottomEnd = if (incoming) 16.dp else 4.dp,
                     ),
                     color = if (incoming) {
-                        MaterialTheme.colorScheme.surfaceContainerLow
+                        AppTheme.colors.surfaceContainerLow
                     } else {
-                        MaterialTheme.colorScheme.primaryContainer
+                        AppTheme.colors.primaryContainer
                     },
                 ) {
                     SelectionContainer {
                         Text(
                             text = displayText,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = AppTheme.type.bodyLarge,
                             modifier = Modifier
                                 .commentSelectionWorkaround()
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -359,8 +359,8 @@ private fun PrivateMessageBubble(
                 } else {
                     formatRelativeTime(message.createdTime, nowEpochSeconds)
                 },
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.labelSmall,
+                color = AppTheme.colors.onSurfaceVariant,
                 modifier = Modifier
                     .testTag("private_message_time_${message.stableId}")
                     .clickable { showFullTime = !showFullTime }
@@ -376,7 +376,7 @@ private fun PrivateMessageBubble(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .background(AppTheme.colors.surfaceVariant),
             )
         }
     }

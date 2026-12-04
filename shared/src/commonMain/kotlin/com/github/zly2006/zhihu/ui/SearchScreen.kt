@@ -40,11 +40,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -83,6 +78,7 @@ import com.github.zly2006.zhihu.platform.UserMessageDuration
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
@@ -113,6 +109,10 @@ import com.github.zly2006.zhihu.ui.icons.FilterList
 import com.github.zly2006.zhihu.ui.icons.MoreVert
 import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.ui.icons.Search
+import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.feed.SearchContentType
@@ -281,8 +281,8 @@ fun SearchScreen(
         ) {
             Text(
                 text = "搜索历史",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.titleSmall,
+                color = AppTheme.colors.onSurfaceVariant,
             )
             AppIconButton(
                 onClick = { historyMoreMenuExpanded = true },
@@ -361,7 +361,7 @@ fun SearchScreen(
                                     .weight(1f)
                                     .height(40.dp),
                                 shape = searchShape,
-                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                color = AppTheme.colors.surfaceVariant,
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -372,7 +372,7 @@ fun SearchScreen(
                                     Icon(
                                         AppIcons.Search,
                                         contentDescription = "搜索",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        tint = AppTheme.colors.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp),
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -383,8 +383,8 @@ fun SearchScreen(
                                             .weight(1f)
                                             .focusRequester(searchInputFocusRequester)
                                             .testTag("search_input"),
-                                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                            color = MaterialTheme.colorScheme.onSurface,
+                                        textStyle = AppTheme.type.bodyLarge.copy(
+                                            color = AppTheme.colors.onSurface,
                                         ),
                                         singleLine = true,
                                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -398,8 +398,8 @@ fun SearchScreen(
                                             if (searchText.isEmpty()) {
                                                 Text(
                                                     text = searchPlaceholder,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    style = MaterialTheme.typography.bodyLarge,
+                                                    color = AppTheme.colors.onSurfaceVariant,
+                                                    style = AppTheme.type.bodyLarge,
                                                 )
                                             }
                                             innerTextField()
@@ -416,7 +416,7 @@ fun SearchScreen(
                                             Icon(
                                                 AppIcons.Close,
                                                 contentDescription = "清除",
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                tint = AppTheme.colors.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp),
                                             )
                                         }
@@ -495,7 +495,7 @@ fun SearchScreen(
                                 Icon(
                                     AppIcons.Search,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = AppTheme.colors.onSurfaceVariant,
                                     modifier = Modifier
                                         .width(28.dp)
                                         .size(18.dp),
@@ -503,7 +503,7 @@ fun SearchScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = item.query,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        style = AppTheme.type.bodyMedium,
                                     )
                                     if (item.iconUrl.isNotEmpty()) {
                                         // 服务端徽标图（如 "hot" 热搜火焰、盐选 "小说" 标签），紧贴文字右侧，固定高度等比展示。
@@ -548,14 +548,14 @@ fun SearchScreen(
                                     Icon(
                                         AppIcons.Search,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        tint = AppTheme.colors.onSurfaceVariant,
                                         modifier = Modifier
                                             .width(28.dp)
                                             .size(18.dp),
                                     )
                                     Text(
                                         text = query,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        style = AppTheme.type.bodyMedium,
                                         modifier = Modifier
                                             .weight(1f)
                                             .padding(end = 8.dp),
@@ -575,8 +575,8 @@ fun SearchScreen(
                             ) {
                                 Text(
                                     text = "热搜",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = AppTheme.type.titleSmall,
+                                    color = AppTheme.colors.onSurfaceVariant,
                                 )
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     AppIconButton(
@@ -626,13 +626,13 @@ fun SearchScreen(
                                     ) {
                                         Text(
                                             text = "${index + 1}",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = if (index < 3) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = AppTheme.type.bodyMedium,
+                                            color = if (index < 3) AppTheme.colors.error else AppTheme.colors.onSurfaceVariant,
                                             modifier = Modifier.width(28.dp),
                                         )
                                         Text(
                                             text = item.query,
-                                            style = MaterialTheme.typography.bodyMedium,
+                                            style = AppTheme.type.bodyMedium,
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .padding(end = 8.dp),
@@ -640,8 +640,8 @@ fun SearchScreen(
                                         if (item.hotShow.isNotEmpty()) {
                                             Text(
                                                 text = item.hotShow,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = AppTheme.type.bodySmall,
+                                                color = AppTheme.colors.onSurfaceVariant,
                                             )
                                         }
                                     }
@@ -667,8 +667,8 @@ fun SearchScreen(
                                 } else {
                                     "暂无搜索历史，输入关键词搜索后会保存在这里"
                                 },
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium,
+                                color = AppTheme.colors.onSurfaceVariant,
+                                style = AppTheme.type.bodyMedium,
                             )
                         }
                     } else {
@@ -725,20 +725,20 @@ fun SearchScreen(
                                         modifier = Modifier.size(48.dp).clip(CircleShape),
                                     )
                                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                                        Text(topic.name, style = MaterialTheme.typography.titleMedium)
+                                        Text(topic.name, style = AppTheme.type.titleMedium)
                                         result.excerpt.takeIf(String::isNotBlank)?.let {
                                             Text(
                                                 it,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = AppTheme.type.bodyMedium,
+                                                color = AppTheme.colors.onSurfaceVariant,
                                                 maxLines = 2,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
                                         }
                                         Text(
                                             "${formatTopicCount(result.visitCount.toString())} 浏览 · ${formatTopicCount(result.discussCount.toString())} 讨论",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = AppTheme.type.bodySmall,
+                                            color = AppTheme.colors.onSurfaceVariant,
                                         )
                                     }
                                     AppTextButton(
@@ -796,8 +796,8 @@ fun SearchScreen(
                                 if (isMemberSearch) {
                                     Text(
                                         text = "以下结果来自 $memberSearchName 的创作",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = AppTheme.colors.onSurfaceVariant,
+                                        style = AppTheme.type.bodyMedium,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -892,7 +892,7 @@ private fun PersonSearchResultRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = parseEmphasizedHtmlTextWithTheme(person.name),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = AppTheme.type.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -906,16 +906,16 @@ private fun PersonSearchResultRow(
             person.headline.takeIf(String::isNotEmpty)?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(
                 text = "${person.followerCount} 粉丝 · ${person.answerCount} 回答",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodySmall,
+                color = AppTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -987,8 +987,8 @@ private fun SearchFilterHeader(text: String) {
     Text(
         text = text,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = AppTheme.type.labelMedium,
+        color = AppTheme.colors.onSurfaceVariant,
     )
 }
 

@@ -37,9 +37,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +58,7 @@ import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.AUTO_REFRESH_HOME_ON_STARTUP_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
@@ -80,6 +78,8 @@ import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowRight
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.ANSWER_VOTEUP_THRESHOLD_PREFERENCE_KEY
 import com.github.zly2006.zhihu.viewmodel.ARTICLE_FOLLOWERS_THRESHOLD_PREFERENCE_KEY
@@ -133,7 +133,7 @@ fun ContentFilterSettingsScreen(
 
     AppScaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = AppTheme.colors.surfaceContainer,
         topBar = {
             AppLargeTopAppBar(
                 title = { Text("推荐系统与内容过滤") },
@@ -141,8 +141,8 @@ fun ContentFilterSettingsScreen(
                     AppIconButton(
                         onClick = navigator.onNavigateBack,
                         colors = AppIconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            containerColor = AppTheme.colors.surfaceVariant,
+                            contentColor = AppTheme.colors.onSurfaceVariant,
                         ),
                     ) {
                         Icon(AppIcons.ArrowBack, contentDescription = "返回")
@@ -150,8 +150,8 @@ fun ContentFilterSettingsScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors().copy(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = AppTheme.colors.surfaceContainer,
+                    scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),
             )
         },
@@ -203,7 +203,7 @@ fun ContentFilterSettingsScreen(
                                         text = {
                                             Column {
                                                 Text(mode.displayName)
-                                                Text(mode.description, style = MaterialTheme.typography.bodySmall)
+                                                Text(mode.description, style = AppTheme.type.bodySmall)
                                             }
                                         },
                                         onClick = {
@@ -494,8 +494,8 @@ fun ContentFilterSettingsScreen(
                         endAction = {
                             Text(
                                 topicThreshold.value.toString(),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                style = AppTheme.type.titleMedium,
+                                color = AppTheme.colors.primary,
                                 modifier = Modifier.padding(horizontal = 16.dp),
                             )
                         },
@@ -693,7 +693,7 @@ fun ContentFilterSettingsScreen(
                         Icon(
                             AppIcons.KeyboardArrowRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = AppTheme.colors.onSurfaceVariant,
                         )
                     },
                 )
@@ -708,7 +708,7 @@ fun ContentFilterSettingsScreen(
                         Icon(
                             AppIcons.KeyboardArrowRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = AppTheme.colors.onSurfaceVariant,
                         )
                     },
                 )
@@ -771,7 +771,7 @@ fun ContentFilterSettingsScreen(
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = AppButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                                colors = AppButtonDefaults.buttonColors(containerColor = AppTheme.colors.error),
                             ) {
                                 Text("清除曝光记录")
                             }

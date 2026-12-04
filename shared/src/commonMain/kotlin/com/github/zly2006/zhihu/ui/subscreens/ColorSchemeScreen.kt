@@ -28,9 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,23 +35,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.navigation.LocalNavigator
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 
 /**
  * Material 3 配色调试页。
  *
- * 页面列出当前 [MaterialTheme.colorScheme] 的主要 token，用于检查动态取色、自定义主题色和明暗模式对 UI 的实际影响。
+ * 页面列出当前 [AppTheme.colors] 的主要 token，用于检查动态取色、自定义主题色和明暗模式对 UI 的实际影响。
  * 它只作为开发者诊断入口，不承载用户设置写入。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ColorSchemeScreen() {
     val navigator = LocalNavigator.current
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colors
     val scrollState = rememberScrollState()
 
     AppScaffold(
@@ -131,7 +131,7 @@ private fun ColorGroup(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             name,
-            style = MaterialTheme.typography.titleSmall,
+            style = AppTheme.type.titleSmall,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 2.dp),
         )
@@ -156,7 +156,7 @@ private fun ColorSwatch(
         Text(
             "$bgName / $fgName",
             color = fg,
-            style = MaterialTheme.typography.bodyMedium,
+            style = AppTheme.type.bodyMedium,
         )
     }
 }

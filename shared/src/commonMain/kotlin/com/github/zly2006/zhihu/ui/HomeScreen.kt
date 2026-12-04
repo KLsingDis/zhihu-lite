@@ -46,10 +46,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -95,6 +91,7 @@ import com.github.zly2006.zhihu.platform.rememberAppPrivateDirectory
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AnnouncementCard
 import com.github.zly2006.zhihu.ui.components.AnnouncementCardDefaults
@@ -129,6 +126,9 @@ import com.github.zly2006.zhihu.ui.icons.HelpOutline
 import com.github.zly2006.zhihu.ui.icons.MarkUnreadChatAlt
 import com.github.zly2006.zhihu.ui.icons.Notifications
 import com.github.zly2006.zhihu.ui.icons.Search
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
 import com.github.zly2006.zhihu.ui.subscreens.rememberSystemUpdateState
 import com.github.zly2006.zhihu.util.json
@@ -433,7 +433,7 @@ fun HomeScreen(
                         Icon(
                             AppIcons.Search,
                             contentDescription = "搜索",
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = AppTheme.colors.onSurface,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -465,7 +465,7 @@ fun HomeScreen(
                                 Icon(
                                     AppIcons.Notifications,
                                     contentDescription = "通知",
-                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    tint = AppTheme.colors.onSurface,
                                     modifier = Modifier.size(20.dp),
                                 )
                             }
@@ -651,7 +651,7 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.16f))
+                    .background(AppTheme.colors.scrim.copy(alpha = 0.16f))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -693,7 +693,7 @@ fun HomeScreen(
                             .width(180.dp)
                             .testTag(HOME_CREATE_MENU_TAG),
                         shape = AppTokens.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = AppTheme.colors.surfaceContainer,
                         border = null,
                         tonalElevation = 6.dp,
                         shadowElevation = 6.dp,

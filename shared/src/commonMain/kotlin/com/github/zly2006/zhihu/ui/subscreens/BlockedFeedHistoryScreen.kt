@@ -29,10 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.NavDestination
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -55,6 +52,9 @@ import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Delete
+import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.twoDigitString
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedFeedRecord
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
@@ -107,7 +107,7 @@ fun BlockedFeedHistoryScreen() {
                     .padding(innerPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("暂无屏蔽记录", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("暂无屏蔽记录", style = AppTheme.type.bodyMedium, color = AppTheme.colors.onSurfaceVariant)
             }
         } else {
             LazyColumn(
@@ -176,33 +176,33 @@ private fun BlockedFeedRecordItem(
             val authorName = record.authorName
             Text(
                 text = record.title.ifBlank { "（无标题）" },
-                style = MaterialTheme.typography.bodyLarge,
+                style = AppTheme.type.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!authorName.isNullOrBlank()) {
                 Text(
                     text = authorName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
             Text(
                 text = record.blockedReason,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                style = AppTheme.type.bodySmall,
+                color = AppTheme.colors.error,
             )
             Text(
                 text = formatBlockedTime(record.blockedTime),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.labelSmall,
+                color = AppTheme.colors.onSurfaceVariant,
             )
         }
         AppIconButton(
             onClick = onDelete,
             modifier = Modifier.testTag("blocked_feed_history_delete_${record.id}"),
         ) {
-            Icon(AppIcons.Delete, contentDescription = "删除", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(AppIcons.Delete, contentDescription = "删除", tint = AppTheme.colors.onSurfaceVariant)
         }
     }
 }

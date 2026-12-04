@@ -29,10 +29,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -58,6 +54,7 @@ import com.github.zly2006.zhihu.reading.isReadingPlayerSupported
 import com.github.zly2006.zhihu.reading.loadReadingPlaybackSpeed
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.TtsState
 import com.github.zly2006.zhihu.ui.articleActionText
@@ -81,6 +78,9 @@ import com.github.zly2006.zhihu.ui.icons.Share
 import com.github.zly2006.zhihu.ui.icons.VisibilityOff
 import com.github.zly2006.zhihu.ui.icons.VolumeOff
 import com.github.zly2006.zhihu.ui.icons.VolumeUp
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.rememberArticleBrowserOpener
 import com.github.zly2006.zhihu.ui.rememberArticleSpeechToggler
 import com.github.zly2006.zhihu.ui.rememberArticleTtsState
@@ -94,14 +94,14 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun voteUpActiveButtonColors() = AppButtonDefaults.buttonColors(
-    containerColor = MaterialTheme.colorScheme.primary,
-    contentColor = MaterialTheme.colorScheme.onPrimary,
+    containerColor = AppTheme.colors.primary,
+    contentColor = AppTheme.colors.onPrimary,
 )
 
 @Composable
 internal fun voteUpNeutralButtonColors() = AppButtonDefaults.buttonColors(
-    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    containerColor = AppTheme.colors.secondaryContainer,
+    contentColor = AppTheme.colors.onSecondaryContainer,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -154,8 +154,8 @@ fun ArticleActionsMenu(
         icon: @Composable () -> Unit,
         text: String,
         enabled: Boolean = true,
-        backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+        backgroundColor: Color = AppTheme.colors.surfaceVariant,
+        contentColor: Color = AppTheme.colors.onSurfaceVariant,
         onClick: () -> Unit,
     ) {
         Surface(
@@ -177,7 +177,7 @@ fun ArticleActionsMenu(
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = text,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = AppTheme.type.bodyLarge,
                     color = if (enabled) contentColor else contentColor.copy(alpha = 0.5f),
                 )
             }
@@ -189,8 +189,8 @@ fun ArticleActionsMenu(
         icon: ImageVector,
         text: String,
         enabled: Boolean = true,
-        backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+        backgroundColor: Color = AppTheme.colors.surfaceVariant,
+        contentColor: Color = AppTheme.colors.onSurfaceVariant,
         onClick: () -> Unit,
     ) {
         MenuActionButton(
@@ -272,7 +272,7 @@ fun ArticleActionsMenu(
                     Icon(
                         AppIcons.VolumeOff,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = AppTheme.colors.onSurfaceVariant,
                     )
                 } else {
                     when (ttsState) {
@@ -288,7 +288,7 @@ fun ArticleActionsMenu(
                                 AppIcons.VolumeUp
                             },
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = AppTheme.colors.onSurfaceVariant,
                         )
                     }
                 }

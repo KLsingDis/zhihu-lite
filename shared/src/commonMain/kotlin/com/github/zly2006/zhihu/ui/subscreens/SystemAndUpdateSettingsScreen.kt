@@ -39,10 +39,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,6 +65,7 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
@@ -87,6 +84,9 @@ import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.ArrowOutward
 import com.github.zly2006.zhihu.ui.icons.Visibility
 import com.github.zly2006.zhihu.ui.icons.VisibilityOff
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.ContinuousUsageReminderPolicy
 import kotlinx.coroutines.launch
 
@@ -120,7 +120,7 @@ fun SystemAndUpdateSettingsScreen(
 
     AppScaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = AppTheme.colors.surfaceContainer,
         topBar = {
             AppLargeTopAppBar(
                 title = { Text("系统与更新") },
@@ -128,8 +128,8 @@ fun SystemAndUpdateSettingsScreen(
                     AppIconButton(
                         onClick = navigator.onNavigateBack,
                         colors = AppIconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            containerColor = AppTheme.colors.surfaceVariant,
+                            contentColor = AppTheme.colors.onSurfaceVariant,
                         ),
                     ) {
                         Icon(AppIcons.ArrowBack, contentDescription = "返回")
@@ -137,8 +137,8 @@ fun SystemAndUpdateSettingsScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors().copy(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = AppTheme.colors.surfaceContainer,
+                    scrolledContainerColor = AppTheme.colors.surfaceContainerHigh,
                 ),
             )
         },
@@ -173,35 +173,35 @@ fun SystemAndUpdateSettingsScreen(
                 exit = fadeOut(AppTokens.effectsSpec()) + shrinkVertically(AppTokens.spatialSpec()),
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceBright,
-                    shape = MaterialTheme.shapes.large,
+                    color = AppTheme.colors.surfaceBright,
+                    shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp),
                 ) {
                     Column(modifier = Modifier.padding(16.dp, 12.dp)) {
                         if (updateVersion.isNotEmpty()) {
                             Text(
                                 text = "新版本：\n$updateVersion",
-                                style = MaterialTheme.typography.titleLarge,
+                                style = AppTheme.type.titleLarge,
                             )
                         } else {
                             Text(
                                 text = "检测到新版本",
-                                style = MaterialTheme.typography.titleLarge,
+                                style = AppTheme.type.titleLarge,
                             )
                         }
 
                         if (releaseNotes != null) {
                             Spacer(modifier = Modifier.height(16.dp))
                             Surface(
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                shape = MaterialTheme.shapes.small,
+                                color = AppTheme.colors.surfaceContainer,
+                                shape = AppTheme.shapes.small,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Column(modifier = Modifier.padding(12.dp, 8.dp)) {
                                     Text(
                                         "更新内容",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        style = AppTheme.type.titleMedium,
+                                        color = AppTheme.colors.onSurface,
                                         modifier = Modifier.padding(bottom = 8.dp),
                                     )
                                     SelectionContainer {
@@ -214,8 +214,8 @@ fun SystemAndUpdateSettingsScreen(
                                                     val prNumber = matchResult.groupValues[1]
                                                     withLink(LinkAnnotation.Url("https://github.com/KLsingDis/zhihu-lite/pull/$prNumber")) {
                                                         withStyle(
-                                                            MaterialTheme.typography.bodyMedium
-                                                                .copy(color = MaterialTheme.colorScheme.primary)
+                                                            AppTheme.type.bodyMedium
+                                                                .copy(color = AppTheme.colors.primary)
                                                                 .toSpanStyle(),
                                                         ) {
                                                             append("#$prNumber")
@@ -225,8 +225,8 @@ fun SystemAndUpdateSettingsScreen(
                                                 }
                                                 append(releaseNotes!!.substring(lastIndex))
                                             },
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = AppTheme.type.bodyMedium,
+                                            color = AppTheme.colors.onSurfaceVariant,
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(12.dp))
@@ -262,7 +262,7 @@ fun SystemAndUpdateSettingsScreen(
                             }
                             Text(
                                 "使用国内网盘下载，不需要梯，网络稳定。您也可以选择使用GitHub下载。",
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = AppTheme.type.bodyMedium,
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                         }

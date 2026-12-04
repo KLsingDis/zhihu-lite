@@ -17,12 +17,12 @@
 
 package com.github.zly2006.zhihu.ui
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalButton
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.HttpStatusException
 
 @Composable
@@ -39,7 +39,7 @@ internal fun WriteOperationErrorDialog(
         text = {
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodySmall,
+                style = AppTheme.type.bodySmall,
             )
         },
         confirmButton = {

@@ -37,9 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -77,6 +74,7 @@ import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.navigation.WritePin
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
@@ -100,6 +98,8 @@ import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowDown
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowUp
 import com.github.zly2006.zhihu.ui.icons.Share
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.raiseForStatus
 import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
@@ -600,7 +600,7 @@ private fun TopicHeader(
             )
             Spacer(Modifier.width(16.dp))
             Column {
-                Text(detail?.name?.ifBlank { destination.name } ?: destination.name, style = MaterialTheme.typography.headlineSmall)
+                Text(detail?.name?.ifBlank { destination.name } ?: destination.name, style = AppTheme.type.headlineSmall)
                 when {
                     detail != null -> Text(
                         listOfNotNull(
@@ -611,7 +611,7 @@ private fun TopicHeader(
                         ).joinToString(" · "),
                     )
                     detailErrorMessage != null -> AppTextButton(onClick = onRetryDetail) {
-                        Text("话题信息加载失败：$detailErrorMessage，点击重试", color = MaterialTheme.colorScheme.error)
+                        Text("话题信息加载失败：$detailErrorMessage，点击重试", color = AppTheme.colors.error)
                     }
                     else -> Text("正在加载话题信息…")
                 }
@@ -663,7 +663,7 @@ private fun TopicIntroduction(
     onExpandedChange: (Boolean) -> Unit,
 ) {
     var canCollapse by remember(introduction) { mutableStateOf(false) }
-    val surfaceColor = MaterialTheme.colorScheme.surface
+    val surfaceColor = AppTheme.colors.surface
     Box(
         modifier =
             Modifier
@@ -675,7 +675,7 @@ private fun TopicIntroduction(
     ) {
         Text(
             text = introduction,
-            style = MaterialTheme.typography.bodyMedium,
+            style = AppTheme.type.bodyMedium,
             maxLines = if (isExpanded) Int.MAX_VALUE else 3,
             overflow = TextOverflow.Clip,
             modifier =

@@ -35,11 +35,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -74,6 +69,7 @@ import com.github.zly2006.zhihu.notification.NotificationSettingsStore
 import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -89,6 +85,10 @@ import com.github.zly2006.zhihu.ui.icons.MarkChatRead
 import com.github.zly2006.zhihu.ui.icons.Notifications
 import com.github.zly2006.zhihu.ui.icons.PersonAddAlt1
 import com.github.zly2006.zhihu.ui.icons.Settings
+import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.formatRelativeTime
 import com.github.zly2006.zhihu.viewmodel.MobileNotificationCategory
 import com.github.zly2006.zhihu.viewmodel.NotificationEnvironment
@@ -155,7 +155,7 @@ fun NotificationScreen() {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = AppTheme.colors.surface,
                 ),
             )
         },
@@ -199,7 +199,7 @@ fun NotificationScreen() {
                     }
                     viewModel.invitation?.let { invitation ->
                         item(key = "notification_invitation") {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                            HorizontalDivider(color = AppTheme.colors.outlineVariant.copy(alpha = 0.45f))
                             NotificationInvitationRow(
                                 invitation = invitation,
                                 showUnreadBadge = settingsStore.getUnreadBadgeEnabled(),
@@ -210,7 +210,7 @@ fun NotificationScreen() {
                     item(key = "notification_messages_divider") {
                         HorizontalDivider(
                             thickness = 8.dp,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            color = AppTheme.colors.surfaceContainerLow,
                         )
                     }
                 },
@@ -269,7 +269,7 @@ private fun NotificationCategoryRow(
                 }
                 Text(
                     text = category.detailTitle,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = AppTheme.type.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -296,8 +296,8 @@ private fun NotificationInvitationRow(
         Surface(
             modifier = Modifier.size(52.dp),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            color = AppTheme.colors.primary,
+            contentColor = AppTheme.colors.onPrimary,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(AppIcons.ContactPage, contentDescription = null, modifier = Modifier.size(28.dp))
@@ -307,15 +307,15 @@ private fun NotificationInvitationRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = invitation.title.ifBlank { "邀请回答" },
-                style = MaterialTheme.typography.titleMedium,
+                style = AppTheme.type.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = invitation.textPrefix + invitation.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -351,13 +351,13 @@ private fun NotificationConversationRow(
                 modifier = Modifier
                     .size(52.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .background(AppTheme.colors.surfaceVariant),
             )
         } else {
             Surface(
                 modifier = Modifier.size(52.dp),
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = AppTheme.colors.primaryContainer,
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(AppIcons.Notifications, contentDescription = null)
@@ -369,7 +369,7 @@ private fun NotificationConversationRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = notification.displayTitle(),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = AppTheme.type.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -378,8 +378,8 @@ private fun NotificationConversationRow(
                 notification.notificationListDate().takeIf { it.isNotBlank() }?.let { created ->
                     Text(
                         text = created,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                         modifier = Modifier.padding(start = 8.dp),
                     )
                 }
@@ -387,8 +387,8 @@ private fun NotificationConversationRow(
             Spacer(Modifier.height(3.dp))
             Text(
                 text = notification.content?.text.orEmpty(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -411,7 +411,7 @@ fun NotificationItemView(
     val backgroundColor = if (notification.isRead) {
         Color.Transparent
     } else {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f)
+        AppTheme.colors.primaryContainer.copy(alpha = 0.1f)
     }
 
     Surface(
@@ -437,7 +437,7 @@ fun NotificationItemView(
                 ) {
                     if (!notification.isRead) {
                         Surface(
-                            color = MaterialTheme.colorScheme.error,
+                            color = AppTheme.colors.error,
                             shape = CircleShape,
                             modifier = Modifier.size(6.dp),
                         ) {}
@@ -451,7 +451,7 @@ fun NotificationItemView(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                            .background(AppTheme.colors.surfaceVariant),
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                 }
@@ -459,7 +459,7 @@ fun NotificationItemView(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = notification.displayTitle(),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = AppTheme.type.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -468,8 +468,8 @@ fun NotificationItemView(
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -482,7 +482,7 @@ fun NotificationItemView(
                     } else if (notification.content?.subTitle?.contains("评论了") == true) {
                         val document = Ksoup.parseBodyFragment(notification.content.abstractText)
                         val openExternalUrl = rememberExternalUrlOpener()
-                        val linkColor = MaterialTheme.colorScheme.primary
+                        val linkColor = AppTheme.colors.primary
                         val string = remember(notification.content.abstractText, linkColor) {
                             emojisUsed.clear()
                             buildAnnotatedString {
@@ -511,8 +511,8 @@ fun NotificationItemView(
                         Text(
                             text = displayText,
                             inlineContent = inlineContent,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodyMedium.copy(fontSize = 13.sp),
+                            color = AppTheme.colors.onSurfaceVariant,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -521,8 +521,8 @@ fun NotificationItemView(
 
                 Text(
                     text = formatRelativeTime(notification.created),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
@@ -531,13 +531,13 @@ fun NotificationItemView(
                 Spacer(modifier = Modifier.height(10.dp))
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    color = AppTheme.colors.surfaceVariant.copy(alpha = 0.5f),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
                         text = sourceText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(12.dp),

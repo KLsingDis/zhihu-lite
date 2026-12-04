@@ -36,10 +36,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,6 +81,7 @@ import com.github.zly2006.zhihu.reading.loadReadingPlaybackSpeed
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
 import com.github.zly2006.zhihu.reading.toReadingQueueItem
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppCard
 import com.github.zly2006.zhihu.ui.components.AppCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
@@ -107,6 +104,9 @@ import com.github.zly2006.zhihu.ui.icons.Share
 import com.github.zly2006.zhihu.ui.icons.ThumbUp
 import com.github.zly2006.zhihu.ui.icons.ThumbUpFill
 import com.github.zly2006.zhihu.ui.icons.VolumeUp
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.util.jsonObject
 import com.github.zly2006.zhihu.util.twoDigitString
@@ -297,7 +297,7 @@ fun PinScreen(
                             }
                             append("想法")
                         },
-                        style = MaterialTheme.typography.titleMedium,
+                        style = AppTheme.type.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                 },
@@ -401,7 +401,7 @@ fun PinScreen(
                     ) {
                         Text(
                             "加载失败: ${errorMessage.orEmpty()}",
-                            color = MaterialTheme.colorScheme.error,
+                            color = AppTheme.colors.error,
                             modifier = Modifier.testTag(PIN_SCREEN_ERROR_TAG),
                         )
                     }
@@ -551,7 +551,7 @@ private fun PinContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             pin.author.name,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = AppTheme.type.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -566,8 +566,8 @@ private fun PinContent(
                     if (pin.author.headline.isNotEmpty()) {
                         Text(
                             pin.author.headline,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodySmall,
+                            color = AppTheme.colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -578,18 +578,18 @@ private fun PinContent(
                 Surface(
                     shape = RoundedCornerShape(18.dp),
                     color = if (pin.author.isFollowing) {
-                        MaterialTheme.colorScheme.surfaceVariant
+                        AppTheme.colors.surfaceVariant
                     } else {
-                        MaterialTheme.colorScheme.primaryContainer
+                        AppTheme.colors.primaryContainer
                     },
                 ) {
                     Text(
                         text = if (pin.author.isFollowing) "已关注" else "关注",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = AppTheme.type.bodySmall,
                         color = if (pin.author.isFollowing) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                            AppTheme.colors.onSurfaceVariant
                         } else {
-                            MaterialTheme.colorScheme.onPrimaryContainer
+                            AppTheme.colors.onPrimaryContainer
                         },
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     )
@@ -608,8 +608,8 @@ private fun PinContent(
                     append(Instant.fromEpochSeconds(pin.updated).toLocalDateTime(TimeZone.currentSystemDefault()).run { "$year-${(month.ordinal + 1).twoDigitString()}-${day.twoDigitString()} ${hour.twoDigitString()}:${minute.twoDigitString()}" })
                 }
             },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AppTheme.type.bodySmall,
+            color = AppTheme.colors.onSurfaceVariant,
         )
 
         if (likeCount > 0) {
@@ -622,8 +622,8 @@ private fun PinContent(
                 } else {
                     "${formatCompactCount(likeCount)} 人赞同了该想法"
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodySmall,
+                color = AppTheme.colors.onSurfaceVariant,
                 modifier = Modifier.clickable(onClick = onSocialCreditClick),
             )
         }
@@ -687,7 +687,7 @@ private fun PinContent(
                         }
                     },
                 colors = AppCardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    containerColor = AppTheme.colors.surfaceVariant.copy(alpha = 0.5f),
                 ),
             ) {
                 Column(
@@ -695,20 +695,20 @@ private fun PinContent(
                 ) {
                     Text(
                         "关联内容",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = AppTheme.type.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     if (isRelatedLoading) {
                         Text(
                             text = "正在加载关联内容...",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                     } else if (!relatedTitle.isNullOrBlank()) {
                         Text(
                             text = relatedTitle!!,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = AppTheme.type.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -717,8 +717,8 @@ private fun PinContent(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = relatedPreview!!,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = AppTheme.type.bodyMedium,
+                                color = AppTheme.colors.onSurfaceVariant,
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -726,15 +726,15 @@ private fun PinContent(
                     } else {
                         Text(
                             text = "${linkCardTypeLabel(linkCard.dataContentType)} · ${linkCard.dataContentId}",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = AppTheme.type.bodyMedium,
                         )
                     }
                     if (relatedTitle.isNullOrBlank() && linkCard.url.isNotBlank()) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = linkCard.url,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = AppTheme.type.bodySmall,
+                            color = AppTheme.colors.primary,
                         )
                     }
                 }
@@ -759,7 +759,7 @@ private fun PinContent(
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     "$likeCount",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTheme.type.bodyMedium,
                 )
             }
 
@@ -775,7 +775,7 @@ private fun PinContent(
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     "${pin.commentCount}",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTheme.type.bodyMedium,
                 )
             }
         }
@@ -786,15 +786,15 @@ private fun PinContent(
             Spacer(modifier = Modifier.height(24.dp))
             Text(
                 "话题",
-                style = MaterialTheme.typography.titleSmall,
+                style = AppTheme.type.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.height(8.dp))
             pin.topics.forEach { topic ->
                 Text(
                     "# ${topic.name}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = AppTheme.type.bodyMedium,
+                    color = AppTheme.colors.primary,
                     modifier = Modifier
                         .padding(vertical = 4.dp)
                         .clickable {
@@ -825,7 +825,7 @@ private fun PinPollCard(
             .fillMaxWidth()
             .testTag(PIN_SCREEN_POLL_CARD_TAG),
         colors = AppCardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            containerColor = AppTheme.colors.surfaceVariant.copy(alpha = 0.5f),
         ),
     ) {
         Column(
@@ -833,14 +833,14 @@ private fun PinPollCard(
         ) {
             Text(
                 text = poll.title.ifBlank { "想法投票" },
-                style = MaterialTheme.typography.titleMedium,
+                style = AppTheme.type.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = poll.statusText(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodySmall,
+                color = AppTheme.colors.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(12.dp))
             poll.options.forEach { option ->
@@ -859,7 +859,7 @@ private fun PinPollCard(
                     ) {
                         Text(
                             text = option.title,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = AppTheme.type.bodyMedium,
                             modifier = Modifier.weight(1f),
                         )
                         if (votingOptionId == option.id) {
@@ -872,8 +872,8 @@ private fun PinPollCard(
             if (errorMessage != null) {
                 Text(
                     text = "投票失败: $errorMessage",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.error,
                 )
             }
         }
@@ -892,9 +892,9 @@ private fun PinPollResultRow(
     }
     val rowShape = RoundedCornerShape(12.dp)
     val indicatorColor = if (option.isSelected) {
-        MaterialTheme.colorScheme.primaryContainer
+        AppTheme.colors.primaryContainer
     } else {
-        MaterialTheme.colorScheme.surfaceVariant
+        AppTheme.colors.surfaceVariant
     }
     Surface(
         modifier = Modifier
@@ -902,9 +902,9 @@ private fun PinPollResultRow(
             .testTag(pinScreenPollOptionTag(option.id)),
         shape = rowShape,
         color = if (option.isSelected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+            AppTheme.colors.primaryContainer.copy(alpha = 0.35f)
         } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+            AppTheme.colors.surfaceVariant.copy(alpha = 0.35f)
         },
     ) {
         Row(
@@ -926,26 +926,26 @@ private fun PinPollResultRow(
         ) {
             Text(
                 text = option.title,
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.type.bodyMedium,
                 color = if (option.isSelected) {
-                    MaterialTheme.colorScheme.primary
+                    AppTheme.colors.primary
                 } else {
-                    MaterialTheme.colorScheme.onSurface
+                    AppTheme.colors.onSurface
                 },
                 modifier = Modifier.weight(1f),
             )
             if (option.isSelected) {
                 Text(
                     text = "已选",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = AppTheme.type.labelMedium,
+                    color = AppTheme.colors.primary,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Text(
                 text = "${option.votingCount} 票",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodySmall,
+                color = AppTheme.colors.onSurfaceVariant,
             )
         }
     }

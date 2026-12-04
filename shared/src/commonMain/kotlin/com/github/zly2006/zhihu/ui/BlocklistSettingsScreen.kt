@@ -33,11 +33,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +54,7 @@ import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.platform.isBlocklistNlpSupported
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
@@ -75,6 +73,8 @@ import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Close
 import com.github.zly2006.zhihu.ui.icons.Delete
 import com.github.zly2006.zhihu.ui.icons.Search
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.subscreens.formatBlockedTime
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedContent
@@ -250,7 +250,7 @@ fun BlocklistSettingsScreen(
                         .padding(16.dp)
                         .testTag(BlocklistSettingsTestTags.STATS_CARD),
                     colors = AppCardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        containerColor = AppTheme.colors.secondaryContainer,
                     ),
                 ) {
                     Column(
@@ -258,8 +258,8 @@ fun BlocklistSettingsScreen(
                     ) {
                         Text(
                             "屏蔽统计",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            style = AppTheme.type.titleMedium,
+                            color = AppTheme.colors.onSecondaryContainer,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(
@@ -269,45 +269,45 @@ fun BlocklistSettingsScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     "屏蔽关键词",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = AppTheme.type.bodySmall,
                                 )
                                 Text(
                                     "${statsData.keywordCount}",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    style = AppTheme.type.headlineMedium,
+                                    color = AppTheme.colors.primary,
                                 )
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     "屏蔽用户",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = AppTheme.type.bodySmall,
                                 )
                                 Text(
                                     "${statsData.userCount}",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    style = AppTheme.type.headlineMedium,
+                                    color = AppTheme.colors.primary,
                                 )
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     "屏蔽提问者",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = AppTheme.type.bodySmall,
                                 )
                                 Text(
                                     "${statsData.questionAuthorCount}",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    style = AppTheme.type.headlineMedium,
+                                    color = AppTheme.colors.primary,
                                 )
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     "屏蔽主题",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = AppTheme.type.bodySmall,
                                 )
                                 Text(
                                     "${statsData.topicCount}",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    style = AppTheme.type.headlineMedium,
+                                    color = AppTheme.colors.primary,
                                 )
                             }
                         }
@@ -633,7 +633,7 @@ fun BlockedKeywordsList(
                     modifier = Modifier.testTag(BlocklistSettingsTestTags.KEYWORD_CLEAR_BUTTON),
                     onClick = onClearAll,
                     colors = AppButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
+                        containerColor = AppTheme.colors.error,
                     ),
                 ) {
                     Text("清空全部")
@@ -650,14 +650,14 @@ fun BlockedKeywordsList(
             ) {
                 Text(
                     "暂无精确匹配关键词",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyLarge,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "点击右下角的 + 按钮添加传统关键词屏蔽",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         } else {
@@ -689,7 +689,7 @@ fun BlockedKeywordsList(
                                 Icon(
                                     AppIcons.Delete,
                                     contentDescription = "删除",
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = AppTheme.colors.error,
                                 )
                             }
                         },
@@ -726,7 +726,7 @@ private fun <T> BlockedPeopleList(
                     modifier = Modifier.testTag("blocklistSettings:$category:clear"),
                     onClick = onClearAll,
                     colors = AppButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
+                        containerColor = AppTheme.colors.error,
                     ),
                 ) {
                     Text("清空全部")
@@ -743,14 +743,14 @@ private fun <T> BlockedPeopleList(
             ) {
                 Text(
                     emptyText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyLarge,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "点击右下角的 + 按钮添加",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         } else {
@@ -785,7 +785,7 @@ private fun <T> BlockedPeopleList(
                                 Icon(
                                     AppIcons.Delete,
                                     contentDescription = "删除",
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = AppTheme.colors.error,
                                 )
                             }
                         },
@@ -849,8 +849,8 @@ fun AddKeywordDialog(
                 if (isRegex) {
                     Text(
                         "提示：使用正则表达式可以实现更灵活的匹配，但语法错误会导致该关键词无效",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
@@ -917,8 +917,8 @@ fun AddUserDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     hint,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         },
@@ -964,14 +964,14 @@ fun BlockedTopicsList(
             ) {
                 Text(
                     "暂无屏蔽主题",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyLarge,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "点击右下角的 + 按钮添加要屏蔽的主题",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         } else {
@@ -986,8 +986,8 @@ fun BlockedTopicsList(
                     modifier = Modifier.testTag(BlocklistSettingsTestTags.TOPIC_CLEAR_BUTTON),
                     onClick = { showClearConfirmDialog = true },
                     colors = AppButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        containerColor = AppTheme.colors.errorContainer,
+                        contentColor = AppTheme.colors.onErrorContainer,
                     ),
                 ) {
                     Text("清空全部")
@@ -1013,7 +1013,7 @@ fun BlockedTopicsList(
                                 Icon(
                                     AppIcons.Delete,
                                     contentDescription = "删除",
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = AppTheme.colors.error,
                                 )
                             }
                         },
@@ -1036,7 +1036,7 @@ fun BlockedTopicsList(
                         showClearConfirmDialog = false
                     },
                     colors = AppButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
+                        containerColor = AppTheme.colors.error,
                     ),
                 ) {
                     Text("清空")
@@ -1116,8 +1116,8 @@ fun BlockedContentsList(
             ) {
                 Text(
                     if (contents.isEmpty()) "暂无屏蔽内容" else "没有匹配的屏蔽内容",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyLarge,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
         } else {
@@ -1153,7 +1153,7 @@ fun BlockedContentsList(
                                 Icon(
                                     AppIcons.Delete,
                                     contentDescription = "取消屏蔽",
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = AppTheme.colors.error,
                                 )
                             }
                         },
@@ -1191,7 +1191,7 @@ fun AddTopicDialog(
             Column {
                 Text(
                     "输入要屏蔽的主题ID和名称。主题ID可以从知乎网页版主题链接中获取。",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppTheme.type.bodySmall,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 AppOutlinedTextField(

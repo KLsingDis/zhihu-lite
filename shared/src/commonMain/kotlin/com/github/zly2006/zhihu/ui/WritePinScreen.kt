@@ -34,10 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +81,7 @@ import com.github.zly2006.zhihu.navigation.WritePin
 import com.github.zly2006.zhihu.platform.rememberPlainTextClipboard
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -97,6 +94,9 @@ import com.github.zly2006.zhihu.ui.components.WriteContentMarkdownEditor
 import com.github.zly2006.zhihu.ui.components.WriteContentPreviewSheet
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.json
 import com.github.zly2006.zhihu.util.raiseForStatus
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
@@ -443,7 +443,7 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .background(MaterialTheme.colorScheme.background)
+                    .background(AppTheme.colors.background)
                     .imePadding()
                     .padding(horizontal = 16.dp),
         ) {
@@ -457,10 +457,10 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
                             .testTag(WRITE_PIN_TITLE_TAG),
                     enabled = !isSubmitting,
                     textStyle =
-                        MaterialTheme.typography.titleLarge.copy(
-                            color = MaterialTheme.colorScheme.onBackground,
+                        AppTheme.type.titleLarge.copy(
+                            color = AppTheme.colors.onBackground,
                         ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    cursorBrush = SolidColor(AppTheme.colors.primary),
                     decorationBox = { innerTextField ->
                         Box(
                             modifier =
@@ -471,8 +471,8 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
                             if (title.text.isEmpty()) {
                                 Text(
                                     text = "标题",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = AppTheme.type.titleLarge,
+                                    color = AppTheme.colors.onSurfaceVariant,
                                 )
                             }
                             innerTextField()
@@ -490,8 +490,8 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
                     ) {
                         Text(
                             text = "图片 ${images.size}/$PIN_IMAGE_LIMIT",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.labelLarge,
+                            color = AppTheme.colors.onSurfaceVariant,
                         )
                         images.forEachIndexed { index, image ->
                             Row(
@@ -505,19 +505,19 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
                                     modifier =
                                         Modifier
                                             .size(56.dp)
-                                            .clip(MaterialTheme.shapes.small),
+                                            .clip(AppTheme.shapes.small),
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "图片 ${index + 1}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onBackground,
+                                        style = AppTheme.type.bodyMedium,
+                                        color = AppTheme.colors.onBackground,
                                     )
                                     Text(
                                         text = "${image.rawWidth} x ${image.rawHeight}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = AppTheme.type.bodySmall,
+                                        color = AppTheme.colors.onSurfaceVariant,
                                     )
                                 }
                                 AppTextButton(
@@ -543,14 +543,14 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
                             .fillMaxWidth()
                             .weight(1f),
                     topPadding = 4.dp,
-                    visualTransformation = PinTopicVisualTransformation(selectedTopics, MaterialTheme.colorScheme.primary),
+                    visualTransformation = PinTopicVisualTransformation(selectedTopics, AppTheme.colors.primary),
                     extraShortcuts = listOf(MarkdownShortcut.Topic),
                 )
                 if (topicSuggestions.isNotEmpty()) {
                     Surface(
                         modifier = Modifier.fillMaxWidth().testTag(WRITE_PIN_TOPIC_SUGGESTIONS_TAG),
                         tonalElevation = 4.dp,
-                        shape = MaterialTheme.shapes.medium,
+                        shape = AppTheme.shapes.medium,
                     ) {
                         Column(
                             Modifier
@@ -586,7 +586,7 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
                                     Column(Modifier.fillMaxWidth()) {
                                         Text("#${topic.name}")
                                         if (topic.discussCount.isNotBlank()) {
-                                            Text(topic.discussCount, style = MaterialTheme.typography.bodySmall)
+                                            Text(topic.discussCount, style = AppTheme.type.bodySmall)
                                         }
                                     }
                                 }
