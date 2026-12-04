@@ -10,7 +10,6 @@ app/src/main/java/com/github/zly2006/zhihu/QRCodeScanActivity.kt
 app/src/main/java/com/github/zly2006/zhihu/VideoPlayerActivity.kt
 app/src/main/java/com/github/zly2006/zhihu/WebviewActivity.kt
 shared/src/androidMain/kotlin/com/github/zly2006/zhihu/theme/AndroidThemeSupport.kt
-shared/src/androidMain/kotlin/com/github/zly2006/zhihu/ui/components/MacosModalBottomSheetDialog.android.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/theme/AppTheme.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/theme/AppTokens.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/theme/InkIndication.kt
@@ -30,11 +29,7 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/PinScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/QuestionScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/SearchScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/TopicScreen.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/WriteAnswerScreen.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/WritePinScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/adaptive/AppWindowSizeClass.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/article/ArticleActionsMenu.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/article/ArticleSheets.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AnnouncementCard.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppButtons.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppCard.kt
@@ -46,6 +41,7 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppNavigatio
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppOverlays.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppProgressIndicators.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppScaffold.kt
+shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppSheetState.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppSkeleton.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppSnackbar.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppTabs.kt
@@ -54,7 +50,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AppTextField
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/BlockByKeywordsDialogContent.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/BlockUserDialog.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CollectionDialogComponent.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CommentScreenComponent.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ContentBlockActions.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/CreateCollectionDialog.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ExportDialogComponent.kt
@@ -68,7 +63,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/PaginatedLis
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/PinFeedImages.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ReadingPlayerBar.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/RiskControlPromptHost.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/SegmentHighlight.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/SettingItem.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/ShareDialogComponent.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/TwoRowsTopAppBar.kt
@@ -77,7 +71,6 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/UndoMessageH
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/VerticalReadingProgressBar.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/VotersSheet.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/WriteContentEditor.kt
-shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/WriteContentPreviewSheet.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/HorizontalDivider.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/Surface.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/Text.kt
@@ -85,13 +78,10 @@ shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/BlockedFeedH
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/ColorSchemeScreen.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/util/ProvideContentColorTextStyle.kt
 shared/src/commonTest/kotlin/com/github/zly2006/zhihu/theme/ThemeColorSchemeTest.kt
-shared/src/iosMain/kotlin/com/github/zly2006/zhihu/ui/components/MacosModalBottomSheetDialog.ios.kt
 shared/src/jvmMain/kotlin/com/github/zly2006/zhihu/theme/PlatformTheme.jvm.kt
-shared/src/jvmMain/kotlin/com/github/zly2006/zhihu/ui/components/MacosModalBottomSheetDialog.jvm.kt
 shared/src/jvmTest/kotlin/com/github/zly2006/zhihu/account/QrLoginPaneTest.kt
 shared/src/jvmTest/kotlin/com/github/zly2006/zhihu/perf/JvmPerfBaselineTest.kt
 shared/src/jvmTest/kotlin/com/github/zly2006/zhihu/ui/components/AppErrorStateJvmTest.kt
 shared/src/macosMain/kotlin/com/github/zly2006/zhihu/platform/MacosUserMessageHost.kt
-shared/src/macosMain/kotlin/com/github/zly2006/zhihu/ui/components/ModalBottomSheetDialog.macos.kt
 shared/src/nativeMain/kotlin/com/github/zly2006/zhihu/theme/PlatformTheme.native.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/Icon.kt

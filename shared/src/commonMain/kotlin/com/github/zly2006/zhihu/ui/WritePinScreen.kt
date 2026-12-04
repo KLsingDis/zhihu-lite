@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,6 +91,7 @@ import com.github.zly2006.zhihu.ui.components.MarkdownShortcut
 import com.github.zly2006.zhihu.ui.components.WriteContentFabColumn
 import com.github.zly2006.zhihu.ui.components.WriteContentMarkdownEditor
 import com.github.zly2006.zhihu.ui.components.WriteContentPreviewSheet
+import com.github.zly2006.zhihu.ui.components.rememberAppModalBottomSheetState
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.primitives.Icon
@@ -203,7 +203,6 @@ private class PinTopicVisualTransformation(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WritePinScreen(destination: WritePin = WritePin()) {
     val navigator = LocalNavigator.current
@@ -243,7 +242,7 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
     var isUploadingImage by remember { mutableStateOf(false) }
     var errorDialogMessage by remember { mutableStateOf<String?>(null) }
     var showPreviewSheet by remember { mutableStateOf(false) }
-    val previewSheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val previewSheetState = rememberAppModalBottomSheetState(skipPartiallyExpanded = true)
     var previewMarkdown by remember { mutableStateOf<String?>(null) }
 
     fun updateContent(newValue: TextFieldValue) {

@@ -30,14 +30,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +54,7 @@ import com.github.zly2006.zhihu.platform.exportTestTagsForUiAutomation
 import com.github.zly2006.zhihu.reading.ReadingPlaybackStatus
 import com.github.zly2006.zhihu.reading.ReadingPlayerState
 import com.github.zly2006.zhihu.reading.ReadingQueueItem
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Check
 import com.github.zly2006.zhihu.ui.icons.GraphicEq
@@ -73,6 +68,9 @@ import com.github.zly2006.zhihu.ui.icons.SkipNext
 import com.github.zly2006.zhihu.ui.icons.SkipPrevious
 import com.github.zly2006.zhihu.ui.icons.Speed
 import com.github.zly2006.zhihu.ui.icons.Stop
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -125,7 +123,7 @@ fun ReadingPlayerBar(
                 .fillMaxWidth()
                 .testTag(READING_PLAYER_BAR_TAG),
             shape = containerShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            color = AppTheme.colors.surfaceContainerHighest,
             tonalElevation = 3.dp,
             shadowElevation = 4.dp,
         ) {
@@ -145,7 +143,7 @@ fun ReadingPlayerBar(
                     ) {
                         Text(
                             text = item.displayTitle,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = AppTheme.type.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -158,8 +156,8 @@ fun ReadingPlayerBar(
                                 append(" · ")
                                 append(item.contentType.displayName)
                             },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.type.labelMedium,
+                            color = AppTheme.colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -254,7 +252,7 @@ fun CompactReadingPlayerButton(
             )
             Text(
                 text = progress,
-                style = MaterialTheme.typography.labelSmall,
+                style = AppTheme.type.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )
@@ -283,8 +281,8 @@ private fun ReadingPlaybackSpeedMenu(
                     stateDescription = "当前 ${currentLabel.replace("×", " 倍")}"
                 },
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            color = AppTheme.colors.secondaryContainer,
+            contentColor = AppTheme.colors.onSecondaryContainer,
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -298,7 +296,7 @@ private fun ReadingPlaybackSpeedMenu(
                 )
                 Text(
                     text = currentLabel,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = AppTheme.type.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -344,7 +342,6 @@ private fun ReadingPlaybackSpeedMenu(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReadingQueueSheet(
     state: ReadingPlayerState,
@@ -355,7 +352,7 @@ fun ReadingQueueSheet(
     if (!state.hasSession) return
     MyModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberAppModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = Modifier.testTag(READING_QUEUE_SHEET_TAG),
     ) {
         Row(
@@ -368,13 +365,13 @@ fun ReadingQueueSheet(
             Column {
                 Text(
                     text = "播放列表",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = AppTheme.type.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
                     text = "${state.currentIndex + 1} / ${state.queue.size}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.type.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
                 )
             }
             AppButton(
@@ -429,9 +426,9 @@ fun ReadingQueueSheet(
                     },
                     colors = ListItemDefaults.colors(
                         containerColor = if (isCurrent) {
-                            MaterialTheme.colorScheme.secondaryContainer
+                            AppTheme.colors.secondaryContainer
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
+                            AppTheme.colors.surfaceContainerLow
                         },
                     ),
                     modifier = Modifier

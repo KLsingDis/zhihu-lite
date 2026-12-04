@@ -29,8 +29,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,10 +39,10 @@ import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
+import com.github.zly2006.zhihu.ui.components.rememberAppModalBottomSheetState
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ArticleSummarySheet(
     showDialog: Boolean,
@@ -56,7 +54,7 @@ internal fun ArticleSummarySheet(
 ) {
     if (!showDialog) return
     val scrollState = rememberScrollState()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberAppModalBottomSheetState(skipPartiallyExpanded = true)
     MyModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -103,7 +101,6 @@ internal fun ArticleSummarySheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AigcFlagSheet(
     showDialog: Boolean,
@@ -112,7 +109,7 @@ internal fun AigcFlagSheet(
     onSubmitRequest: () -> Unit,
 ) {
     if (!showDialog) return
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberAppModalBottomSheetState(skipPartiallyExpanded = true)
     MyModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,

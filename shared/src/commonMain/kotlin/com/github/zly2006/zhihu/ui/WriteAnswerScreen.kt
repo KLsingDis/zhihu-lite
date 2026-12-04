@@ -31,8 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,6 +83,7 @@ import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
 import com.github.zly2006.zhihu.ui.components.WriteContentFabColumn
 import com.github.zly2006.zhihu.ui.components.WriteContentMarkdownEditor
 import com.github.zly2006.zhihu.ui.components.WriteContentPreviewSheet
+import com.github.zly2006.zhihu.ui.components.rememberAppModalBottomSheetState
 import com.github.zly2006.zhihu.ui.components.replaceSelection
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
@@ -108,7 +107,6 @@ const val WRITE_ANSWER_FAB_PREVIEW_TAG = "WriteAnswerFabPreview"
 const val WRITE_ANSWER_FAB_IMAGE_TAG = "WriteAnswerFabImage"
 const val WRITE_ANSWER_FAB_SAVE_TAG = "WriteAnswerFabSave"
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WriteAnswerScreen(
     destination: WriteAnswer,
@@ -135,8 +133,8 @@ fun WriteAnswerScreen(
     var errorDialogMessage by remember { mutableStateOf<String?>(null) }
     var showSettingsSheet by remember { mutableStateOf(false) }
     var showPreviewSheet by remember { mutableStateOf(false) }
-    val settingsSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val previewSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val settingsSheetState = rememberAppModalBottomSheetState(skipPartiallyExpanded = true)
+    val previewSheetState = rememberAppModalBottomSheetState(skipPartiallyExpanded = true)
     var previewMarkdown by remember { mutableStateOf<String?>(null) }
 
     suspend fun ensureAnswerId(): Long? {

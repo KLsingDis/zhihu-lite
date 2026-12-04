@@ -26,14 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -55,12 +47,17 @@ import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.CommentHolder
 import com.github.zly2006.zhihu.navigation.NavDestination
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.CommentScreen
 import com.github.zly2006.zhihu.ui.commentThreadKey
 import com.github.zly2006.zhihu.ui.consumePendingCommentId
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.KeyboardArrowRight
+import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.viewmodel.CommentItem
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -76,7 +73,6 @@ enum class CommentPresentation {
 /**
  * 最好不要在 if 或者其他条件语句中使用，这会导致本组件内部状态丢失。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommentScreenComponent(
     showComments: Boolean,
@@ -109,8 +105,8 @@ fun CommentScreenComponent(
     ) {
         LazyListState()
     }
-    val rootSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val childSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val rootSheetState = rememberAppModalBottomSheetState(skipPartiallyExpanded = true)
+    val childSheetState = rememberAppModalBottomSheetState(skipPartiallyExpanded = true)
     val childTarget = activeChildComment?.clickTarget
     val childDraftKey = childTarget?.commentThreadKey()
     var childListResetToken by rememberSaveable(contentStateKey) { mutableIntStateOf(0) }
@@ -129,7 +125,7 @@ fun CommentScreenComponent(
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text,
-                style = MaterialTheme.typography.bodyMedium.copy(
+                style = AppTheme.type.bodyMedium.copy(
                     fontWeight = FontWeight.Bold,
                 ),
                 textAlign = TextAlign.Center,
@@ -214,7 +210,7 @@ fun CommentScreenComponent(
         MyModalBottomSheet(
             onDismissRequest = { dismissRootComments() },
             sheetState = rootSheetState,
-            properties = ModalBottomSheetProperties(
+            properties = AppModalBottomSheetProperties(
                 shouldDismissOnBackPress = true,
                 shouldDismissOnClickOutside = true,
             ),
@@ -250,7 +246,7 @@ fun CommentScreenComponent(
                 childListResetToken += 1
             },
             sheetState = childSheetState,
-            properties = ModalBottomSheetProperties(
+            properties = AppModalBottomSheetProperties(
                 shouldDismissOnBackPress = true,
                 shouldDismissOnClickOutside = true,
             ),
@@ -285,7 +281,7 @@ private fun CommentPaneScaffold(
         modifier = modifier
             .fillMaxHeight()
             .testTag(COMMENT_PANE_TAG),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = AppTheme.colors.surfaceContainerLow,
     ) {
         Column {
             Row(
@@ -297,7 +293,7 @@ private fun CommentPaneScaffold(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = AppTheme.type.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
                 AppIconButton(

@@ -28,8 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -64,6 +62,7 @@ import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.ContentBlockTarget
 import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
 import com.github.zly2006.zhihu.ui.components.ShareAction
+import com.github.zly2006.zhihu.ui.components.rememberAppModalBottomSheetState
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Block
@@ -104,7 +103,6 @@ internal fun voteUpNeutralButtonColors() = AppButtonDefaults.buttonColors(
     contentColor = AppTheme.colors.onSecondaryContainer,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArticleActionsMenu(
     article: Article,
@@ -147,7 +145,7 @@ fun ArticleActionsMenu(
     val readingPreferences = loadReadingPreferences(readingSettings)
     val readingPlaybackSpeed = loadReadingPlaybackSpeed(readingSettings)
     val hasReadingSession = readingPlayerState.hasSession
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberAppModalBottomSheetState(skipPartiallyExpanded = true)
 
     @Composable
     fun MenuActionButton(

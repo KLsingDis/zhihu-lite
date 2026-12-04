@@ -27,21 +27,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.markdown.RenderMarkdownText
+import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.questionSelectionWorkaround
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WriteContentPreviewSheet(
-    sheetState: SheetState,
+    sheetState: AppSheetState,
     markdown: String?,
     onDismissRequest: () -> Unit,
 ) {
@@ -56,13 +53,13 @@ fun WriteContentPreviewSheet(
         ) {
             Text(
                 text = "预览",
-                style = MaterialTheme.typography.titleMedium,
+                style = AppTheme.type.titleMedium,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = "Markdown",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.type.bodySmall,
+                color = AppTheme.colors.onSurfaceVariant,
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -91,8 +88,8 @@ fun WriteContentPreviewSheet(
                 else -> {
                     Text(
                         text = "暂无可用预览内容",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.type.bodyMedium,
+                        color = AppTheme.colors.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }

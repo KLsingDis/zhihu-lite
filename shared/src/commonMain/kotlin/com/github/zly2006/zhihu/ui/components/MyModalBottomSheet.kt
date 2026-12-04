@@ -58,8 +58,6 @@ import androidx.compose.material3.ConsumeSwipeWithinBottomSheetBoundsNestedScrol
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheetDialog
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue.Expanded
 import androidx.compose.material3.SheetValue.Hidden
 import androidx.compose.material3.SheetValue.PartiallyExpanded
@@ -67,7 +65,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.internal.DraggableAnchors
 import androidx.compose.material3.internal.draggableAnchors
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.verticalScaleDown
 import androidx.compose.material3.verticalScaleUp
 import androidx.compose.runtime.Composable
@@ -118,12 +115,12 @@ private val MyBottomSheetShape = RoundedCornerShape(
 @OptIn(ExperimentalMaterial3Api::class)
 private val DefaultBottomSheetDragHandle: @Composable () -> Unit = { BottomSheetDefaults.DragHandle() }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@ExperimentalMaterial3Api
 fun MyModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: AppSheetState = rememberAppModalBottomSheetState(),
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     sheetGesturesEnabled: Boolean = true,
     shape: Shape = MyBottomSheetShape,
@@ -133,10 +130,11 @@ fun MyModalBottomSheet(
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
     dragHandle: @Composable (() -> Unit)? = DefaultBottomSheetDragHandle,
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
-    properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
+    properties: AppModalBottomSheetProperties = AppModalBottomSheetProperties(),
     usePlatformWindow: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val m3SheetState = sheetState.m3State
     val resolvedDragHandle: (@Composable () -> Unit)? = when {
         dragHandle == null -> null
         dragHandle !== DefaultBottomSheetDragHandle -> dragHandle
@@ -160,9 +158,9 @@ fun MyModalBottomSheet(
     val haptic = LocalHapticFeedback.current
     val animateToDismiss: () -> Unit = {
         scope
-            .launch { sheetState.hide() }
+            .launch { m3SheetState.hide() }
             .invokeOnCompletion {
-                if (!sheetState.isVisible) {
+                if (!m3SheetState.isVisible) {
                     onDismissRequest()
                 }
             }
@@ -171,13 +169,13 @@ fun MyModalBottomSheet(
         // #9 锚点跨越：松手吸附结束且真的换了锚点才发 SegmentTick；同锚点回弹与
         // 程序化 show/hide 不发，避免密集振动（docs/haptics-research.md #9）。
         val settleJob = scope.launch {
-            val from = sheetState.currentValue
-            sheetState.settle(velocity)
-            if (sheetState.currentValue != from) {
+            val from = m3SheetState.currentValue
+            m3SheetState.settle(velocity)
+            if (m3SheetState.currentValue != from) {
                 haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
             }
         }
-        settleJob.invokeOnCompletion { if (!sheetState.isVisible) onDismissRequest() }
+        settleJob.invokeOnCompletion { if (!m3SheetState.isVisible) onDismissRequest() }
     }
     val predictiveBackProgress = remember { Animatable(initialValue = 0f) }
     // onCancel 的 lambda 非组合上下文，spec 提升到组合期求值。
@@ -196,7 +194,7 @@ fun MyModalBottomSheet(
             MyBottomSheetScrim(
                 color = scrimColor,
                 onDismissRequest = animateToDismiss,
-                visible = sheetState.targetValue != Hidden,
+                visible = m3SheetState.targetValue != Hidden,
                 dismissEnabled = properties.shouldDismissOnClickOutside,
             )
             BottomSheet(
@@ -228,18 +226,18 @@ fun MyModalBottomSheet(
                 properties = properties,
                 contentColor = contentColor,
                 onDismissRequest = {
-                    scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
+                    scope.launch { m3SheetState.hide() }.invokeOnCompletion { onDismissRequest() }
                 },
                 predictiveBackProgress = predictiveBackProgress,
                 content = dialogContent,
             )
         } else {
             ModalBottomSheetDialog(
-                properties = properties,
+                properties = properties.toPlatform(),
                 contentColor = contentColor,
                 onDismissRequest = {
                     // 修复返回键需要按两次才关闭的问题。
-                    scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
+                    scope.launch { m3SheetState.hide() }.invokeOnCompletion { onDismissRequest() }
                 },
                 predictiveBackProgress = predictiveBackProgress,
                 content = dialogContent,
@@ -247,7 +245,7 @@ fun MyModalBottomSheet(
         }
     } else {
         PlatformPredictiveBackHandler(
-            enabled = properties.shouldDismissOnBackPress && sheetState.targetValue != Hidden,
+            enabled = properties.shouldDismissOnBackPress && m3SheetState.targetValue != Hidden,
             onProgress = { progress ->
                 scope.launch { predictiveBackProgress.snapTo(progress) }
             },
@@ -258,8 +256,8 @@ fun MyModalBottomSheet(
         )
         SheetContent()
     }
-    if (sheetState.hasExpandedState) {
-        LaunchedEffect(sheetState) { sheetState.show() }
+    if (m3SheetState.hasExpandedState) {
+        LaunchedEffect(m3SheetState) { m3SheetState.show() }
     }
 }
 
@@ -268,20 +266,20 @@ fun MyModalBottomSheet(
 internal expect fun MacosModalBottomSheetDialog(
     onDismissRequest: () -> Unit,
     contentColor: Color,
-    properties: ModalBottomSheetProperties,
+    properties: AppModalBottomSheetProperties,
     predictiveBackProgress: Animatable<Float, AnimationVector1D>,
     content: @Composable () -> Unit,
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@ExperimentalMaterial3Api
 fun BottomSheet(
     predictiveBackProgress: Animatable<Float, AnimationVector1D> = remember { Animatable(initialValue = 0f) },
     scope: CoroutineScope = rememberCoroutineScope(),
     animateToDismiss: () -> Unit = {},
     settleToDismiss: (velocity: Float) -> Unit = {},
     modifier: Modifier = Modifier,
-    state: SheetState = rememberModalBottomSheetState(),
+    state: AppSheetState = rememberAppModalBottomSheetState(),
     maxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     gesturesEnabled: Boolean = true,
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
@@ -295,13 +293,14 @@ fun BottomSheet(
     shadowElevation: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val m3State = state.m3State
     val anchoredDraggableMotion: FiniteAnimationSpec<Float> = AppTokens.spatialSpec()
     val showMotion: FiniteAnimationSpec<Float> = AppTokens.spatialSpec()
     val hideMotion: FiniteAnimationSpec<Float> = AppTokens.fastEffectsSpec()
     SideEffect {
-        state.showMotionSpec = showMotion
-        state.hideMotionSpec = hideMotion
-        state.anchoredDraggableMotionSpec = anchoredDraggableMotion
+        m3State.showMotionSpec = showMotion
+        m3State.hideMotionSpec = hideMotion
+        m3State.anchoredDraggableMotionSpec = anchoredDraggableMotion
     }
 
     val bottomSheetPaneTitle = "底部弹层"
@@ -314,9 +313,9 @@ fun BottomSheet(
                 .then(
                     if (gesturesEnabled) {
                         Modifier.nestedScroll(
-                            remember(state) {
+                            remember(m3State) {
                                 ConsumeSwipeWithinBottomSheetBoundsNestedScrollConnection(
-                                    sheetState = state,
+                                    sheetState = m3State,
                                     orientation = Orientation.Vertical,
                                     onFling = settleToDismiss,
                                 )
@@ -325,11 +324,11 @@ fun BottomSheet(
                     } else {
                         Modifier
                     },
-                ).draggableAnchors(state.anchoredDraggableState, Orientation.Vertical) { sheetSize, constraints ->
+                ).draggableAnchors(m3State.anchoredDraggableState, Orientation.Vertical) { sheetSize, constraints ->
                     val fullHeight = constraints.maxHeight.toFloat()
                     val newAnchors = DraggableAnchors {
                         Hidden at fullHeight
-                        if (sheetSize.height > (fullHeight / 2) && !state.skipPartiallyExpanded) {
+                        if (sheetSize.height > (fullHeight / 2) && !m3State.skipPartiallyExpanded) {
                             PartiallyExpanded at fullHeight / 2f
                         }
                         if (sheetSize.height != 0) {
@@ -337,7 +336,7 @@ fun BottomSheet(
                         }
                     }
                     val newTarget =
-                        when (state.anchoredDraggableState.targetValue) {
+                        when (m3State.anchoredDraggableState.targetValue) {
                             Hidden -> Hidden
                             PartiallyExpanded -> {
                                 val hasPartiallyExpandedState = newAnchors.hasAnchorFor(PartiallyExpanded)
@@ -355,17 +354,17 @@ fun BottomSheet(
                         }
                     return@draggableAnchors newAnchors to newTarget
                 }.draggable(
-                    state = state.anchoredDraggableState.draggableState,
+                    state = m3State.anchoredDraggableState.draggableState,
                     orientation = Orientation.Vertical,
-                    enabled = gesturesEnabled && state.isVisible,
-                    startDragImmediately = state.isAnimationRunning,
+                    enabled = gesturesEnabled && m3State.isVisible,
+                    startDragImmediately = m3State.isAnimationRunning,
                     onDragStopped = { settleToDismiss(it) },
                 ).semantics {
                     paneTitle = bottomSheetPaneTitle
                     traversalIndex = 0f
-                }.consumeWindowInsets(WindowInsets(top = state.offset.toInt().coerceAtLeast(0)))
+                }.consumeWindowInsets(WindowInsets(top = m3State.offset.toInt().coerceAtLeast(0)))
                 .graphicsLayer {
-                    val sheetOffset = state.anchoredDraggableState.offset
+                    val sheetOffset = m3State.anchoredDraggableState.offset
                     val sheetHeight = size.height
                     if (!sheetOffset.isNaN() && !sheetHeight.isNaN() && sheetHeight != 0f) {
                         val progress = predictiveBackProgress.value
@@ -373,7 +372,7 @@ fun BottomSheet(
                         scaleY = calculatePredictiveBackScaleY(progress)
                         transformOrigin = TransformOrigin(0.5f, (sheetOffset + sheetHeight) / sheetHeight)
                     }
-                }.verticalScaleUp(state),
+                }.verticalScaleUp(m3State),
         shape = shape,
         color = containerColor,
         contentColor = contentColor,
@@ -396,7 +395,7 @@ fun BottomSheet(
                             1f
                         }
                     transformOrigin = PredictiveBackChildTransformOrigin
-                }.verticalScaleDown(state),
+                }.verticalScaleDown(m3State),
         ) {
             if (dragHandle != null) {
                 val collapseActionLabel = "收起弹层"
@@ -408,14 +407,14 @@ fun BottomSheet(
                             .fillMaxWidth()
                             .semantics(mergeDescendants = true) {
                                 if (gesturesEnabled) {
-                                    with(state) {
+                                    with(m3State) {
                                         dismiss(dismissActionLabel) {
                                             animateToDismiss()
                                             true
                                         }
                                         if (currentValue == PartiallyExpanded) {
                                             expand(expandActionLabel) {
-                                                scope.launch { state.expand() }
+                                                scope.launch { m3State.expand() }
                                                 true
                                             }
                                         } else if (hasPartiallyExpandedState) {

@@ -23,12 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -50,11 +44,15 @@ import androidx.compose.ui.unit.sp
 import com.github.zly2006.zhihu.data.SegmentInfoMeta
 import com.github.zly2006.zhihu.navigation.SegmentCommentHolder
 import com.github.zly2006.zhihu.platform.rememberPlainTextClipboard
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Comment
 import com.github.zly2006.zhihu.ui.icons.ContentCopy
 import com.github.zly2006.zhihu.ui.icons.ThumbUp
 import com.github.zly2006.zhihu.ui.icons.ThumbUpFill
+import com.github.zly2006.zhihu.ui.primitives.HorizontalDivider
+import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.SegmentHighlightSpan
 import com.github.zly2006.zhihu.util.json
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
@@ -263,7 +261,6 @@ internal fun SegmentActionSheet(state: SegmentActionSheetState) {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SegmentActionSheet(
     highlight: SegmentHighlightSpan,
@@ -272,7 +269,7 @@ private fun SegmentActionSheet(
     onCommentClick: () -> Unit,
     onCopyClick: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberAppModalBottomSheetState()
     val textScrollState = rememberScrollState()
     val overflowTolerance = with(LocalDensity.current) { 1.dp.roundToPx() }
     val hasMeasuredOverflow = textScrollState.viewportSize > 0 &&
@@ -292,7 +289,7 @@ private fun SegmentActionSheet(
                 Text(
                     text = "划线片段",
                     modifier = Modifier.layoutId("title"),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = AppTheme.type.titleMedium,
                 )
                 if (showTopDivider) {
                     HorizontalDivider(
@@ -306,7 +303,7 @@ private fun SegmentActionSheet(
                     modifier = Modifier
                         .layoutId("text")
                         .verticalScroll(textScrollState),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = AppTheme.type.bodyLarge,
                     lineHeight = 24.sp,
                 )
                 if (showBottomDivider) {
