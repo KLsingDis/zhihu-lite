@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>这也 · 回答首帧对照</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg aria-hidden="true" style="display:none">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.4-4 2.7-6.2 6.2-6.2s5.8 2.2 6.2 6.2"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.8-.3 4.9 1.7 5.3 5.1"/></symbol>
+    <symbol id="i-article" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 21c.5-4.5 3.2-7 7.5-7s7 2.5 7.5 7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17h12l-1.4-2.2V10a4.6 4.6 0 0 0-9.2 0v4.8z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5"/><path d="m5 12 7-7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15"/><path d="m5 12 7 7 7-7"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5v14l9-7z"/><path d="M19 5v14"/></symbol>
+  </svg>
+
+  <header class="page-head">
+    <h1>回答首帧：摘要 → 全文的跳变</h1>
+    <p>
+      对照当前实现（A/B）与建议方案（C/D）。A 把列表摘要当正文渲染，随后 B 用全文替换，
+      头像在详情到达时重新加载；C/D 保持标题/作者/头像/计数稳定，正文用同构骨架。
+      本页是设计评审 mockup，不是 Compose 实现契约。
+    </p>
+    <div class="toolbar">
+      <button class="chip toggle" id="themeToggle" type="button">切换暗色</button>
+      <a class="chip" href="daily-first-frame.html">日报首帧</a>
+      <a class="chip" href="settings.html">设置页</a>
+      <a class="chip" href="../DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="case">
+      <p class="caption"><span class="badge">A</span><span><b>现状 · 摘要先出</b><br>列表摘要被当成正文，下面接全文骨架。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="article-topbar"><span class="icon"><svg><use href="#i-back"/></svg></span><span style="flex:1"></span><span class="icon"><svg><use href="#i-more"/></svg></span></div>
+          <div class="scroll">
+            <h1 class="article-title">为什么很多人下班后宁愿在车里坐一会儿？</h1>
+            <div class="author-row">
+              <div class="avatar">林</div>
+              <div>
+                <div class="author-name">林深见鹿 <span class="badge-official">✓</span></div>
+                <div class="author-bio">产品经理 · 城市观察</div>
+              </div>
+            </div>
+            <div class="article-body">
+              <p class="paragraph">因为车门一关，世界就安静了。那十分钟不属于老板、不属于客户，也不属于任何需要你回应的人。</p>
+              <p class="paragraph">我见过很多人在车里发呆，不是不想回家，而是需要把白天那个“随时在线”的自己卸下来。</p>
+              <div class="preview-note"><b>列表摘要到此为止</b> · 下面接的是全文骨架，随后会被整段替换。</div>
+              <div style="height:14px"></div>
+              <div class="sk w85 stack"></div>
+              <div class="sk stack"></div>
+              <div class="sk w75 stack"></div>
+              <div class="sk w65 stack"></div>
+              <div class="sk w85 stack"></div>
+            </div>
+          </div>
+          <div class="article-bottom">
+            <span class="pill"><svg class="icon"><use href="#i-up"/></svg> 0</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-bookmark"/></svg></span>
+            <span class="pill"><svg class="icon"><use href="#i-comment"/></svg> 0</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-more"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case">
+      <p class="caption"><span class="badge">B</span><span><b>现状 · 全文替换</b><br>摘要被整段替换，头像重新加载，计数从 0 跳到实际值。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="article-topbar"><span class="icon"><svg><use href="#i-back"/></svg></span><span style="flex:1"></span><span class="icon"><svg><use href="#i-more"/></svg></span></div>
+          <div class="scroll">
+            <h1 class="article-title">为什么很多人下班后宁愿在车里坐一会儿？</h1>
+            <div class="author-row">
+              <div class="avatar" style="background:var(--surface-high);border:1px dashed var(--outline);color:transparent"></div>
+              <div>
+                <div class="author-name">林深见鹿 <span class="badge-official">✓</span></div>
+                <div class="author-bio">产品经理 · 城市观察</div>
+                <div class="author-bio" style="color:var(--bookmark)">头像重新加载的瞬间</div>
+              </div>
+            </div>
+            <div class="article-body">
+              <div class="vote-line">1,284 人赞同了该回答</div>
+              <p class="paragraph">因为车门一关，世界就安静了。那十分钟不属于老板、不属于客户，也不属于任何需要你回应的人。</p>
+              <p class="paragraph">我见过很多人在车里发呆，不是不想回家，而是需要把白天那个“随时在线”的自己卸下来。</p>
+              <p class="paragraph">回到家，你是丈夫、父亲、儿子；在公司，你是员工、领导、乙方。只有在车里的这几分钟，你只是你自己。</p>
+              <p class="paragraph">所以不是车有多舒服，是那段过渡太珍贵。</p>
+            </div>
+          </div>
+          <div class="article-bottom">
+            <span class="pill primary"><svg class="icon"><use href="#i-up"/></svg> 1,284</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-bookmark"/></svg></span>
+            <span class="pill"><svg class="icon"><use href="#i-comment"/></svg> 96</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-more"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case">
+      <p class="caption"><span class="badge">C</span><span><b>建议 · 稳定骨架 + 计数预填</b><br>标题/作者/头像/计数用列表数据先出，正文只给同构骨架。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="article-topbar"><span class="icon"><svg><use href="#i-back"/></svg></span><span style="flex:1"></span><span class="icon"><svg><use href="#i-more"/></svg></span></div>
+          <div class="scroll">
+            <h1 class="article-title">为什么很多人下班后宁愿在车里坐一会儿？</h1>
+            <div class="author-row">
+              <div class="avatar">林</div>
+              <div>
+                <div class="author-name">林深见鹿 <span class="badge-official">✓</span></div>
+                <div class="author-bio">产品经理 · 城市观察</div>
+              </div>
+            </div>
+            <div class="article-body">
+              <div class="vote-line">1,284 人赞同了该回答</div>
+              <div class="preview-note"><b>首帧不再把摘要当正文</b> · 骨架结构与全文一致，全文到达时只替换骨架区域。</div>
+              <div style="height:16px"></div>
+              <div class="sk tall w85 stack"></div>
+              <div class="sk stack"></div>
+              <div class="sk w75 stack"></div>
+              <div class="sk stack"></div>
+              <div class="sk w65 stack"></div>
+              <div class="sk w85 stack"></div>
+              <div class="sk w55 stack"></div>
+            </div>
+          </div>
+          <div class="article-bottom">
+            <span class="pill primary"><svg class="icon"><use href="#i-up"/></svg> 1,284</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-bookmark"/></svg></span>
+            <span class="pill"><svg class="icon"><use href="#i-comment"/></svg> 96</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-more"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case">
+      <p class="caption"><span class="badge">D</span><span><b>建议 · 全文到达无跳变</b><br>标题/作者/头像/计数不重赋值；正文替换时保持滚动位置与高度节奏。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="article-topbar"><span class="icon"><svg><use href="#i-back"/></svg></span><span style="flex:1"></span><span class="icon"><svg><use href="#i-more"/></svg></span></div>
+          <div class="scroll">
+            <h1 class="article-title">为什么很多人下班后宁愿在车里坐一会儿？</h1>
+            <div class="author-row">
+              <div class="avatar">林</div>
+              <div>
+                <div class="author-name">林深见鹿 <span class="badge-official">✓</span></div>
+                <div class="author-bio">产品经理 · 城市观察</div>
+              </div>
+            </div>
+            <div class="article-body">
+              <div class="vote-line">1,284 人赞同了该回答</div>
+              <p class="paragraph">因为车门一关，世界就安静了。那十分钟不属于老板、不属于客户，也不属于任何需要你回应的人。</p>
+              <p class="paragraph">我见过很多人在车里发呆，不是不想回家，而是需要把白天那个“随时在线”的自己卸下来。</p>
+              <p class="paragraph">回到家，你是丈夫、父亲、儿子；在公司，你是员工、领导、乙方。只有在车里的这几分钟，你只是你自己。</p>
+              <p class="paragraph">所以不是车有多舒服，是那段过渡太珍贵。</p>
+              <div class="article-footer-meta">发布于 2026-12-05 01:01:49<br>IP属地：广东</div>
+            </div>
+          </div>
+          <div class="article-bottom">
+            <span class="pill primary"><svg class="icon"><use href="#i-up"/></svg> 1,284</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-bookmark"/></svg></span>
+            <span class="pill"><svg class="icon"><use href="#i-comment"/></svg> 96</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-more"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="note">
+    <b>读法：</b>A→B 是当前实现的感知问题；C→D 是建议目标。真正的 Compose 实现还要处理
+    共享元素、滚动位置、图片缓存与「减少动效」；本页只用于确认方向，不直接作为代码规格。
+  </div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      toggle.textContent = document.body.classList.contains('dark') ? '切换亮色' : '切换暗色';
+    });
+  </script>
+</body>
+</html>

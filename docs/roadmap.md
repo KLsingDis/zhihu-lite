@@ -160,6 +160,13 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 阻塞已解除（2026-12-04）：首个 Release `0.32.1` 已经 REST API 发布到 `KLsingDis/zhihu-lite`（资产 `qingyue-lite.apk`），应用内「检查更新」真机实测显示「已经是最新版本」，404 不再出现。发版与验收记录见 E13 完成记录。
 
+### 2026-12-05 局部恢复：底部上滑切换下一个回答
+
+- 用户反馈原版「滑到底部继续上滑看下一个回答」消失；根因是 E9 `52b9539b` 删除翻页/回答切换整组功能。
+- 只恢复 `AnswerVerticalOverscroll` + 预览卡 + `ArticleScreen` 接线，不恢复翻页设置组、音量键翻页、横向切回答、双击动作、阅读播放器偏移状态。
+- 默认灵敏度 1.0、触发阈值 80dp；保留「下一个回答」FAB；预览卡底部让出文章操作栏 96dp。
+- 验证：`dampedOverscrollOffset` JVM 单测、门禁全绿；真机滑到底上滑可切到下一个回答，预览标签「松手切换」可见。预览卡的作者/标题依赖下一个回答预取完成，未完成时仅显示标签。
+
 ### E11 的完成记录
 
 修复用户验收发现的三个体验问题，分五个提交，每提交均通过门禁（`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest`；E11-5 另加 `:app:compileLiteDebugAndroidTestKotlin`）：

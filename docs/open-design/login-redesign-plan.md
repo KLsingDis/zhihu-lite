@@ -1,0 +1,136 @@
+# 全局登录与未登录态改造计划
+
+> 状态：待确认
+> 范围：登录页 + 所有未登录入口 + 需要登录的操作拦截
+> 不在范围：登录协议、账号存储、已登录页面视觉、设置页分组重排
+
+## 1. 目标
+
+把现在“登录页顶部三个并排大按钮 + 各页面各写一套未登录提示”的做法，收敛成三件事：
+
+1. **一个登录页**：标题栏 + 分段选择三种登录方式，下面只展示当前方式的表单。
+2. **一个 LoginGate**：账户页、关注、通知等未登录入口共用同一张入口卡。
+3. **一个登录拦截弹层**：赞同、收藏、关注、评论等动作在未登录时弹同一个提示，点“去登录”进入登录页。
+
+## 2. 现状问题
+
+- `LoginScreen` 没有顶部标题栏和返回，三个 `AppButton/AppOutlinedButton` 等宽并排，文字长、层级重。
+- 手机号面板里又重复一次“手机号登录”大标题。
+- 账户页未登录只有一个设置行，信息量太低。
+- 关注、通知未登录直接走错误态，没有“为什么登录”的说明。
+- 赞同、收藏、关注、评论未登录时多数直接请求失败，错误文案不统一。
+
+## 3. 组件与接口
+
+### 3.1 LoginScreen
+
+- 新增 `onNavigateBack: () -> Unit` 参数；`ZhihuMain` 传 `navController.popBackStack()`。
+- 外层改为 `AppScaffold` + `AppTopAppBar`：
+  - 标题“登录知乎”。
+  - 左侧返回 `AppIconButton`，`contentDescription = "返回"`。
+- 方法选择改为 `AppSegmentedChoice`：
+  - 选项标签：`手机号` / `扫码` / `网页`。
+  - 保留 `login_mode_phone`、`login_mode_qr`、`login_mode_web` 三个 testTag。
+  - 选中态沿用组件默认的 `secondaryContainer`，不再用主色大按钮。
+- 内容区：
+  - 顶部一句说明“登录后同步关注、收藏、通知和阅读记录。”
+  - `PhoneLoginPane` 去掉重复的 headline，只保留协议说明和表单。
+  - QR 面板补一句“打开知乎 App 扫一扫”。
+  - Web 面板保留 WebView，顶部加一句“备用方式”说明。
+  - 内容区加 `imePadding()`，键盘弹出时按钮不被挡。
+- 登录须知两步仍保留，外面套同一套 `AppScaffold`，返回可退出。
+
+### 3.2 LoginGate
+
+新增 `shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/LoginGate.kt`。
+
+```kotlin
+@Composable
+fun LoginGate(
+    onLogin: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = "登录知乎",
+    description: String = "同步关注、收藏、通知和阅读记录",
+    showBenefits: Boolean = true,
+    compact: Boolean = false,
+)
+```
+
+- `Surface` + `AppTokens.shapes.large` + `surfaceContainerLow` + 1dp `outlineVariant` 描边。
+- 左侧 56dp 圆形头像位，`primaryContainer` 底 + `AppIcons.Person`。
+- 标题 `headlineSmall`，说明 `bodyMedium` + `onSurfaceVariant`。
+- 可选三个能力标签：关注动态 / 收藏夹 / 消息通知，用 `FlowRow` 或 `Row` 小胶囊。
+- 主按钮 `AppButton` 全宽“登录”。
+- `compact = true` 时缩小内边距、隐藏能力标签，用于关注/通知空态。
+
+### 3.3 登录拦截弹层
+
+- 在 `navigation/LoginNavigation.kt` 增加：
+
+```kotlin
+data class LoginPromptRequest(val actionLabel: String)
+fun requestLoginPrompt(actionLabel: String)
+```
+
+- `ZhihuMain` 收集请求并展示 `MyModalBottomSheet`：
+  - 标题“登录后才能$actionLabel”。
+  - 说明“登录后可赞同、评论、收藏和关注，操作会同步到你的知乎账号。”
+  - 主按钮“去登录” → `requestLoginNavigation()`。
+  - 次按钮“取消”。
+- 同一个 host 服务所有页面，页面只调用 `requestLoginPrompt("赞同")`。
+
+## 4. 接入点
+
+| 位置 | 改动 |
+| --- | --- |
+| `AccountSettingScreen` | 未登录时用 `LoginGate` 替换单个“登录知乎”设置行；设置分组继续保留 |
+| `FollowScreen` | 未登录时两个 tab 都显示 `LoginGate`（compact），不再请求和报错 |
+| `NotificationScreen` | 未登录时显示 `LoginGate`，不请求消息接口 |
+| `ArticleScreen` | 赞同、收藏前检查 `account.login`；未登录调用 `requestLoginPrompt("赞同"/"收藏")` |
+| `PeopleScreen` | 关注、屏蔽前检查登录；未登录调用 `requestLoginPrompt("关注"/"屏蔽")` |
+| `CommentScreen` | 提交评论前检查登录；未登录调用 `requestLoginPrompt("评论")` |
+
+已登录路径完全不改；`HomeScreen` 继续允许游客推荐。
+
+## 5. 状态与边界
+
+- 登录状态统一读 `rememberAccountSettingsAccountState().value.login`。
+- 若账号状态尚未加载完成，先不显示 gate，避免启动瞬间闪一下“未登录”；账号页保持现有加载行为。
+- 登录成功后仍走现有 `onLoginComplete -> popBackStack()`。
+- 登录页返回：`onNavigateBack` 由导航栈提供，不直接退出 App。
+- 桌面端与 Android 共用同一套 `LoginGate` 和拦截弹层。
+
+## 6. 测试与验收
+
+- 保留所有现有 testTag，新增：
+  - `login_gate_root`
+  - `login_gate_login`
+  - `login_prompt_sheet`
+  - `login_prompt_confirm`
+  - `login_prompt_cancel`
+- 门禁：
+  - `./gradlew assembleLiteDebug`
+  - 4 个 shared ktlint source set
+  - `:shared:jvmTest`
+  - `:app:compileLiteDebugAndroidTestKotlin`
+- 真机验收：
+  1. 退出登录后账户页显示 LoginGate，点登录进入新登录页。
+  2. 登录页三种方式可切换，手机号/扫码/网页面板都能显示；返回可退出。
+  3. 关注、通知未登录显示同一张 gate，不再出现英文/网络错误。
+  4. 未登录点赞、收藏、关注、发评论都弹同一个底部弹层；“去登录”进入登录页，“取消”留在原地。
+  5. 登录后以上路径恢复原行为，不出现 gate 或弹层。
+- 纯展示层不写单测；登录方式标签和拦截文案用真机/截图验收。
+
+## 7. 分期
+
+1. **P1**：LoginScreen 改造 + LoginGate + 账户/关注/通知接入。
+2. **P2**：全局拦截弹层 + 赞同/收藏/关注/评论接入。
+3. **P3**：真机验收、暗色/字体 1.3/横屏检查、文档与截图归档。
+
+## 8. 对立面
+
+- **过度拦截**：游客仍应能看首页、搜索、日报、评论列表；只在写操作时拦截。
+- **启动闪烁**：账号状态未就绪时不能把已登录用户误判为未登录。
+- **返回栈**：登录页必须能返回原页面，不能把登录页做成新的根。
+- **WebView 高度**：网页登录在 Scaffold + 顶栏下仍要占满剩余空间。
+- **测试破坏**：三个 `login_mode_*` tag 必须保留，避免已有自动化失效。

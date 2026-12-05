@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>这也 · 日报首帧对照</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg aria-hidden="true" style="display:none">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.4-4 2.7-6.2 6.2-6.2s5.8 2.2 6.2 6.2"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.8-.3 4.9 1.7 5.3 5.1"/></symbol>
+    <symbol id="i-article" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 21c.5-4.5 3.2-7 7.5-7s7 2.5 7.5 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5"/><path d="m5 12 7-7 7 7"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5v14l9-7z"/><path d="M19 5v14"/></symbol>
+  </svg>
+
+  <header class="page-head">
+    <h1>日报首帧：点击后先等目标解析</h1>
+    <p>
+      当前点击日报卡片会先请求 /api/7/story/{id} 再解析 originUrl，期间没有反馈；
+      建议先给卡片 loading，再立即进入文章首帧，并在列表加载后预取前 4 条目标与正文。
+      B 是目标解析完成前的骨架，C 是预取命中后的首帧。
+    </p>
+    <div class="toolbar">
+      <button class="chip toggle" id="themeToggle" type="button">切换暗色</button>
+      <a class="chip" href="article-first-frame.html">回答首帧</a>
+      <a class="chip" href="settings.html">设置页</a>
+      <a class="chip" href="../DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="case">
+      <p class="caption"><span class="badge">A</span><span><b>点击反馈 · 卡片 loading</b><br>目标解析期间不再无反馈；失败时才提示“无法找到原文”。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="daily-head">
+            <h2>知乎日报</h2>
+            <div class="date">2026年12月05日</div>
+          </div>
+          <div class="scroll">
+            <div class="date-divider">2026年12月05日</div>
+            <div class="daily-list">
+              <article class="daily-card loading">
+                <div class="thumb">封面</div>
+                <div>
+                  <h3>猫真的比蛇反应快吗？</h3>
+                  <div class="hint"><span class="icon" style="width:14px;height:14px"><svg><use href="#i-clock"/></svg></span>苏澄宇 · 3 分钟阅读</div>
+                </div>
+                <div class="spinner corner"><i></i></div>
+              </article>
+              <article class="daily-card">
+                <div class="thumb" style="background:linear-gradient(135deg,#f3d6b0,#b88a5a)">封面</div>
+                <div>
+                  <h3>如果红衣主教在闭门选教皇的过程中被团灭，新的教皇要怎么产生？</h3>
+                  <div class="hint"><span class="icon" style="width:14px;height:14px"><svg><use href="#i-clock"/></svg></span>知乎用户 · 9 分钟阅读</div>
+                </div>
+              </article>
+              <article class="daily-card">
+                <div class="thumb" style="background:linear-gradient(135deg,#9ad7ff,#1d9bf0)">封面</div>
+                <div>
+                  <h3>人类有两个肺，为什么没有进化成一个肺一个鳃？</h3>
+                  <div class="hint"><span class="icon" style="width:14px;height:14px"><svg><use href="#i-clock"/></svg></span>李旸 · 4 分钟阅读</div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <nav class="bottom-nav">
+            <span class="nav-item"><span class="icon"><svg><use href="#i-home"/></svg></span>主页</span>
+            <span class="nav-item"><span class="icon"><svg><use href="#i-users"/></svg></span>关注</span>
+            <span class="nav-item active"><span class="icon"><svg><use href="#i-article"/></svg></span>日报</span>
+            <span class="nav-item"><span class="icon"><svg><use href="#i-history"/></svg></span>历史</span>
+            <span class="nav-item"><span class="icon"><svg><use href="#i-user"/></svg></span>账号</span>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="case">
+      <p class="caption"><span class="badge">B</span><span><b>解析完成前 · 文章骨架</b><br>标题先出，作者/正文/计数还是骨架；用户知道页面已经在打开。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="article-topbar"><span class="icon"><svg><use href="#i-back"/></svg></span><span style="flex:1"></span><span class="icon"><svg><use href="#i-more"/></svg></span></div>
+          <div class="scroll">
+            <h1 class="article-title">猫真的比蛇反应快吗？</h1>
+            <div class="skeleton-author">
+              <div class="sk circle"></div>
+              <div class="skeleton-author-lines">
+                <div class="sk w40 stack"></div>
+                <div class="sk w65"></div>
+              </div>
+            </div>
+            <div class="skeleton-block">
+              <div class="sk w40 stack" style="height:13px"></div>
+              <div class="sk tall w85 stack"></div>
+              <div class="sk stack"></div>
+              <div class="sk w75 stack"></div>
+              <div class="sk stack"></div>
+              <div class="sk w65 stack"></div>
+              <div class="sk w85 stack"></div>
+            </div>
+          </div>
+          <div class="article-bottom">
+            <span class="pill"><svg class="icon"><use href="#i-up"/></svg> 0</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-bookmark"/></svg></span>
+            <span class="pill"><svg class="icon"><use href="#i-comment"/></svg> 0</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-more"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case">
+      <p class="caption"><span class="badge">C</span><span><b>预取命中 · 直接正文</b><br>列表加载后预取前 4 条目标与正文；点击时不再等第二次请求。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="article-topbar"><span class="icon"><svg><use href="#i-back"/></svg></span><span style="flex:1"></span><span class="icon"><svg><use href="#i-more"/></svg></span></div>
+          <div class="scroll">
+            <h1 class="article-title">猫真的比蛇反应快吗？</h1>
+            <div class="author-row">
+              <div class="avatar a3">苏</div>
+              <div>
+                <div class="author-name">苏澄宇</div>
+                <div class="author-bio">科普作者 · 动物行为</div>
+              </div>
+            </div>
+            <div class="article-body">
+              <div class="vote-line">2,824 人赞同了该回答</div>
+              <p class="paragraph">2025 年发表的一项研究中，科学家用每秒 1000 帧的高速摄像机拍摄毒蛇攻击。为了标准化实验，研究人员把弹道凝胶塑造成圆柱体，让蛇去咬。</p>
+              <p class="paragraph">结果发现，蛇的攻击并不是“瞬间完成”，而是一段可以被拆解的加速过程；猫的视觉刷新和反应窗口，恰好能覆盖这段过程。</p>
+              <p class="paragraph">所以不是猫“更快”，而是猫的感知系统更擅长处理这种速度。</p>
+              <div class="article-footer-meta">发布于 2026-12-05 01:01:49<br>IP属地：上海</div>
+            </div>
+          </div>
+          <div class="article-bottom">
+            <span class="pill primary"><svg class="icon"><use href="#i-up"/></svg> 2,824</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-bookmark"/></svg></span>
+            <span class="pill"><svg class="icon"><use href="#i-comment"/></svg> 175</span>
+            <span class="pill icon-only"><svg class="icon"><use href="#i-more"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="note">
+    <b>边界：</b>预取前 4 条是成本与命中率的折中；更靠后的卡片仍会走 B 的骨架。
+    目标解析失败时保留现有“无法找到原文 → 浏览器打开”兜底。
+  </div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      toggle.textContent = document.body.classList.contains('dark') ? '切换亮色' : '切换暗色';
+    });
+  </script>
+</body>
+</html>

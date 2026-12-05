@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>这也 · OpenDesign 试点 A</title>
+  <link rel="stylesheet" href="mockups/styles.css">
+  <style>
+    .cards {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+    .card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      line-height: 1.35;
+    }
+    .card p {
+      margin: 0;
+      color: #536471;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    body.dark .card p { color: var(--on-surface-variant); }
+    .kicker {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <header class="page-head">
+    <h1>这也 · OpenDesign 试点 A</h1>
+    <p>
+      三张自包含 HTML 原型，用于对照评审「回答首帧 / 日报首帧 / 设置页」。
+      它们只确认方向和层级，不是 Compose 实现契约；数值以
+      <code>AppTokens.kt</code> 为准，结论见 <code>critique.md</code>。
+    </p>
+    <div class="toolbar">
+      <button class="chip toggle" id="themeToggle" type="button">切换暗色</button>
+      <a class="chip" href="DESIGN.md">DESIGN.md</a>
+      <a class="chip" href="critique.md">critique.md</a>
+    </div>
+  </header>
+
+  <main class="cards">
+    <a class="card" href="mockups/article-first-frame.html">
+      <span class="kicker">01 · 回答</span>
+      <h2>回答首帧：摘要 → 全文的跳变</h2>
+      <p>现状摘要被当正文、头像重载、计数跳变；建议稳定头部 + 同构骨架 + 计数预填。</p>
+    </a>
+    <a class="card" href="mockups/daily-first-frame.html">
+      <span class="kicker">02 · 日报</span>
+      <h2>日报首帧：点击后先等目标解析</h2>
+      <p>点击反馈、解析完成前骨架、预取命中直接正文，三种状态对照。</p>
+    </a>
+    <a class="card" href="mockups/settings.html">
+      <span class="kicker">03 · 设置</span>
+      <h2>设置页：分组与可发现性</h2>
+      <p>平铺分组 vs 搜索常驻 + 常用前置；不新增功能，只调信息层级。</p>
+    </a>
+    <a class="card" href="mockups/login-flow.html">
+      <span class="kicker">04 · 登录</span>
+      <h2>登录与未登录态：一套入口</h2>
+      <p>标题栏 + 分段选择、账户页登录卡、操作拦截弹层，替代三个并排大按钮。</p>
+    </a>
+  </main>
+
+  <div class="note">
+    <b>读法：</b>先看每张图的 A→B（现状）和 C→D（建议），再读 <code>critique.md</code>
+    的「是否值得进入实现」。需要真机才能验证的部分（共享元素、滚动锚定、暗色对比度）
+    不在 mockup 的承诺范围内。
+  </div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      toggle.textContent = document.body.classList.contains('dark') ? '切换亮色' : '切换暗色';
+    });
+  </script>
+</body>
+</html>

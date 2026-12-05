@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>这也 · 登录与未登录态</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .login-topbar {
+      height: 56px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .login-topbar .back {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-topbar h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .login-body {
+      padding: 4px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: calc(100% - 56px);
+      overflow: hidden;
+    }
+
+    .login-intro {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+    }
+
+    .login-segments {
+      display: flex;
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+      flex: 0 0 auto;
+    }
+
+    .login-segments span {
+      flex: 1;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--on-bg);
+    }
+
+    .login-segments span + span {
+      border-left: 1px solid var(--outline);
+    }
+
+    .login-segments span.active {
+      background: var(--surface-high);
+      font-weight: 700;
+    }
+
+    .login-pane {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .pane-note {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+    }
+
+    .field {
+      height: 56px;
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-lg);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--on-surface-variant);
+      font-size: 15px;
+      flex: 0 0 auto;
+    }
+
+    .field .prefix {
+      color: var(--on-bg);
+      font-weight: 600;
+    }
+
+    .field .divider {
+      width: 1px;
+      height: 22px;
+      background: var(--outline-variant);
+    }
+
+    .field .placeholder {
+      color: var(--on-surface-variant);
+    }
+
+    .field .label {
+      position: absolute;
+      margin-top: -34px;
+      margin-left: 10px;
+      padding: 0 4px;
+      background: var(--bg);
+      font-size: 11px;
+      color: var(--on-surface-variant);
+    }
+
+    .code-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .code-row .field {
+      flex: 1;
+    }
+
+    .send-code {
+      height: 48px;
+      padding: 0 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--outline);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .agreement {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+    }
+
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--outline);
+      border-radius: 4px;
+      flex: 0 0 auto;
+      margin-top: 1px;
+    }
+
+    .checkbox.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+      position: relative;
+    }
+
+    .checkbox.checked::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 2px;
+      width: 5px;
+      height: 9px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .login-submit {
+      height: 48px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 4px;
+      flex: 0 0 auto;
+    }
+
+    .qr-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .qr-box {
+      width: 220px;
+      height: 220px;
+      border-radius: var(--radius-lg);
+      background:
+        repeating-conic-gradient(#0f1419 0% 25%, #fff 0% 50%) 0 0 / 18px 18px;
+      border: 10px solid #fff;
+      box-shadow: 0 0 0 1px var(--outline-variant);
+      position: relative;
+    }
+
+    .qr-box::after {
+      content: "";
+      position: absolute;
+      inset: 38%;
+      border-radius: 8px;
+      background: var(--primary);
+    }
+
+    .qr-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .qr-status {
+      font-size: 13px;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .web-note {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+    }
+
+    .web-view {
+      flex: 1;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-surface-variant);
+      font-size: 12px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .account-head {
+      padding: 12px 20px 8px;
+    }
+
+    .account-head h2 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .gate {
+      margin: 8px 16px 20px;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gate-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gate-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary-container);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .gate-avatar svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .gate h3 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .gate p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+    }
+
+    .gate-benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .gate-benefit {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--on-surface-variant);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .gate-benefit .icon,
+    .gate-benefit .icon svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .gate .login-submit {
+      margin-top: 2px;
+    }
+
+    .gate-foot {
+      text-align: center;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+    }
+
+    .article-underlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      color: var(--on-bg);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 20, 25, 0.42);
+      z-index: 10;
+    }
+
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-radius: var(--radius-xl-inc) var(--radius-xl-inc) 0 0;
+      padding: 10px 20px 24px;
+      box-shadow: 0 -18px 50px rgba(15, 20, 25, 0.18);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--outline);
+      margin: 0 auto 18px;
+    }
+
+    .sheet h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .sheet p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+    }
+
+    .sheet-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-cancel {
+      height: 44px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-surface-variant);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .mini-article-title {
+      margin: 12px 16px 8px;
+      font-size: 24px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .mini-article-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px 14px;
+      font-size: 13px;
+      color: var(--on-surface-variant);
+    }
+
+    .mini-article-meta .avatar {
+      width: 32px;
+      height: 32px;
+      font-size: 12px;
+    }
+
+    .mini-paragraph {
+      padding: 0 16px;
+      margin: 0 0 12px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .mini-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 64px;
+      border-top: 1px solid var(--outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg);
+    }
+
+    .mini-pill {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .mini-pill .icon,
+    .mini-pill .icon svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .mini-pill.primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="display:none">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 21c.5-4.5 3.2-7 7.5-7s7 2.5 7.5 7"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.4-4 2.7-6.2 6.2-6.2s5.8 2.2 6.2 6.2"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.8-.3 4.9 1.7 5.3 5.1"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17h12l-1.4-2.2V10a4.6 4.6 0 0 0-9.2 0v4.8z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5"/><path d="m5 12 7-7 7 7"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+
+  <header class="page-head">
+    <h1>登录与未登录态：从三个按钮到一套入口</h1>
+    <p>
+      A/B 是重做后的登录页：顶部有返回和标题，三种方式收进分段选择，下面只保留当前方式的表单。
+      C 是账户页未登录时的统一入口卡；D 是操作拦截弹层，赞同、收藏、关注等需要登录的动作都走同一个提示。
+      本页是设计评审 mockup，不是 Compose 实现契约。
+    </p>
+    <div class="toolbar">
+      <button class="chip toggle" id="themeToggle" type="button">切换暗色</button>
+      <a class="chip" href="article-first-frame.html">回答首帧</a>
+      <a class="chip" href="daily-first-frame.html">日报首帧</a>
+      <a class="chip" href="settings.html">设置页</a>
+      <a class="chip" href="../DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="case">
+      <p class="caption"><span class="badge">A</span><span><b>登录页 · 手机号</b><br>标题栏 + 分段选择；表单只保留当前方式，不再重复大标题。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="login-topbar">
+            <span class="back"><span class="icon"><svg><use href="#i-back"/></svg></span></span>
+            <h2>登录知乎</h2>
+          </div>
+          <div class="login-body">
+            <p class="login-intro">登录后同步关注、收藏、通知和阅读记录。</p>
+            <div class="login-segments">
+              <span class="active">手机号</span>
+              <span>扫码</span>
+              <span>网页</span>
+            </div>
+            <div class="login-pane">
+              <p class="pane-note">使用知乎官方 Android 登录协议，验证码由知乎风控实时决定。</p>
+              <div class="field"><span class="prefix">+86</span><span class="divider"></span><span class="placeholder">手机号</span></div>
+              <div class="code-row">
+                <div class="field"><span class="placeholder">短信验证码</span></div>
+                <div class="send-code">发送验证码</div>
+              </div>
+              <div class="agreement">
+                <span class="checkbox"></span>
+                <span>我已阅读并同意《知乎协议》《隐私政策》和《个人信息保护指引》</span>
+              </div>
+              <div class="login-submit">登录</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case">
+      <p class="caption"><span class="badge">B</span><span><b>登录页 · 扫码</b><br>切换方式只换内容区，标题、分段和间距保持不变。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="login-topbar">
+            <span class="back"><span class="icon"><svg><use href="#i-back"/></svg></span></span>
+            <h2>登录知乎</h2>
+          </div>
+          <div class="login-body">
+            <p class="login-intro">登录后同步关注、收藏、通知和阅读记录。</p>
+            <div class="login-segments">
+              <span>手机号</span>
+              <span class="active">扫码</span>
+              <span>网页</span>
+            </div>
+            <div class="login-pane">
+              <div class="qr-wrap">
+                <div class="qr-box"></div>
+                <p class="qr-title">打开知乎 App 扫一扫</p>
+                <p class="qr-status">二维码 5 分钟内有效，过期后可刷新</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case">
+      <p class="caption"><span class="badge">C</span><span><b>账户页 · 未登录</b><br>用一个入口卡替代孤零零的设置行，说明登录能做什么。</span></p>
+      <div class="phone" style="height:760px">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="account-head"><h2>账号</h2></div>
+          <div class="scroll">
+            <div class="gate">
+              <div class="gate-head">
+                <div class="gate-avatar"><svg><use href="#i-user"/></svg></div>
+                <div>
+                  <h3>登录知乎</h3>
+                  <p>同步关注、收藏、通知和阅读记录</p>
+                </div>
+              </div>
+              <div class="gate-benefits">
+                <span class="gate-benefit"><span class="icon"><svg><use href="#i-users"/></svg></span>关注动态</span>
+                <span class="gate-benefit"><span class="icon"><svg><use href="#i-bookmark"/></svg></span>收藏夹</span>
+                <span class="gate-benefit"><span class="icon"><svg><use href="#i-bell"/></svg></span>消息通知</span>
+              </div>
+              <div class="login-submit">登录</div>
+              <div class="gate-foot">登录即表示同意《知乎协议》和《隐私政策》</div>
+            </div>
+            <div class="group-label">设置</div>
+            <div class="settings-card">
+              <div class="setting-row">
+                <span class="icon-tile"><span class="icon"><svg><use href="#i-bookmark"/></svg></span></span>
+                <div class="setting-text"><div class="setting-title">外观与阅读</div><div class="setting-desc">主题、字号、行距</div></div>
+                <span class="icon" style="color:var(--on-surface-variant)"><svg><use href="#i-back" style="transform:rotate(180deg)"/></svg></span>
+              </div>
+              <div class="setting-row">
+                <span class="icon-tile"><span class="icon"><svg><use href="#i-bell"/></svg></span></span>
+                <div class="setting-text"><div class="setting-title">通知设置</div><div class="setting-desc">评论、赞同、私信</div></div>
+                <span class="icon" style="color:var(--on-surface-variant)"><svg><use href="#i-back" style="transform:rotate(180deg)"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case">
+      <p class="caption"><span class="badge">D</span><span><b>操作拦截 · 统一弹层</b><br>赞同、收藏、关注、评论等动作走同一个提示，不在每个页面各写一套。</span></p>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>5G</span><span class="battery"></span></span></div>
+        <div class="screen">
+          <div class="article-underlay">
+            <div class="login-topbar">
+              <span class="back"><span class="icon"><svg><use href="#i-back"/></svg></span></span>
+              <h2 style="font-size:16px;font-weight:500">回答</h2>
+            </div>
+            <h1 class="mini-article-title">为什么很多人下班后宁愿在车里坐一会儿？</h1>
+            <div class="mini-article-meta">
+              <div class="avatar">林</div>
+              <div>林深见鹿<br><span style="font-size:11px">产品经理 · 城市观察</span></div>
+            </div>
+            <p class="mini-paragraph">因为车门一关，世界就安静了。那十分钟不属于老板、不属于客户，也不属于任何需要你回应的人。</p>
+            <p class="mini-paragraph">我见过很多人在车里发呆，不是不想回家，而是需要把白天那个“随时在线”的自己卸下来。</p>
+            <div class="mini-bottom">
+              <span class="mini-pill primary"><span class="icon"><svg><use href="#i-up"/></svg></span>1,284</span>
+              <span class="mini-pill"><span class="icon"><svg><use href="#i-bookmark"/></svg></span></span>
+              <span class="mini-pill"><span class="icon"><svg><use href="#i-comment"/></svg></span>96</span>
+              <span class="mini-pill"><span class="icon"><svg><use href="#i-more"/></svg></span></span>
+            </div>
+          </div>
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <h3>登录后才能赞同</h3>
+            <p>登录后可赞同、评论、收藏和关注，操作会同步到你的知乎账号。</p>
+            <div class="sheet-actions">
+              <div class="login-submit">去登录</div>
+              <div class="sheet-cancel">取消</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="note">
+    <b>边界：</b>登录页仍然保留三种方式，但不再并排三个大按钮；分段选择只切换内容区，
+    默认手机号，扫码和网页保持现有能力。操作拦截弹层只负责“去登录”，不在这里直接展示三种登录方式，
+    避免把登录页的分段控件复制到每个页面。
+  </div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      toggle.textContent = document.body.classList.contains('dark') ? '切换亮色' : '切换暗色';
+    });
+  </script>
+</body>
+</html>
