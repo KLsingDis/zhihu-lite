@@ -158,6 +158,8 @@ val Feed.Target.navDestination: NavDestination?
             questionId = question.id,
             authorBadgeJson = author?.badgeV2.officialBadge()?.toRouteJson(),
             createdAt = createdTime.takeIf { it > 0L } ?: 0L,
+            voteUpCount = voteupCount.takeIf { it > 0 } ?: 0,
+            commentCount = commentCount.takeIf { it > 0 } ?: 0,
         )
 
         is Feed.ArticleTarget -> Article(
@@ -172,6 +174,8 @@ val Feed.Target.navDestination: NavDestination?
             authorUrlToken = author.urlToken.orEmpty(),
             authorBadgeJson = author.badgeV2.officialBadge()?.toRouteJson(),
             createdAt = createdTime.takeIf { it > 0L } ?: 0L,
+            voteUpCount = voteupCount.takeIf { it > 0 } ?: 0,
+            commentCount = commentCount.takeIf { it > 0 } ?: 0,
         )
 
         is Feed.PinTarget -> Pin(id = id, authorName = author.name)

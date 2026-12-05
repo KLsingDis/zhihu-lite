@@ -26,6 +26,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.util.network.UnresolvedAddressException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.jsonPrimitive
 
 private const val DAILY_PRIMARY_API_BASE = "https://news-at.zhihu.com/api/4/stories"
@@ -42,13 +44,32 @@ suspend fun HttpClient.fetchLatestDailyStories(): DailyStoriesResponse =
 suspend fun HttpClient.fetchDailyStoriesBefore(date: String): DailyStoriesResponse =
     fetchDailyStories("/before/$date")
 
+/**
+ * 日报条目 → 站内目标。每次点击都要先拉 `/api/7/story/{id}` 再解析 originUrl，
+ * 不缓存时整段网络往返都堵在点击事件里；这里按 storyId 缓存结果（含 null）。
+ */
+private val dailyStoryDestinationCache = mutableMapOf<Long, NavDestination?>()
+private val dailyStoryDestinationMutex = Mutex()
+
+/** 测试隔离用；生产环境缓存随进程生命周期。 */
+internal suspend fun clearDailyStoryDestinationCache() {
+    dailyStoryDestinationMutex.withLock { dailyStoryDestinationCache.clear() }
+}
+
 suspend fun HttpClient.fetchDailyStoryDestination(story: DailyStory): NavDestination? {
+    dailyStoryDestinationMutex.withLock {
+        if (dailyStoryDestinationCache.containsKey(story.id)) {
+            return dailyStoryDestinationCache[story.id]
+        }
+    }
     val response = get("https://daily.zhihu.com/api/7/story/${story.id}").jsonObject()
     val body = response["body"]?.jsonPrimitive?.content ?: return null
     val doc = Ksoup.parse(body)
     val destination = doc.selectFirst("a.originUrl")?.attr("href")?.let(::resolveContent)
         ?: doc.selectFirst("div.view-more a")?.attr("href")?.let(::resolveContent)
-    return destination?.withListPreview(title = story.title)
+    val resolved = destination?.withListPreview(title = story.title)
+    dailyStoryDestinationMutex.withLock { dailyStoryDestinationCache[story.id] = resolved }
+    return resolved
 }
 
 private suspend fun HttpClient.fetchDailyStories(path: String): DailyStoriesResponse = ZhihuJson.decodeJson(

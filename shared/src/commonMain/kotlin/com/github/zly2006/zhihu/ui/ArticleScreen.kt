@@ -113,6 +113,7 @@ import com.github.zly2006.zhihu.ui.article.rememberArticleTopBarState
 import com.github.zly2006.zhihu.ui.article.rememberBottomBarAvoidingBringIntoViewSpec
 import com.github.zly2006.zhihu.ui.article.voteUpActiveButtonColors
 import com.github.zly2006.zhihu.ui.article.voteUpNeutralButtonColors
+import com.github.zly2006.zhihu.ui.components.AnswerVerticalOverscroll
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
@@ -923,7 +924,24 @@ fun ArticleScreen(
             .fillMaxSize()
             .testTag("article_screen_root"),
     ) {
-        MainContent()
+        if (article.type == ArticleType.Answer && nav?.nextAnswer != null) {
+            AnswerVerticalOverscroll(
+                previousAnswer = null,
+                nextAnswer = nav.nextAnswer,
+                onNavigatePrevious = {},
+                onNavigateNext = answerNavigationState::navigateToNext,
+                isAtTop = { scrollState.value == 0 },
+                isAtBottom = { scrollState.value >= effectiveScrollMaxValue },
+                scrollState = scrollState,
+                // 文章底栏（赞同/评论/更多）压在系统手势区之上，预览卡再抬高，
+                // 否则只会露出「下一个回答」标签，卡片主体被底栏盖住。
+                previewBottomPadding = 96.dp,
+            ) {
+                MainContent()
+            }
+        } else {
+            MainContent()
+        }
 
         VerticalReadingProgressBar(
             scrollState = scrollState,

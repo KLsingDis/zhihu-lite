@@ -57,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -139,6 +140,7 @@ import com.github.zly2006.zhihu.viewmodel.QualityFilterMode
 import com.github.zly2006.zhihu.viewmodel.feed.BaseFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.feed.HomeFeedInteractionViewModel
 import com.github.zly2006.zhihu.viewmodel.feed.HomeFeedViewModel
+import com.github.zly2006.zhihu.viewmodel.getOrFetchContentDetail
 import com.github.zly2006.zhihu.viewmodel.local.LocalHomeFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.za.AndroidHomeFeedViewModel
@@ -147,6 +149,7 @@ import io.ktor.client.request.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
@@ -262,6 +265,7 @@ fun HomeScreen(
     var dismissedUpdateVersion by homeState.dismissedUpdateVersion
 
     val listState = rememberLazyListState()
+    val prefetchScope = rememberCoroutineScope()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
     LaunchedEffect(scrollToTopTrigger) {
         when (
@@ -613,6 +617,13 @@ fun HomeScreen(
                             localHomeViewModel?.onLocalItemOpened(clickedItem)
                         }
                         if (destination != null) {
+                            // 点击时先预取详情，与页面转场并行；文章页随后命中
+                            // ContentDetailCache，减少「先摘要后全文」的骨架窗口。
+                            if (destination is Article) {
+                                prefetchScope.launch {
+                                    paginationEnvironment.getOrFetchContentDetail(destination)
+                                }
+                            }
                             navigator.onNavigate(destination)
                         }
                     }

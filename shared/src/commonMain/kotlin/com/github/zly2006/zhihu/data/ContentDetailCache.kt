@@ -25,6 +25,7 @@ import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.util.Log
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
@@ -51,6 +52,14 @@ object ContentDetailCache {
     )
 
     private val cache = mutableMapOf<CacheKey, CacheEntry>()
+
+    /**
+     * 同一内容并发请求合并。
+     *
+     * 点击卡片会先预取详情、文章页随后又请求同一内容；没有这张表时两边会各发一次网络请求，
+     * 预取反而增加流量。这里让后来者等待首个请求的结果。
+     */
+    private val inFlight = mutableMapOf<CacheKey, CompletableDeferred<DataHolder.Content?>>()
     private val mutex = Mutex()
     private const val CACHE_EXPIRY_MS = 10 * 60 * 1000L // 10分钟
     private const val MAX_CACHE_SIZE = 100
@@ -65,8 +74,9 @@ object ContentDetailCache {
         val (contentType, contentId) = extractContentInfo(navDestination) ?: return null
         val key = CacheKey(contentType, contentId)
 
-        // 尝试从缓存读取
-        mutex.withLock {
+        var isOwner = false
+        val deferred = mutex.withLock {
+            // 尝试从缓存读取
             cache[key]?.let { entry ->
                 if (Clock.System.now().toEpochMilliseconds() - entry.timestamp < CACHE_EXPIRY_MS) {
                     Log.d("ContentDetailCache", "Cache hit for $contentType:$contentId")
@@ -75,23 +85,42 @@ object ContentDetailCache {
                     cache.remove(key)
                 }
             }
-        }
 
-        // 缓存未命中，从 API 获取
-        Log.d("ContentDetailCache", "Cache miss for $contentType:$contentId, fetching...")
-        val content = fetcher(navDestination) ?: return null
+            // 已有请求在飞：复用同一个结果，避免预取与文章页各发一次。
+            inFlight[key]?.let { return@withLock it }
 
-        // 存入缓存
-        mutex.withLock {
-            // LRU 淘汰策略
-            if (cache.size >= MAX_CACHE_SIZE) {
-                val oldestKey = cache.entries.minByOrNull { it.value.timestamp }?.key
-                oldestKey?.let { cache.remove(it) }
+            CompletableDeferred<DataHolder.Content?>().also {
+                inFlight[key] = it
+                isOwner = true
             }
-            cache[key] = CacheEntry(content, Clock.System.now().toEpochMilliseconds())
         }
 
-        return content
+        if (!isOwner) {
+            Log.d("ContentDetailCache", "Awaiting in-flight request for $contentType:$contentId")
+            return deferred.await()
+        }
+
+        Log.d("ContentDetailCache", "Cache miss for $contentType:$contentId, fetching...")
+        return try {
+            val content = fetcher(navDestination)
+            if (content != null) {
+                mutex.withLock {
+                    // LRU 淘汰策略
+                    if (cache.size >= MAX_CACHE_SIZE) {
+                        val oldestKey = cache.entries.minByOrNull { it.value.timestamp }?.key
+                        oldestKey?.let { cache.remove(it) }
+                    }
+                    cache[key] = CacheEntry(content, Clock.System.now().toEpochMilliseconds())
+                }
+            }
+            deferred.complete(content)
+            content
+        } catch (e: Throwable) {
+            deferred.completeExceptionally(e)
+            throw e
+        } finally {
+            mutex.withLock { inFlight.remove(key) }
+        }
     }
 
     /**

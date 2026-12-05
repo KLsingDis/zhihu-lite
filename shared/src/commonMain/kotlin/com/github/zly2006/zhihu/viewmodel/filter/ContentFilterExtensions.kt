@@ -33,6 +33,8 @@ import com.github.zly2006.zhihu.util.Log
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.Json
 
 class ForegroundReadFilterPipeline(
@@ -248,6 +250,13 @@ class FeedDisplayFilterPipeline(
     private val blockedFeedRecordDao: BlockedFeedRecordDao,
     private val notInterestedDao: NotInterestedDao,
 ) {
+    /**
+     * 过滤用详情抓取曾对整页卡片无上限并发请求；一旦接口返回 403，
+     * 会和用户刚点开的文章详情抢带宽，表现为「进文章很慢」。
+     * 这里限制为 2 并发，已有 content/raw 的条目完全不发请求。
+     */
+    private val contentFetchSemaphore = Semaphore(2)
+
     suspend fun filter(items: List<FeedDisplayItem>): List<FeedDisplayItem> {
         val (followedUserItems, otherItems) = if (!settings.filterFollowedUserContent) {
             items.partition { item ->
@@ -356,10 +365,15 @@ class FeedDisplayFilterPipeline(
             .demoteNotInterestedSignals(notInterestedIndex)
     }
 
-    private suspend fun resolveRawContent(item: FeedDisplayItem): DataHolder.Content = when (val dest = item.navDestination) {
-        is Article -> contentDetailProvider.get(dest) ?: DataHolder.DummyContent
-        is Pin -> contentDetailProvider.get(dest) ?: DataHolder.DummyContent
-        else -> DataHolder.DummyContent
+    private suspend fun resolveRawContent(item: FeedDisplayItem): DataHolder.Content {
+        item.raw?.takeIf { it !is DataHolder.DummyContent }?.let { return it }
+        // 信息流本身带正文时直接用；只有完全没有正文的条目才发详情请求。
+        if (!item.content.isNullOrBlank()) return DataHolder.DummyContent
+        val dest = item.navDestination ?: return DataHolder.DummyContent
+        if (dest !is Article && dest !is Pin) return DataHolder.DummyContent
+        return contentFetchSemaphore.withPermit {
+            contentDetailProvider.get(dest) ?: DataHolder.DummyContent
+        }
     }
 
     private fun List<FeedDisplayItem>.filterDetailsKeywords(): List<FeedDisplayItem> = filter { item ->
