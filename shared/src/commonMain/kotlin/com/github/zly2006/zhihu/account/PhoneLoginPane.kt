@@ -149,10 +149,6 @@ fun PhoneLoginPane(onLoginSuccess: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "手机号登录",
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        Text(
             text = "使用知乎官方 Android 登录协议。是否需要图形验证码由知乎风控实时决定。",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -94,6 +94,7 @@ import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Topic
+import com.github.zly2006.zhihu.navigation.requestLoginPrompt
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.platform.isArticleHtmlExportSupported
 import com.github.zly2006.zhihu.platform.isArticleImageExportSupported
@@ -196,6 +197,7 @@ fun ArticleScreen(
     }
     val userMessages = rememberUserMessageSink()
     val contentBlocker = rememberContentBlocker()
+    val account = rememberAccountSettingsAccountState().value
     var showBlockAuthorDialog by remember(article.type, article.id) { mutableStateOf(false) }
     val density = LocalDensity.current
     val readingPlayerOverlayPaddingPx = with(density) { readingPlayerOverlayPadding.roundToPx() }
@@ -539,7 +541,13 @@ fun ArticleScreen(
                                 when (viewModel.voteUpState) {
                                     VoteUpState.Neutral -> {
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Up) },
+                                            onClick = {
+                                                if (account.login) {
+                                                    viewModel.toggleVoteUp(environment, VoteUpState.Up)
+                                                } else {
+                                                    requestLoginPrompt("赞同")
+                                                }
+                                            },
                                             colors = voteUpNeutralButtonColors(),
                                             shape = RectangleShape,
                                             contentPadding = PaddingValues(horizontal = 0.dp),
@@ -550,7 +558,13 @@ fun ArticleScreen(
                                             Text(text = viewModel.voteUpCount.toString())
                                         }
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Down) },
+                                            onClick = {
+                                                if (account.login) {
+                                                    viewModel.toggleVoteUp(environment, VoteUpState.Down)
+                                                } else {
+                                                    requestLoginPrompt("反对")
+                                                }
+                                            },
                                             colors = voteUpNeutralButtonColors(),
                                             shape = RectangleShape,
                                             modifier = Modifier.height(ButtonDefaults.MinHeight).width(ButtonDefaults.MinHeight),
@@ -593,7 +607,13 @@ fun ArticleScreen(
                             }
                             Row(horizontalArrangement = Arrangement.End) {
                                 AppIconButton(
-                                    onClick = { showCollectionDialog = true },
+                                    onClick = {
+                                        if (account.login) {
+                                            showCollectionDialog = true
+                                        } else {
+                                            requestLoginPrompt("收藏")
+                                        }
+                                    },
                                     colors = IconButtonDefaults.iconButtonColors(
                                         containerColor = if (viewModel.isFavorited) AppTokens.semantic.bookmark else MaterialTheme.colorScheme.secondaryContainer,
                                         contentColor = if (viewModel.isFavorited) AppTokens.semantic.onBookmark else MaterialTheme.colorScheme.onSecondaryContainer,

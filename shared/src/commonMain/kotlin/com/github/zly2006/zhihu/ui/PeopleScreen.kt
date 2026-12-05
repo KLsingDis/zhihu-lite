@@ -91,6 +91,7 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
+import com.github.zly2006.zhihu.navigation.requestLoginPrompt
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberImagePreviewOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
@@ -664,6 +665,7 @@ fun PeopleScreen(
     val paginationEnvironment = rememberPaginationEnvironment(allowGuestAccess = false)
     val viewModel = composeViewModel { PersonViewModel(person) }
     val coroutineScope = rememberCoroutineScope()
+    val account = rememberAccountSettingsAccountState().value
 
     val pagerState = rememberPagerState(
         initialPage = peopleScreenInitialPage(person),
@@ -752,40 +754,56 @@ fun PeopleScreen(
                                 .padding(horizontal = 8.dp)
                                 .testTag(PEOPLE_SCREEN_HEADER_TAG),
                             onFollowToggle = {
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.toggleFollow(paginationEnvironment)
-                                    } catch (e: Exception) {
-                                        userMessages.showShortMessage("操作失败: ${e.message}")
+                                if (!account.login) {
+                                    requestLoginPrompt("关注")
+                                } else {
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.toggleFollow(paginationEnvironment)
+                                        } catch (e: Exception) {
+                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                        }
                                     }
                                 }
                             },
                             onBlockToggle = {
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.toggleBlock(paginationEnvironment)
-                                    } catch (e: Exception) {
-                                        userMessages.showShortMessage("操作失败: ${e.message}")
+                                if (!account.login) {
+                                    requestLoginPrompt("屏蔽")
+                                } else {
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.toggleBlock(paginationEnvironment)
+                                        } catch (e: Exception) {
+                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                        }
                                     }
                                 }
                             },
                             onRecommendationBlockToggle = {
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.toggleRecommendationBlock(paginationEnvironment)
-                                        userMessages.showShortMessage(if (viewModel.isBlockedInRecommendations) "已屏蔽推荐" else "已取消屏蔽推荐")
-                                    } catch (e: Exception) {
-                                        userMessages.showShortMessage("操作失败: ${e.message}")
+                                if (!account.login) {
+                                    requestLoginPrompt("屏蔽推荐")
+                                } else {
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.toggleRecommendationBlock(paginationEnvironment)
+                                            userMessages.showShortMessage(if (viewModel.isBlockedInRecommendations) "已屏蔽推荐" else "已取消屏蔽推荐")
+                                        } catch (e: Exception) {
+                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                        }
                                     }
                                 }
                             },
                             onQuestionAuthorBlockToggle = {
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.toggleQuestionAuthorBlock(paginationEnvironment)
-                                        userMessages.showShortMessage(if (viewModel.isBlockedAsQuestionAuthor) "已屏蔽其提问" else "已取消屏蔽其提问")
-                                    } catch (e: Exception) {
-                                        userMessages.showShortMessage("操作失败: ${e.message}")
+                                if (!account.login) {
+                                    requestLoginPrompt("屏蔽其提问")
+                                } else {
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.toggleQuestionAuthorBlock(paginationEnvironment)
+                                            userMessages.showShortMessage(if (viewModel.isBlockedAsQuestionAuthor) "已屏蔽其提问" else "已取消屏蔽其提问")
+                                        } catch (e: Exception) {
+                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                        }
                                     }
                                 }
                             },

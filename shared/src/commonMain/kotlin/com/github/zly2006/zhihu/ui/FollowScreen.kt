@@ -71,6 +71,7 @@ import com.github.zly2006.zhihu.data.Feed
 import com.github.zly2006.zhihu.data.target
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Person
+import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.platform.UserMessageDuration
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
@@ -90,6 +91,7 @@ import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
 import com.github.zly2006.zhihu.ui.components.FeedTopBar
+import com.github.zly2006.zhihu.ui.components.LoginGate
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
@@ -149,6 +151,29 @@ private fun FollowScreenContent(
     parentPagerState: PagerState,
     isActive: Boolean,
 ) {
+    val account = rememberAccountSettingsAccountState().value
+    if (!account.login) {
+        // 游客只看登录入口：不建 ViewModel 和 pager，也不触发关注流请求。
+        Column {
+            FeedTopBar(
+                title = "关注",
+                topInset = innerPadding.calculateTopPadding(),
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+            ) {
+                LoginGate(
+                    onLogin = { requestLoginNavigation() },
+                    compact = true,
+                    title = "登录后查看关注",
+                    description = "登录后，关注的人有新动态会在这里按时间展示。",
+                )
+            }
+        }
+        return
+    }
     val viewModel = viewModel { FollowScreenData() }
     val titles = listOf("推荐", "动态")
     val pagerState = rememberPagerState(

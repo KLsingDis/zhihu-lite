@@ -131,6 +131,7 @@ import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.SegmentCommentHolder
+import com.github.zly2006.zhihu.navigation.requestLoginPrompt
 import com.github.zly2006.zhihu.navigation.resolveContent
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
@@ -490,6 +491,7 @@ fun CommentScreen(
     }
     var isSending by remember { mutableStateOf(false) }
     val accountStore = rememberZhihuAccountStore()
+    val account = rememberAccountSettingsAccountState().value
     val userMessages = rememberUserMessageSink()
     var selectedCommentAccount by remember(resolvedContent.commentThreadKey()) {
         mutableStateOf<CommentAccountSelection?>(null)
@@ -681,6 +683,10 @@ fun CommentScreen(
     // 发送身份仅包围这次提交；恢复源会话完成之前不允许再次发送。
     fun submitComment() {
         if (commentFieldValue.text.isBlank() || isSending) return
+        if (!account.login) {
+            requestLoginPrompt("评论")
+            return
+        }
         isSending = true
         val target = content()
         val text = commentFieldValue.text

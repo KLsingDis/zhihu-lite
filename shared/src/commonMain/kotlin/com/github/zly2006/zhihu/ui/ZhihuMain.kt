@@ -108,6 +108,7 @@ import com.github.zly2006.zhihu.navigation.Home
 import com.github.zly2006.zhihu.navigation.HotList
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Login
+import com.github.zly2006.zhihu.navigation.LoginPromptRequest
 import com.github.zly2006.zhihu.navigation.MainTabs
 import com.github.zly2006.zhihu.navigation.MyCollections
 import com.github.zly2006.zhihu.navigation.NavDestination
@@ -125,6 +126,8 @@ import com.github.zly2006.zhihu.navigation.Video
 import com.github.zly2006.zhihu.navigation.WriteAnswer
 import com.github.zly2006.zhihu.navigation.WritePin
 import com.github.zly2006.zhihu.navigation.loginNavigationRequestFlow
+import com.github.zly2006.zhihu.navigation.loginPromptRequestFlow
+import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
@@ -145,6 +148,7 @@ import com.github.zly2006.zhihu.ui.components.CommentPresentation
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
 import com.github.zly2006.zhihu.ui.components.CompactReadingPlayerButton
 import com.github.zly2006.zhihu.ui.components.LocalUndoMessageHost
+import com.github.zly2006.zhihu.ui.components.LoginPromptSheet
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.ReadingPlayerBar
 import com.github.zly2006.zhihu.ui.components.ReadingQueueSheet
@@ -551,6 +555,14 @@ fun ZhihuMain(
         }
     }
 
+    // 未登录写操作统一由根级弹层承接，页面只通过 requestLoginPrompt() 发请求。
+    var loginPromptRequest by remember { mutableStateOf<LoginPromptRequest?>(null) }
+    LaunchedEffect(navController) {
+        loginPromptRequestFlow.collect { request ->
+            loginPromptRequest = request
+        }
+    }
+
     LaunchedEffect(mainPagerState.currentPage, mainTabPages) {
         mainTabPages.getOrNull(mainPagerState.currentPage)?.bottomDestination?.let { destination ->
             currentMainTabDestination = destination
@@ -863,6 +875,7 @@ fun ZhihuMain(
                                             composable<Login> {
                                                 LoginScreen(
                                                     onLoginComplete = { navController.popBackStack() },
+                                                    onNavigateBack = { navController.popBackStack() },
                                                 )
                                             }
                                             composable<Question> { navEntry ->
@@ -1143,6 +1156,15 @@ fun ZhihuMain(
             }
         }
     }
+
+    LoginPromptSheet(
+        request = loginPromptRequest,
+        onDismiss = { loginPromptRequest = null },
+        onConfirm = {
+            loginPromptRequest = null
+            requestLoginNavigation()
+        },
+    )
 
     if (showReadingQueue && readingPlayerState.hasSession) {
         ReadingQueueSheet(

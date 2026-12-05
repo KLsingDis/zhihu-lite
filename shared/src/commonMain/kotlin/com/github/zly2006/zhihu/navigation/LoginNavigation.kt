@@ -27,3 +27,21 @@ internal val loginNavigationRequestFlow = loginNavigationRequests.receiveAsFlow(
 fun requestLoginNavigation() {
     check(loginNavigationRequests.trySend(Unit).isSuccess) { "Login navigation is unavailable" }
 }
+
+/** 未登录写操作被拦截时的提示内容，[actionLabel] 是“赞同”“收藏”这类动作名。 */
+data class LoginPromptRequest(
+    val actionLabel: String,
+)
+
+private val loginPromptRequests = Channel<LoginPromptRequest>(Channel.UNLIMITED)
+
+internal val loginPromptRequestFlow = loginPromptRequests.receiveAsFlow()
+
+/**
+ * 请求展示全局登录拦截弹层。页面只传动作名，弹层本身由 [com.github.zly2006.zhihu.ui.ZhihuMain] 统一宿主。
+ */
+fun requestLoginPrompt(actionLabel: String) {
+    check(loginPromptRequests.trySend(LoginPromptRequest(actionLabel)).isSuccess) {
+        "Login prompt is unavailable"
+    }
+}

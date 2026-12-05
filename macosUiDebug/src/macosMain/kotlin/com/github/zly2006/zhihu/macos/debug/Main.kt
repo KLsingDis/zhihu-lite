@@ -163,7 +163,10 @@ fun main(args: Array<String>) {
                     if (rootName == "login") {
                         ZhihuTheme {
                             MacosUserMessageHost {
-                                LoginScreen(onLoginComplete = {})
+                                LoginScreen(
+                                    onLoginComplete = {},
+                                    onNavigateBack = {},
+                                )
                             }
                         }
                     } else {
