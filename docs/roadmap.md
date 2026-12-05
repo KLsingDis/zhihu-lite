@@ -253,7 +253,7 @@ macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧�
 | 拦截弹层 | 赞同/反对、收藏、关注/屏蔽、评论未登录统一弹层，「去登录」跳登录页 |
 | testTag | 新增 `login_gate_root`、`login_gate_login`、`login_prompt_sheet`、`login_prompt_confirm`、`login_prompt_cancel`，保留三个 `login_mode_*` |
 
-P3 真机验收已完成（2026-12-05，Xiaomi M2012K11AC / Android 13）：五条验收在登录态与游客态均通过，暗色 + 字体 1.3 复验通过，截图归档在 `docs/qa/login-redesign-p3/`。门禁四连（`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`）在 Windows 本机全绿。
+P3 真机验收已完成（2026-12-05，Xiaomi M2012K11AC / Android 13）：五条验收在登录态与游客态均通过，暗色 + 字体 1.3 与横屏（2320×1080）复验通过，截图归档在 `docs/qa/login-redesign-p3/`。门禁四连（`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`）在 Windows 本机全绿。
 
 P3 期间收敛的游客态问题（对照上游 `allowGuestAccess = WEB` 策略）：
 

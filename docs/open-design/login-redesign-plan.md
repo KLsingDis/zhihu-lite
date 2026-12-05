@@ -148,6 +148,7 @@ fun requestLoginPrompt(actionLabel: String)
 - P3 真机验收（2026-12-05，Xiaomi M2012K11AC / Android 13 / 1080×2400）：
   - 五条验收在登录态与游客态各走一遍，全部通过：账户/关注/通知 gate、登录页三方式切换与返回、赞同/收藏/关注/评论统一弹层、「去登录」与「取消」行为、恢复登录后原路径无 gate。
   - 暗色 + 字体 1.3 复验通过：退出确认弹窗、游客 `LoginGate`、首次游客登录引导（`login_notice_step_1` + `login_guest`）、「先逛逛」后加载真实信息流、关注 gate 均正常；引导每会话只出现一次。
+  - 横屏（2320×1080）复验通过：退出确认弹窗、游客 `LoginGate`、登录页三方式均无遮挡；手机号面板可滚动，验证码与提交按钮可达；网页方式 WebView 正常加载。
   - 截图归档：`docs/qa/login-redesign-p3/`。
 - 游客态问题与收敛（对照上游 `upstream/master` 与同类客户端）：
   - 上游只允许游客读 WEB 推荐（`allowGuestAccess = mode == WEB`），登录页「游客登录」写 `loginForRecommendation=false`，首页每会话提示登录一次，`need_login` 归到 `LOGIN_REQUIRED`。本仓库按同一策略实现。
