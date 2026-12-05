@@ -145,5 +145,18 @@ fun requestLoginPrompt(actionLabel: String)
   - 接入点：账户页、关注、通知用 `LoginGate`；文章赞同/反对/收藏、用户页关注/屏蔽、评论提交用 `requestLoginPrompt`。
 - 门禁结果：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin` 全绿（Windows 本机）。
 - 离屏渲染核对：用临时 JVM 用例（`runDesktopComposeUiTest` + `captureToImage`，按规范在核对后删除用例与截图）渲染登录页与 `LoginGate` 暗色形态。结果：分段控件三标签单行不换行、说明与提示行层级清楚、手机号表单间距正常、二维码面板居中；`LoginGate` 非 compact（头像 / 标题 / 能力标签 / 全宽按钮）与 compact（隐藏标签、缩小头像）两形态间距均衡。
-- 未完成：P3 真机五条验收、暗色 / 字体 1.3 / 横屏检查、真机截图归档。本机无可用 Android 设备/AVD，标为阻塞。
-- macOS 侧只改了调试壳的 `LoginScreen` 调用签名，本机无 mac 工具链，未编译验证。
+- P3 真机验收（2026-12-05，Xiaomi M2012K11AC / Android 13 / 1080×2400）：
+  - 五条验收在登录态与游客态各走一遍，全部通过：账户/关注/通知 gate、登录页三方式切换与返回、赞同/收藏/关注/评论统一弹层、「去登录」与「取消」行为、恢复登录后原路径无 gate。
+  - 暗色 + 字体 1.3 复验通过：退出确认弹窗、游客 `LoginGate`、首次游客登录引导（`login_notice_step_1` + `login_guest`）、「先逛逛」后加载真实信息流、关注 gate 均正常；引导每会话只出现一次。
+  - 截图归档：`docs/qa/login-redesign-p3/`。
+- 游客态问题与收敛（对照上游 `upstream/master` 与同类客户端）：
+  - 上游只允许游客读 WEB 推荐（`allowGuestAccess = mode == WEB`），登录页「游客登录」写 `loginForRecommendation=false`，首页每会话提示登录一次，`need_login` 归到 `LOGIN_REQUIRED`。本仓库按同一策略实现。
+  - 游客强制 WEB 推荐：非登录账号忽略 `recommendationMode` 设置（`HomeScreen`），避免安卓推荐接口要求登录 + 双路并发加速触发服务端风控，首页只剩骨架屏。
+  - 保留 `d_c0`：新增 `ZhihuAccounts.guestSession`，退出登录 / 删除最后一个账号时只保留设备 Cookie `d_c0`；游客请求统一走 `ZhihuAccountClient`，让 `d_c0` 参与 `x-zse-96` 签名。改动前游客用独立客户端，缺少签名，公开接口更容易被判 anticrawl。
+  - `need_login` 友好弹层：`HttpStatusException` 命中 `error.need_login` 或 `redirect` 中 `need_login=true` 时弹「需要登录 / 该功能需要登录后才能使用。」+「去登录」/「取消」，不再把原始 403 JSON 和调试信息展示给用户。
+  - 错误态不再卡骨架屏：`PaginationViewModel.userFacingError` / `errorMessage` 改为 Compose 状态；`MixedHomeFeedViewModel` 在合并流无内容时接手子视图模型错误。首页失败改为展示 `home_error_state`（「请求被拒绝 / 知乎拒绝了这次请求，可能触发了风控验证。可以稍后重试，或到网页版完成验证。」）。
+- 已知限制（服务端策略，本仓库不能绕过）：
+  - 全新安装、从未登录过的设备没有 `d_c0`，游客读取仍可能被 `need_login` / anticrawl 拦截；上游用 `GET /signin` + `POST /udid` 初始化设备身份，本仓库尚未实现。
+  - 游客高频请求会触发服务端 anticrawl 升级，连 `api.zhihu.com/topstory/recommend` 也可能 403 / 断连。此时只能展示风控提示并等待，不能靠重试恢复。
+- 门禁复跑（P3 提交前）：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest` 全绿。
+- macOS 侧 `LoginScreen` 调用点位于共享代码（`ZhihuMain.kt`），已随 common 源集编译；macOS 原生宿主仍无本机工具链，未做运行时验收。

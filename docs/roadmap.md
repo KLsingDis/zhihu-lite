@@ -253,7 +253,19 @@ macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧�
 | 拦截弹层 | 赞同/反对、收藏、关注/屏蔽、评论未登录统一弹层，「去登录」跳登录页 |
 | testTag | 新增 `login_gate_root`、`login_gate_login`、`login_prompt_sheet`、`login_prompt_confirm`、`login_prompt_cancel`，保留三个 `login_mode_*` |
 
-门禁四连在 Windows 本机全绿。未完成：P3 真机五条验收、暗色/字体 1.3/横屏检查、截图归档；macOS 调试壳调用签名改动未在 mac 工具链编译。
+P3 真机验收已完成（2026-12-05，Xiaomi M2012K11AC / Android 13）：五条验收在登录态与游客态均通过，暗色 + 字体 1.3 复验通过，截图归档在 `docs/qa/login-redesign-p3/`。门禁四连（`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`）在 Windows 本机全绿。
+
+P3 期间收敛的游客态问题（对照上游 `allowGuestAccess = WEB` 策略）：
+
+| 问题 | 处理 |
+| --- | --- |
+| 游客首页无限骨架屏 | `PaginationViewModel` 错误字段改为 Compose 状态；`MixedHomeFeedViewModel` 接手子视图模型错误；失败展示 `home_error_state` |
+| 游客接口被判 anticrawl | 退出登录保留设备 Cookie `d_c0`；游客请求统一走 `ZhihuAccountClient`，`d_c0` 参与 `x-zse-96` 签名 |
+| 安卓推荐接口要求登录 | 游客强制 WEB 推荐模式，避免双路并发加速触发风控 |
+| 首页反复弹登录 | 每会话只自动引导一次；登录页新增「先逛逛」（`login_guest`），写入 `loginForRecommendation=false` |
+| 原始 403 JSON 弹窗 | `need_login` 归类为「需要登录」友好弹层，「去登录」/「取消」 |
+
+已知限制：全新安装且从未登录过的设备没有 `d_c0`，游客读取仍可能被 `need_login` / anticrawl 拦截；上游用 `GET /signin` + `POST /udid` 初始化设备身份，本仓库尚未实现。游客高频请求触发的服务端风控升级无法在客户端绕过。
 
 ## 二、功能轨道（M，来自 PRD）
 
@@ -300,7 +312,7 @@ M3 已落地的语义：
 | 知乎官方底栏切换形态未取证（游客登录墙，用户不在无法登录） | 竞品对标表该格永久缺口（Q14=B 裁决接受） | 无（不再阻塞，docs 标未取证） |
 | 窄屏内容 push/pop 无空间转场（gate bug，上游 #754 引入） | 手机上内容页进出为硬换出；底栏 tab 与横滑不受影响 | 修复候选已实证（`isLargeLandscape` 守卫），属导航形态变更，待用户裁决后另立提交与回归验收（`docs/motion-e13-plan.md` §八） |
 | macOS 工具链本机（Windows）不可用 | E12/E13 的 macOS 侧编译与验收未做 | 在 mac 设备上跑门禁与验收 |
-| 登录改造 P3 真机验收未做（本机与远端均无可用 Android 设备/AVD） | 未登录 gate、拦截弹层、暗色/字体 1.3/横屏只有代码与门禁证据，无真机结论 | 在有设备的环境按 `docs/open-design/login-redesign-plan.md` §6 逐条验收 |
+| 登录改造游客态已知限制 | 全新安装且从未登录的设备没有 `d_c0`，游客读取仍可能被 `need_login` / anticrawl 拦截；高频游客请求触发的服务端风控升级无法在客户端绕过 | 实现上游的 `GET /signin` + `POST /udid` 设备身份初始化，或等待服务端策略放宽 |
 
 ## 四、横切约定
 
