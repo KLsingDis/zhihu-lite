@@ -91,6 +91,7 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 第一个假设（`MdAst.extractInlineChildren` 的 O(n²) 空白节点判断）已实测量证伪，改动已回退；结论与下一步定位写在基线文档第五节。
 - 入口用例 `JvmPerfBaselineTest` 受 `JVM_PERF_BASELINE=1` 门控，不进日常门禁。
 - `benchmark` 模块（Macrobenchmark）已建立（`3368b201`），R8 走 `testProguardFiles`，missing-class 走 7 条 dontwarn + androidx.test 反射保持；设备侧数字仍阻塞，见第三节。
+- 冷启动改为缓存优先（stale-while-revalidate）：首页与关注页两个 tab 各自保存首屏快照，启动先出内容再联网重排；`autoRefreshHomeOnStartup` 收窄为「是否联网刷新」。做法、同类产品对照与真机截图结论写在 `docs/perf-baseline.md` 第八节。真机实测：首页冷启动 2.2s 已有内容，关注/动态切页 1.2s 已有内容。
 
 ### E5 的完成记录
 

@@ -30,7 +30,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-class HomeFeedStartupSnapshotTest {
+class FeedStartupSnapshotTest {
     @Test
     fun snapshotRoundTripKeepsRestorableFeedDisplayItem() {
         val question = Feed.QuestionTarget(
@@ -79,8 +79,8 @@ class HomeFeedStartupSnapshotTest {
             raw = DataHolder.DummyContent,
         )
 
-        val payload = assertNotNull(encodeHomeFeedStartupSnapshot(listOf(item)))
-        val restored = decodeHomeFeedStartupSnapshot(payload)
+        val payload = assertNotNull(encodeFeedStartupSnapshot(listOf(item)))
+        val restored = decodeFeedStartupSnapshot(payload)
 
         assertEquals(1, restored.size)
         assertEquals(item.title, restored.single().title)
@@ -120,8 +120,8 @@ class HomeFeedStartupSnapshotTest {
             ),
         )
 
-        val payload = assertNotNull(encodeHomeFeedStartupSnapshot(listOf(item)))
-        val restored = decodeHomeFeedStartupSnapshot(payload).single()
+        val payload = assertNotNull(encodeFeedStartupSnapshot(listOf(item)))
+        val restored = decodeFeedStartupSnapshot(payload).single()
 
         assertEquals(item, restored)
         assertNull(((restored.feed as CommonFeed).target as Feed.AnswerTarget).author)
@@ -138,7 +138,7 @@ class HomeFeedStartupSnapshotTest {
             )
         }
 
-        val restored = decodeHomeFeedStartupSnapshot(assertNotNull(encodeHomeFeedStartupSnapshot(items)))
+        val restored = decodeFeedStartupSnapshot(assertNotNull(encodeFeedStartupSnapshot(items)))
 
         assertEquals(10, restored.size)
         assertEquals("条目 0", restored.first().title)
@@ -147,34 +147,26 @@ class HomeFeedStartupSnapshotTest {
 
     @Test
     fun invalidSnapshotReturnsEmptyList() {
-        assertEquals(emptyList(), decodeHomeFeedStartupSnapshot("{bad json"))
+        assertEquals(emptyList(), decodeFeedStartupSnapshot("{bad json"))
     }
 
     @Test
     fun emptySnapshotDoesNotProduceCachePayload() {
-        assertNull(encodeHomeFeedStartupSnapshot(emptyList()))
+        assertNull(encodeFeedStartupSnapshot(emptyList()))
     }
 
     @Test
-    fun cacheFallbackDoesNotReplaceNewFeed() {
-        val freshItems = mutableListOf(feedItem("fresh"))
-        val cachedItems = listOf(feedItem("cached"))
-        if (freshItems.isEmpty() && cachedItems.isNotEmpty()) {
-            freshItems.addAll(cachedItems)
-        }
+    fun followCacheFileNamesAreScopedByKeyAndAccount() {
+        val me = feedStartupCacheFileName("follow_dynamic_me")
+        val other = feedStartupCacheFileName("follow_dynamic_other")
+        val recommend = feedStartupCacheFileName("follow_recommend_me")
 
-        assertEquals(listOf("fresh"), freshItems.map { it.title })
-    }
-
-    @Test
-    fun cacheFallbackRestoresOnlyWhenNoFreshFeedExists() {
-        val items = mutableListOf<FeedDisplayItem>()
-        val cachedItems = listOf(feedItem("cached"))
-        if (items.isEmpty() && cachedItems.isNotEmpty()) {
-            items.addAll(cachedItems)
-        }
-
-        assertEquals(listOf("cached"), items.map { it.title })
+        assertEquals("feed_startup_cache_follow_dynamic_me.json", me)
+        assertEquals(setOf(me, other, recommend).size, 3)
+        assertEquals(
+            listOf(me, other, recommend),
+            listOf(me, other, recommend).distinct(),
+        )
     }
 
     @Test
@@ -207,11 +199,4 @@ class HomeFeedStartupSnapshotTest {
             listOf(LEGACY_HOME_FEED_STARTUP_CACHE_FILE_NAME) + RecommendationMode.entries.map(::homeFeedStartupCacheFileName),
         )
     }
-
-    private fun feedItem(id: String): FeedDisplayItem = FeedDisplayItem(
-        title = id,
-        summary = null,
-        details = "详情",
-        feed = null,
-    )
 }

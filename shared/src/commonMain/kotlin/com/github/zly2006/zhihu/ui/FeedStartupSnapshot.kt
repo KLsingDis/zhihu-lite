@@ -27,9 +27,10 @@ import kotlinx.serialization.encodeToString
 const val AUTO_REFRESH_HOME_ON_STARTUP_PREFERENCE_KEY = "autoRefreshHomeOnStartup"
 const val LEGACY_HOME_FEED_STARTUP_CACHE_FILE_NAME = "home_feed_startup_cache.json"
 private const val HOME_FEED_STARTUP_CACHE_FILE_PREFIX = "home_feed_startup_cache_"
+private const val FEED_STARTUP_CACHE_FILE_PREFIX = "feed_startup_cache_"
 private const val HOME_FEED_STARTUP_CACHE_FILE_SUFFIX = ".json"
 
-private const val HOME_FEED_STARTUP_SNAPSHOT_MAX_ITEMS = 10
+private const val FEED_STARTUP_SNAPSHOT_MAX_ITEMS = 10
 
 fun homeFeedStartupCacheFileName(recommendationMode: RecommendationMode): String =
     HOME_FEED_STARTUP_CACHE_FILE_PREFIX + recommendationMode.key + HOME_FEED_STARTUP_CACHE_FILE_SUFFIX
@@ -37,20 +38,28 @@ fun homeFeedStartupCacheFileName(recommendationMode: RecommendationMode): String
 fun homeFeedStartupCacheFileNames(): List<String> =
     listOf(LEGACY_HOME_FEED_STARTUP_CACHE_FILE_NAME) + RecommendationMode.entries.map(::homeFeedStartupCacheFileName)
 
-fun encodeHomeFeedStartupSnapshot(items: List<FeedDisplayItem>): String? {
+/**
+ * 关注页等非首页信息流的启动缓存文件名。
+ *
+ * [key] 需要带上账号标识：关注动态属于账号私有内容，换账号后不能把上一个人的列表当缓存展示。
+ */
+fun feedStartupCacheFileName(key: String): String =
+    FEED_STARTUP_CACHE_FILE_PREFIX + key + HOME_FEED_STARTUP_CACHE_FILE_SUFFIX
+
+fun encodeFeedStartupSnapshot(items: List<FeedDisplayItem>): String? {
     // raw 的多态内容自带 type 字段，会与 kotlinx.serialization 的默认类型判别字段冲突；启动恢复也不需要这份可重新获取的详情缓存。
-    val snapshotItems = items.take(HOME_FEED_STARTUP_SNAPSHOT_MAX_ITEMS).map { it.copy(raw = null) }
+    val snapshotItems = items.take(FEED_STARTUP_SNAPSHOT_MAX_ITEMS).map { it.copy(raw = null) }
     if (snapshotItems.isEmpty()) return null
 
     return try {
         ZhihuJson.json.encodeToString(snapshotItems)
     } catch (error: Exception) {
-        Log.e("HomeFeedStartupSnapshot", "Failed to encode home feed startup snapshot", error)
+        Log.e("FeedStartupSnapshot", "Failed to encode feed startup snapshot", error)
         null
     }
 }
 
-fun decodeHomeFeedStartupSnapshot(serialized: String?): List<FeedDisplayItem> {
+fun decodeFeedStartupSnapshot(serialized: String?): List<FeedDisplayItem> {
     if (serialized.isNullOrBlank()) return emptyList()
 
     return runCatching {

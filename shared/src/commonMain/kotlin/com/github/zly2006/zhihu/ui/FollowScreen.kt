@@ -73,6 +73,7 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.platform.UserMessageDuration
+import com.github.zly2006.zhihu.platform.rememberAppPrivateDirectory
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
@@ -105,6 +106,7 @@ import com.github.zly2006.zhihu.viewmodel.feed.FollowViewModel
 import com.github.zly2006.zhihu.viewmodel.feed.RecentMomentsViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import kotlinx.coroutines.launch
+import kotlinx.io.files.Path
 
 class FollowScreenData : ViewModel() {
     var selectedTabIndex by mutableIntStateOf(0)
@@ -390,6 +392,18 @@ fun FollowRecommendScreen(
     val listState = rememberLazyListState()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
 
+    val accountId = rememberAccountSettingsAccountState().value.id
+    val appPrivateDirectory = rememberAppPrivateDirectory()
+    val startupCacheFile = remember(appPrivateDirectory, accountId) {
+        Path(appPrivateDirectory, feedStartupCacheFileName("follow_recommend_$accountId"))
+    }
+    val latestLoadedDisplayItems = viewModel.latestLoadedDisplayItems.value
+    LaunchedEffect(latestLoadedDisplayItems) {
+        if (latestLoadedDisplayItems.isNotEmpty()) {
+            writeFeedStartupCache(startupCacheFile, latestLoadedDisplayItems)
+        }
+    }
+
     LaunchedEffect(scrollToTopTrigger, isActive) {
         val action = topLevelReselectAction(
             triggerDelta = scrollToTopTrigger - cachedScrollToTopTrigger,
@@ -405,9 +419,12 @@ fun FollowRecommendScreen(
         cachedScrollToTopTrigger = scrollToTopTrigger
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(startupCacheFile) {
         if (viewModel.displayItems.isEmpty()) {
-            viewModel.refresh(environment)
+            // 冷启动先展示上次的首屏，缓存为空时才停在骨架屏等网络。
+            val cachedItems = readFeedStartupCache(startupCacheFile)
+            if (cachedItems.isNotEmpty()) viewModel.showStartupCache(cachedItems)
+            viewModel.refreshAfterStartupCache(environment)
         }
     }
 
@@ -558,6 +575,18 @@ fun FollowDynamicScreen(
     val listState = rememberLazyListState()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
 
+    val accountId = rememberAccountSettingsAccountState().value.id
+    val appPrivateDirectory = rememberAppPrivateDirectory()
+    val startupCacheFile = remember(appPrivateDirectory, accountId) {
+        Path(appPrivateDirectory, feedStartupCacheFileName("follow_dynamic_$accountId"))
+    }
+    val latestLoadedDisplayItems = viewModel.latestLoadedDisplayItems.value
+    LaunchedEffect(latestLoadedDisplayItems) {
+        if (latestLoadedDisplayItems.isNotEmpty()) {
+            writeFeedStartupCache(startupCacheFile, latestLoadedDisplayItems)
+        }
+    }
+
     LaunchedEffect(scrollToTopTrigger, isActive) {
         val action = topLevelReselectAction(
             triggerDelta = scrollToTopTrigger - cachedScrollToTopTrigger,
@@ -573,9 +602,12 @@ fun FollowDynamicScreen(
         cachedScrollToTopTrigger = scrollToTopTrigger
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(startupCacheFile) {
         if (viewModel.displayItems.isEmpty()) {
-            viewModel.refresh(environment)
+            // 冷启动先展示上次的首屏，缓存为空时才停在骨架屏等网络。
+            val cachedItems = readFeedStartupCache(startupCacheFile)
+            if (cachedItems.isNotEmpty()) viewModel.showStartupCache(cachedItems)
+            viewModel.refreshAfterStartupCache(environment)
         }
     }
 

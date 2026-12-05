@@ -146,16 +146,10 @@ import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.za.AndroidHomeFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.za.MixedHomeFeedViewModel
 import io.ktor.client.request.get
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.io.buffered
 import kotlinx.io.files.Path
-import kotlinx.io.files.SystemFileSystem
-import kotlinx.io.readString
-import kotlinx.io.writeString
 import kotlinx.serialization.json.Json
 
 const val PREFERENCE_NAME = "com.github.zly2006.zhihu_preferences"
@@ -307,13 +301,7 @@ fun HomeScreen(
     val latestLoadedDisplayItems = viewModel.latestLoadedDisplayItems.value
     LaunchedEffect(latestLoadedDisplayItems) {
         if (latestLoadedDisplayItems.isNotEmpty()) {
-            encodeHomeFeedStartupSnapshot(latestLoadedDisplayItems)?.let { serialized ->
-                withContext(Dispatchers.Default) {
-                    runCatching {
-                        SystemFileSystem.sink(startupCacheFile).buffered().use { it.writeString(serialized) }
-                    }
-                }
-            }
+            writeFeedStartupCache(startupCacheFile, latestLoadedDisplayItems)
         }
     }
 
@@ -342,31 +330,12 @@ fun HomeScreen(
             if (homeState.takeGuestLoginPrompt(account.login, settings.getBoolean("loginForRecommendation", true))) {
                 requestLoginNavigation()
             } else if (viewModel.displayItems.isEmpty()) {
-                val cachedItems = if (autoRefreshOnStartup) {
-                    emptyList()
-                } else {
-                    withContext(Dispatchers.Default) {
-                        runCatching {
-                            if (SystemFileSystem.exists(startupCacheFile)) {
-                                SystemFileSystem.source(startupCacheFile).buffered().use { source ->
-                                    decodeHomeFeedStartupSnapshot(source.readString())
-                                }
-                            } else {
-                                emptyList()
-                            }
-                        }.getOrDefault(emptyList())
-                    }
-                }
-                if (cachedItems.isNotEmpty()) {
-                    remoteHistory.awaitRecentPage()
-                    val unreadCachedItems = remoteHistory.filterRemoteReads(cachedItems)
-                    if (unreadCachedItems.isEmpty()) {
-                        viewModel.refresh(paginationEnvironment)
-                    } else {
-                        viewModel.addDisplayItems(unreadCachedItems)
-                    }
-                } else {
-                    viewModel.refresh(paginationEnvironment)
+                // 冷启动先展示上次的首屏，再决定是否联网更新。autoRefresh 只控制要不要刷新，
+                // 不再让「自动刷新」变成「跳过缓存、停在骨架屏等网络」。
+                val cachedItems = readFeedStartupCache(startupCacheFile)
+                if (cachedItems.isNotEmpty()) viewModel.showStartupCache(cachedItems)
+                if (autoRefreshOnStartup || cachedItems.isEmpty()) {
+                    viewModel.refreshAfterStartupCache(paginationEnvironment)
                 }
             }
         }

@@ -48,11 +48,44 @@ abstract class BaseFeedViewModel : PaginationViewModel<Feed>(typeOf<Feed>()) {
     var isPullToRefresh by mutableStateOf(false)
         protected set
 
+    /** 启动缓存上屏时的条目 key；网络第一页到达后据此把新内容重排到前面。 */
+    private var startupCacheKeys: Set<String>? = null
+
     override fun processResponse(environment: PaginationEnvironment, data: List<Feed>, rawData: JsonArray) {
         super.processResponse(environment, data, rawData)
         val loadedItems = data.flattenFeeds().map { createDisplayItem(environment, it) }
         addDisplayItems(loadedItems)
         latestLoadedDisplayItems.value = loadedItems
+
+        if (startupCacheKeys == null) return
+        startupCacheKeys = null
+        // addDisplayItems 只追加新 key，缓存条目会留在新内容之后；这里把本次新页整体排到前面。
+        val freshKeys = loadedItems.mapTo(HashSet(loadedItems.size)) { it.stableKey }
+        val reordered = orderFreshItemsFirst(displayItems, freshKeys)
+        if (reordered == displayItems.toList()) return
+        displayItems.clear()
+        displayItems.addAll(reordered)
+    }
+
+    /**
+     * 先把上次会话的首屏缓存放到列表里，让冷启动立刻有内容，再由调用方请求第一页。
+     *
+     * 列表已有内容时不做任何事：缓存只服务于空白首屏，不能覆盖用户正在看的东西。
+     */
+    fun showStartupCache(items: List<FeedDisplayItem>) {
+        if (displayItems.isNotEmpty() || items.isEmpty()) return
+        addDisplayItems(items)
+        latestLoadedDisplayItems.value = items
+        startupCacheKeys = items.mapTo(HashSet(items.size)) { it.stableKey }
+    }
+
+    /** 缓存已在屏上时刷新：不清空列表，网络第一页到达后再把新内容排到前面。 */
+    fun refreshAfterStartupCache(environment: PaginationEnvironment) {
+        if (startupCacheKeys == null) {
+            refresh(environment)
+            return
+        }
+        requestFirstPage(environment)
     }
 
     /**
@@ -77,12 +110,14 @@ abstract class BaseFeedViewModel : PaginationViewModel<Feed>(typeOf<Feed>()) {
     }
 
     override fun refresh(environment: PaginationEnvironment) {
+        startupCacheKeys = null
         displayItems.clear()
         super.refresh(environment)
     }
 
     suspend fun pullToRefresh(environment: PaginationEnvironment) {
         isPullToRefresh = true
+        startupCacheKeys = null
         displayItems.clear()
         if (isLoading) return
         errorMessage = null
@@ -236,3 +271,14 @@ internal fun MutableList<FeedDisplayItem>.replaceHomeFeedItemsWithFilteredResult
         .sortedBy { filteredOrder[it.stableKey] ?: Int.MAX_VALUE }
     foregroundSlots.forEachIndexed { slotIndex, slot -> this[slot] = sortedItems[slotIndex] }
 }
+
+/**
+ * 把 [freshKeys] 对应的条目整体挪到列表前面，其余条目保持原来的相对顺序。
+ *
+ * 缓存优先启动时 [BaseFeedViewModel.addDisplayItems] 只会往后追加，新内容会排在旧缓存之后；
+ * 用户回到顶部看到的还是旧内容，看起来像「没刷新」。
+ */
+internal fun orderFreshItemsFirst(
+    items: List<FeedDisplayItem>,
+    freshKeys: Set<String>,
+): List<FeedDisplayItem> = items.sortedBy { if (it.stableKey in freshKeys) 0 else 1 }

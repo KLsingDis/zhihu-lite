@@ -46,8 +46,8 @@ import com.github.zly2006.zhihu.ui.components.AppMainNavigationBar
 import com.github.zly2006.zhihu.ui.components.AppNavigationItem
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedTopBar
-import com.github.zly2006.zhihu.ui.decodeHomeFeedStartupSnapshot
-import com.github.zly2006.zhihu.ui.encodeHomeFeedStartupSnapshot
+import com.github.zly2006.zhihu.ui.decodeFeedStartupSnapshot
+import com.github.zly2006.zhihu.ui.encodeFeedStartupSnapshot
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Home
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlText
@@ -272,9 +272,9 @@ class JvmPerfBaselineTest {
         htmlToMdAst("$html<!-- sample-$iteration -->")
     }
 
-    private fun encodeSnapshot(items: List<FeedDisplayItem>): String? = encodeHomeFeedStartupSnapshot(items)
+    private fun encodeSnapshot(items: List<FeedDisplayItem>): String? = encodeFeedStartupSnapshot(items)
 
-    private fun decodeSnapshot(serialized: String): List<FeedDisplayItem> = decodeHomeFeedStartupSnapshot(serialized)
+    private fun decodeSnapshot(serialized: String): List<FeedDisplayItem> = decodeFeedStartupSnapshot(serialized)
 
     /**
      * 用 [ImageComposeScene] 走一遍「组合 → 测量 → 布局 → 绘制」，比 `runComposeUiTest`

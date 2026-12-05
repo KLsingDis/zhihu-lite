@@ -105,3 +105,34 @@ $env:JVM_PERF_BASELINE="1"
 ```
 
 结果在 `shared/build/test-results/jvmTest/TEST-com.github.zly2006.zhihu.perf.JvmPerfBaselineTest.xml` 的 `<system-out>` 里，每行以 `PERF ` 开头。多轮复测时重复执行上面的命令，取中位数的分布而不是单轮值。
+
+## 八、冷启动缓存优先（stale-while-revalidate，2026-12-06）
+
+目标不是把网络请求变快，而是把「用户看到第一屏内容」与「网络第一页到达」解耦：启动先渲染上次会话的首屏快照，网络结果到了再把新内容排到前面。
+
+### 做法
+
+| 环节 | 实现 |
+| --- | --- |
+| 快照编解码 | `ui/FeedStartupSnapshot.kt`：`encodeFeedStartupSnapshot` / `decodeFeedStartupSnapshot`，只保留前 10 条并丢弃 `raw`，避免多态字段冲突与体积膨胀 |
+| 磁盘读写 | `ui/FeedStartupCache.kt`：`readFeedStartupCache` / `writeFeedStartupCache`，在 `Dispatchers.Default` 执行，任何失败都按「没有缓存」处理 |
+| 缓存文件名 | 首页按 `RecommendationMode` 分文件；关注页用 `feedStartupCacheFileName("follow_recommend_<账号 id>")` / `("follow_dynamic_<账号 id>")`，避免换账号串内容 |
+| 上屏与重排 | `BaseFeedViewModel.showStartupCache` 只在列表为空时写入缓存；`processResponse` 在网络第一页到达后用 `orderFreshItemsFirst` 把新页整体排到前面，缓存条目保留在后面 |
+| 刷新语义 | `autoRefreshHomeOnStartup` 现在只表示「启动后是否联网刷新」，不再表示「跳过缓存」；关掉它时展示缓存但不发请求，打开时（默认）缓存先上屏、随后静默刷新 |
+| 清空时机 | 手动刷新、下拉刷新、重选 tab 刷新都会清掉 `startupCacheKeys` 并清空列表，走原来的骨架屏 → 新内容路径 |
+
+### 同类产品对照
+
+主流信息流客户端（知乎官方、微博、小红书、X/Twitter 一类）普遍采用同一模式：本地快照先出内容，请求回来后增量更新，失败时保留旧内容并提示。区别只在缓存粒度（整页/单卡）与是否展示「上次更新于 X」。本实现选择整页首屏快照 + 最多 10 条，理由是启动阶段只需要填满首屏，更深的缓存收益低于解码与内存成本。
+
+### 设备实测（2026-12-06，设备 `2c322698`）
+
+| 场景 | 结果 |
+| --- | --- |
+| 首页冷启动（force-stop 后 2.2s 截图） | 卡片、标题、摘要已在屏，顶栏通知角标随网络结果补上，无骨架屏 |
+| 首页冷启动 5s | 图片、通知角标补齐，列表顺序保持缓存优先 |
+| 关注 → 推荐（首次进入 1.2s 截图） | 缓存卡片已出，头像等网络资源随后补齐 |
+| 关注 → 动态（冷启动后 1.2s 截图） | 缓存卡片已出，不再长时间停在骨架屏 |
+| 失败路径 | 动态首次请求遇到 `Connection reset` 时仍显示错误卡片；重试成功后写缓存，下次冷启动正常秒出 |
+
+已知限制：动态首次请求偶发被服务端重置（本机网络/风控），与缓存逻辑无关；无缓存时仍会走骨架屏。

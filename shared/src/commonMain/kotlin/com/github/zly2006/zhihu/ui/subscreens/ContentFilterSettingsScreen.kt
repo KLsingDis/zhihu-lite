@@ -240,7 +240,7 @@ fun ContentFilterSettingsScreen(
                 SettingItemWithSwitch(
                     modifier = Modifier.testTag("contentFilterSettings:autoRefreshHomeOnStartup"),
                     title = { Text("启动时自动刷新首页") },
-                    description = { Text("关闭后优先显示上次获取的一批首页推荐；没有缓存时仍会加载新推荐") },
+                    description = { Text("开启时先显示上次缓存，再自动联网更新；关闭时只显示上次缓存，没有缓存才联网加载") },
                     checked = autoRefreshHomeOnStartup.value,
                     onCheckedChange = { checked ->
                         autoRefreshHomeOnStartup.value = checked

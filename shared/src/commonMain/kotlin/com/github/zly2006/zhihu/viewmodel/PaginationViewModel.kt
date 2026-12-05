@@ -117,6 +117,15 @@ abstract class PaginationViewModel<T : Any>(
     open val include = "data[*].content,excerpt,headline,target.author.badge_v2"
 
     open fun refresh(environment: PaginationEnvironment) {
+        requestFirstPage(environment)
+    }
+
+    /**
+     * 只重置分页状态并重发第一页，不碰已经上屏的列表。
+     *
+     * 启动缓存先显示时用它：网络结果到达前不清空卡片，用户不会看到骨架屏闪回。
+     */
+    protected fun requestFirstPage(environment: PaginationEnvironment) {
         currentJob?.cancel()
         currentJob = null
         isLoading = false
