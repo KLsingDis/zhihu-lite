@@ -31,6 +31,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class ZhihuAccountClientTest {
     @Test
@@ -549,6 +550,151 @@ class ZhihuAccountClientTest {
                         .pendingCommentIdentity,
                 )
                 assertEquals("restored-main-cookie", repository.load().cookies["z_c0"])
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun guestRequestWithoutDeviceCookieBootstrapsTheDeviceIdentity() = runTest {
+        val requests = mutableListOf<String>()
+        withAccountEngine(
+            MockEngine { request ->
+                requests += "${request.method.value} ${request.url.host}${request.url.encodedPath}"
+                when (request.url.encodedPath) {
+                    "/signin" -> respond(
+                        content = "",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.SetCookie, "_xsrf=xsrf-token; Path=/"),
+                    )
+                    "/udid" -> respond(
+                        content = "{}",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.SetCookie, "d_c0=device-cookie; Path=/"),
+                    )
+                    else -> {
+                        assertTrue("d_c0=device-cookie" in request.headers[HttpHeaders.Cookie].orEmpty())
+                        respond("{}", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                    }
+                }
+            },
+        ) {
+            val storage = ClientInMemoryAccountSessionStore()
+            val store = ZhihuAccountStore(ZhihuAccountRepository(storage))
+            try {
+                store.client.httpClient().get("https://www.zhihu.com/api/v4/me")
+
+                assertEquals(
+                    listOf(
+                        "GET www.zhihu.com/signin",
+                        "POST www.zhihu.com/udid",
+                        "GET www.zhihu.com/api/v4/me",
+                    ),
+                    requests,
+                )
+                assertEquals("device-cookie", store.session.cookies["d_c0"])
+                assertEquals("device-cookie", ZhihuAccountRepository(storage).load().cookies["d_c0"])
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun guestDeviceCookieIsReadyBeforeFetchSignatureIsComputed() = runTest {
+        withAccountEngine(
+            MockEngine { request ->
+                when (request.url.encodedPath) {
+                    "/signin" -> respond("", HttpStatusCode.OK)
+                    "/udid" -> respond(
+                        content = "{}",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.SetCookie, "d_c0=device-cookie; Path=/"),
+                    )
+                    else -> {
+                        assertEquals("101_3_3.0", request.headers["x-zse-93"])
+                        assertTrue(request.headers["x-zse-96"]?.startsWith("2.0_") == true)
+                        respond("{}", HttpStatusCode.OK)
+                    }
+                }
+            },
+        ) {
+            val store = ZhihuAccountStore(ZhihuAccountRepository(ClientInMemoryAccountSessionStore()))
+            try {
+                store.client.get("https://www.zhihu.com/api/v4/me")
+                assertEquals("device-cookie", store.session.cookies["d_c0"])
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun guestWithSavedDeviceCookieSkipsTheBootstrapHandshake() = runTest {
+        val paths = mutableListOf<String>()
+        withAccountEngine(
+            MockEngine { request ->
+                paths += request.url.encodedPath
+                respond("{}", HttpStatusCode.OK)
+            },
+        ) {
+            val repository = ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                saveAccounts(ZhihuAccounts(guestSession = ZhihuAccountSession(cookies = mutableMapOf("d_c0" to "saved-cookie"))))
+            }
+            val store = ZhihuAccountStore(repository)
+            try {
+                store.client.httpClient().get("https://www.zhihu.com/api/v4/me")
+                assertEquals(listOf("/api/v4/me"), paths)
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun failedGuestBootstrapKeepsTheRequestUsableAndCoolsDown() = runTest {
+        val paths = mutableListOf<String>()
+        withAccountEngine(
+            MockEngine { request ->
+                paths += request.url.encodedPath
+                when (request.url.encodedPath) {
+                    "/signin" -> respond("", HttpStatusCode.OK)
+                    "/udid" -> respond("", HttpStatusCode.Forbidden)
+                    else -> respond("{}", HttpStatusCode.OK)
+                }
+            },
+        ) {
+            val store = ZhihuAccountStore(ZhihuAccountRepository(ClientInMemoryAccountSessionStore()))
+            try {
+                store.client.httpClient().get("https://www.zhihu.com/api/v4/me")
+                store.client.httpClient().get("https://www.zhihu.com/api/v4/me")
+
+                // 第二次请求在冷却期内，不再重复握手；请求本身照常完成。
+                assertEquals(listOf("/signin", "/udid", "/api/v4/me", "/api/v4/me"), paths)
+                assertTrue(store.session.cookies.isEmpty())
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun signedInSessionNeverBootstrapsAGuestDevice() = runTest {
+        val paths = mutableListOf<String>()
+        withAccountEngine(
+            MockEngine { request ->
+                paths += request.url.encodedPath
+                respond("{}", HttpStatusCode.OK)
+            },
+        ) {
+            val repository = ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                save(ZhihuAccountSession(login = true, username = "alice", cookies = mutableMapOf("z_c0" to "token")))
+            }
+            val store = ZhihuAccountStore(repository)
+            try {
+                store.client.httpClient().get("https://www.zhihu.com/api/v4/me")
+                assertEquals(listOf("/api/v4/me"), paths)
             } finally {
                 store.close()
             }

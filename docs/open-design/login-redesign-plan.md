@@ -156,8 +156,15 @@ fun requestLoginPrompt(actionLabel: String)
   - 保留 `d_c0`：新增 `ZhihuAccounts.guestSession`，退出登录 / 删除最后一个账号时只保留设备 Cookie `d_c0`；游客请求统一走 `ZhihuAccountClient`，让 `d_c0` 参与 `x-zse-96` 签名。改动前游客用独立客户端，缺少签名，公开接口更容易被判 anticrawl。
   - `need_login` 友好弹层：`HttpStatusException` 命中 `error.need_login` 或 `redirect` 中 `need_login=true` 时弹「需要登录 / 该功能需要登录后才能使用。」+「去登录」/「取消」，不再把原始 403 JSON 和调试信息展示给用户。
   - 错误态不再卡骨架屏：`PaginationViewModel.userFacingError` / `errorMessage` 改为 Compose 状态；`MixedHomeFeedViewModel` 在合并流无内容时接手子视图模型错误。首页失败改为展示 `home_error_state`（「请求被拒绝 / 知乎拒绝了这次请求，可能触发了风控验证。可以稍后重试，或到网页版完成验证。」）。
+- 游客设备身份初始化（对照上游 `upstream/master` 的 `ZhihuAccountTransports.kt`，2026-12-06）：
+  - 账号客户端装 `ZhihuGuestDeviceBootstrap` 插件：仅游客态、目标为 `zhihu.com` / `*.zhihu.com`、当前 Cookie 缺非空 `d_c0` 时，先 `GET https://www.zhihu.com/signin?next=%2F`（Referer `https://www.zhihu.com/`）再 `POST https://www.zhihu.com/udid`（Referer `https://www.zhihu.com/signin`、Origin `https://www.zhihu.com`，签名用已捕获的设备 Cookie），要求最终存在非空 `d_c0`。
+  - `ZhihuAccountClient.request` 在取 Cookie 快照前也先补建，保证 `x-zse-96` 签名带上 `d_c0`。
+  - 补建失败静默不阻塞请求，并设 5 分钟冷却（`GUEST_DEVICE_RETRY_INTERVAL`），避免风控期每个请求都重启握手。
+  - 游客会话仍只持久化 `d_c0`（`toGuestDeviceSession()`）；新增的 `ZhihuAccountState.saveGuestSession()` 只更新 `guestSession`、保留已保存账号列表。
+  - 单测覆盖 5 个场景：无 Cookie 触发握手、签名前就绪、已有 `d_c0` 跳过、失败冷却且请求可用、登录态不触发。
+  - 真机复验（2026-12-06，`pm clear` 模拟全新安装）：`files/account.json` 自动出现非空 `d_c0`，设备身份初始化生效。
 - 已知限制（服务端策略，本仓库不能绕过）：
-  - 全新安装、从未登录过的设备没有 `d_c0`，游客读取仍可能被 `need_login` / anticrawl 拦截；上游用 `GET /signin` + `POST /udid` 初始化设备身份，本仓库尚未实现。
-  - 游客高频请求会触发服务端 anticrawl 升级，连 `api.zhihu.com/topstory/recommend` 也可能 403 / 断连。此时只能展示风控提示并等待，不能靠重试恢复。
+  - 测试网络被知乎判 `unhuman` 人机验证（403 `from=anticrawl`、`redirect=…/account/unhuman?type=S6E3V1`）时，即使已有 `d_c0`，游客推荐接口仍返回 403；登录态重试后正常。此时只能展示风控提示并引导到网页版验证，不能靠客户端重试恢复。
+  - 游客高频请求会触发服务端 anticrawl 升级，连 `api.zhihu.com/topstory/recommend` 也可能 403 / 断连。
 - 门禁复跑（P3 提交前）：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest` 全绿。
 - macOS 侧 `LoginScreen` 调用点位于共享代码（`ZhihuMain.kt`），已随 common 源集编译；macOS 原生宿主仍无本机工具链，未做运行时验收。

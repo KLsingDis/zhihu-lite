@@ -265,7 +265,7 @@ P3 期间收敛的游客态问题（对照上游 `allowGuestAccess = WEB` 策略
 | 首页反复弹登录 | 每会话只自动引导一次；登录页新增「先逛逛」（`login_guest`），写入 `loginForRecommendation=false` |
 | 原始 403 JSON 弹窗 | `need_login` 归类为「需要登录」友好弹层，「去登录」/「取消」 |
 
-已知限制：全新安装且从未登录过的设备没有 `d_c0`，游客读取仍可能被 `need_login` / anticrawl 拦截；上游用 `GET /signin` + `POST /udid` 初始化设备身份，本仓库尚未实现。游客高频请求触发的服务端风控升级无法在客户端绕过。
+已知限制：游客高频请求触发的服务端风控升级无法在客户端绕过；测试网络被判 `unhuman` 人机验证时，即使已有 `d_c0`，游客读取仍会被 403 拦截，只能引导到网页版验证。全新安装的设备身份问题已解决（`ZhihuGuestDeviceBootstrap` 通过 `GET /signin` + `POST /udid` 补建 `d_c0`）。
 
 ## 二、功能轨道（M，来自 PRD）
 
@@ -312,7 +312,7 @@ M3 已落地的语义：
 | 知乎官方底栏切换形态未取证（游客登录墙，用户不在无法登录） | 竞品对标表该格永久缺口（Q14=B 裁决接受） | 无（不再阻塞，docs 标未取证） |
 | 窄屏内容 push/pop 无空间转场（gate bug，上游 #754 引入） | 手机上内容页进出为硬换出；底栏 tab 与横滑不受影响 | 修复候选已实证（`isLargeLandscape` 守卫），属导航形态变更，待用户裁决后另立提交与回归验收（`docs/motion-e13-plan.md` §八） |
 | macOS 工具链本机（Windows）不可用 | E12/E13 的 macOS 侧编译与验收未做 | 在 mac 设备上跑门禁与验收 |
-| 登录改造游客态已知限制 | 全新安装且从未登录的设备没有 `d_c0`，游客读取仍可能被 `need_login` / anticrawl 拦截；高频游客请求触发的服务端风控升级无法在客户端绕过 | 实现上游的 `GET /signin` + `POST /udid` 设备身份初始化，或等待服务端策略放宽 |
+| 登录改造游客态已知限制 | ~~全新安装无 `d_c0`~~ 已解决：`ZhihuGuestDeviceBootstrap` 用 `GET /signin` + `POST /udid` 补建设备身份；剩余为服务端 `unhuman` 人机验证与高频请求风控升级，客户端无法绕过 | 等待服务端策略放宽；验证码需引导到网页版完成 |
 
 ## 四、横切约定
 
