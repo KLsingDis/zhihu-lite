@@ -626,7 +626,8 @@ fun HomeScreen(
                     }
                 }
 
-                if (isDebuggable) {
+                // 调试复制球只在调试包且开启开发者选项时出现，避免普通界面多出一个悬浮球。
+                if (isDebuggable && settings.getBoolean("developer", false)) {
                     DraggableRefreshButton(
                         onClick = {
                             val data = Json.encodeToString(viewModel.debugData)

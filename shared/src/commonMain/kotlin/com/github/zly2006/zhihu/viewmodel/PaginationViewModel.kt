@@ -274,6 +274,15 @@ interface ArticleImageExportRenderer {
 interface ZhihuApiEnvironment {
     val accountClient: ZhihuAccountClient?
 
+    /**
+     * 需要登录态的请求（正文、评论等）使用的客户端。
+     *
+     * 默认与 [accountClient] 相同；游客推荐流环境会把它指向已登录账号，
+     * 避免正文预取以游客身份请求而返回 40353。
+     */
+    val authenticatedAccountClient: ZhihuAccountClient?
+        get() = accountClient
+
     fun httpClient(profile: ZhihuRequestProfile = ZhihuRequestProfile.Web): HttpClient = accountClient?.httpClient(profile) ?: error("匿名环境必须提供 HTTP 客户端")
 
     fun authenticatedCookies(): Map<String, String> = accountClient?.load()?.cookies.orEmpty()
@@ -313,6 +322,24 @@ interface ZhihuApiEnvironment {
         return response.json() as? JsonObject
     }
 
+    /**
+     * 需要登录态的 JSON 请求。游客推荐环境下 [accountClient] 为空，
+     * 这里改走 [authenticatedAccountClient]，未登录时再回退当前客户端。
+     */
+    suspend fun fetchAuthenticatedJson(url: String, include: String): JsonObject? {
+        val client = authenticatedAccountClient ?: return fetchJson(url, include)
+        if (client === accountClient) return fetchJson(url, include)
+        val response = client.get(url) {
+            url {
+                protocol = URLProtocol.HTTPS
+                if (include.isNotEmpty()) parameters["include"] = include
+            }
+        }
+        if (response.status == HttpStatusCode.NoContent) return null
+        response.raiseForStatus()
+        return response.json() as? JsonObject
+    }
+
     suspend fun handleFetchFailure(
         tag: String?,
         error: Exception,
@@ -330,7 +357,7 @@ interface ZhihuApiEnvironment {
 suspend fun ZhihuApiEnvironment.fetchContentDetail(destination: NavDestination): DataHolder.Content? =
     runCatching {
         fetchZhihuContentDetail(destination) { url, include ->
-            fetchJson(url, include)
+            fetchAuthenticatedJson(url, include)
         }
     }.getOrElse { error ->
         if (error is CancellationException) throw error
@@ -341,7 +368,7 @@ suspend fun ZhihuApiEnvironment.fetchContentDetail(destination: NavDestination):
 suspend fun ZhihuApiEnvironment.getOrFetchContentDetail(destination: NavDestination): DataHolder.Content? =
     runCatching {
         ContentDetailCache.getOrFetchContentDetail(destination) { url, include ->
-            fetchJson(url, include)
+            fetchAuthenticatedJson(url, include)
         }
     }.getOrElse { error ->
         if (error is CancellationException) throw error

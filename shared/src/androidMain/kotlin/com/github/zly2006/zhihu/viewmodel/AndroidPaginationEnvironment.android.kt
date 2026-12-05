@@ -143,6 +143,10 @@ open class SharedAndroidPaginationEnvironment(
     override val accountClient: ZhihuAccountClient?
         get() = if (allowGuestAccess && !settingsStore.getBoolean("loginForRecommendation", true)) null else androidZhihuAccountStore(context).client
 
+    // 游客推荐流只管推荐本身；正文、评论等仍按已登录账号请求。
+    override val authenticatedAccountClient: ZhihuAccountClient?
+        get() = androidZhihuAccountStore(context).client.takeIf { it.load().login }
+
     private val guestWebClient = lazy { createGuestHttpClient(ZhihuRequestProfile.Web) }
     private val guestMobileClient = lazy { createGuestHttpClient(ZhihuRequestProfile.Mobile) }
 
