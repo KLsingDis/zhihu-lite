@@ -876,6 +876,11 @@ fun ZhihuMain(
                                                 LoginScreen(
                                                     onLoginComplete = { navController.popBackStack() },
                                                     onNavigateBack = { navController.popBackStack() },
+                                                    onContinueAsGuest = {
+                                                        // 与上游一致：游客显式选择后关闭自动登录引导，只保留只读浏览。
+                                                        settings.putBoolean("loginForRecommendation", false)
+                                                        navController.popBackStack()
+                                                    },
                                                 )
                                             }
                                             composable<Question> { navEntry ->

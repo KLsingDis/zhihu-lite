@@ -442,10 +442,10 @@ internal class ZhihuAccountState(
         val activeId = current.activeAccountId
         val updated = if (activeId == null) {
             if (!session.login) {
-                ZhihuAccounts()
+                ZhihuAccounts(guestSession = session.toGuestDeviceSession())
             } else {
                 val id = session.accountSlotId()
-                ZhihuAccounts(id, listOf(ZhihuSavedAccount(id, session)))
+                ZhihuAccounts(id, listOf(ZhihuSavedAccount(id, session)), guestSession = current.guestSession)
             }
         } else {
             current.copy(
@@ -505,17 +505,30 @@ internal class ZhihuAccountState(
     }
 
     fun remove(id: String) {
+        val removed = value.accounts.firstOrNull { it.id == id }?.session
         val remaining = value.accounts.filterNot { it.id == id }
         val activeId = if (value.activeAccountId == id) remaining.firstOrNull()?.id else value.activeAccountId
-        persist(ZhihuAccounts(activeId, remaining))
+        // 退出最后一个账号时保留设备 Cookie，游客态仍需用它给公开请求签名。
+        val guestSession = if (activeId == null) {
+            removed?.toGuestDeviceSession() ?: value.guestSession
+        } else {
+            value.guestSession
+        }
+        persist(ZhihuAccounts(activeId, remaining, guestSession))
     }
 
     fun removeCurrent() {
-        value.activeAccountId?.let(::remove) ?: repository.clear()
+        // 已是游客时也保留设备 Cookie，只清登录身份。
+        value.activeAccountId?.let(::remove) ?: persist(value)
     }
 
     private fun persist(accounts: ZhihuAccounts) {
-        if (accounts.accounts.isEmpty()) repository.clear() else repository.saveAccounts(accounts)
+        // 游客设备会话也要落盘，否则退出登录后公开接口会因缺少 d_c0 被服务端拒绝。
+        if (accounts.accounts.isEmpty() && accounts.guestSession.cookies.isEmpty()) {
+            repository.clear()
+        } else {
+            repository.saveAccounts(accounts)
+        }
         state.value = accounts
     }
 }

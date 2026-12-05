@@ -234,6 +234,29 @@ class ZhihuAccountClientTest {
     }
 
     @Test
+    fun logoutKeepsTheDeviceCookieForGuestRequests() = runTest {
+        withAccountEngine(emptyMockEngine()) {
+            val repository = ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                save(
+                    ZhihuAccountSession(
+                        login = true,
+                        username = "alice",
+                        cookies = mutableMapOf("z_c0" to "token", "d_c0" to "device-cookie"),
+                    ),
+                )
+            }
+            val accountData = ZhihuAccountStore(repository)
+
+            accountData.clear()
+
+            assertEquals(mapOf("d_c0" to "device-cookie"), accountData.session.cookies)
+            assertEquals(mapOf("d_c0" to "device-cookie"), repository.load().cookies)
+            assertEquals(mapOf("d_c0" to "device-cookie"), accountData.client.load().cookies)
+            accountData.close()
+        }
+    }
+
+    @Test
     fun switchingSavedAccountsReplacesClientAndPreservesBothSessions() = runTest {
         val alice = ZhihuAccountSession(login = true, username = "alice")
         val bob = ZhihuAccountSession(login = true, username = "bob")

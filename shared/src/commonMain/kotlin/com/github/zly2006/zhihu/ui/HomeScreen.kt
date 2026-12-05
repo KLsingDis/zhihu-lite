@@ -181,6 +181,14 @@ private class HomeScreenState(
 ) : ViewModel() {
     val remoteHistory = RemoteHistorySync(settings)
     val dismissedUpdateVersion = mutableStateOf<String?>(null)
+    private var guestLoginPrompted = false
+
+    /** 游客只自动引导一次；从登录页返回后不再反复弹，避免把首页变成返回不掉的循环。 */
+    fun takeGuestLoginPrompt(loggedIn: Boolean, loginForRecommendation: Boolean): Boolean {
+        if (loggedIn || !loginForRecommendation || guestLoginPrompted) return false
+        guestLoginPrompted = true
+        return true
+    }
 }
 
 /**
@@ -221,15 +229,18 @@ fun HomeScreen(
     )
 
     // 获取当前推荐算法设置
+    val account = rememberAccountSettingsAccountState().value
     val currentRecommendationMode =
         RecommendationMode.entries.find {
             it.key == settings.getString("recommendationMode", RecommendationMode.MIXED.key)
         } ?: RecommendationMode.MIXED
-    val startupCacheFile = remember(appPrivateDirectory, currentRecommendationMode) {
-        Path(appPrivateDirectory, homeFeedStartupCacheFileName(currentRecommendationMode))
+    // 游客只有 Web 推荐流可读：安卓端推荐接口要求登录，两路并发还会加快触发服务端风控，
+    // 结果是首页既没有内容也没有错误，只剩骨架屏。和上游 `allowGuestAccess = mode == WEB` 对齐。
+    val recommendationMode = if (account.login) currentRecommendationMode else RecommendationMode.WEB
+    val startupCacheFile = remember(appPrivateDirectory, recommendationMode) {
+        Path(appPrivateDirectory, homeFeedStartupCacheFileName(recommendationMode))
     }
 
-    val account = rememberAccountSettingsAccountState().value
     if (account.login && !account.hasRequiredCookie) {
         AppAlertDialog(
             onDismissRequest = {},
@@ -245,7 +256,7 @@ fun HomeScreen(
     val updateState by rememberSystemUpdateState().collectAsState()
     val updateAnnouncement = updateState as? SystemUpdateState.UpdateAvailable
     val isDebuggable = rememberHomeIsDebuggable()
-    val viewModel: BaseFeedViewModel = when (currentRecommendationMode) {
+    val viewModel: BaseFeedViewModel = when (recommendationMode) {
         RecommendationMode.WEB -> viewModel { HomeFeedViewModel() }
         RecommendationMode.ANDROID -> viewModel { AndroidHomeFeedViewModel() }
         RecommendationMode.LOCAL -> viewModel { LocalHomeFeedViewModel() }
@@ -256,7 +267,7 @@ fun HomeScreen(
         items = { viewModel.displayItems },
         onNotInterested = { item -> localHomeViewModel?.onLocalItemNotInterested(item) },
     )
-    val readingQueueSourceId = "home:${currentRecommendationMode.name}"
+    val readingQueueSourceId = "home:${recommendationMode.name}"
     RegisterReadingQueueSource(
         sourceId = readingQueueSourceId,
         items = viewModel.displayItems,
@@ -309,7 +320,7 @@ fun HomeScreen(
     val completedPageCount = viewModel.completedPageCount
     LaunchedEffect(completedPageCount) {
         if (completedPageCount > 0 &&
-            currentRecommendationMode == RecommendationMode.WEB &&
+            recommendationMode == RecommendationMode.WEB &&
             settings.getString(QUALITY_FILTER_MODE_PREFERENCE_KEY, QualityFilterMode.RULES.name) == QualityFilterMode.HIDE.name &&
             viewModel.displayItems.isEmpty() &&
             !viewModel.isEnd
@@ -318,7 +329,7 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(lifecycleOwner, currentRecommendationMode, account.login, account.id, autoRefreshOnStartup, isActive) {
+    LaunchedEffect(lifecycleOwner, recommendationMode, account.login, account.id, autoRefreshOnStartup, isActive) {
         if (!isActive) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             if (account.login &&
@@ -328,7 +339,7 @@ fun HomeScreen(
             ) {
                 remoteHistory.start(homeState.viewModelScope, baseEnvironment)
             }
-            if (!account.login && settings.getBoolean("loginForRecommendation", true)) {
+            if (homeState.takeGuestLoginPrompt(account.login, settings.getBoolean("loginForRecommendation", true))) {
                 requestLoginNavigation()
             } else if (viewModel.displayItems.isEmpty()) {
                 val cachedItems = if (autoRefreshOnStartup) {

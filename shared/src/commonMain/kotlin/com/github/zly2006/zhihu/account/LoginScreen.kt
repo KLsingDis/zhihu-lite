@@ -74,6 +74,7 @@ expect fun WebLoginPane(onLoginSuccess: (String) -> Unit)
 fun LoginScreen(
     onLoginComplete: () -> Unit,
     onNavigateBack: () -> Unit,
+    onContinueAsGuest: () -> Unit,
 ) {
     val openExternalUrl = rememberExternalUrlOpener()
     var noticeStep by rememberSaveable {
@@ -99,6 +100,14 @@ fun LoginScreen(
                 navigationIcon = {
                     AppIconButton(onClick = onNavigateBack) {
                         Icon(AppIcons.ArrowBack, contentDescription = "返回")
+                    }
+                },
+                actions = {
+                    AppTextButton(
+                        onClick = onContinueAsGuest,
+                        modifier = Modifier.testTag("login_guest"),
+                    ) {
+                        Text("先逛逛")
                     }
                 },
             )

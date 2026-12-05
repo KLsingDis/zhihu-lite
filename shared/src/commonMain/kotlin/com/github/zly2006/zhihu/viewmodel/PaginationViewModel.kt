@@ -88,14 +88,15 @@ abstract class PaginationViewModel<T : Any>(
     val debugData: MutableList<JsonElement> = mutableListOf()
     var isLoading: Boolean by mutableStateOf(false)
         protected set
-    var errorMessage: String? = null
+    var errorMessage: String? by mutableStateOf(null)
         protected set
 
     /**
      * 结构化的错误信息。界面据此决定展示错误卡片、离线横幅还是只弹一次提示。
      * [errorMessage] 为兼容旧界面保留，值等于 [UserFacingError.toSingleLine]。
+     * 必须是 Compose 状态：失败时列表和分页状态都不变，否则界面不会重组，只剩骨架屏。
      */
-    var userFacingError: UserFacingError? = null
+    var userFacingError: UserFacingError? by mutableStateOf(null)
         protected set
 
     /** 出错场景，例如「加载推荐」；写进错误详情里用于定位，不改变主文案。 */
@@ -204,6 +205,16 @@ abstract class PaginationViewModel<T : Any>(
             errorMessage = error.toSingleLine()
             isLoading = false
         }
+    }
+
+    /**
+     * 合并页（[com.github.zly2006.zhihu.viewmodel.za.MixedHomeFeedViewModel]）自己不发请求，
+     * 错误在子视图模型里被消费掉。不把错误接过来，界面就会一直停在骨架屏。
+     */
+    internal fun adoptErrorFrom(source: PaginationViewModel<*>) {
+        val error = source.userFacingError ?: return
+        userFacingError = error
+        errorMessage = error.toSingleLine()
     }
 
     /** 清空错误状态，供「重试」「下拉刷新」等入口复用。 */

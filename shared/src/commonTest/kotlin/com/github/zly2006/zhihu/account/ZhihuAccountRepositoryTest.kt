@@ -113,6 +113,39 @@ class ZhihuAccountRepositoryTest {
     }
 
     @Test
+    fun guestSessionPersistsDeviceCookieAndDropsLoginToken() {
+        val store = InMemoryAccountSessionStore()
+        val repository = ZhihuAccountRepository(store)
+
+        repository.save(
+            ZhihuAccountSession(
+                login = false,
+                cookies = mutableMapOf("d_c0" to "device-cookie", "z_c0" to "stale-token"),
+            ),
+        )
+
+        val session = repository.load()
+        assertFalse(session.login)
+        assertEquals(mapOf("d_c0" to "device-cookie"), session.cookies)
+        assertTrue(session.profile == null)
+    }
+
+    @Test
+    fun legacyGuestSessionMigratesItsDeviceCookie() {
+        val legacy = ZhihuAccountSession(
+            login = false,
+            cookies = mutableMapOf("d_c0" to "device-cookie", "z_c0" to "stale-token"),
+        )
+        val store = InMemoryAccountSessionStore(ZhihuJson.json.encodeToString(legacy))
+
+        val accounts = ZhihuAccountRepository(store).loadAccounts()
+
+        assertNull(accounts.activeAccountId)
+        assertTrue(accounts.accounts.isEmpty())
+        assertEquals(mapOf("d_c0" to "device-cookie"), accounts.session.cookies)
+    }
+
+    @Test
     fun savedAccountsRoundTripWithoutLosingInactiveSession() {
         val repository = ZhihuAccountRepository(InMemoryAccountSessionStore())
         val alice = ZhihuAccountSession(login = true, username = "alice")

@@ -51,6 +51,12 @@ class MixedHomeFeedViewModel :
             ).joinAll()
         }
         isLoading = false
+        // 两路子请求各自把异常转成了自己的错误状态，且失败时不会写入条目。
+        // 合并页必须接手这个错误，否则首页没有任何内容又拿不到错误，只能永远显示骨架屏。
+        if (displayItems.isEmpty()) {
+            adoptErrorFrom(web)
+            adoptErrorFrom(android)
+        }
     }
 
     override suspend fun recordContentInteraction(environment: ContentInteractionEnvironment, feed: Feed) {
