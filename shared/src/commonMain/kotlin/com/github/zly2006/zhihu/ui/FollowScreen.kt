@@ -77,10 +77,12 @@ import com.github.zly2006.zhihu.platform.rememberAppPrivateDirectory
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.TopLevelReselectAction
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppErrorState
+import com.github.zly2006.zhihu.ui.components.AppOfflineBanner
 import com.github.zly2006.zhihu.ui.components.AppPrimaryTabRow
 import com.github.zly2006.zhihu.ui.components.AppTab
 import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
@@ -91,6 +93,7 @@ import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
+import com.github.zly2006.zhihu.ui.components.FeedStaleCacheBanner
 import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.LoginGate
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
@@ -117,8 +120,12 @@ const val FOLLOW_SCREEN_PAGER_TAG = "follow_screen_pager"
 const val FOLLOWING_USERS_ROW_TAG = "following_users_row"
 const val FOLLOW_RECOMMEND_LIST_TAG = "follow_recommend_list"
 const val FOLLOW_RECOMMEND_REFRESH_BUTTON_TAG = "follow_recommend_refresh_button"
+const val FOLLOW_RECOMMEND_OFFLINE_BANNER_TAG = "follow_recommend_offline_banner"
+const val FOLLOW_RECOMMEND_STALE_CACHE_BANNER_TAG = "follow_recommend_stale_cache_banner"
 const val FOLLOW_DYNAMIC_LIST_TAG = "follow_dynamic_list"
 const val FOLLOW_DYNAMIC_REFRESH_BUTTON_TAG = "follow_dynamic_refresh_button"
+const val FOLLOW_DYNAMIC_OFFLINE_BANNER_TAG = "follow_dynamic_offline_banner"
+const val FOLLOW_DYNAMIC_STALE_CACHE_BANNER_TAG = "follow_dynamic_stale_cache_banner"
 
 /**
  * 关注顶层页的生产入口。
@@ -395,12 +402,18 @@ fun FollowRecommendScreen(
     val accountId = rememberAccountSettingsAccountState().value.id
     val appPrivateDirectory = rememberAppPrivateDirectory()
     val startupCacheFile = remember(appPrivateDirectory, accountId) {
-        Path(appPrivateDirectory, feedStartupCacheFileName("follow_recommend_$accountId"))
+        Path(appPrivateDirectory, feedStartupCacheFileName("follow_recommend_${feedStartupCacheAccountScope(accountId)}"))
     }
     val latestLoadedDisplayItems = viewModel.latestLoadedDisplayItems.value
-    LaunchedEffect(latestLoadedDisplayItems) {
-        if (latestLoadedDisplayItems.isNotEmpty()) {
-            writeFeedStartupCache(startupCacheFile, latestLoadedDisplayItems)
+    val startupCacheSavedAtEpochMillis = viewModel.startupCacheSavedAtEpochMillis
+    LaunchedEffect(latestLoadedDisplayItems, startupCacheSavedAtEpochMillis) {
+        // savedAt 非空说明列表还是从缓存恢复的旧内容，不该用新的时间戳把它续命。
+        if (latestLoadedDisplayItems.isNotEmpty() && startupCacheSavedAtEpochMillis == null) {
+            // 只缓存当前首屏：翻到很深的页再退出时，下次启动不该把那一页顶到最前面。
+            writeFeedStartupCache(
+                startupCacheFile,
+                viewModel.displayItems.take(FEED_STARTUP_SNAPSHOT_MAX_ITEMS),
+            )
         }
     }
 
@@ -422,8 +435,10 @@ fun FollowRecommendScreen(
     LaunchedEffect(startupCacheFile) {
         if (viewModel.displayItems.isEmpty()) {
             // 冷启动先展示上次的首屏，缓存为空时才停在骨架屏等网络。
-            val cachedItems = readFeedStartupCache(startupCacheFile)
-            if (cachedItems.isNotEmpty()) viewModel.showStartupCache(cachedItems)
+            val cached = readFeedStartupCache(startupCacheFile)
+            if (cached.items.isNotEmpty()) {
+                viewModel.showStartupCache(cached.items, cached.savedAtEpochMillis)
+            }
             viewModel.refreshAfterStartupCache(environment)
         }
     }
@@ -460,6 +475,29 @@ fun FollowRecommendScreen(
                 contentPadding = listPadding,
                 emptyContent = errorStateContent ?: skeletonContent,
                 topContent = {
+                    val bannerError = viewModel.userFacingError
+                    val staleCacheSavedAt = viewModel.startupCacheSavedAtEpochMillis
+                    when {
+                        // 已有内容时不能用整页错误态顶掉列表，改成顶部横幅说明「这次刷新失败」。
+                        bannerError != null && viewModel.displayItems.isNotEmpty() -> item(key = "follow_recommend_offline_banner") {
+                            AppOfflineBanner(
+                                error = bannerError,
+                                modifier = Modifier
+                                    .padding(horizontal = AppTokens.spacing.sm, vertical = AppTokens.spacing.xxs)
+                                    .testTag(FOLLOW_RECOMMEND_OFFLINE_BANNER_TAG),
+                                onRetry = { viewModel.refresh(environment) },
+                            )
+                        }
+
+                        staleCacheSavedAt != null && viewModel.displayItems.isNotEmpty() -> item(key = "follow_recommend_stale_cache_banner") {
+                            FeedStaleCacheBanner(
+                                savedAtEpochMillis = staleCacheSavedAt,
+                                modifier = Modifier
+                                    .padding(horizontal = AppTokens.spacing.sm, vertical = AppTokens.spacing.xxs)
+                                    .testTag(FOLLOW_RECOMMEND_STALE_CACHE_BANNER_TAG),
+                            )
+                        }
+                    }
                     item {
                         FollowingUsersRow()
                     }
@@ -578,12 +616,18 @@ fun FollowDynamicScreen(
     val accountId = rememberAccountSettingsAccountState().value.id
     val appPrivateDirectory = rememberAppPrivateDirectory()
     val startupCacheFile = remember(appPrivateDirectory, accountId) {
-        Path(appPrivateDirectory, feedStartupCacheFileName("follow_dynamic_$accountId"))
+        Path(appPrivateDirectory, feedStartupCacheFileName("follow_dynamic_${feedStartupCacheAccountScope(accountId)}"))
     }
     val latestLoadedDisplayItems = viewModel.latestLoadedDisplayItems.value
-    LaunchedEffect(latestLoadedDisplayItems) {
-        if (latestLoadedDisplayItems.isNotEmpty()) {
-            writeFeedStartupCache(startupCacheFile, latestLoadedDisplayItems)
+    val startupCacheSavedAtEpochMillis = viewModel.startupCacheSavedAtEpochMillis
+    LaunchedEffect(latestLoadedDisplayItems, startupCacheSavedAtEpochMillis) {
+        // savedAt 非空说明列表还是从缓存恢复的旧内容，不该用新的时间戳把它续命。
+        if (latestLoadedDisplayItems.isNotEmpty() && startupCacheSavedAtEpochMillis == null) {
+            // 只缓存当前首屏：翻到很深的页再退出时，下次启动不该把那一页顶到最前面。
+            writeFeedStartupCache(
+                startupCacheFile,
+                viewModel.displayItems.take(FEED_STARTUP_SNAPSHOT_MAX_ITEMS),
+            )
         }
     }
 
@@ -605,8 +649,10 @@ fun FollowDynamicScreen(
     LaunchedEffect(startupCacheFile) {
         if (viewModel.displayItems.isEmpty()) {
             // 冷启动先展示上次的首屏，缓存为空时才停在骨架屏等网络。
-            val cachedItems = readFeedStartupCache(startupCacheFile)
-            if (cachedItems.isNotEmpty()) viewModel.showStartupCache(cachedItems)
+            val cached = readFeedStartupCache(startupCacheFile)
+            if (cached.items.isNotEmpty()) {
+                viewModel.showStartupCache(cached.items, cached.savedAtEpochMillis)
+            }
             viewModel.refreshAfterStartupCache(environment)
         }
     }
@@ -644,6 +690,29 @@ fun FollowDynamicScreen(
                 emptyContent = errorStateContent ?: skeletonContent,
                 onLoadMore = { viewModel.loadMore(environment) },
                 topContent = {
+                    val bannerError = viewModel.userFacingError
+                    val staleCacheSavedAt = viewModel.startupCacheSavedAtEpochMillis
+                    when {
+                        // 已有内容时不能用整页错误态顶掉列表，改成顶部横幅说明「这次刷新失败」。
+                        bannerError != null && viewModel.displayItems.isNotEmpty() -> item(key = "follow_dynamic_offline_banner") {
+                            AppOfflineBanner(
+                                error = bannerError,
+                                modifier = Modifier
+                                    .padding(horizontal = AppTokens.spacing.sm, vertical = AppTokens.spacing.xxs)
+                                    .testTag(FOLLOW_DYNAMIC_OFFLINE_BANNER_TAG),
+                                onRetry = { viewModel.refresh(environment) },
+                            )
+                        }
+
+                        staleCacheSavedAt != null && viewModel.displayItems.isNotEmpty() -> item(key = "follow_dynamic_stale_cache_banner") {
+                            FeedStaleCacheBanner(
+                                savedAtEpochMillis = staleCacheSavedAt,
+                                modifier = Modifier
+                                    .padding(horizontal = AppTokens.spacing.sm, vertical = AppTokens.spacing.xxs)
+                                    .testTag(FOLLOW_DYNAMIC_STALE_CACHE_BANNER_TAG),
+                            )
+                        }
+                    }
                     item {
                         Spacer(modifier = Modifier.height(8.dp))
                     }

@@ -117,6 +117,7 @@ import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
+import com.github.zly2006.zhihu.ui.components.FeedStaleCacheBanner
 import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
@@ -166,6 +167,7 @@ const val HOME_NOTIFICATION_BADGE_TAG = "home_notification_badge"
 const val HOME_FEED_LIST_TAG = "home_feed_list"
 const val HOME_ERROR_STATE_TAG = "home_error_state"
 const val HOME_OFFLINE_BANNER_TAG = "home_offline_banner"
+const val HOME_STALE_CACHE_BANNER_TAG = "home_stale_cache_banner"
 const val HOME_REFRESH_BUTTON_TAG = "home_refresh_button"
 
 // Pager can dispose this page while its feed ViewModels survive. Keep the header rows and
@@ -231,8 +233,8 @@ fun HomeScreen(
     // 游客只有 Web 推荐流可读：安卓端推荐接口要求登录，两路并发还会加快触发服务端风控，
     // 结果是首页既没有内容也没有错误，只剩骨架屏。和上游 `allowGuestAccess = mode == WEB` 对齐。
     val recommendationMode = if (account.login) currentRecommendationMode else RecommendationMode.WEB
-    val startupCacheFile = remember(appPrivateDirectory, recommendationMode) {
-        Path(appPrivateDirectory, homeFeedStartupCacheFileName(recommendationMode))
+    val startupCacheFile = remember(appPrivateDirectory, recommendationMode, account.id) {
+        Path(appPrivateDirectory, homeFeedStartupCacheFileName(recommendationMode, account.id))
     }
 
     if (account.login && !account.hasRequiredCookie) {
@@ -299,9 +301,15 @@ fun HomeScreen(
     }
 
     val latestLoadedDisplayItems = viewModel.latestLoadedDisplayItems.value
-    LaunchedEffect(latestLoadedDisplayItems) {
-        if (latestLoadedDisplayItems.isNotEmpty()) {
-            writeFeedStartupCache(startupCacheFile, latestLoadedDisplayItems)
+    val startupCacheSavedAtEpochMillis = viewModel.startupCacheSavedAtEpochMillis
+    LaunchedEffect(latestLoadedDisplayItems, startupCacheSavedAtEpochMillis) {
+        // savedAt 非空说明列表还是从缓存恢复的旧内容，不该用新的时间戳把它续命。
+        if (latestLoadedDisplayItems.isNotEmpty() && startupCacheSavedAtEpochMillis == null) {
+            // 只缓存当前首屏：翻到很深的页再退出时，下次启动不该把那一页顶到最前面。
+            writeFeedStartupCache(
+                startupCacheFile,
+                viewModel.displayItems.take(FEED_STARTUP_SNAPSHOT_MAX_ITEMS),
+            )
         }
     }
 
@@ -332,9 +340,11 @@ fun HomeScreen(
             } else if (viewModel.displayItems.isEmpty()) {
                 // 冷启动先展示上次的首屏，再决定是否联网更新。autoRefresh 只控制要不要刷新，
                 // 不再让「自动刷新」变成「跳过缓存、停在骨架屏等网络」。
-                val cachedItems = readFeedStartupCache(startupCacheFile)
-                if (cachedItems.isNotEmpty()) viewModel.showStartupCache(cachedItems)
-                if (autoRefreshOnStartup || cachedItems.isEmpty()) {
+                val cached = readFeedStartupCache(startupCacheFile)
+                if (cached.items.isNotEmpty()) {
+                    viewModel.showStartupCache(cached.items, cached.savedAtEpochMillis)
+                }
+                if (autoRefreshOnStartup || cached.items.isEmpty()) {
                     viewModel.refreshAfterStartupCache(paginationEnvironment)
                 }
             }
@@ -483,15 +493,25 @@ fun HomeScreen(
                     emptyContent = errorStateContent ?: skeletonContent,
                     topContent = {
                         val bannerError = viewModel.userFacingError
-                        if (bannerError != null && bannerError.isConnectivityIssue && viewModel.displayItems.isNotEmpty()) {
+                        val staleCacheSavedAt = viewModel.startupCacheSavedAtEpochMillis
+                        when {
                             // 已有内容时不能用整页错误态顶掉列表，改成顶部横幅说明「这次刷新失败」。
-                            item(key = "home_offline_banner") {
+                            bannerError != null && viewModel.displayItems.isNotEmpty() -> item(key = "home_offline_banner") {
                                 AppOfflineBanner(
                                     error = bannerError,
                                     modifier = Modifier
                                         .padding(horizontal = AppTokens.spacing.sm, vertical = AppTokens.spacing.xxs)
                                         .testTag(HOME_OFFLINE_BANNER_TAG),
                                     onRetry = { viewModel.refresh(paginationEnvironment) },
+                                )
+                            }
+
+                            staleCacheSavedAt != null && viewModel.displayItems.isNotEmpty() -> item(key = "home_stale_cache_banner") {
+                                FeedStaleCacheBanner(
+                                    savedAtEpochMillis = staleCacheSavedAt,
+                                    modifier = Modifier
+                                        .padding(horizontal = AppTokens.spacing.sm, vertical = AppTokens.spacing.xxs)
+                                        .testTag(HOME_STALE_CACHE_BANNER_TAG),
                                 )
                             }
                         }

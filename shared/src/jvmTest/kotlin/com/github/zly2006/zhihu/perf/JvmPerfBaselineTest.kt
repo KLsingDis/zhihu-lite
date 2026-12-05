@@ -272,9 +272,11 @@ class JvmPerfBaselineTest {
         htmlToMdAst("$html<!-- sample-$iteration -->")
     }
 
-    private fun encodeSnapshot(items: List<FeedDisplayItem>): String? = encodeFeedStartupSnapshot(items)
+    private fun encodeSnapshot(items: List<FeedDisplayItem>): String? =
+        encodeFeedStartupSnapshot(items, savedAtEpochMillis = 1)
 
-    private fun decodeSnapshot(serialized: String): List<FeedDisplayItem> = decodeFeedStartupSnapshot(serialized)
+    private fun decodeSnapshot(serialized: String): List<FeedDisplayItem> =
+        decodeFeedStartupSnapshot(serialized).items
 
     /**
      * 用 [ImageComposeScene] 走一遍「组合 → 测量 → 布局 → 绘制」，比 `runComposeUiTest`

@@ -92,6 +92,7 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 入口用例 `JvmPerfBaselineTest` 受 `JVM_PERF_BASELINE=1` 门控，不进日常门禁。
 - `benchmark` 模块（Macrobenchmark）已建立（`3368b201`），R8 走 `testProguardFiles`，missing-class 走 7 条 dontwarn + androidx.test 反射保持；设备侧数字仍阻塞，见第三节。
 - 冷启动改为缓存优先（stale-while-revalidate）：首页与关注页两个 tab 各自保存首屏快照，启动先出内容再联网重排；`autoRefreshHomeOnStartup` 收窄为「是否联网刷新」。做法、同类产品对照与真机截图结论写在 `docs/perf-baseline.md` 第八节。真机实测：首页冷启动 2.2s 已有内容，关注/动态切页 1.2s 已有内容。
+- 缓存优先补完账号隔离与时效：文件按账号维度命名（空账号落 `guest`），快照带 `savedAtEpochMillis`，24h 过期按无缓存处理；新对象顶替同 key 旧对象（旧缓存对象的 `raw` 已丢，留着也补不回来）；新增 `FeedStaleCacheBanner` 显示缓存更新时间，错误横幅优先于缓存横幅，失败/空页不清时间戳。真机验证：横幅随联网成功消失、飞行模式显示错误横幅、恢复网络点重试后横幅消失。
 
 ### E5 的完成记录
 
