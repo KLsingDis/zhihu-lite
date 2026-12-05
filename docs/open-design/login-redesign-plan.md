@@ -144,5 +144,6 @@ fun requestLoginPrompt(actionLabel: String)
   - `ui/ZhihuMain.kt`：根级宿主弹层，确认后 `requestLoginNavigation()`。
   - 接入点：账户页、关注、通知用 `LoginGate`；文章赞同/反对/收藏、用户页关注/屏蔽、评论提交用 `requestLoginPrompt`。
 - 门禁结果：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin` 全绿（Windows 本机）。
+- 离屏渲染核对：用临时 JVM 用例（`runDesktopComposeUiTest` + `captureToImage`，按规范在核对后删除用例与截图）渲染登录页与 `LoginGate` 暗色形态。结果：分段控件三标签单行不换行、说明与提示行层级清楚、手机号表单间距正常、二维码面板居中；`LoginGate` 非 compact（头像 / 标题 / 能力标签 / 全宽按钮）与 compact（隐藏标签、缩小头像）两形态间距均衡。
 - 未完成：P3 真机五条验收、暗色 / 字体 1.3 / 横屏检查、真机截图归档。本机无可用 Android 设备/AVD，标为阻塞。
 - macOS 侧只改了调试壳的 `LoginScreen` 调用签名，本机无 mac 工具链，未编译验证。
