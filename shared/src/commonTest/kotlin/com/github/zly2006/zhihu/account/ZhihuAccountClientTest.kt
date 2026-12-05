@@ -750,6 +750,168 @@ class ZhihuAccountClientTest {
         }
     }
 
+    @Test
+    fun failedStartupRefreshDoesNotBlockThe40352Retry() = runTest {
+        val now = Clock.System.now().epochSeconds
+        var signInAttempts = 0
+        withAccountEngine(
+            MockEngine { request ->
+                when (request.url.encodedPath) {
+                    "/api/account/prod/sign_in" -> {
+                        signInAttempts++
+                        // 启动续期连续 3 次瞬时风控（首次 + 两次退避重试）后恢复。
+                        if (signInAttempts <= 3) {
+                            respond(
+                                """{"error":{"message":"temporarily unavailable"}}""",
+                                HttpStatusCode.InternalServerError,
+                                headersOf(HttpHeaders.ContentType, "application/json"),
+                            )
+                        } else {
+                            respond(
+                                refreshBody("alice", now + 30.days.inWholeSeconds),
+                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                            )
+                        }
+                    }
+
+                    "/topstory/recommend" -> if (request.headers[HttpHeaders.Cookie].orEmpty().contains("z_c0=new-z-c0")) {
+                        respond("""{"data":[]}""", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                    } else {
+                        respond(CAPTURED_NEED_LOGIN_BODY, HttpStatusCode.Forbidden, headersOf(HttpHeaders.ContentType, "application/json"))
+                    }
+
+                    else -> error("Unrecorded request: ${request.method.value} ${request.url.encodedPath}")
+                }
+            },
+        ) {
+            val store = ZhihuAccountStore(
+                ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                    save(
+                        ZhihuAccountSession(
+                            login = true,
+                            profile = ZhihuAccountProfileSnapshot(id = "alice", name = "Alice"),
+                            cookies = mutableMapOf("z_c0" to "old-z-c0"),
+                            mobileAccessToken = "old-access",
+                            mobileRefreshToken = "old-refresh",
+                            mobileTokenExpiresAt = now - 1,
+                        ),
+                    )
+                },
+            )
+            try {
+                assertFailsWith<ZhihuLoginTokenException> { store.refreshCredentials() }
+                assertEquals(3, signInAttempts)
+                // 启动续期失败后，首屏 40352 必须还能触发一次续期，不能被一分钟冷却静默拒绝。
+                val response = store.client.get("https://api.zhihu.com/topstory/recommend")
+                assertEquals(HttpStatusCode.OK, response.status)
+                assertEquals(4, signInAttempts)
+                assertEquals("new-z-c0", store.session.cookies["z_c0"])
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun terminalRefreshFailureIsNotRetried() = runTest {
+        var attempts = 0
+        withAccountEngine(
+            MockEngine {
+                attempts++
+                respond(CAPTURED_INVALID_REFRESH_BODY, HttpStatusCode.BadRequest, headersOf(HttpHeaders.ContentType, "application/json"))
+            },
+        ) {
+            val store = ZhihuAccountStore(
+                ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                    save(
+                        ZhihuAccountSession(
+                            login = true,
+                            profile = ZhihuAccountProfileSnapshot(id = "alice", name = "Alice"),
+                            cookies = mutableMapOf("z_c0" to "old-z-c0"),
+                            mobileAccessToken = "old-access",
+                            mobileRefreshToken = "revoked-refresh",
+                        ),
+                    )
+                },
+            )
+            try {
+                val error = assertFailsWith<ZhihuLoginTokenException> { store.refreshCredentials(force = true) }
+                assertEquals(false, error.retryable)
+                assertEquals(1, attempts)
+            } finally {
+                store.close()
+            }
+        }
+    }
+
+    @Test
+    fun riskControlCookiesDropVerificationOnlyEntries() {
+        val sanitized = riskControlSessionCookies(
+            mapOf(
+                "z_c0" to "z",
+                "q_c0" to "q",
+                "d_c0" to "d",
+                "gdxidpyhxdE" to "device-fingerprint",
+                "captcha_session_v2" to "session",
+                "captcha_ticket_v2" to "ticket",
+            ),
+        )
+        assertEquals(setOf("z_c0", "q_c0", "d_c0"), sanitized.keys)
+    }
+
+    @Test
+    fun verificationCookiesAreOnlySavedWhenTheIdentityMatches() = runTest {
+        var verifiedId = "someone-else"
+        withAccountEngine(
+            MockEngine {
+                respond(
+                    """{"id":"$verifiedId","name":"Alice","url_token":"alice","user_type":"people"}""",
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            },
+        ) {
+            val store = ZhihuAccountStore(
+                ZhihuAccountRepository(ClientInMemoryAccountSessionStore()).apply {
+                    save(
+                        ZhihuAccountSession(
+                            login = true,
+                            username = "Alice",
+                            profile = ZhihuAccountProfileSnapshot(id = "alice", name = "Alice"),
+                            cookies = mutableMapOf("z_c0" to "old-z-c0", "d_c0" to "d-device"),
+                        ),
+                    )
+                },
+            )
+            try {
+                // 验证页可能带回其它账号的会话；身份不一致时不能覆盖当前账号。
+                assertEquals(
+                    false,
+                    store.saveVerifiedRiskControlCookies(mapOf("z_c0" to "someone-else-z-c0")),
+                )
+                assertEquals("old-z-c0", store.session.cookies["z_c0"])
+
+                verifiedId = "alice"
+                assertEquals(
+                    true,
+                    store.saveVerifiedRiskControlCookies(
+                        mapOf(
+                            "z_c0" to "verified-z-c0",
+                            "gdxidpyhxdE" to "device-fingerprint",
+                            "captcha_ticket_v2" to "ticket",
+                        ),
+                    ),
+                )
+                assertEquals("verified-z-c0", store.session.cookies["z_c0"])
+                assertEquals("d-device", store.session.cookies["d_c0"])
+                assertNull(store.session.cookies["gdxidpyhxdE"])
+                assertNull(store.session.cookies["captcha_ticket_v2"])
+            } finally {
+                store.close()
+            }
+        }
+    }
+
     private fun emptyMockEngine(): HttpClientEngine =
         MockEngine {
             respond(

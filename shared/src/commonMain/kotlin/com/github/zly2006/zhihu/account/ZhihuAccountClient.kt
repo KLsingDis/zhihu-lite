@@ -39,6 +39,7 @@ import kotlinx.atomicfu.locks.reentrantLock
 import kotlinx.atomicfu.locks.withLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +53,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -207,14 +209,27 @@ class ZhihuAccountClient internal constructor(
     }
 }
 
+/**
+ * 单个账号的续期状态。
+ *
+ * [failedAt] 记录最近一次失败，[failureRetried] 保证一次失败只放行一次强制重试：
+ * 40352 可能同时来自多个分页请求，不能每个请求都打一遍 `sign_in`。
+ */
+private class CredentialRefreshState {
+    val mutex = Mutex()
+    var lastAttempt: TimeMark? = null
+    var failedAt: TimeMark? = null
+    var failureRetried = false
+}
+
 class ZhihuAccountStore internal constructor(
     repository: ZhihuAccountRepository,
 ) : AutoCloseable {
     internal val sessionLock = reentrantLock()
     internal val accountState = ZhihuAccountState(repository)
 
-    // 每个账号只保存续期互斥和最近尝试时间；锁实例同时标记本次登录生命周期。
-    private val credentialRefreshes = mutableMapOf<String, Pair<Mutex, TimeMark?>>()
+    // 每个账号只保存续期互斥、最近尝试和失败状态；锁实例同时标记本次登录生命周期。
+    private val credentialRefreshes = mutableMapOf<String, CredentialRefreshState>()
     private var mutableClient = ZhihuAccountClient(this)
     private val commentIdentityMutex = Mutex()
 
@@ -349,6 +364,41 @@ class ZhihuAccountStore internal constructor(
         return true
     }
 
+    /**
+     * 合并真人验证页带回的 Cookie。
+     *
+     * 验证页的 WebView 会同时写入验证码专用 Cookie 和可能属于其它会话的 `z_c0`。
+     * 这里先剔除验证码临时项，再用候选会话请求 `/api/v4/me` 校验身份；只有身份与当前账号
+     * 一致才合并，避免把原本可用的会话写成游客或他人。
+     */
+    suspend fun saveVerifiedRiskControlCookies(cookies: Map<String, String>): Boolean {
+        val sanitized = riskControlSessionCookies(cookies)
+        if (sanitized.isEmpty()) return false
+        val (accountId, base) = sessionLock.withLock {
+            val current = session
+            if (!current.login || current.profile?.id.isNullOrBlank()) return false
+            (accountState.value.activeAccountId ?: return false) to current
+        }
+        val expectedId = base.profile?.id ?: return false
+        // 网络校验放在锁外，避免验证请求阻塞页面读取会话。
+        val verified = verifyCandidateSession((base.cookies + sanitized).toMutableMap(), base.userAgent) ?: return false
+        if (verified.profile?.id != expectedId) return false
+        return sessionLock.withLock {
+            if (accountState.value.activeAccountId != accountId) return false
+            val latest = session
+            if (!latest.login || latest.profile?.id != expectedId) return false
+            mutableClient.save(
+                latest.copy(
+                    cookies = (latest.cookies + sanitized).toMutableMap(),
+                    username = verified.username,
+                    profile = verified.profile,
+                    self = verified.self,
+                ),
+            )
+            true
+        }
+    }
+
     suspend fun completeIdentityChange(
         sourceClient: ZhihuAccountClient,
         body: String,
@@ -394,18 +444,23 @@ class ZhihuAccountStore internal constructor(
         rejectedCookie: String? = null,
         sourceClient: ZhihuAccountClient = client,
     ): Boolean {
-        val (accountId, mutex) = sessionLock.withLock {
+        val (accountId, refresh) = sessionLock.withLock {
             if (sourceClient !== mutableClient || !sourceClient.isCurrent) return false
             val accountId = accountState.value.activeAccountId ?: return false
-            accountId to credentialRefreshes.getOrPut(accountId) { Mutex() to null }.first
+            accountId to credentialRefreshes.getOrPut(accountId) { CredentialRefreshState() }
         }
-        return mutex.withLock {
+        return refresh.mutex.withLock {
             val current = sessionLock.withLock {
-                val attempt = credentialRefreshes[accountId] ?: return false
-                if (attempt.first !== mutex || sourceClient !== mutableClient || !sourceClient.isCurrent) return false
+                if (credentialRefreshes[accountId] !== refresh || sourceClient !== mutableClient || !sourceClient.isCurrent) {
+                    return false
+                }
                 val current = session
-                if (!current.login || current.profile?.id.isNullOrBlank() || current.mobileRefreshToken.isNullOrBlank()) return false
-                if (rejectedCookie != null && !current.cookies["z_c0"].isNullOrBlank() && current.cookies["z_c0"] != rejectedCookie) return true
+                if (!current.login || current.profile?.id.isNullOrBlank() || current.mobileRefreshToken.isNullOrBlank()) {
+                    return false
+                }
+                if (rejectedCookie != null && !current.cookies["z_c0"].isNullOrBlank() && current.cookies["z_c0"] != rejectedCookie) {
+                    return true
+                }
                 if (!force) {
                     // 移动端令牌可能比 Web Cookie 多活 30 天，取得两者中较早的到期时间判断；
                     // 只看移动端令牌会漏掉 Web Cookie 已经过期、直到首屏 40352 才被发现的情况。
@@ -416,29 +471,38 @@ class ZhihuAccountStore internal constructor(
                         zhihuCookieExpiresAt(current.cookies["q_c0"]),
                     ).filter { it > 0 }.minOrNull() ?: return false
                     if (expiresAt > now + 1.days.inWholeSeconds) return false
+                    if (refresh.lastAttempt?.elapsedNow()?.let { it < 1.minutes } == true) return false
+                } else if (refresh.failedAt?.elapsedNow()?.let { it < 15.seconds } == true) {
+                    // 一次失败只放行一次强制重试：多个分页请求同时拿到 40352 时，
+                    // 不能让每个请求都把 sign_in 再打一轮。
+                    if (refresh.failureRetried) return false
+                    refresh.failureRetried = true
                 }
-                if (attempt.second?.elapsedNow()?.let { it < 1.minutes } == true) return false
-                credentialRefreshes[accountId] = mutex to TimeSource.Monotonic.markNow()
+                refresh.lastAttempt = TimeSource.Monotonic.markNow()
                 current
             }
             val refreshToken = requireNotNull(current.mobileRefreshToken)
             val token = try {
-                // 续期使用独立 Cookie jar；校验完成前不覆盖已保存的会话。
-                ZhihuPhoneLoginClient().use { it.refresh(refreshToken) }
-            } finally {
+                refreshWithTransientRetry(refreshToken)
+            } catch (e: Throwable) {
+                if (e is CancellationException) throw e
                 sessionLock.withLock {
-                    if (credentialRefreshes[accountId]?.first === mutex) {
-                        credentialRefreshes[accountId] = mutex to TimeSource.Monotonic.markNow()
+                    if (credentialRefreshes[accountId] === refresh) {
+                        refresh.failedAt = TimeSource.Monotonic.markNow()
+                        refresh.failureRetried = false
                     }
                 }
+                throw e
             }
             check(token.accountId == current.profile?.id) { "刷新响应的账号与当前登录账号不一致" }
             sessionLock.withLock {
-                if (credentialRefreshes[accountId]?.first !== mutex) return false
+                if (credentialRefreshes[accountId] !== refresh) return false
                 val latest = accountState.value.accounts
                     .firstOrNull { it.id == accountId }
                     ?.session ?: return false
-                if (!latest.login || latest.mobileRefreshToken != refreshToken || latest.profile?.id != token.accountId) return false
+                if (!latest.login || latest.mobileRefreshToken != refreshToken || latest.profile?.id != token.accountId) {
+                    return false
+                }
                 val updated = latest.copy(
                     cookies = (latest.cookies + token.cookies).toMutableMap(),
                     mobileAccessToken = token.accessToken,
@@ -447,9 +511,30 @@ class ZhihuAccountStore internal constructor(
                     mobileTokenExpiresAt = token.expiresAt,
                 )
                 if (accountState.value.activeAccountId == accountId) mutableClient.save(updated) else accountState.saveAccount(accountId, updated)
+                refresh.failedAt = null
+                refresh.failureRetried = false
                 true
             }
         }
+    }
+
+    /**
+     * 续期端点会临时返回 5xx / 429 / 403 风控，刷新令牌本身仍有效。
+     * 这类错误短暂等待后重试；400/401 终态和本地校验失败不重试。
+     */
+    private suspend fun refreshWithTransientRetry(refreshToken: String): ZhihuMobileLoginToken {
+        val delays = listOf(900L, 2_500L)
+        for (attempt in 0..delays.size) {
+            try {
+                return ZhihuPhoneLoginClient().use { it.refresh(refreshToken) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                if (attempt == delays.size || !e.shouldRetryCredentialRefresh()) throw e
+                delay(delays[attempt])
+            }
+        }
+        error("刷新登录状态失败")
     }
 
     override fun close() = sessionLock.withLock {
@@ -581,6 +666,25 @@ private fun ZhihuAccountSession.hasSameIdentityAs(other: ZhihuAccountSession): B
     val otherIdentity = other.accountIdentityKey()
     return identity != null && identity == otherIdentity
 }
+
+/**
+ * 续期失败是否值得重试。
+ *
+ * 令牌交换端点被临时风控时返回 403/429/5xx，换几秒再试通常能成功；
+ * 400/401（刷新令牌已作废）和本地字段校验失败重试没有意义。
+ */
+private fun Throwable.shouldRetryCredentialRefresh(): Boolean = when (this) {
+    is ZhihuLoginTokenException -> retryable
+    is IllegalStateException -> false
+    else -> true
+}
+
+// 真人验证页只把验证码接口需要的临时 Cookie 写入浏览器；混进账号会话会让后续请求
+// 带上已失效的验证码状态。
+private val riskControlTransientCookieNames = setOf("gdxidpyhxdE")
+
+internal fun riskControlSessionCookies(cookies: Map<String, String>): Map<String, String> =
+    cookies.filterKeys { key -> key !in riskControlTransientCookieNames && !key.startsWith("captcha_") }
 
 internal expect val accountHttpClientEngineFactory: HttpClientEngineFactory<*>
 

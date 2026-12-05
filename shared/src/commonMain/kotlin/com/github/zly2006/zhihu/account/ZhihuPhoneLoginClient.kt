@@ -56,6 +56,17 @@ private const val CLOUD_APP_ID = "1355"
 private const val CLOUD_APP_SECRET = "dd49a835-56e7-4a0f-95b5-efd51ea5397f"
 private const val CLOUD_SIGN_VERSION = "2"
 
+/**
+ * 令牌交换失败。
+ *
+ * [retryable] 只表示服务端状态是否可能在数秒内恢复（5xx / 429 / 403 临时风控）；
+ * 400/401 或本地校验失败为终态，调用方不应重试。
+ */
+class ZhihuLoginTokenException(
+    message: String,
+    val retryable: Boolean,
+) : IllegalStateException(message)
+
 const val ZHIHU_ANDROID_PHONE_LOGIN_USER_AGENT =
     "com.zhihu.android/Futureve/11.4.0 Mozilla/5.0 (Linux; Android 12; Android SDK built for arm64 " +
         "Build/SE1A.220621.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 " +
@@ -253,7 +264,13 @@ class ZhihuPhoneLoginClient : AutoCloseable {
                 (root["error"]?.jsonObject ?: root)["message"]?.jsonPrimitive?.content
             }.getOrNull()
             val operation = if (isRefresh) "刷新登录状态" else "手机号登录"
-            error(message?.let { "${operation}失败：$it" } ?: "${operation}失败（HTTP ${response.status.value}）")
+            val retryable = response.status.value >= 500 ||
+                response.status.value == 429 ||
+                response.status.value == 403
+            throw ZhihuLoginTokenException(
+                message?.let { "${operation}失败：$it" } ?: "${operation}失败（HTTP ${response.status.value}）",
+                retryable = retryable,
+            )
         }
         val token = ZhihuJson.decodeJson<TokenResponse>(ZhihuJson.json.parseToJsonElement(body))
         check(token.accessToken.isNotBlank()) { "服务器未返回登录凭证" }

@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -40,6 +41,7 @@ import com.github.zly2006.zhihu.account.riskControlPromptFlow
 import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.ui.primitives.Text
+import kotlinx.coroutines.launch
 
 /**
  * 全局「完成知乎验证」入口，挂在主壳根部，盖在导航与页面之上。
@@ -117,16 +119,60 @@ private fun RiskControlVerificationScreen(
 ) {
     // 只取一次初始 Cookie：验证页自己维护后续状态，父级重组不该让它重新加载。
     val initialCookies = remember(prompt.redirectUrl) { accountStore.session.cookies.toMap() }
+    // 验证过程中拿到的 Cookie 先暂存，点「完成」并校验身份通过后才写回账号。
+    var stagedCookies by remember(prompt.redirectUrl) { mutableStateOf(initialCookies) }
+    var isSaving by remember { mutableStateOf(false) }
+    var failureMessage by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    if (failureMessage != null) {
+        AppAlertDialog(
+            onDismissRequest = { failureMessage = null },
+            title = { Text("验证尚未生效") },
+            text = { Text(failureMessage.orEmpty()) },
+            confirmButton = {
+                AppTextButton(onClick = { failureMessage = null }) {
+                    Text("知道了")
+                }
+            },
+        )
+    }
+
     AppScaffold(
         topBar = {
             AppTopAppBar(
                 title = { Text("完成知乎验证") },
                 actions = {
                     AppTextButton(
-                        onClick = onClose,
+                        enabled = !isSaving,
+                        onClick = {
+                            if (isSaving) return@AppTextButton
+                            if (!isLoginRiskControlSupported) {
+                                onClose()
+                                return@AppTextButton
+                            }
+                            if (stagedCookies == initialCookies) {
+                                // 没有新 Cookie 说明验证页未完成或未产生变化，直接关闭不写账号。
+                                onClose()
+                                return@AppTextButton
+                            }
+                            isSaving = true
+                            scope.launch {
+                                val saved = runCatching {
+                                    accountStore.saveVerifiedRiskControlCookies(stagedCookies)
+                                }.getOrElse { false }
+                                isSaving = false
+                                if (saved) {
+                                    onClose()
+                                } else {
+                                    failureMessage = "知乎还没有确认这次验证。请回到验证页重新完成，" +
+                                        "成功后再点「完成」；仍然失败可以重新登录。"
+                                }
+                            }
+                        },
                         modifier = Modifier.testTag("risk_control_done"),
                     ) {
-                        Text("完成")
+                        Text(if (isSaving) "校验中" else "完成")
                     }
                 },
             )
@@ -143,11 +189,7 @@ private fun RiskControlVerificationScreen(
                     cookies = initialCookies,
                     onCookiesChanged = { updated ->
                         if (updated.isNotEmpty()) {
-                            val session = accountStore.session
-                            val merged = session.cookies.toMutableMap().apply { putAll(updated) }
-                            if (merged != session.cookies) {
-                                accountStore.save(session.copy(cookies = merged))
-                            }
+                            stagedCookies = initialCookies + updated
                         }
                     },
                 )
