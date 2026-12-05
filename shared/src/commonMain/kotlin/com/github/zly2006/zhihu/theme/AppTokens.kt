@@ -121,8 +121,8 @@ data class AppScale(
 )
 
 /**
- * 信息流条目的尺寸。取值参考 X（Twitter）的时间线：左头像列 + 右内容列，
- * 分割线只铺内容列宽。信息流、关注、热榜、搜索共用同一套间距。
+ * 信息流条目的尺寸。标题通栏在最上，作者行与摘要退到头像右侧；
+ * 分割线从行边距起铺满行宽。信息流、关注、热榜、搜索共用同一套间距。
  */
 @Immutable
 data class AppFeedMetrics(
@@ -139,11 +139,7 @@ data class AppFeedMetrics(
     val metaGap: Dp = 6.dp,
     /** 更多按钮的触控区，Material 最小点击尺寸为 40dp。 */
     val iconButtonSize: Dp = 40.dp,
-) {
-    /** 分割线起始缩进 = 左边距 + 头像 + 间距，与 X 一致。 */
-    val dividerInset: Dp
-        get() = rowPaddingH + avatarSize + avatarGap
-}
+)
 
 /**
  * 分组表单（设置页等）的尺寸。分组标题、行高与分割线在这里统一定义，

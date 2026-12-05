@@ -90,10 +90,11 @@ fun AppSkeleton(
 }
 
 /**
- * 信息流首屏骨架。行结构与 [FeedCard] 的时间线布局一致：左头像列 + 右文本列，
- * 分割线只铺内容列宽（与真实卡片同一缩进），替换成真实内容时不会横向错位。
+ * 信息流首屏骨架。行结构与 [FeedCard] 的时间线布局一致：标题通栏两行在上，
+ * 其下才是头像 + 作者/摘要两列；分割线从行边距起（与真实卡片同一缩进），
+ * 替换成真实内容时不会横向错位。
  *
- * @param showAvatar 热榜等无头像的列表传 false，文本列会直接占满整行。
+ * @param showAvatar 热榜等无头像的列表传 false，作者/摘要列会直接占满整行。
  */
 @Composable
 fun FeedSkeletonList(
@@ -112,9 +113,7 @@ fun FeedSkeletonList(
             )
             if (index != itemCount - 1) {
                 HorizontalDivider(
-                    modifier = Modifier.padding(
-                        start = if (showAvatar) metrics.dividerInset else metrics.rowPaddingH,
-                    ),
+                    modifier = Modifier.padding(start = metrics.rowPaddingH),
                     thickness = metrics.hairline,
                     color = MaterialTheme.colorScheme.outlineVariant,
                 )
@@ -129,47 +128,53 @@ private fun FeedSkeletonRow(
     metrics: AppFeedMetrics,
     showAvatar: Boolean,
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = metrics.rowPaddingH, vertical = metrics.rowPaddingV),
-        horizontalArrangement = Arrangement.spacedBy(metrics.avatarGap),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (showAvatar) {
-            AppSkeleton(
-                modifier = Modifier.size(metrics.avatarSize),
-                shape = CircleShape,
-                alpha = alpha,
-            )
-        }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        // 标题通栏两行，与真实卡片的标题位置一致。
+        AppSkeleton(
+            modifier = Modifier
+                .height(16.dp)
+                .fillMaxWidth(0.9f),
+            alpha = alpha,
+        )
+        AppSkeleton(
+            modifier = Modifier
+                .height(16.dp)
+                .fillMaxWidth(0.64f),
+            alpha = alpha,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(metrics.avatarGap),
         ) {
-            AppSkeleton(
-                modifier = Modifier
-                    .height(12.dp)
-                    .fillMaxWidth(0.32f),
-                alpha = alpha,
-            )
-            AppSkeleton(
-                modifier = Modifier
-                    .height(16.dp)
-                    .fillMaxWidth(0.9f),
-                alpha = alpha,
-            )
-            AppSkeleton(
-                modifier = Modifier
-                    .height(16.dp)
-                    .fillMaxWidth(0.64f),
-                alpha = alpha,
-            )
-            AppSkeleton(
-                modifier = Modifier
-                    .height(12.dp)
-                    .fillMaxWidth(0.82f),
-                alpha = alpha,
-            )
+            if (showAvatar) {
+                AppSkeleton(
+                    modifier = Modifier.size(metrics.avatarSize),
+                    shape = CircleShape,
+                    alpha = alpha,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AppSkeleton(
+                    modifier = Modifier
+                        .height(12.dp)
+                        .fillMaxWidth(0.32f),
+                    alpha = alpha,
+                )
+                AppSkeleton(
+                    modifier = Modifier
+                        .height(12.dp)
+                        .fillMaxWidth(0.82f),
+                    alpha = alpha,
+                )
+            }
         }
     }
 }

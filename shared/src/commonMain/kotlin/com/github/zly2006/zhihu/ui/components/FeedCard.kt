@@ -99,7 +99,8 @@ import com.github.zly2006.zhihu.viewmodel.QUALITY_FILTER_MODE_PREFERENCE_KEY
 /**
  * 信息流卡片。
  *
- * 内容排列统一走「时间线」布局（左头像列 + 右内容列，作者在最上），
+ * 内容排列：来源标签（可选）→ 标题通栏 → 头像 + 作者/摘要两列。
+ * 标题永远在最上，作者信息退到头像行，长标题不会被头像列挤窄。
  * 容器材质由 `feedCardStyle` 决定：分割线或卡片。
  *
  * 修改这个组件时要同步复核 `showFeedThumbnail` 和 `feedCardStyle` 对各信息流入口的影响。
@@ -191,7 +192,7 @@ fun FeedCard(
                 showSourceLabel = showSourceLabel,
             )
             HorizontalDivider(
-                modifier = Modifier.padding(start = dividerInsetFor(item, horizontalPadding, metrics)),
+                modifier = Modifier.padding(start = horizontalPadding),
                 thickness = metrics.hairline,
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
@@ -239,22 +240,8 @@ fun FeedCard(
     }
 }
 
-/** 分割线缩进：有头像时对齐内容列，没有头像（例如质量屏蔽条目）时只留行边距。 */
-private fun dividerInsetFor(
-    item: FeedDisplayItem,
-    horizontalPadding: Dp,
-    metrics: AppFeedMetrics,
-): Dp = if (item.hasAuthorAvatar) {
-    horizontalPadding + metrics.avatarSize + metrics.avatarGap
-} else {
-    horizontalPadding
-}
-
-private val FeedDisplayItem.hasAuthorAvatar: Boolean
-    get() = avatarSrc != null || authorName != null
-
 /**
- * 时间线条目的内容：作者行（头像列+作者+次要信息）、标题、摘要 + 缩略图、想法图片。
+ * 时间线条目的内容：标题通栏在最上，其下是头像 + 作者行、摘要 + 缩略图、想法图片。
  */
 @Composable
 private fun FeedTimeline(
@@ -291,9 +278,22 @@ private fun FeedTimeline(
             FeedCardSourceLabel(
                 sourceLabel = sourceLabel,
                 modifier = Modifier.padding(
-                    start = horizontalPadding + metrics.avatarSize + metrics.avatarGap,
+                    start = horizontalPadding,
                     top = verticalPadding,
                     bottom = 2.dp,
+                ),
+            )
+        }
+        val hasTitle = item.title.isNotEmpty()
+        if (hasTitle) {
+            FeedTitle(
+                item = item,
+                fontSizePercent = fontSizePercent,
+                sharedKey = sharedTitleKey,
+                modifier = Modifier.padding(
+                    start = horizontalPadding,
+                    end = horizontalPadding,
+                    top = if (showSourceLabel) 2.dp else verticalPadding,
                 ),
             )
         }
@@ -303,7 +303,11 @@ private fun FeedTimeline(
                 .padding(
                     start = horizontalPadding,
                     end = horizontalPadding,
-                    top = if (showSourceLabel) 2.dp else verticalPadding,
+                    top = when {
+                        hasTitle -> 0.dp
+                        showSourceLabel -> 2.dp
+                        else -> verticalPadding
+                    },
                     bottom = verticalPadding,
                 ),
             verticalAlignment = Alignment.Top,
@@ -317,11 +321,6 @@ private fun FeedTimeline(
                     showMenu = showMenu,
                     onShowMenuChange = onShowMenuChange,
                     menuItems = menuItems,
-                )
-                FeedTitle(
-                    item = item,
-                    fontSizePercent = fontSizePercent,
-                    sharedKey = sharedTitleKey,
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -477,6 +476,7 @@ private fun FeedTitle(
     item: FeedDisplayItem,
     fontSizePercent: Int,
     sharedKey: String? = null,
+    modifier: Modifier = Modifier,
 ) {
     if (item.title.isEmpty()) return
     val baseSize = 17.sp
@@ -491,8 +491,8 @@ private fun FeedTitle(
         maxLines = 2,
         color = MaterialTheme.colorScheme.onSurface,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .padding(top = 2.dp, bottom = 4.dp)
+        modifier = modifier
+            .padding(bottom = 4.dp)
             .sharedFeedElement(sharedKey, crossFade = true),
     )
 }
