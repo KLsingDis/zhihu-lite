@@ -23,9 +23,10 @@ git pull --ff-only
 
 当前分支最新提交：
 
-- `5c5cb8e4` chore: 新增真机 QA 截图与录屏分析脚本
-- `8c1d8cbf` docs: 2026-12-05 真机 QA、OpenDesign 试点与登录态改造方案
-- `e6adc981` feat: 提升回答与日报首帧，恢复底部上滑切换回答
+- `ab4f13a5` feat: 未登录态统一入口卡片与写操作登录拦截（P1 + P2）
+- `7e14e9b5` feat: 未登录态引导——账户页登录卡片与历史页游客态（cherry-pick）
+- `d1c09f3d` feat: 登录方式改用分段单选控件（cherry-pick）
+- `416b92d5` docs: 新增登录态改造的换设备接手提示词
 
 ## 提示词正文
 
@@ -108,6 +109,12 @@ export ANDROID_HOME=<Android SDK>
 - 交付时逐条对账 P1/P2/P3：做了什么、没做什么、为什么。
 - 附真机截图路径和门禁输出摘要。
 ```
+
+## 当前进度（2026-12-05，P1/P2 已完成）
+
+- 代码：`ab4f13a5` 完成 P1 + P2。登录页改为带返回与标题的 Scaffold、分段单选、扫码/网页提示行；新增 `LoginGate` 与根级 `LoginPromptSheet`；账户页、关注、通知共用 gate；文章赞同/反对/收藏、用户页关注/屏蔽、评论提交接拦截弹层。
+- 门禁（Windows 本机，JDK 21 + Android SDK）：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin` 全绿。
+- 未完成：真机五条验收、暗色 / 字体 1.3 / 横屏检查、真机截图归档（无可用设备，阻塞）；macOS 调试壳只改了 `LoginScreen` 调用签名，未在 mac 工具链编译。
 
 ## 旧设备环境备注（新设备可忽略）
 

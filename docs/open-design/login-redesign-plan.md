@@ -1,6 +1,6 @@
 # 全局登录与未登录态改造计划
 
-> 状态：待确认
+> 状态：P1/P2 已实现并过门禁（`handoff/2026-12-05-login-redesign`），P3 真机验收待设备
 > 范围：登录页 + 所有未登录入口 + 需要登录的操作拦截
 > 不在范围：登录协议、账号存储、已登录页面视觉、设置页分组重排
 
@@ -134,3 +134,15 @@ fun requestLoginPrompt(actionLabel: String)
 - **返回栈**：登录页必须能返回原页面，不能把登录页做成新的根。
 - **WebView 高度**：网页登录在 Scaffold + 顶栏下仍要占满剩余空间。
 - **测试破坏**：三个 `login_mode_*` tag 必须保留，避免已有自动化失效。
+
+## 9. 实施记录
+
+- P1/P2 代码已提交：`ab4f13a5 feat: 未登录态统一入口卡片与写操作登录拦截`（在此之前还有两个 cherry-pick：`d1c09f3d` 分段单选、`7e14e9b5` 账户页登录卡片与历史页游客态）。
+- 落地位置：
+  - `ui/components/LoginGate.kt`：`LoginGate` + `LoginPromptSheet` + 5 个新 testTag。
+  - `navigation/LoginNavigation.kt`：`requestLoginPrompt(actionLabel)` 与 `LoginPromptRequest`。
+  - `ui/ZhihuMain.kt`：根级宿主弹层，确认后 `requestLoginNavigation()`。
+  - 接入点：账户页、关注、通知用 `LoginGate`；文章赞同/反对/收藏、用户页关注/屏蔽、评论提交用 `requestLoginPrompt`。
+- 门禁结果：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin` 全绿（Windows 本机）。
+- 未完成：P3 真机五条验收、暗色 / 字体 1.3 / 横屏检查、真机截图归档。本机无可用 Android 设备/AVD，标为阻塞。
+- macOS 侧只改了调试壳的 `LoginScreen` 调用签名，本机无 mac 工具链，未编译验证。

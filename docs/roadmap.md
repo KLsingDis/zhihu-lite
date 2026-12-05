@@ -242,6 +242,19 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧验证留待 mac 设备（见阻塞项）。
 
+### 登录与未登录态改造（`handoff/2026-12-05-login-redesign`）的完成记录
+
+按 `docs/open-design/login-redesign-plan.md` 实施，P1/P2 已落地（`ab4f13a5`；前置 cherry-pick `d1c09f3d`、`7e14e9b5`）：
+
+| 范围 | 内容 |
+| --- | --- |
+| 登录页 | 返回 + 「登录知乎」标题、`AppSegmentedChoice` 三方式、扫码/网页提示行、`imePadding()`；手机号面板去掉重复标题 |
+| LoginGate | 账户页、关注、通知共用；关注与通知未登录不再请求接口 |
+| 拦截弹层 | 赞同/反对、收藏、关注/屏蔽、评论未登录统一弹层，「去登录」跳登录页 |
+| testTag | 新增 `login_gate_root`、`login_gate_login`、`login_prompt_sheet`、`login_prompt_confirm`、`login_prompt_cancel`，保留三个 `login_mode_*` |
+
+门禁四连在 Windows 本机全绿。未完成：P3 真机五条验收、暗色/字体 1.3/横屏检查、截图归档；macOS 调试壳调用签名改动未在 mac 工具链编译。
+
 ## 二、功能轨道（M，来自 PRD）
 
 | 里程碑 | 内容 | 状态 |
@@ -287,6 +300,7 @@ M3 已落地的语义：
 | 知乎官方底栏切换形态未取证（游客登录墙，用户不在无法登录） | 竞品对标表该格永久缺口（Q14=B 裁决接受） | 无（不再阻塞，docs 标未取证） |
 | 窄屏内容 push/pop 无空间转场（gate bug，上游 #754 引入） | 手机上内容页进出为硬换出；底栏 tab 与横滑不受影响 | 修复候选已实证（`isLargeLandscape` 守卫），属导航形态变更，待用户裁决后另立提交与回归验收（`docs/motion-e13-plan.md` §八） |
 | macOS 工具链本机（Windows）不可用 | E12/E13 的 macOS 侧编译与验收未做 | 在 mac 设备上跑门禁与验收 |
+| 登录改造 P3 真机验收未做（本机与远端均无可用 Android 设备/AVD） | 未登录 gate、拦截弹层、暗色/字体 1.3/横屏只有代码与门禁证据，无真机结论 | 在有设备的环境按 `docs/open-design/login-redesign-plan.md` §6 逐条验收 |
 
 ## 四、横切约定
 
