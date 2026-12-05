@@ -43,7 +43,7 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 
 分享按钮的行为由 `shareActionMode` 决定。`ask` 打开分享弹窗，`copy` 直接复制链接，`share` 直接调系统分享；弹窗的设置入口会跳到 `Account.AppearanceSettings(setting = "shareAction")`。
 
-可拖动刷新 FAB 使用 `DraggableRefreshButton`，位置保存在 `"<preferenceName>-x"` 和 `"<preferenceName>-y"`。不要另写一套拖动定位逻辑；需要多个 FAB 时改 `preferenceName` 防止位置互相覆盖。
+可拖动刷新 FAB 使用 `DraggableRefreshButton`，位置保存在 `"<preferenceName>-x"` 和 `"<preferenceName>-y"`。不要另写一套拖动定位逻辑；需要多个 FAB 时改 `preferenceName` 防止位置互相覆盖。首页不再显示刷新/复制 FAB，入口只保留列表页。
 
 ## 视觉体系
 
@@ -66,7 +66,7 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 | `commentStyle` | 评论区样式 | 评论输入栏布局 | `default`（默认，含同步与账号选择）或 `compact`（简洁，单行输入框加发送按钮） |
 | `contentFontSize`, `contentLineHeight`, `contentBlockSpacing` | 字号、行高、段间距 | 正文字号/行高、分段文本样式和 Markdown 正文块间距 | 查 `SegmentedText` 和 Markdown 渲染路径 |
 | `showFeedThumbnail` | Feed 卡片缩略图 | 信息流卡片是否显示图 | 由复用 `FeedCard` 的页面读取 |
-| `showRefreshFab` | 刷新 FAB | 首页/列表可拖动刷新按钮显示 | — |
+| `showRefreshFab` | 刷新 FAB | 关注、热榜、搜索等列表页的可拖动刷新按钮显示（首页已移除） | 首页不再读取该键 |
 | `feedCardStyle` | 信息流样式 | `card` 或 `divider` | 影响 FeedCard 外层布局 |
 | `titleAutoHide` | 自动隐藏回答标题 | 文章页顶部标题栏 | 查 `rememberArticleScreenSettingsState()` |
 | `autoHideArticleBottomBar` | 自动隐藏回答底部按钮 | 文章页底部操作栏 | 与滚动方向有关 |

@@ -172,12 +172,6 @@ actual fun consumePendingCommentId(content: NavDestination): String? = remember(
 actual fun Modifier.articleMarkdownSelectionWorkaround(): Modifier = fuckHonorService()
 
 @Composable
-actual fun rememberHomeIsDebuggable(): Boolean {
-    val context = LocalContext.current
-    return (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-}
-
-@Composable
 actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
     val context = LocalContext.current
     val database = remember(context) { getContentFilterDatabase(context) }

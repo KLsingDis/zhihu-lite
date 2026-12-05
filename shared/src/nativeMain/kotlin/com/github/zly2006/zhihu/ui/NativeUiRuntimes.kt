@@ -33,7 +33,6 @@ import com.github.zly2006.zhihu.notification.NotificationSettingsStore
 import com.github.zly2006.zhihu.platform.nativeAppPrivateDirectoryPath
 import com.github.zly2006.zhihu.platform.nativeAppVersionName
 import com.github.zly2006.zhihu.platform.nativeBundledResourcePath
-import com.github.zly2006.zhihu.platform.nativeIsDesktop
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.viewmodel.NativePaginationEnvironment
@@ -173,9 +172,6 @@ private fun readNativeFileBytes(filePath: String): ByteArray? {
     val data = NSFileManager.defaultManager.contentsAtPath(filePath) ?: return null
     return data.bytes?.reinterpret<ByteVar>()?.readBytes(data.length.toInt())
 }
-
-@Composable
-actual fun rememberHomeIsDebuggable(): Boolean = nativeIsDesktop
 
 @Composable
 actual fun rememberAppVersionInfo(): String = nativeAppVersionName

@@ -521,7 +521,7 @@ fun AppearanceSettingsScreen(
 
                 SettingItemWithSwitch(
                     title = { Text("显示刷新悬浮按钮") },
-                    description = { Text("在页面上显示可拖动的刷新按钮。") },
+                    description = { Text("在关注、热榜、搜索等列表页显示可拖动的刷新按钮。") },
                     checked = showRefreshFab.value,
                     onCheckedChange = {
                         showRefreshFab.value = it

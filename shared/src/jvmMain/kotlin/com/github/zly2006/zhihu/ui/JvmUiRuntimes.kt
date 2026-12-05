@@ -215,9 +215,6 @@ private fun desktopProjectRoots(): List<File> =
         .toList()
 
 @Composable
-actual fun rememberHomeIsDebuggable(): Boolean = true
-
-@Composable
 actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
     val database = remember {
         val databaseFile = desktopContentFilterDatabaseFile()

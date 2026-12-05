@@ -100,7 +100,6 @@ import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AnnouncementCard
 import com.github.zly2006.zhihu.ui.components.AnnouncementCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
-import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppFloatingActionButton
@@ -110,7 +109,6 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.BlockByKeywordsDialog
 import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
-import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockConfirmDialog
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
@@ -126,12 +124,10 @@ import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.icons.Add
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowCircleUp
-import com.github.zly2006.zhihu.ui.icons.CopyAll
 import com.github.zly2006.zhihu.ui.icons.Edit
 import com.github.zly2006.zhihu.ui.icons.HelpOutline
 import com.github.zly2006.zhihu.ui.icons.MarkUnreadChatAlt
 import com.github.zly2006.zhihu.ui.icons.Notifications
-import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.ui.icons.Search
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
 import com.github.zly2006.zhihu.ui.subscreens.rememberSystemUpdateState
@@ -151,7 +147,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.io.files.Path
-import kotlinx.serialization.json.Json
 
 const val PREFERENCE_NAME = "com.github.zly2006.zhihu_preferences"
 const val HOME_TOP_ACTIONS_TAG = "home_top_actions"
@@ -168,7 +163,6 @@ const val HOME_FEED_LIST_TAG = "home_feed_list"
 const val HOME_ERROR_STATE_TAG = "home_error_state"
 const val HOME_OFFLINE_BANNER_TAG = "home_offline_banner"
 const val HOME_STALE_CACHE_BANNER_TAG = "home_stale_cache_banner"
-const val HOME_REFRESH_BUTTON_TAG = "home_refresh_button"
 
 // Pager can dispose this page while its feed ViewModels survive. Keep the header rows and
 // synchronization owner alive too, so restoring a saved list index does not shift the visible card.
@@ -190,9 +184,9 @@ private class HomeScreenState(
 /**
  * 首页信息流页面。
  *
- * 页面顶部承载搜索、通知等高频操作，主体是可分页的推荐信息流，底部可按设置显示可拖动刷新 FAB。
+ * 页面顶部承载搜索、通知等高频操作，主体是可分页的推荐信息流。
  * 设计上首页同时响应推荐算法、更新公告和未读通知等状态，因此 UI 改动时要同时检查
- * `recommendationMode` 和 `showRefreshFab` 相关路径。
+ * `recommendationMode` 相关路径。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -214,7 +208,6 @@ fun HomeScreen(
     val userMessages = rememberUserMessageSink()
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    val showRefreshFab = settings.getBoolean("showRefreshFab", true)
     val autoRefreshOnStartup = settings.getBoolean(AUTO_REFRESH_HOME_ON_STARTUP_PREFERENCE_KEY, true)
     val showUnreadBadge = notificationSettings.getUnreadBadgeEnabled()
     var showCreateMenu by remember { mutableStateOf(false) }
@@ -251,7 +244,6 @@ fun HomeScreen(
     }
     val updateState by rememberSystemUpdateState().collectAsState()
     val updateAnnouncement = updateState as? SystemUpdateState.UpdateAvailable
-    val isDebuggable = rememberHomeIsDebuggable()
     val viewModel: BaseFeedViewModel = when (recommendationMode) {
         RecommendationMode.WEB -> viewModel { HomeFeedViewModel() }
         RecommendationMode.ANDROID -> viewModel { AndroidHomeFeedViewModel() }
@@ -625,33 +617,6 @@ fun HomeScreen(
                                 }
                             }
                             navigator.onNavigate(destination)
-                        }
-                    }
-                }
-
-                if (showRefreshFab) {
-                    if (isDebuggable) {
-                        DraggableRefreshButton(
-                            onClick = {
-                                val data = Json.encodeToString(viewModel.debugData)
-                                paginationEnvironment.setPlainTextClipboard("data", data)
-                                userMessages.showShortMessage("已复制调试数据")
-                            },
-                            preferenceName = "copyAll",
-                            bottomAvoidance = readingPlayerOverlayPadding,
-                        ) {
-                            Icon(AppIcons.CopyAll, contentDescription = "复制")
-                        }
-                    }
-                    DraggableRefreshButton(
-                        modifier = Modifier.testTag(HOME_REFRESH_BUTTON_TAG),
-                        bottomAvoidance = readingPlayerOverlayPadding,
-                        onClick = { viewModel.refresh(paginationEnvironment) },
-                    ) {
-                        if (viewModel.isLoading) {
-                            AppCircularProgressIndicator(modifier = Modifier.size(30.dp))
-                        } else {
-                            Icon(AppIcons.Refresh, contentDescription = "刷新")
                         }
                     }
                 }
