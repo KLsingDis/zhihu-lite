@@ -138,7 +138,7 @@ deeplink 回 tab（L589）与 tab 列表重建校正（L606）目前是 `scrollT
 
 **签名裁决**：liteRelease 沿用 `~/.android/debug.keystore`（env `signingKey`=keystore base64 / `keyStorePassword=android` / `keyAlias=androiddebugkey` / `keyPassword=android`）。与设备旧包同签名身份，`install -r` 覆盖成功即证明，登录态与账号数据保留。该 keystore 有效期到 2056 年，**需妥善保管**；正式自有签名线留 M6 切换（届时覆盖升级需签名迁移或卸载重装，先记录不动）。
 
-**发版记录**：GitHub Release `KLsingDis/zhihu-lite`，release id 468165256，tag `0.32.1`（沿用上游版本线，versionCode=752，自有版本线留 M6），标题「这也 0.32.1」，地址 <https://github.com/KLsingDis/zhihu-lite/releases/tag/0.32.1>。**事后复核更正（2026-12-06）**：该 Release 实际为 `draft=true`，未生成 tag，`releases/latest` 返回 404，因此「已发布」的表述不准确；下一次发版前不得把它改为 published（发布时间晚于新版本会被 GitHub 记为 latest）。资产 `qingyue-lite.apk`（4,053,088 字节，Content-Type `application/vnd.android.package-archive`，与本机已装机验证的 APK 同源，HEAD `a032a5f2`）。body 含「## What's Changed」中文段（`extractGithubReleaseNotes` 口径）。发布后经匿名 REST GET `releases/latest` 复核：tag、资产名/类型/字节数、body UTF-8 全部正确。
+**发版记录**：GitHub Release `KLsingDis/zhihu-lite`，release id 468165256，tag `0.32.1`（沿用上游版本线，versionCode=752，自有版本线留 M6），标题「这也 0.32.1」，地址 <https://github.com/KLsingDis/zhihu-lite/releases/tag/0.32.1>。**事后复核更正（2026-12-06）**：该 Release 实际为 `draft=true`，未生成 tag，`releases/latest` 返回 404，因此「已发布」的表述不准确；同日已按用户确认删除（若改为 published 会被 GitHub 记为 latest，不能保留）。资产 `qingyue-lite.apk`（4,053,088 字节，Content-Type `application/vnd.android.package-archive`，与本机已装机验证的 APK 同源，HEAD `a032a5f2`）。body 含「## What's Changed」中文段（`extractGithubReleaseNotes` 口径）。发布后经匿名 REST GET `releases/latest` 复核：tag、资产名/类型/字节数、body UTF-8 全部正确。
 
 **装机验证**：Xiaomi 2210132C（56ab4991）覆盖安装成功；`dumpsys package` 实测 versionName=0.32.1 / versionCode=752 / flags=0x0（无 DEBUGGABLE）；启动无崩溃；账号页版本线「0.32.1 release, a032a5f」；登录态保留。证据 `Temp/opencode/rel_state.png`、`acct.png`。
 

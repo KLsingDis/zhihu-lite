@@ -238,9 +238,9 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 真机验收（Xiaomi 2210132C，录屏抽帧）：底栏点击 ~200ms crossfade 无位移无白屏 PASS、横滑跟手 PASS、减少动效 A/B PASS（观测点取底栏 autoHide 滑动；设置页 push 因首组合掉帧不可用作观测点，已注记）。临时 JVM 截图核对后用例与截图已删。
 
-发版与装机（委托范围内）：liteRelease 沿用 `~/.android/debug.keystore` 签名（与设备旧包同身份，覆盖安装保留登录态；正式签名线留 M6）；GitHub Release `0.32.1`（release id 468165256，2026-12-06 复核为 **draft**：未生成 tag、`releases/latest` 不可见）创建于 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,053,088 字节，contentType 符合 updater 过滤口径）；真机覆盖安装实测 versionName=0.32.1 / versionCode=752 / 无 DEBUGGABLE，启动无崩溃。验收临时改动的用户设置（autoHideBottomBar、animator_duration_scale）均已恢复原值。
+发版与装机（委托范围内）：liteRelease 沿用 `~/.android/debug.keystore` 签名（与设备旧包同身份，覆盖安装保留登录态；正式签名线留 M6）；GitHub Release `0.32.1`（release id 468165256，2026-12-06 复核为 **draft**：未生成 tag、`releases/latest` 不可见；同日按用户确认删除）曾创建于 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,053,088 字节，contentType 符合 updater 过滤口径）；真机覆盖安装实测 versionName=0.32.1 / versionCode=752 / 无 DEBUGGABLE，启动无崩溃。验收临时改动的用户设置（autoHideBottomBar、animator_duration_scale）均已恢复原值。
 
-后续发版（2026-12-06）：`0.32.2`（versionCode=753，HEAD `295706ca`，release id 470559288，标题「这也 0.32.2」）已发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,069,476 字节，SHA-256 `ec36a071…05414c0`，contentType 符合 updater 过滤口径），匿名 `releases/latest` 已指向该版本；真机 2c322698 覆盖安装实测 versionName=0.32.2 / versionCode=753 / 无 DEBUGGABLE，登录态保留，首页仅保留「+」FAB、卡片标题通栏，应用内「检查更新」显示「已经是最新版本」。`0.32.1` 草稿未改动（若发布会被记为 latest，不做）。
+后续发版（2026-12-06）：`0.32.2`（versionCode=753，HEAD `295706ca`，release id 470559288，标题「这也 0.32.2」）已发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,069,476 字节，SHA-256 `ec36a071…05414c0`，contentType 符合 updater 过滤口径），匿名 `releases/latest` 已指向该版本；真机 2c322698 覆盖安装实测 versionName=0.32.2 / versionCode=753 / 无 DEBUGGABLE，登录态保留，首页仅保留「+」FAB、卡片标题通栏，应用内「检查更新」显示「已经是最新版本」。`0.32.1` 草稿已按用户确认删除；当前仅存 `0.32.2` 一个 Release 与 tag。
 
 已知缺口（记录不修，留用户裁决）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。守卫实验已实证修复候选有效，但属导航形态变更、超本轮委托范围，实验代码已回退。定因、证据与修复候选见 `docs/motion-e13-plan.md` §八。
 
