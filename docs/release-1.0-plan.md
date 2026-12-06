@@ -17,7 +17,7 @@
 | X5 | `androidTest` 在真机跑通（28 个文件 / 21 个含用例 / 90 个 `@Test`） | 只编译过，未运行 |
 | X6 | E6 设备项：断网、真实 502、120Hz 掉帧、动效终点 | 未做 |
 | X7 | E7 六页亮暗截图签核 | 待签核 |
-| X8 | lite + full 双变体均可构建 | 未验 |
+| X8 | lite + full 双变体均可构建 | 已验（2026-12-06）：lite 4.1 MB / full 44.3 MB，均 debug 证书签名、1.0.0 / 754；full 装机待 P5 |
 | X9 | CHANGELOG、隐私政策、关于页、Release 产物 | 前三项完成（2026-12-06）；APK 与发布文案已产出，GitHub 上传待用户 |
 
 ## 二、默认裁决（未逐条确认，先按此执行，可随时推翻）
@@ -114,13 +114,17 @@
 - 政策按代码事实写：无统计/广告/崩溃 SDK、无自建中转服务器；AIGC 标记默认关闭，开启后向 `aigc-vote.ai.fintechedu.cn` 发送正文 HTML、标题、作者哈希、知乎公开身份与阅读证据。
 - 用户裁决：1.0.0 / versionCode 754，release 构建用 debug keystore 签名，保证从 0.32.2（753）覆盖升级；正式签名线留后续版本。
 - 用户裁决：本机无 GitHub token，Release 上传由用户手动完成；本仓库只产出 APK、`docs/release-notes-1.0.0.md` 与 SHA-256 校验值。
+- full 变体构建环境（2026-12-06）：Rust target `aarch64-linux-android` + `cargo-ndk` 4.1.2 + NDK `29.0.14206865`；`assembleFullRelease` 必须与 lite 分开一次 Gradle 调用（`shared/build.gradle.kts:164` 限制 `selectedAndroidVariants.size <= 1`）。
+- full 体积裁决（2026-12-06）：启用 R8 后仍 130 MB（体积主体是 onnxruntime 的 4 个 ABI 原生库），再按用户裁决只保留 `arm64-v8a`，最终 44.3 MB；32 位与 x86 设备只能装 lite。
+- full 装机受阻：MIUI 对**新包名**（`com.klsing.zhihu`）的 adb 安装返回 `INSTALL_FAILED_USER_RESTRICTED`，需在手机确认安装对话框；已按用户要求推迟到 P5 之后、用户不用手机时进行。
 
 ### P5 全量回归与发布（1.5–2 天）
 
 - [ ] 四连门禁 + `:shared:jvmTest`
 - [ ] 补齐 P1 未直击项：想法 / 热榜开关正向命中、六处列表逐处确认屏蔽内容消失、不感兴趣重新进入不再出现
 - [ ] `androidTest` 真机执行并记录结果
-- [ ] lite / full 双变体构建与安装
+- [x] lite / full 双变体构建（2026-12-06：lite 4.1 MB、full 44.3 MB，均 1.0.0 / 754 且 debug 证书签名）
+- [ ] lite / full 双变体安装（lite 已覆盖安装并启动；full 因 MIUI 新包安装限制待用户确认）
 - [ ] E6：断网、真实 502、120Hz 掉帧、动效终点
 - [ ] E7：六页亮暗截图签核
 - [ ] 发布 `1.0.0`，真机覆盖安装，应用内检查更新

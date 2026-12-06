@@ -2,7 +2,7 @@
 
 首个里程碑版本。按 `docs/secondary-dev-prd.md` 的 F1–F6、U1–U4 与 M0–M6 全量交付：登录与游客态、内容屏蔽、内容过滤、视觉与动效、端侧 AIGC 判定、推荐偏好、合规与发版。
 
-安装包：`qingyue-lite.apk`（推荐，含全部功能）、`qingyue-full.apk`（含完整依赖的变体）。
+安装包：`qingyue-lite.apk`（推荐，含全部功能）、`qingyue-full.apk`（含完整依赖的实验变体，仅 arm64-v8a）。
 覆盖安装可保留登录态与本地数据；数据库 v9 → v10 会自动迁移。
 
 ## What's Changed

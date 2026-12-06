@@ -61,10 +61,20 @@ Android 直接安装 APK。桌面端（Windows、Linux）与 macOS 版本由 CI 
 需要 JDK 与 Android SDK。本项目在本机使用 JDK 21 验证。
 
 ```bash
-./gradlew assembleLiteDebug                                   # Android 调试包
+./gradlew assembleLiteDebug                                   # Android 调试包（lite）
 ./gradlew :desktopApp:packageReleaseDistributionForCurrentOS # 当前系统的桌面安装包
 ./gradlew :macosApp:packageReleaseMacosApp                    # macOS 应用，需在 macOS 上执行
 ```
+
+`full` 变体额外依赖端侧句向量能力，构建前需要 Android NDK 29、Rust 工具链与 `cargo-ndk`：
+
+```bash
+rustup target add aarch64-linux-android
+cargo install cargo-ndk
+./gradlew assembleFullDebug                                 # 与 lite 分开一次调用
+```
+
+`full` 只提供 `arm64-v8a`（与 `rs-hf-tokenizer` 的编译目标一致）；其余设备请用 `lite`。
 
 开发流程与提交前检查见 [AGENTS.md](AGENTS.md) 和 [docs/engineering.md](docs/engineering.md)。
 
