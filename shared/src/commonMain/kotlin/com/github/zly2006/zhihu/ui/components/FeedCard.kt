@@ -95,6 +95,7 @@ import com.github.zly2006.zhihu.ui.subscreens.PREF_FONT_SIZE
 import com.github.zly2006.zhihu.ui.subscreens.PREF_LINE_HEIGHT
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
 import com.github.zly2006.zhihu.viewmodel.QUALITY_FILTER_MODE_PREFERENCE_KEY
+import com.github.zly2006.zhihu.viewmodel.filter.AigcSettings
 
 /**
  * 信息流卡片。
@@ -320,6 +321,7 @@ private fun FeedTimeline(
                     nameStyle = authorNameStyle(),
                     showMenu = showMenu,
                     onShowMenuChange = onShowMenuChange,
+                    showAigcBadge = settings.getBoolean(AigcSettings.ENABLED_KEY, false),
                     menuItems = menuItems,
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -421,6 +423,7 @@ private fun FeedAuthorLine(
     nameStyle: TextStyle,
     showMenu: Boolean,
     onShowMenuChange: (Boolean) -> Unit,
+    showAigcBadge: Boolean,
     menuItems: @Composable ColumnScope.(dismissMenu: () -> Unit) -> Unit,
 ) {
     Row(
@@ -445,6 +448,10 @@ private fun FeedAuthorLine(
                 if (authorBadge?.isUsefulInList == true) {
                     Spacer(Modifier.width(4.dp))
                     AuthorBadge(authorBadge, compact = true)
+                }
+                if (showAigcBadge && item.aigcVerdict?.isHit == true) {
+                    Spacer(Modifier.width(4.dp))
+                    AigcBadge(item.aigcVerdict)
                 }
             }
             if (item.details.isNotEmpty()) {

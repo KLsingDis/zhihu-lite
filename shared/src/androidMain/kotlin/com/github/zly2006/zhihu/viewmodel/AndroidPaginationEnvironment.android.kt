@@ -76,11 +76,13 @@ import com.github.zly2006.zhihu.viewmodel.filter.FeedContentFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.FeedDisplayFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.ForegroundReadFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.androidKeywordSemanticMatcher
+import com.github.zly2006.zhihu.viewmodel.filter.applyAigcToFeedItems
 import com.github.zly2006.zhihu.viewmodel.filter.contentFilterSettings
 import com.github.zly2006.zhihu.viewmodel.filter.filterBlockedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.filterHiddenContentTypes
 import com.github.zly2006.zhihu.viewmodel.filter.filterNotInterestedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
+import com.github.zly2006.zhihu.viewmodel.filter.toAigcSettings
 import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeFilterSettings
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.buildLocalRecommendationEngine
@@ -350,6 +352,8 @@ open class SharedAndroidPaginationEnvironment(
             ),
             blockedFeedRecordDao = filterDatabase.blockedFeedRecordDao(),
             notInterestedDao = filterDatabase.notInterestedDao(),
+            aigcSettings = settingsStore.toAigcSettings(),
+            settingsStore = settingsStore,
         ).filter(items)
     }
 
@@ -357,7 +361,8 @@ open class SharedAndroidPaginationEnvironment(
         val visible = filterHiddenContentTypes(items, context.contentFilterSettings().contentTypeFilter)
         val filterDatabase = getContentFilterDatabase(context)
         val notBlocked = filterBlockedDisplayItems(visible, filterDatabase.blockedContentDao())
-        return filterNotInterestedDisplayItems(notBlocked, filterDatabase.notInterestedDao())
+        val afterNotInterested = filterNotInterestedDisplayItems(notBlocked, filterDatabase.notInterestedDao())
+        return applyAigcToFeedItems(afterNotInterested, settingsStore.toAigcSettings(), settingsStore)
     }
 
     override suspend fun recordContentInteraction(feed: Feed) {

@@ -249,6 +249,8 @@ class FeedDisplayFilterPipeline(
     private val contentFilterPipeline: FeedContentFilterPipeline,
     private val blockedFeedRecordDao: BlockedFeedRecordDao,
     private val notInterestedDao: NotInterestedDao,
+    private val aigcSettings: AigcSettings = AigcSettings.DEFAULT,
+    private val settingsStore: SettingsStore? = null,
 ) {
     /**
      * 过滤用详情抓取曾对整页卡片无上限并发请求；一旦接口返回 403，
@@ -359,10 +361,18 @@ class FeedDisplayFilterPipeline(
 
         val finalItems = (typeFilteredFollowedItems + filteredOtherItems).filterDetailsKeywords()
         val notInterestedIndex = notInterestedDao.loadIndex()
-        if (notInterestedIndex.isEmpty) return finalItems
-        return finalItems
-            .filterNotInterestedContent(notInterestedIndex)
-            .demoteNotInterestedSignals(notInterestedIndex)
+        val afterNotInterested = if (notInterestedIndex.isEmpty) {
+            finalItems
+        } else {
+            finalItems
+                .filterNotInterestedContent(notInterestedIndex)
+                .demoteNotInterestedSignals(notInterestedIndex)
+        }
+        return if (settingsStore == null) {
+            afterNotInterested
+        } else {
+            applyAigcToFeedItems(afterNotInterested, aigcSettings, settingsStore)
+        }
     }
 
     private suspend fun resolveRawContent(item: FeedDisplayItem): DataHolder.Content {

@@ -52,6 +52,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -87,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import coil3.compose.AsyncImage
+import com.github.zly2006.zhihu.data.AigcLevel
 import com.github.zly2006.zhihu.data.VoteUpState
 import com.github.zly2006.zhihu.markdown.RenderMarkdown
 import com.github.zly2006.zhihu.navigation.Article
@@ -145,6 +147,8 @@ import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
 import com.github.zly2006.zhihu.util.smoothGradient
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
 import com.github.zly2006.zhihu.viewmodel.addReadHistory
+import com.github.zly2006.zhihu.viewmodel.filter.AigcScorer
+import com.github.zly2006.zhihu.viewmodel.filter.toAigcSettings
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
 import kotlinx.coroutines.delay
@@ -802,6 +806,67 @@ fun ArticleScreen(
                             }
                         }
 
+                        /**
+                         * 端侧 AIGC 判定摘要。
+                         *
+                         * 与上方的「N 人认为包含 AIGC」是两回事：那是平台侧的人工/投票标记，
+                         * 这里是本机规则跑出来的推测，必须分开呈现，避免用户把两者混为一谈。
+                         * 只在设置里开启识别后出现，未命中时不占位。
+                         */
+                        @Composable
+                        fun ColumnScope.ArticleAigcAssessment() {
+                            val aigcSettings = settings.toAigcSettings()
+                            if (!aigcSettings.enabled) return
+                            val body = viewModel.content.ifBlank { viewModel.previewContent }
+                            val verdict = remember(viewModel.title, body) {
+                                AigcScorer.assess(
+                                    title = viewModel.title,
+                                    summary = viewModel.previewExcerpt,
+                                    body = body,
+                                    config = aigcSettings.scoringConfig,
+                                )
+                            }
+                            if (!verdict.isHit) return
+                            val highlySuspected = verdict.level == AigcLevel.HIGHLY_SUSPECTED
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("article_aigc_assessment"),
+                                shape = MaterialTheme.shapes.small,
+                                color = if (highlySuspected) {
+                                    MaterialTheme.colorScheme.errorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                },
+                                contentColor = if (highlySuspected) {
+                                    MaterialTheme.colorScheme.onErrorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                },
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = if (highlySuspected) "端侧判定：高度疑似 AIGC" else "端侧判定：疑似 AIGC",
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
+                                    if (verdict.reasons.isNotEmpty()) {
+                                        Text(
+                                            text = verdict.reasons.joinToString("；"),
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    }
+                                    Text(
+                                        text = "由本机文本特征规则推测，仅供参考，不代表平台结论。",
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                }
+                            }
+                        }
+
                         if (viewModel.content.isEmpty() && viewModel.attachment == null) {
                             if (viewModel.previewContent.isNotBlank()) {
                                 RenderMarkdown(
@@ -869,6 +934,7 @@ fun ArticleScreen(
                                     DateTexts()
                                 }
                                 ArticleVotersSocialCredit()
+                                ArticleAigcAssessment()
                                 if (endorsements.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     FlowRow(

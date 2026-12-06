@@ -698,6 +698,19 @@ fun ContentFilterSettingsScreen(
                         )
                     },
                 )
+                SettingItem(
+                    modifier = Modifier.testTag("contentFilterSettings:aigc"),
+                    title = { Text("AIGC 内容识别") },
+                    description = { Text("在本机识别疑似 AI 生成的回答和文章，可只标记、降权或隐藏") },
+                    onClick = { navigator.onNavigate(Account.RecommendSettings.Aigc) },
+                    endAction = {
+                        Icon(
+                            AppIcons.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                )
             }
 
             SettingItemGroup {

@@ -237,6 +237,16 @@ private val settingsSearchEntries = buildList {
     )
     add(
         SettingsSearchEntry(
+            id = "recommend.aigc",
+            title = "AIGC 内容识别",
+            section = "推荐系统与内容过滤",
+            description = "在本机识别疑似 AI 生成的内容，可标记、降权或隐藏。",
+            destination = Account.RecommendSettings.Aigc,
+            keywords = listOf("AI", "AIGC", "生成内容", "降权"),
+        ),
+    )
+    add(
+        SettingsSearchEntry(
             id = "recommend.blockedHistory",
             title = "屏蔽记录",
             section = "推荐系统与内容过滤",

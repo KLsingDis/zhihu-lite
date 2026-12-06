@@ -169,6 +169,7 @@ import com.github.zly2006.zhihu.ui.icons.Newspaper
 import com.github.zly2006.zhihu.ui.icons.NewspaperFill
 import com.github.zly2006.zhihu.ui.icons.Whatshot
 import com.github.zly2006.zhihu.ui.icons.WhatshotFill
+import com.github.zly2006.zhihu.ui.subscreens.AigcSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.AppearanceSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.BlockedFeedHistoryScreen
 import com.github.zly2006.zhihu.ui.subscreens.ColorSchemeScreen
@@ -1345,6 +1346,7 @@ private fun NavDestination.isAccountDetailDestination(): Boolean = when (this) {
     Account.ReadingSettings,
     is Account.RecommendSettings,
     Account.RecommendSettings.Blocklist,
+    Account.RecommendSettings.Aigc,
     Account.RecommendSettings.BlockedFeedHistory,
     Account.IdentityManagement,
     is Account.SystemAndUpdateSettings,
@@ -1378,6 +1380,9 @@ private fun NavGraphBuilder.accountSettings(
 ) {
     composable<Account.RecommendSettings.Blocklist> {
         BlocklistSettingsScreen(nlpContent)
+    }
+    composable<Account.RecommendSettings.Aigc> {
+        AigcSettingsScreen()
     }
     composable<Account.RecommendSettings.BlockedFeedHistory> {
         BlockedFeedHistoryScreen()

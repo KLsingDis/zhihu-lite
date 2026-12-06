@@ -33,6 +33,8 @@ data class FeedDisplayItem(
     val isFiltered: Boolean = false,
     val isQualityFiltered: Boolean = false,
     val content: String? = null,
+    /** 端侧 AIGC 判定结果；null 表示未判定或未命中。 */
+    val aigcVerdict: AigcVerdict? = null,
     var raw: DataHolder.Content? = null,
 ) {
     val stableKey: String
