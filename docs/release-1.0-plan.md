@@ -122,8 +122,8 @@
 
 - [x] 四连门禁 + `:shared:jvmTest`（2026-12-06，`BUILD SUCCESSFUL in 49s`；jvmTest UP-TO-DATE，最近一次全量 587 tests / 0 failures）
 - [ ] 补齐 P1 未直击项：想法 / 热榜开关正向命中、六处列表逐处确认屏蔽内容消失、不感兴趣重新进入不再出现
-- [ ] `androidTest` 真机执行并记录结果
-- [x] lite / full 双变体构建（从最终提交 `661409d5` 重出：lite 4,102,232 字节、full 44,316,473 字节，均 1.0.0 / 754 且 debug 证书签名）
+- [x] `androidTest` 真机执行并记录结果（90/90 通过，2026-12-06；细节见 `docs/qa/test-plan.md`）
+- [x] lite / full 双变体构建（从最终提交 `61a23d16` 重出：lite 4,102,232 字节、full 44,316,477 字节，均 1.0.0 / 754 且 debug 证书签名）
 - [x] lite 安装与冒烟；[ ] full 装机（MIUI 新包安装限制，等用户不用手机时确认）
 - [x] E6：断网、120Hz 掉帧、动效终点（真实 502 未构造，见下）
 - [x] E7：六页亮暗截图签核
@@ -131,8 +131,10 @@
 
 补充结论（2026-12-06，final 构建）：
 
-- 发布 APK 从 `661409d5` 重出，`GIT_HASH=661409d`：lite `4,102,232` 字节（SHA-256 `86c9e343…27fa819`）、full `44,316,473` 字节（SHA-256 `48e180d9…cdcee33`）；两者均为 `Android Debug` 证书（`7baa8f10…28fab`）、`com.klsing.zhihu(.lite)` 1.0.0 / 754。
-- lite 覆盖安装成功，冷启动无 `FATAL`；账号页显示「1.0.0 release, 661409d」，关于页隐私政策入口与页面渲染正常。前台的「大眼仔」(`com.dayanzi.weibo`) 与「同城 / 微博正文」页面属于另一个应用，不计入本项目证据。
+- 发布 APK 从 `61a23d16` 重出，`GIT_HASH=61a23d1`：lite `4,102,232` 字节（SHA-256 `35a31914…7f4ac0`）、full `44,316,477` 字节（SHA-256 `c6c9ddb3…11a47f4c`）；两者均为 `Android Debug` 证书（`7baa8f10…28fab`）、`com.klsing.zhihu(.lite)` 1.0.0 / 754。lite 保留 4 个 ABI，full 只含 `arm64-v8a`。
+- 真机 instrument 全量 90 条用例全绿（`OK (90 tests)`）。三条历史失败逐条定性：`SystemBars` 是 mock 路由缺字段导致「错误 404」调试弹窗遮罩（已按基础地址前缀匹配修复）；`ReadingPlayer` 是双栏下详情栏换页不改主栈 `navEntry`、手动展开状态不重置（已同时监听 `detailEntry` 修复）；`ZhihuMainNavigation` 的分栏用例在手机横屏（高度 < 480dp）本就不该分栏（已显式给定 1000×600dp 布局尺寸）。
+- 最终包（`61a23d16`）覆盖安装成功，冷启动无 `FATAL`；账号页显示「版本号：1.0.0 release, 61a23d1」，关于页隐私政策入口与页面渲染正常。前台的「大眼仔」(`com.dayanzi.weibo`) 与「同城 / 微博正文」页面属于另一个应用，不计入本项目证据。
+- 注意：instrument 全量跑过之后，应用数据里留下 `AndroidTestUser` 假账号，原真实登录态已被清空。收尾时清空 lite 应用数据，用户首次启动需重新登录。
 - E7：亮 / 暗两套共 8 页（主页、关注、日报、历史、账号、外观与阅读体验、搜索、详情）逐页核对，暗色层级、文字对比、卡片分组正常。证据在 `build/release-1.0.0/qa-evidence/`（`build/` 已 gitignore，不入库）。
 - E6 断网：飞行模式冷启动主页显示红色「无法连接网络 · 请检查 Wi-Fi 或移动数据是否可用，然后重试。」+ 同时效 Snackbar + 重试按钮，缓存内容仍可读；恢复网络后点重试回到信息流，未崩溃。
 - E6 120Hz：`system peak/min_refresh_rate=120`（`mDisplayModeSpecs` 已确认 120 Hz）下滚动信息流 8 次，738 帧中现代口径 janky 13 帧（1.76%），p90 14 ms、p99 15 ms；旧口径 legacy janky 24.53%（含 120 Hz 8.3 ms 预算下的正常超时帧）。测完已删除设置，回到 60 Hz。

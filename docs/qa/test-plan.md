@@ -229,3 +229,15 @@ macOS / iOS 实机、真实平板 / 折叠屏、Android 13 以下真机、full �
 - 验证：`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest`、androidTest 编译全绿。
 - 设备观察（中间构建）：首页→回答首帧已有正文且头像不闪空；日报→文章约 300ms 进入页面。
 - 未闭环：最终构建未装机复测（设备被用户占用）；内容过滤彻底去网络化需单独评审。
+
+### 2026-12-06 / 1.0.0 P5 真机 instrument 全量
+
+- 设备：Redmi K40 / Android 13 / MIUI V816 / 1080×2400 / 440dpi（横屏可用高度约 350dp）。
+- 执行方式：`adb shell am instrument -w -r com.klsing.zhihu.lite.test/com.github.zly2006.zhihu.ZhihuInstrumentedTestRunner`，全量 90 条，结果 `OK (90 tests)`（约 3.5 分钟）。`connectedLiteDebugAndroidTest` 不可用：会重装并重置 `appops`，失败时还会卸载包清数据。
+- MIUI 拦截：`MIUIOP(10021)` 默认 `ignore`，会 `Abort background activity starts` 导致 instrument 卡死；执行前必须 `adb shell appops set com.klsing.zhihu.lite 10021 allow`。
+- MIUI 安装：`adb install` 返回 `INSTALL_FAILED_USER_RESTRICTED` 时，需在手机「USB 安装提示」点「继续安装」；实测有效坐标 `(310, 2255)`（`y=2288` 落在手势区无效）。
+- 三条历史失败定性（均已修复，修复提交 `61a23d16`）：
+  - `SystemBarsInstrumentedTest#darkThemeStatusBarIsEdgeToEdge`：mock 默认信息流路由按完整 URL 精确匹配，`include` 新增 `target.author.badge_v2` 后失配，`ZhihuMockApi` 返回 404，`showDebugErrorDialog` 弹窗遮住被测界面。改为按基础地址前缀匹配（覆盖 recommend / hot-lists / notifications recent / read_history / moments_v3 / moments / localhost）。`showDebugErrorDialog` 自 #334 起 release 也会弹原始 JSON + 「复制 curl」，属既有行为，1.0.0 不改。
+  - `ReadingPlayerUiInstrumentedTest#outsideDetailPlayerCompactsForBackgroundGestureWithoutSwallowingNavigation`：Android 恒启用 `enableLandscapeListDetail`，搜索等页面走 `detailNavController`，主栈 `navEntry` 不变，原先只监听 `navEntry` 的收起逻辑不触发，手动展开的播放器停留展开态。`ZhihuMain` 改为同时监听 `detailEntry?.id`，恢复 #550「离开阅读页即收起」。
+  - `ZhihuMainNavigationInstrumentedTest#questionOpenedFromArticleRemainsInLandscapeListPane`：双栏要求高度非 Compact（≥480dp）且宽 > 高，手机横屏高度不足以分栏，原用例必然退化成单栏。用例改为显式给出 1000×600dp 布局尺寸（与同类分栏用例一致），产品断点不放宽。
+- 验证后：lite release（1.0.0 / 754 / `GIT_HASH=61a23d1`）重新覆盖安装；四连门禁 + `:shared:jvmTest` 全绿。
