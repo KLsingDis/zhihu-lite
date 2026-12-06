@@ -116,24 +116,26 @@
 - 用户裁决：本机无 GitHub token，Release 上传由用户手动完成；本仓库只产出 APK、`docs/release-notes-1.0.0.md` 与 SHA-256 校验值。
 - full 变体构建环境（2026-12-06）：Rust target `aarch64-linux-android` + `cargo-ndk` 4.1.2 + NDK `29.0.14206865`；`assembleFullRelease` 必须与 lite 分开一次 Gradle 调用（`shared/build.gradle.kts:164` 限制 `selectedAndroidVariants.size <= 1`）。
 - full 体积裁决（2026-12-06）：启用 R8 后仍 130 MB（体积主体是 onnxruntime 的 4 个 ABI 原生库），再按用户裁决只保留 `arm64-v8a`，最终 44.3 MB；32 位与 x86 设备只能装 lite。
-- full 装机受阻：MIUI 对**新包名**（`com.klsing.zhihu`）的 adb 安装返回 `INSTALL_FAILED_USER_RESTRICTED`，需在手机确认安装对话框；已按用户要求推迟到 P5 之后、用户不用手机时进行。
+- full 装机：MIUI 对**新包名**（`com.klsing.zhihu`）的 adb 安装返回 `INSTALL_FAILED_USER_RESTRICTED`，需在手机确认安装对话框。**已于 2026-12-06 在用户授权下装机成功**（1.0.0 / 754 / `d9ddc3b`），细节见 `docs/qa/test-plan.md`。
 
 ### P5 全量回归与发布（1.5–2 天）
 
 - [x] 四连门禁 + `:shared:jvmTest`（2026-12-06，`BUILD SUCCESSFUL in 49s`；jvmTest UP-TO-DATE，最近一次全量 587 tests / 0 failures）
 - [ ] 补齐 P1 未直击项：想法 / 热榜开关正向命中、六处列表逐处确认屏蔽内容消失、不感兴趣重新进入不再出现
 - [x] `androidTest` 真机执行并记录结果（90/90 通过，2026-12-06；细节见 `docs/qa/test-plan.md`）
-- [x] lite / full 双变体构建（从最终提交 `61a23d16` 重出：lite 4,102,232 字节、full 44,316,477 字节，均 1.0.0 / 754 且 debug 证书签名）
-- [x] lite 安装与冒烟；[ ] full 装机（MIUI 新包安装限制，等用户不用手机时确认）
+- [x] lite / full 双变体构建（从最终提交 `d9ddc3bd` 重出：lite 4,102,228 字节、full 44,316,469 字节，均 1.0.0 / 754 且 debug 证书签名）
+- [x] lite 安装与冒烟；[x] full 装机并验证（2026-12-06，用户授权后执行，MIUI 安装确认已点）
 - [x] E6：断网、120Hz 掉帧、动效终点（真实 502 未构造，见下）
 - [x] E7：六页亮暗截图签核
 - [ ] 发布 `1.0.0`，真机覆盖安装，应用内检查更新（依赖用户手动上传 Release）
 
 补充结论（2026-12-06，final 构建）：
 
-- 发布 APK 从 `61a23d16` 重出，`GIT_HASH=61a23d1`：lite `4,102,232` 字节（SHA-256 `35a31914…7f4ac0`）、full `44,316,477` 字节（SHA-256 `c6c9ddb3…11a47f4c`）；两者均为 `Android Debug` 证书（`7baa8f10…28fab`）、`com.klsing.zhihu(.lite)` 1.0.0 / 754。lite 保留 4 个 ABI，full 只含 `arm64-v8a`。
+- 发布 APK 从 `d9ddc3bd` 重出，`GIT_HASH=d9ddc3b`：lite `4,102,228` 字节（SHA-256 `fedac06b…483d7037`）、full `44,316,469` 字节（SHA-256 `9613f071…29d8ea6a76`）；两者均为 `Android Debug` 证书（`7baa8f10…28fab`）、`com.klsing.zhihu(.lite)` 1.0.0 / 754。lite 保留 4 个 ABI，full 只含 `arm64-v8a`。两个包的 AndroidManifest 均带 `d9ddc3b`，dex 内含新版隐私政策文案。
 - 真机 instrument 全量 90 条用例全绿（`OK (90 tests)`）。三条历史失败逐条定性：`SystemBars` 是 mock 路由缺字段导致「错误 404」调试弹窗遮罩（已按基础地址前缀匹配修复）；`ReadingPlayer` 是双栏下详情栏换页不改主栈 `navEntry`、手动展开状态不重置（已同时监听 `detailEntry` 修复）；`ZhihuMainNavigation` 的分栏用例在手机横屏（高度 < 480dp）本就不该分栏（已显式给定 1000×600dp 布局尺寸）。
-- 最终包（`61a23d16`）覆盖安装成功，冷启动无 `FATAL`；账号页显示「版本号：1.0.0 release, 61a23d1」，关于页隐私政策入口与页面渲染正常。前台的「大眼仔」(`com.dayanzi.weibo`) 与「同城 / 微博正文」页面属于另一个应用，不计入本项目证据。
+- 最终包（`d9ddc3bd`）lite 覆盖安装成功，冷启动无 `FATAL`；账号页显示「版本号：1.0.0 release, d9ddc3b」，隐私政策页渲染正常且第 4 条已列出 NLP 模型下载去向（证据 `qa-evidence/privacy-policy-1.0.0-lite.png`）。前台的「大眼仔」(`com.dayanzi.weibo`) 与「同城 / 微博正文」页面属于另一个应用，不计入本项目证据。
+- full 变体装机成功（`com.klsing.zhihu`，1.0.0 / 754 / `d9ddc3b`）：游客态首页 403（D1 已知），账号页版本正确；「管理屏蔽列表」出现 full 独有的「NLP 智能屏蔽」tab，说明变体能力开关生效（证据 `qa-evidence/full-account-1.0.0.png`）。
+- full 变体实测发现：NLP 模型不入包，点「加载模型」时从 `huggingface.co` 下载 `text2vec-base-chinese` 的 ONNX 与 tokenizer；本机网络直连超时，页面显示「加载失败 / Connect timeout has expired」（证据 `qa-evidence/full-nlp-model-load-failed.png`）。处置：不改下载实现，隐私政策补该去向，CHANGELOG 与 release notes 写入已知限制（网络不可达时该功能不可用，其余功能不受影响）。
 - 注意：instrument 全量跑过之后，应用数据里留下 `AndroidTestUser` 假账号，原真实登录态已被清空。收尾时清空 lite 应用数据，用户首次启动需重新登录。
 - E7：亮 / 暗两套共 8 页（主页、关注、日报、历史、账号、外观与阅读体验、搜索、详情）逐页核对，暗色层级、文字对比、卡片分组正常。证据在 `build/release-1.0.0/qa-evidence/`（`build/` 已 gitignore，不入库）。
 - E6 断网：飞行模式冷启动主页显示红色「无法连接网络 · 请检查 Wi-Fi 或移动数据是否可用，然后重试。」+ 同时效 Snackbar + 重试按钮，缓存内容仍可读；恢复网络后点重试回到信息流，未崩溃。

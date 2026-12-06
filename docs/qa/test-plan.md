@@ -241,3 +241,13 @@ macOS / iOS 实机、真实平板 / 折叠屏、Android 13 以下真机、full �
   - `ReadingPlayerUiInstrumentedTest#outsideDetailPlayerCompactsForBackgroundGestureWithoutSwallowingNavigation`：Android 恒启用 `enableLandscapeListDetail`，搜索等页面走 `detailNavController`，主栈 `navEntry` 不变，原先只监听 `navEntry` 的收起逻辑不触发，手动展开的播放器停留展开态。`ZhihuMain` 改为同时监听 `detailEntry?.id`，恢复 #550「离开阅读页即收起」。
   - `ZhihuMainNavigationInstrumentedTest#questionOpenedFromArticleRemainsInLandscapeListPane`：双栏要求高度非 Compact（≥480dp）且宽 > 高，手机横屏高度不足以分栏，原用例必然退化成单栏。用例改为显式给出 1000×600dp 布局尺寸（与同类分栏用例一致），产品断点不放宽。
 - 验证后：lite release（1.0.0 / 754 / `GIT_HASH=61a23d1`）重新覆盖安装；四连门禁 + `:shared:jvmTest` 全绿。
+
+### 2026-12-06 / 1.0.0 P5 full 变体装机与隐私政策补正
+
+- full 包（`com.klsing.zhihu`，1.0.0 / 754 / `GIT_HASH=d9ddc3b`）装机：MIUI 对首次安装新包名弹「USB 安装提示」，脚本轮询 `mCurrentFocus` 命中 `com.miui.permcenter.install.AdbInstallActivity` 后点「继续安装」（本次有效坐标 `(313, 2180)`）即成功；同包二次覆盖安装不再弹窗。
+- 冒烟：冷启动进免责声明页 →「确认」→「先逛逛」进游客态；首页 403（D1 已知限制），账号页显示「1.0.0 release, d9ddc3b」，无 `FATAL`。
+- 变体能力：full 的「推荐系统与内容过滤 → 管理屏蔽列表」出现 lite 没有的「NLP 智能屏蔽」tab，确认 `isBlocklistNlpSupported` 开关生效。
+- 实测缺口：该页「Transformer 模型」首次加载会从 `huggingface.co` 下载 `text2vec-base-chinese` 的 `model_O4.onnx` 与 `tokenizer.json`，本机直连超时，状态显示「加载失败 / Connect timeout has expired」，应用无手动导入入口。该下载原本不在隐私政策「联网请求去向」里，已补为第 4 条（`PRIVACY.md` 与 App 内隐私政策页同步），CHANGELOG 与 1.0.0 release notes 写入已知限制。
+- 证据：`build/release-1.0.0/qa-evidence/full-account-1.0.0.png`、`full-nlp-model-load-failed.png`、`privacy-policy-1.0.0-lite.png`。
+- 复验：隐私政策改动后从 `d9ddc3bd` 重出 lite / full，两个包 manifest 校验到 `d9ddc3b`；lite 覆盖安装后隐私政策页第 4 条渲染正常。
+
