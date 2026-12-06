@@ -299,6 +299,16 @@ private val settingsSearchEntries = buildList {
     )
     add(
         SettingsSearchEntry(
+            id = "about.privacy",
+            title = "隐私政策",
+            section = "关于",
+            description = "数据保存在哪里、联网请求发往何处。",
+            destination = Account.PrivacyPolicy,
+            keywords = listOf("隐私", "政策", "数据", "权限", "AIGC 上传"),
+        ),
+    )
+    add(
+        SettingsSearchEntry(
             id = "about.licenses",
             title = "开源许可",
             section = "关于",

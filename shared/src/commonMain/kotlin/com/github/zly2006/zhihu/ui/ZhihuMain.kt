@@ -177,6 +177,7 @@ import com.github.zly2006.zhihu.ui.subscreens.ContentFilterSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.DeveloperSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.IdentityManagementScreen
 import com.github.zly2006.zhihu.ui.subscreens.OpenSourceLicensesScreen
+import com.github.zly2006.zhihu.ui.subscreens.PrivacyPolicyScreen
 import com.github.zly2006.zhihu.ui.subscreens.ReadingSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.RecommendationPreferencesScreen
 import com.github.zly2006.zhihu.ui.subscreens.SettingsSearchScreen
@@ -1354,6 +1355,7 @@ private fun NavDestination.isAccountDetailDestination(): Boolean = when (this) {
     is Account.SystemAndUpdateSettings,
     Account.SettingsSearch,
     Account.OpenSourceLicenses,
+    Account.PrivacyPolicy,
     Account.DeveloperSettings,
     Account.DeveloperSettings.ColorScheme,
     -> true
@@ -1419,6 +1421,9 @@ private fun NavGraphBuilder.accountSettings(
     }
     composable<Account.OpenSourceLicenses> {
         OpenSourceLicensesScreen()
+    }
+    composable<Account.PrivacyPolicy> {
+        PrivacyPolicyScreen()
     }
     composable<Account.DeveloperSettings> {
         DeveloperSettingsScreen()

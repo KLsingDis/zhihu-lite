@@ -90,6 +90,7 @@ import com.github.zly2006.zhihu.ui.icons.Bookmark
 import com.github.zly2006.zhihu.ui.icons.Code
 import com.github.zly2006.zhihu.ui.icons.FilterAlt
 import com.github.zly2006.zhihu.ui.icons.Groups
+import com.github.zly2006.zhihu.ui.icons.Lock
 import com.github.zly2006.zhihu.ui.icons.Logout
 import com.github.zly2006.zhihu.ui.icons.Palette
 import com.github.zly2006.zhihu.ui.icons.QrCodeScanner
@@ -119,6 +120,7 @@ const val ACCOUNT_SETTINGS_SEARCH_TAG = "accountSettings.search"
 const val ACCOUNT_SETTINGS_SYSTEM_TAG = "accountSettings.system"
 const val ACCOUNT_SETTINGS_DEVELOPER_TAG = "accountSettings.developer"
 const val ACCOUNT_SETTINGS_LICENSES_TAG = "accountSettings.licenses"
+const val ACCOUNT_SETTINGS_PRIVACY_TAG = "accountSettings.privacy"
 const val ACCOUNT_SETTINGS_IDENTITY_MANAGEMENT_TAG = "accountSettings.identityManagement"
 
 /**
@@ -447,6 +449,14 @@ fun AccountSettingScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     },
+                )
+                SettingItem(
+                    title = { Text("隐私政策") },
+                    description = { Text("数据留在本机，联网去向逐条说明") },
+                    icon = { Icon(AppIcons.Lock, null) },
+                    rowKind = SettingRowKind.Navigation,
+                    modifier = Modifier.testTag(ACCOUNT_SETTINGS_PRIVACY_TAG),
+                    onClick = { navigator.onNavigate(Account.PrivacyPolicy) },
                 )
                 SettingItem(
                     title = { Text("开源许可") },

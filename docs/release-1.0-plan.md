@@ -12,20 +12,20 @@
 | --- | --- | --- |
 | X1 | F1–F6 每条“验收”段可现场演示 | F5、F6 已完成（2026-12-06） |
 | X2 | U1–U4 完成（视觉、动效、反馈） | 完成 |
-| X3 | M0–M5 关闭，M6 产物齐全 | M3 已完成（2026-12-06 真机核对）；M5 的 F5 / F6 已完成，M6 未开始 |
-| X4 | 四连门禁全绿：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin` | 0.32.2 时全绿 |
+| X3 | M0–M5 关闭，M6 产物齐全 | M3 已完成（2026-12-06 真机核对）；M5 的 F5 / F6 已完成；M6 产物已备（隐私政策 / CHANGELOG / 关于页 / 版本线），Release 上传待用户 |
+| X4 | 四连门禁全绿：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin` | 0.32.2 时全绿；1.0.0 前三项已验证，androidTest 编译待 P5 |
 | X5 | `androidTest` 在真机跑通（28 个文件 / 21 个含用例 / 90 个 `@Test`） | 只编译过，未运行 |
 | X6 | E6 设备项：断网、真实 502、120Hz 掉帧、动效终点 | 未做 |
 | X7 | E7 六页亮暗截图签核 | 待签核 |
 | X8 | lite + full 双变体均可构建 | 未验 |
-| X9 | CHANGELOG、隐私政策、关于页、Release 产物 | 未做 |
+| X9 | CHANGELOG、隐私政策、关于页、Release 产物 | 前三项完成（2026-12-06）；APK 与发布文案已产出，GitHub 上传待用户 |
 
 ## 二、默认裁决（未逐条确认，先按此执行，可随时推翻）
 
 | 编号 | 事项 | 默认做法 | 影响 |
 | --- | --- | --- | --- |
 | D1 | 游客 `unhuman` 403 | 暂维持现状，M6 前必须给结论；不阻塞 F5/F6 开发 | 决定对外发布是否“必须登录” |
-| D2 | 1.0.0 签名 | 暂继续 `~/.android/debug.keystore`，保住覆盖升级；正式签名线留 1.1 或另行指定 | 切签名会导致老用户必须卸载重装 |
+| D2 | 1.0.0 签名 | **已裁决（2026-12-06）**：继续 `~/.android/debug.keystore`，保住覆盖升级；正式签名线留 1.1 或另行指定 | 切签名会导致老用户必须卸载重装 |
 | D3 | F5 验收 | 先按“规则可解释 + 抽样复核”验收；用户若提供 50 条标注样本再升级为精确率/召回率 | 决定 F5 能否算“达标” |
 | D4 | M7 / E8 边界 | M7 P1 验证顺手做；P2 与 E8 全量治理留 1.1 | 防止 1.0 周期失控 |
 
@@ -100,12 +100,20 @@
 
 ### P4 M6 合规与发布（1–1.5 天）
 
-- [ ] `CHANGELOG.md`（0.32.x → 1.0.0）
-- [ ] 隐私政策（需用户提供主体、联系方式、托管位置）
-- [ ] 关于页：版本、隐私政策入口、开源许可
-- [ ] 版本线切 `1.0.0`，versionCode 递增
-- [ ] 签名裁决落地（见 D2）
-- [ ] GitHub Release 产物 + 更新通道复核
+- [x] `CHANGELOG.md`（0.32.x → 1.0.0）
+- [x] 隐私政策（`PRIVACY.md` + App 内离线页；联系方式按用户裁决只用 GitHub Issues）
+- [x] 关于页：版本、隐私政策入口、开源许可
+- [x] 版本线切 `1.0.0`，versionCode 递增（754）
+- [x] 签名裁决落地（见 D2：release 构建沿用 `~/.android/debug.keystore`）
+- [ ] GitHub Release 产物 + 更新通道复核（产物与文案已备，上传由用户手动完成，见下）
+- [ ] 真机覆盖安装 1.0.0 并复核应用内「检查更新」（依赖上传完成，并入 P5）
+
+补充结论（2026-12-06）：
+
+- 用户裁决：隐私政策不写个人/公司主体与邮箱，唯一联系渠道是 `KLsingDis/zhihu-lite` 的 Issues；正文同时落在仓库 `PRIVACY.md` 与 App 内「隐私政策」页（`PrivacyPolicyScreen.kt` 的 `privacyPolicySections`），两处必须同步改。
+- 政策按代码事实写：无统计/广告/崩溃 SDK、无自建中转服务器；AIGC 标记默认关闭，开启后向 `aigc-vote.ai.fintechedu.cn` 发送正文 HTML、标题、作者哈希、知乎公开身份与阅读证据。
+- 用户裁决：1.0.0 / versionCode 754，release 构建用 debug keystore 签名，保证从 0.32.2（753）覆盖升级；正式签名线留后续版本。
+- 用户裁决：本机无 GitHub token，Release 上传由用户手动完成；本仓库只产出 APK、`docs/release-notes-1.0.0.md` 与 SHA-256 校验值。
 
 ### P5 全量回归与发布（1.5–2 天）
 
