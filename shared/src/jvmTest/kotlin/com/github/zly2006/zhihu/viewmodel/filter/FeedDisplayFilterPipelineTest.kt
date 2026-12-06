@@ -411,6 +411,57 @@ class FeedDisplayFilterPipelineTest {
         assertEquals(listOf(20L), requestedQuestionIds)
     }
 
+    @Test
+    fun reordersByAuthorPreferenceAfterFiltering() = runTest {
+        val fixture = fixture()
+        fixture.database.recommendationPreferenceDao().setPreference(
+            targetType = RecommendationPreference.TARGET_AUTHOR,
+            targetId = "author-preferred",
+            weight = 2.0,
+        )
+        val plain = item(
+            title = "plain",
+            id = 1,
+            feed = CommonFeed(
+                target = Feed.ArticleTarget(
+                    id = 1,
+                    author = person(id = "author-plain"),
+                    title = "plain",
+                    content = "",
+                    excerpt = "",
+                    url = "",
+                    created = 1,
+                    updated = 1,
+                    voteupCount = 0,
+                ),
+            ),
+        )
+        val preferred = item(
+            title = "preferred",
+            id = 2,
+            feed = CommonFeed(
+                target = Feed.ArticleTarget(
+                    id = 2,
+                    author = person(id = "author-preferred"),
+                    title = "preferred",
+                    content = "",
+                    excerpt = "",
+                    url = "",
+                    created = 1,
+                    updated = 1,
+                    voteupCount = 0,
+                ),
+            ),
+        )
+
+        val result = fixture
+            .pipeline(provider(1L to article("plain"), 2L to article("preferred")))
+            .filter(listOf(plain, preferred))
+
+        assertEquals(listOf("preferred", "plain"), result.map { it.title })
+        fixture.database.close()
+    }
+
     private fun fixture(settings: FeedFilterSettings = FeedFilterSettings()): Fixture {
         val database = getContentFilterDatabase(
             createTempDirectory("feed-display-filter-pipeline").resolve("content-filter.db").toFile(),
@@ -442,6 +493,7 @@ class FeedDisplayFilterPipelineTest {
             ),
             blockedFeedRecordDao = database.blockedFeedRecordDao(),
             notInterestedDao = database.notInterestedDao(),
+            recommendationPreferenceDao = database.recommendationPreferenceDao(),
         )
     }
 

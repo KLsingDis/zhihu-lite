@@ -178,6 +178,7 @@ import com.github.zly2006.zhihu.ui.subscreens.DeveloperSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.IdentityManagementScreen
 import com.github.zly2006.zhihu.ui.subscreens.OpenSourceLicensesScreen
 import com.github.zly2006.zhihu.ui.subscreens.ReadingSettingsScreen
+import com.github.zly2006.zhihu.ui.subscreens.RecommendationPreferencesScreen
 import com.github.zly2006.zhihu.ui.subscreens.SettingsSearchScreen
 import com.github.zly2006.zhihu.ui.subscreens.SystemAndUpdateSettingsScreen
 import kotlinx.coroutines.delay
@@ -1347,6 +1348,7 @@ private fun NavDestination.isAccountDetailDestination(): Boolean = when (this) {
     is Account.RecommendSettings,
     Account.RecommendSettings.Blocklist,
     Account.RecommendSettings.Aigc,
+    Account.RecommendSettings.Preferences,
     Account.RecommendSettings.BlockedFeedHistory,
     Account.IdentityManagement,
     is Account.SystemAndUpdateSettings,
@@ -1383,6 +1385,9 @@ private fun NavGraphBuilder.accountSettings(
     }
     composable<Account.RecommendSettings.Aigc> {
         AigcSettingsScreen()
+    }
+    composable<Account.RecommendSettings.Preferences> {
+        RecommendationPreferencesScreen()
     }
     composable<Account.RecommendSettings.BlockedFeedHistory> {
         BlockedFeedHistoryScreen()

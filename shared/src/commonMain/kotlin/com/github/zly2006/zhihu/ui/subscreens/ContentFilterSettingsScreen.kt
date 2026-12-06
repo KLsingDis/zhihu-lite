@@ -699,6 +699,19 @@ fun ContentFilterSettingsScreen(
                     },
                 )
                 SettingItem(
+                    modifier = Modifier.testTag("contentFilterSettings:preferences"),
+                    title = { Text("推荐偏好") },
+                    description = { Text("按内容类型、兴趣话题和作者调整排序，只改顺序不隐藏内容") },
+                    onClick = { navigator.onNavigate(Account.RecommendSettings.Preferences) },
+                    endAction = {
+                        Icon(
+                            AppIcons.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                )
+                SettingItem(
                     modifier = Modifier.testTag("contentFilterSettings:aigc"),
                     title = { Text("AIGC 内容识别") },
                     description = { Text("在本机识别疑似 AI 生成的回答和文章，可只标记、降权或隐藏") },

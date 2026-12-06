@@ -188,6 +188,7 @@ actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
                     userDao = database.blockedUserDao(),
                     questionAuthorDao = database.blockedQuestionAuthorDao(),
                     topicDao = database.blockedTopicDao(),
+                    recommendationPreferenceDao = database.recommendationPreferenceDao(),
                 )
                 val outputDirectory = nativeAppPrivateDirectoryPath()
                 val outputFile = "$outputDirectory/zhihupp_blocklist.json"

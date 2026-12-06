@@ -254,6 +254,7 @@ fun HomeScreen(
     val contentBlocker = rememberContentBlocker(
         items = { viewModel.displayItems },
         onNotInterested = { item -> localHomeViewModel?.onLocalItemNotInterested(item) },
+        onMoreLikeThis = { item -> localHomeViewModel?.onLocalItemMoreLikeThis(item) ?: false },
     )
     val readingQueueSourceId = "home:${recommendationMode.name}"
     RegisterReadingQueueSource(

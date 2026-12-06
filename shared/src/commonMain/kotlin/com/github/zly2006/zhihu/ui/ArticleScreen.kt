@@ -1105,6 +1105,7 @@ fun ArticleScreen(
         },
         onBlockContent = contentBlocker::block,
         onNotInterested = { target -> contentBlocker.notInterested(target) },
+        onMoreLikeThis = { target -> contentBlocker.moreLikeThis(target) },
     )
 
     ArticleSummarySheet(

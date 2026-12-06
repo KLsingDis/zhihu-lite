@@ -54,8 +54,12 @@ class LocalHomeFeedViewModel :
     override suspend fun fetchFeeds(environment: PaginationEnvironment) {
         try {
             val engine = ensureEngine(environment)
-            val allRecommendations = engine.generateRecommendations(20)
-            val contentTypeFilter = environment.feedDisplaySettings().contentTypeFilter
+            val displaySettings = environment.feedDisplaySettings()
+            val allRecommendations = engine.generateRecommendations(
+                limit = 20,
+                contentTypeWeights = displaySettings.contentTypeWeights,
+            )
+            val contentTypeFilter = displaySettings.contentTypeFilter
             val hiddenRecommendations = mutableListOf<Pair<LocalRecommendationEntry, FeedContentCategory>>()
             val recommendations = if (contentTypeFilter.isEnabled) {
                 allRecommendations.filter { entry ->
@@ -174,6 +178,34 @@ class LocalHomeFeedViewModel :
                 Log.w("LocalHomeFeedViewModel", "记录本地推荐负反馈失败", e)
             }
         }
+    }
+
+    /**
+     * 本地推荐里的「更多类似」：只给推荐引擎正向反馈，不写话题 / 作者偏好——
+     * LOCAL 条目没有作者和话题结构，硬猜只会污染其他模式的排序。
+     *
+     * @return 是否成功定位到该条推荐并写下反馈（否则调用方给出错误提示）。
+     */
+    fun onLocalItemMoreLikeThis(item: FeedDisplayItem): Boolean {
+        val result = recommendationResults[item.stableKey] ?: return false
+        if (!::recommendationEngine.isInitialized) {
+            return false
+        }
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                recommendationEngine.recordRecommendationFeedback(
+                    feedId = null,
+                    contentId = result.contentId,
+                    reason = result.reason,
+                    feedback = 1.0,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("LocalHomeFeedViewModel", "记录本地推荐正向反馈失败", e)
+            }
+        }
+        return true
     }
 
     private suspend fun ensureEngine(environment: LocalRecommendationEnvironment): LocalRecommendationEngine {

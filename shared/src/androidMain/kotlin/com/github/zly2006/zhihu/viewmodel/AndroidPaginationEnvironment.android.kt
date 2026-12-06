@@ -84,6 +84,7 @@ import com.github.zly2006.zhihu.viewmodel.filter.filterNotInterestedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import com.github.zly2006.zhihu.viewmodel.filter.toAigcSettings
 import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeFilterSettings
+import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeWeights
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.buildLocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.getLocalContentDatabase
@@ -220,6 +221,7 @@ open class SharedAndroidPaginationEnvironment(
         ),
         reverseBlock = settingsStore.getBoolean("reverseBlock", false),
         contentTypeFilter = settingsStore.toContentTypeFilterSettings(),
+        contentTypeWeights = settingsStore.toContentTypeWeights(),
     )
 
     override fun localHistory(): List<NavDestination> = historyStorage.history
@@ -354,6 +356,8 @@ open class SharedAndroidPaginationEnvironment(
             notInterestedDao = filterDatabase.notInterestedDao(),
             aigcSettings = settingsStore.toAigcSettings(),
             settingsStore = settingsStore,
+            recommendationPreferenceDao = filterDatabase.recommendationPreferenceDao(),
+            contentTypeWeights = settingsStore.toContentTypeWeights(),
         ).filter(items)
     }
 

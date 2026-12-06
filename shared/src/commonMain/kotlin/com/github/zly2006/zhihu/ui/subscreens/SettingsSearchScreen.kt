@@ -237,6 +237,16 @@ private val settingsSearchEntries = buildList {
     )
     add(
         SettingsSearchEntry(
+            id = "recommend.preferences",
+            title = "推荐偏好",
+            section = "推荐系统与内容过滤",
+            description = "调整内容类型权重、兴趣话题和作者偏好。",
+            destination = Account.RecommendSettings.Preferences,
+            keywords = listOf("兴趣", "话题", "作者", "权重", "更多类似", "少看"),
+        ),
+    )
+    add(
+        SettingsSearchEntry(
             id = "recommend.aigc",
             title = "AIGC 内容识别",
             section = "推荐系统与内容过滤",

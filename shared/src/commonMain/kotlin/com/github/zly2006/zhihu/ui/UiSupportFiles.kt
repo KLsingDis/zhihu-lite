@@ -374,6 +374,7 @@ fun rememberBlocklistRuleImporter(
                 questionAuthorDao = database.blockedQuestionAuthorDao(),
                 topicDao = database.blockedTopicDao(),
                 text = bytes.decodeToString(),
+                recommendationPreferenceDao = database.recommendationPreferenceDao(),
             )
         }
         onImported(summary)

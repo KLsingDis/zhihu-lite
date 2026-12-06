@@ -53,6 +53,7 @@ import com.github.zly2006.zhihu.viewmodel.filter.filterNotInterestedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
 import com.github.zly2006.zhihu.viewmodel.filter.toAigcSettings
 import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeFilterSettings
+import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeWeights
 import com.github.zly2006.zhihu.viewmodel.filter.toFeedFilterSettings
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.buildLocalRecommendationEngine
@@ -123,6 +124,7 @@ internal class NativePaginationEnvironment(
         qualityFilterMode = QualityFilterMode.OFF,
         reverseBlock = settingsStore.toFeedFilterSettings().reverseBlock,
         contentTypeFilter = settingsStore.toContentTypeFilterSettings(),
+        contentTypeWeights = settingsStore.toContentTypeWeights(),
     )
 
     override fun localHistory(): List<NavDestination> = historyStorage.history
@@ -234,6 +236,8 @@ internal class NativePaginationEnvironment(
             notInterestedDao = contentFilterDatabase.notInterestedDao(),
             aigcSettings = settingsStore.toAigcSettings(),
             settingsStore = settingsStore,
+            recommendationPreferenceDao = contentFilterDatabase.recommendationPreferenceDao(),
+            contentTypeWeights = settingsStore.toContentTypeWeights(),
         ).filter(items)
     }
 

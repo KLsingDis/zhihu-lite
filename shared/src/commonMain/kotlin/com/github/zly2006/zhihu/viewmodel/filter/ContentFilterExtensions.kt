@@ -251,6 +251,8 @@ class FeedDisplayFilterPipeline(
     private val notInterestedDao: NotInterestedDao,
     private val aigcSettings: AigcSettings = AigcSettings.DEFAULT,
     private val settingsStore: SettingsStore? = null,
+    private val recommendationPreferenceDao: RecommendationPreferenceDao? = null,
+    private val contentTypeWeights: ContentTypeWeights = ContentTypeWeights.DEFAULT,
 ) {
     /**
      * 过滤用详情抓取曾对整页卡片无上限并发请求；一旦接口返回 403，
@@ -368,10 +370,18 @@ class FeedDisplayFilterPipeline(
                 .filterNotInterestedContent(notInterestedIndex)
                 .demoteNotInterestedSignals(notInterestedIndex)
         }
-        return if (settingsStore == null) {
+        val afterPreferences = if (recommendationPreferenceDao == null) {
             afterNotInterested
         } else {
-            applyAigcToFeedItems(afterNotInterested, aigcSettings, settingsStore)
+            afterNotInterested.rankByRecommendationPreferences(
+                index = recommendationPreferenceDao.loadIndex(),
+                typeWeights = contentTypeWeights,
+            )
+        }
+        return if (settingsStore == null) {
+            afterPreferences
+        } else {
+            applyAigcToFeedItems(afterPreferences, aigcSettings, settingsStore)
         }
     }
 

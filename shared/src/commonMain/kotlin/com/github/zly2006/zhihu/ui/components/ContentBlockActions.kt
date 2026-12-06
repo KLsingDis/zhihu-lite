@@ -29,6 +29,7 @@ import com.github.zly2006.zhihu.data.target
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Block
+import com.github.zly2006.zhihu.ui.icons.ThumbUp
 import com.github.zly2006.zhihu.ui.icons.VisibilityOff
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedContent
@@ -37,9 +38,14 @@ import com.github.zly2006.zhihu.viewmodel.filter.ContentType
 import com.github.zly2006.zhihu.viewmodel.filter.NotInterestedRecord
 import com.github.zly2006.zhihu.viewmodel.filter.NotInterestedSignals
 import com.github.zly2006.zhihu.viewmodel.filter.NotInterestedTarget
+import com.github.zly2006.zhihu.viewmodel.filter.RecommendationPreference
 import com.github.zly2006.zhihu.viewmodel.filter.blockableIdentity
+import com.github.zly2006.zhihu.viewmodel.filter.bumpWeight
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
+import com.github.zly2006.zhihu.viewmodel.filter.notInterestedAuthorId
+import com.github.zly2006.zhihu.viewmodel.filter.notInterestedAuthorName
 import com.github.zly2006.zhihu.viewmodel.filter.notInterestedContentKey
+import com.github.zly2006.zhihu.viewmodel.filter.notInterestedTopicIds
 import com.github.zly2006.zhihu.viewmodel.filter.resolveContentIdentity
 import com.github.zly2006.zhihu.viewmodel.filter.toNotInterestedSignals
 import kotlinx.coroutines.CoroutineScope
@@ -228,6 +234,7 @@ class ContentBlocker internal constructor(
     private val itemsProvider: () -> MutableList<FeedDisplayItem>?,
     private val extraRemove: (ContentBlockTarget) -> List<() -> Unit>,
     private val onNotInterested: (FeedDisplayItem) -> Unit,
+    private val onMoreLikeThis: (FeedDisplayItem) -> Boolean,
 ) {
     fun block(target: ContentBlockTarget) {
         scope.launch {
@@ -333,6 +340,77 @@ class ContentBlocker internal constructor(
         )
     }
 
+    /**
+     * 「更多类似」：给作者和命中的话题累加正向权重。
+     *
+     * 只调排序，不改变可见性；作者 / 话题权重在设置页可编辑、可清空。
+     * LOCAL 模式额外由 [onMoreLikeThis] 写回推荐引擎的正向反馈。
+     */
+    fun moreLikeThis(item: FeedDisplayItem) {
+        val authorId = item.notInterestedAuthorId()
+        val authorName = item.notInterestedAuthorName().orEmpty()
+        val topics = item.notInterestedTopicIds()
+        if (authorId == null && topics.isEmpty()) {
+            // LOCAL 推荐条目没有 author / topic 结构，只能把正向反馈写回推荐引擎。
+            val recorded = onMoreLikeThis(item)
+            userMessages.showShortMessage(
+                if (recorded) "已记录，将推荐更多类似内容" else "无法识别这条内容的作者或话题",
+            )
+            return
+        }
+        scope.launch {
+            try {
+                val dao = getContentFilterDatabase().recommendationPreferenceDao()
+                topics.forEach { topicId ->
+                    dao.bumpWeight(
+                        targetType = RecommendationPreference.TARGET_TOPIC,
+                        targetId = topicId,
+                        label = "话题 #$topicId",
+                        delta = 1.0,
+                    )
+                }
+                authorId?.let { id ->
+                    dao.bumpWeight(
+                        targetType = RecommendationPreference.TARGET_AUTHOR,
+                        targetId = id,
+                        label = authorName,
+                        delta = 1.0,
+                    )
+                }
+                onMoreLikeThis(item)
+                userMessages.showShortMessage("已记录，将推荐更多类似内容")
+            } catch (e: Exception) {
+                Log.e("ContentBlocker", "记录更多类似失败", e)
+                userMessages.showShortMessage("操作失败: ${e.message}")
+            }
+        }
+    }
+
+    /** 详情页的「更多类似」：只能按作者加权，话题信息在详情页拿不到。 */
+    fun moreLikeThis(target: ContentBlockTarget) {
+        val authorId = target.authorId?.takeIf { it.isNotBlank() }
+        if (authorId == null) {
+            userMessages.showShortMessage("无法获取作者 ID，请进入内容详情页操作")
+            return
+        }
+        scope.launch {
+            try {
+                getContentFilterDatabase()
+                    .recommendationPreferenceDao()
+                    .bumpWeight(
+                        targetType = RecommendationPreference.TARGET_AUTHOR,
+                        targetId = authorId,
+                        label = target.authorName.orEmpty(),
+                        delta = 1.0,
+                    )
+                userMessages.showShortMessage("已记录，将推荐更多该作者的内容")
+            } catch (e: Exception) {
+                Log.e("ContentBlocker", "记录更多类似失败", e)
+                userMessages.showShortMessage("操作失败: ${e.message}")
+            }
+        }
+    }
+
     private fun applyNotInterested(
         signals: NotInterestedSignals,
         onRecorded: (() -> Unit)?,
@@ -396,6 +474,7 @@ fun rememberContentBlocker(
     items: () -> MutableList<FeedDisplayItem>? = { null },
     extraRemove: ((ContentBlockTarget) -> List<() -> Unit>)? = null,
     onNotInterested: ((FeedDisplayItem) -> Unit)? = null,
+    onMoreLikeThis: ((FeedDisplayItem) -> Boolean)? = null,
 ): ContentBlocker {
     val scope = rememberCoroutineScope()
     val userMessages = rememberUserMessageSink()
@@ -403,6 +482,7 @@ fun rememberContentBlocker(
     val currentItems = rememberUpdatedState(items)
     val currentExtraRemove = rememberUpdatedState(extraRemove)
     val currentOnNotInterested = rememberUpdatedState(onNotInterested)
+    val currentOnMoreLikeThis = rememberUpdatedState(onMoreLikeThis)
     return remember(scope, userMessages, undoHost) {
         ContentBlocker(
             scope = scope,
@@ -411,6 +491,7 @@ fun rememberContentBlocker(
             itemsProvider = { currentItems.value() },
             extraRemove = { target -> currentExtraRemove.value?.invoke(target).orEmpty() },
             onNotInterested = { item -> currentOnNotInterested.value?.invoke(item) },
+            onMoreLikeThis = { item -> currentOnMoreLikeThis.value?.invoke(item) ?: false },
         )
     }
 }
@@ -423,6 +504,16 @@ fun ContentBlockMenuItems(
     contentBlocker: ContentBlocker,
 ) {
     if (item.resolveContentIdentity().type != "unknown") {
+        AppDropdownMenuItem(
+            text = { Text("更多类似") },
+            leadingIcon = {
+                Icon(AppIcons.ThumbUp, contentDescription = null)
+            },
+            onClick = {
+                dismissMenu()
+                contentBlocker.moreLikeThis(item)
+            },
+        )
         AppDropdownMenuItem(
             text = { Text("不感兴趣") },
             leadingIcon = {

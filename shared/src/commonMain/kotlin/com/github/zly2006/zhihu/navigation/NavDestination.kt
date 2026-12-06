@@ -131,6 +131,9 @@ data object Account : TopLevelDestination {
         data object Aigc : NavDestination
 
         @Serializable
+        data object Preferences : NavDestination
+
+        @Serializable
         data object BlockedFeedHistory : NavDestination
     }
 
