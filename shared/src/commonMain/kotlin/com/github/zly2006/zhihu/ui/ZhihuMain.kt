@@ -451,7 +451,9 @@ fun ZhihuMain(
     // 离开文章页时恢复系统状态栏（只在实际切换时触发）
     val isOnArticle = (hasOpenDetail && detailEntry?.destination?.hasRoute<Article>() == true) ||
         navEntry?.destination?.hasRoute<Article>() == true
-    LaunchedEffect(navEntry) {
+    // 双栏布局下详情栏内的页面切换不改 navEntry（搜索、问题等都被放进 detailNavController），
+    // 只看 navEntry 会让手动展开的播放器留在展开态，违反 #550 的「离开阅读页即收起」契约。
+    LaunchedEffect(navEntry, detailEntry?.id) {
         isReadingPlayerExpandedByUser = false
     }
     var wasOnArticle by remember { mutableStateOf(false) }

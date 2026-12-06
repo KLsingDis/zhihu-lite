@@ -212,7 +212,9 @@ class ZhihuMainNavigationInstrumentedTest {
     @Test
     fun questionOpenedFromArticleRemainsInLandscapeListPane() {
         composeRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        composeRule.launchZhihuMainWithFakeArticle()
+        // 双栏要求高度非 Compact（≥480dp）且宽 > 高。手机横屏只有约 350dp 高，
+        // 不显式给尺寸的话这条用例在任何手机上都会退化成单栏，断言随之失效。
+        composeRule.launchZhihuMainWithFakeArticle(width = { 1000.dp })
 
         val article = Article(type = ArticleType.Answer, id = 318L)
         composeRule.runOnIdle {
