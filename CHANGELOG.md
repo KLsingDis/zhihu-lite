@@ -28,6 +28,7 @@
 - 游客态信息流可能被知乎服务端风控拦截（`unhuman`，HTTP 403）。遇到时登录后即可正常浏览，客户端不做绕过。
 - macOS 原生宿主与 iOS 目标未在 1.0.0 验证；桌面与 Android 为已验目标。
 - 窄屏内容 push/pop 无空间转场（导航形态既有缺口），见 `docs/motion-e13-plan.md` §八。
+- 完整版（full）的 NLP 智能屏蔽需手动点「加载模型」，首次从 `huggingface.co` 下载 ONNX 模型与 tokenizer；网络无法访问 huggingface.co 时该功能不可用（显示加载失败），其余功能不受影响。
 
 ## 0.32.2（2026-12-05）
 

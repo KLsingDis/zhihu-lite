@@ -103,7 +103,10 @@ internal val privacyPolicySections: List<PrivacyPolicySection> = listOf(
             "2. 图片与媒体 CDN：加载正文图片、头像、视频封面。",
             "3. GitHub API（api.github.com/repos/KLsingDis/zhihu-lite）：「检查更新」读取 Release 信息。" +
                 "若你在设置里填了 GitHub Token，它只保存在本机且只用于该请求。",
-            "4. AIGC 标记服务（默认关闭）：只在你自己开启后使用，见下一节。",
+            "4. NLP 模型下载（仅完整版，且需你在「屏蔽管理 → NLP 智能屏蔽」点「加载模型」）：" +
+                "从 huggingface.co 下载 text2vec-base-chinese 的 ONNX 模型与 tokenizer 文件；" +
+                "只有模型文件的下载请求，不会上传你的内容或账号信息。",
+            "5. AIGC 标记服务（默认关闭）：只在你自己开启后使用，见下一节。",
         ),
     ),
     PrivacyPolicySection(
