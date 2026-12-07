@@ -244,6 +244,10 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 后续发版（2026-12-06）：`0.32.2`（versionCode=753，HEAD `295706ca`，release id 470559288，标题「这也 0.32.2」）已发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,069,476 字节，SHA-256 `ec36a071…05414c0`，contentType 符合 updater 过滤口径），匿名 `releases/latest` 已指向该版本；真机 2c322698 覆盖安装实测 versionName=0.32.2 / versionCode=753 / 无 DEBUGGABLE，登录态保留，首页仅保留「+」FAB、卡片标题通栏，应用内「检查更新」显示「已经是最新版本」。`0.32.1` 草稿已按用户确认删除；当前仅存 `0.32.2` 一个 Release 与 tag。
 
+正式发版（2026-12-07）：`1.0.0`（versionCode=754，HEAD `9b03cd7a`，包内 `GIT_HASH=d9ddc3b`，release id 471783226，标题「这也 1.0.0」，tag `1.0.0`）已发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,102,228 字节，SHA-256 `fedac06b…4483d7037`）与 `qingyue-full.apk`（44,316,469 字节，SHA-256 `9613f071…29d8ea6a76`），contentType 均为 `application/vnd.android.package-archive`；匿名 `releases/latest` 与 `tags` 复核 tag/资产/正文均正确。
+
+发布前复核（2026-12-07）：匿名 `releases/latest`、`releases` 列表与 `tags` 全为空，网页端只有一个 `0.32.2` 残留草案——即上一段的 `0.32.2` 已不处于已发布状态（原因未查明，可能是网页端撤销/删除）。本次 `1.0.0` 发布后匿名 API 恢复正常，当前仓库仅有 `1.0.0` 一个 Release 与 tag；`0.32.2` 草案未动，留待用户裁决。
+
 已知缺口（记录不修，留用户裁决）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。守卫实验已实证修复候选有效，但属导航形态变更、超本轮委托范围，实验代码已回退。定因、证据与修复候选见 `docs/motion-e13-plan.md` §八。
 
 macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧验证留待 mac 设备（见阻塞项）。

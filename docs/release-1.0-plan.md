@@ -105,8 +105,8 @@
 - [x] 关于页：版本、隐私政策入口、开源许可
 - [x] 版本线切 `1.0.0`，versionCode 递增（754）
 - [x] 签名裁决落地（见 D2：release 构建沿用 `~/.android/debug.keystore`）
-- [ ] GitHub Release 产物 + 更新通道复核（产物与文案已备，上传由用户手动完成，见下）
-- [ ] 真机覆盖安装 1.0.0 并复核应用内「检查更新」（依赖上传完成，并入 P5）
+- [x] GitHub Release 产物 + 更新通道复核（2026-12-07 已发布 `1.0.0`，release id 471783226，匿名 API 复核 tag/资产/正文）
+- [ ] 真机覆盖安装 1.0.0 并复核应用内「检查更新」（设备 2c322698 当前未连接；待接回后执行）
 
 补充结论（2026-12-06）：
 
@@ -127,7 +127,7 @@
 - [x] lite 安装与冒烟；[x] full 装机并验证（2026-12-06，用户授权后执行，MIUI 安装确认已点）
 - [x] E6：断网、120Hz 掉帧、动效终点（真实 502 未构造，见下）
 - [x] E7：六页亮暗截图签核
-- [ ] 发布 `1.0.0`，真机覆盖安装，应用内检查更新（依赖用户手动上传 Release）
+- [x] 发布 `1.0.0`（2026-12-07，release id 471783226，tag `1.0.0`）；[ ] 真机覆盖安装与应用内检查更新复核（设备当前未连接，待接回）
 
 补充结论（2026-12-06，final 构建）：
 
@@ -142,6 +142,14 @@
 - E6 120Hz：`system peak/min_refresh_rate=120`（`mDisplayModeSpecs` 已确认 120 Hz）下滚动信息流 8 次，738 帧中现代口径 janky 13 帧（1.76%），p90 14 ms、p99 15 ms；旧口径 legacy janky 24.53%（含 120 Hz 8.3 ms 预算下的正常超时帧）。测完已删除设置，回到 60 Hz。
 - E6 动效终点：录屏抽帧确认底栏 crossfade 终止在完整目标页（无白屏、无回跳）；窄屏内容 push/pop 无空间转场仍为既有缺口，已写入 `CHANGELOG.md` 已知限制。
 - E6 真实 502 未构造：客户端没有代理 / 重定向入口，构造真实 502 需要改代码或伪造服务端响应；不伪造证据，保留为发布后回归项（403 `unhuman` 游客风控已在真实请求中复现并写入已知限制）。
+
+发布记录（2026-12-07，`1.0.0`）：
+
+- 本机仍无 GitHub token / `gh`，Release 通过用户已登录的 Edge 浏览器在网页端创建：tag `1.0.0` 指向 `main`（发布时创建），标题「这也 1.0.0」，正文取自 `docs/release-notes-1.0.0.md`（去掉一级标题与 `Full Changelog` 行，因 `0.32.2` 已无 tag，compare 链接会 404）。
+- 附件两个：`qingyue-lite.apk`（4,102,228 字节，asset id 843732536）、`qingyue-full.apk`（44,316,469 字节，asset id 843732856），与本地包 SHA-256 一一对应。
+- 匿名 API 复核：`releases/latest` 返回 tag `1.0.0` / `draft=false` / `prerelease=false` / release id 471783226，两个附件的 `size` 与 `content_type=application/vnd.android.package-archive` 均符合 updater 过滤口径；`releases.atom` 已出现该版本。
+- 发布前同一接口返回 `[]`：仓库当时没有任何已发布 Release 与 tag（网页端仅一个 `0.32.2` 残留草案），与 `docs/roadmap.md` 原记录的「0.32.2 已发布」不符，已在 roadmap 更正记录。
+- 未做：应用内「检查更新」真机复核——设备 `2c322698` 当前不在线（`adb devices` 为空），等接回后补。
 
 ## 四、依赖与关键路径
 

@@ -14,8 +14,6 @@
 - feat: 屏蔽规则备份升到 v4，包含话题与作者偏好，旧版备份仍可导入
 - 版本号 1.0.0（versionCode 754）
 
-**Full Changelog**: https://github.com/KLsingDis/zhihu-lite/compare/0.32.2...1.0.0
-
 ### 已知限制
 
 - 游客态信息流可能被知乎服务端风控拦截（`unhuman`，HTTP 403）；登录后正常，客户端不做绕过。

@@ -251,3 +251,11 @@ macOS / iOS 实机、真实平板 / 折叠屏、Android 13 以下真机、full �
 - 证据：`build/release-1.0.0/qa-evidence/full-account-1.0.0.png`、`full-nlp-model-load-failed.png`、`privacy-policy-1.0.0-lite.png`。
 - 复验：隐私政策改动后从 `d9ddc3bd` 重出 lite / full，两个包 manifest 校验到 `d9ddc3b`；lite 覆盖安装后隐私政策页第 4 条渲染正常。
 
+### 2026-12-07 / 1.0.0 发版与更新通道
+
+- 渠道：`KLsingDis/zhihu-lite`，tag `1.0.0` 指向 `main`，release id 471783226，标题「这也 1.0.0」，正文为 `docs/release-notes-1.0.0.md` 去掉一级标题与 `Full Changelog` 行（`0.32.2` 已无 tag，compare 链接会 404）。
+- 附件：`qingyue-lite.apk` 4,102,228 字节（asset id 843732536）、`qingyue-full.apk` 44,316,469 字节（asset id 843732856），与本地包 SHA-256 一致。
+- 匿名 API 复核（未带 token）：`releases/latest` → tag `1.0.0`、`draft=false`、`prerelease=false`；两个附件 `content_type` 均为 `application/vnd.android.package-archive`、`size` 与本地一致；`releases.atom` 已收录。
+- 对照：发布前同一接口返回 `[]`，`tags` 也为空，网页端仅一个 `0.32.2` 残留草案——上次记录的「0.32.2 已发布」在当前仓库状态里不成立，已在 `docs/roadmap.md` 更正。
+- 未验：应用内「检查更新」真机复核。设备 `2c322698` 执行时不在线（`adb devices` 为空），接回后需补：覆盖安装 lite release → 设置 → 系统与更新 → 检查更新，预期「已经是最新版本」；若要验正向命中，需装低版本包再看是否提示 1.0.0。
+
