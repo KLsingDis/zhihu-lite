@@ -52,6 +52,7 @@ import com.github.zly2006.zhihu.navigation.resolveContent
 import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -245,7 +246,7 @@ private fun InvitationAnswerItem(
                     notification.head?.labels?.firstOrNull()?.text?.takeIf { it.isNotBlank() }?.let { label ->
                         Spacer(Modifier.width(6.dp))
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
+                            shape = RoundedCornerShape(AppTokens.radius.xs),
                             color = AppTheme.colors.primaryContainer,
                         ) {
                             Text(

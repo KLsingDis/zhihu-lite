@@ -58,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.fleeksoft.ksoup.Ksoup
 import com.github.zly2006.zhihu.data.DataHolder
-import com.github.zly2006.zhihu.data.decodePinContentDetail
 import com.github.zly2006.zhihu.data.officialBadge
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
@@ -81,6 +80,7 @@ import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
 import com.github.zly2006.zhihu.reading.toReadingQueueItem
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppCard
 import com.github.zly2006.zhihu.ui.components.AppCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
@@ -112,6 +112,7 @@ import com.github.zly2006.zhihu.util.twoDigitString
 import com.github.zly2006.zhihu.viewmodel.ContentLoadEnvironment
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
 import com.github.zly2006.zhihu.viewmodel.addReadHistory
+import com.github.zly2006.zhihu.viewmodel.getOrFetchContentDetail
 import com.github.zly2006.zhihu.viewmodel.loadVotersPage
 import com.github.zly2006.zhihu.viewmodel.nextUrlOrNull
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
@@ -177,9 +178,8 @@ private suspend fun loadPinDetail(
     pin: Pin,
 ): DataHolder.Pin {
     environment.addReadHistory(pin.id.toString(), "pin")
-    val jsonObject = environment.fetchJson("https://www.zhihu.com/api/v4/pins/${pin.id}?include=topics", "")
+    val content = environment.getOrFetchContentDetail(pin) as? DataHolder.Pin
         ?: error("想法详情为空")
-    val content = decodePinContentDetail(jsonObject)
     environment.postHistoryDestination(pin.copy(authorName = content.author.name))
     environment.recordContentOpenEvent(destination = pin)
     return content
@@ -888,7 +888,7 @@ private fun PinPollResultRow(
     } else {
         0f
     }
-    val rowShape = RoundedCornerShape(12.dp)
+    val rowShape = RoundedCornerShape(AppTokens.radius.md)
     val indicatorColor = if (option.isSelected) {
         AppTheme.colors.primaryContainer
     } else {

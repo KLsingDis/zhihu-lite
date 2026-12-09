@@ -190,7 +190,7 @@ fun PrivateMessageScreen(destination: Notification.Message) {
                         placeholder = { Text("发私信") },
                         enabled = !viewModel.isSending,
                         maxLines = 4,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppTokens.radius.md),
                     )
                     AppIconButton(onClick = {}, enabled = false) {
                         Icon(

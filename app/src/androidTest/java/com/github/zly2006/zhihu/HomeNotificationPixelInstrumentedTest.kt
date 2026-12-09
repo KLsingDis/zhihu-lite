@@ -17,7 +17,6 @@
 
 package com.github.zly2006.zhihu
 
-import android.content.Context
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
@@ -36,7 +35,6 @@ import com.github.zly2006.zhihu.test.setScreenContent
 import com.github.zly2006.zhihu.ui.HOME_NOTIFICATION_BADGE_TAG
 import com.github.zly2006.zhihu.ui.HOME_NOTIFICATION_BUTTON_CONTENT_TAG
 import com.github.zly2006.zhihu.ui.HomeScreen
-import com.github.zly2006.zhihu.ui.PREFERENCE_NAME
 import io.ktor.http.HttpMethod
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -71,9 +69,6 @@ class HomeNotificationPixelInstrumentedTest {
                 }
                 """.trimIndent(),
         )
-        composeRule.activity.getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE).edit(commit = true) {
-            putBoolean("showRefreshFab", false)
-        }
         composeRule.setScreenContent {
             HomeScreen(
                 scrollToTopTrigger = 0,

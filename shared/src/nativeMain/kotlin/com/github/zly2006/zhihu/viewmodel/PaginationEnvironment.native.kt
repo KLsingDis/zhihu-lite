@@ -46,11 +46,14 @@ import com.github.zly2006.zhihu.viewmodel.filter.ContentType
 import com.github.zly2006.zhihu.viewmodel.filter.FeedContentFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.FeedDisplayFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.ForegroundReadFilterPipeline
+import com.github.zly2006.zhihu.viewmodel.filter.applyAigcToFeedItems
 import com.github.zly2006.zhihu.viewmodel.filter.filterBlockedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.filterHiddenContentTypes
 import com.github.zly2006.zhihu.viewmodel.filter.filterNotInterestedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
+import com.github.zly2006.zhihu.viewmodel.filter.toAigcSettings
 import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeFilterSettings
+import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeWeights
 import com.github.zly2006.zhihu.viewmodel.filter.toFeedFilterSettings
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.buildLocalRecommendationEngine
@@ -121,6 +124,7 @@ internal class NativePaginationEnvironment(
         qualityFilterMode = QualityFilterMode.OFF,
         reverseBlock = settingsStore.toFeedFilterSettings().reverseBlock,
         contentTypeFilter = settingsStore.toContentTypeFilterSettings(),
+        contentTypeWeights = settingsStore.toContentTypeWeights(),
     )
 
     override fun localHistory(): List<NavDestination> = historyStorage.history
@@ -230,13 +234,18 @@ internal class NativePaginationEnvironment(
             ),
             blockedFeedRecordDao = contentFilterDatabase.blockedFeedRecordDao(),
             notInterestedDao = contentFilterDatabase.notInterestedDao(),
+            aigcSettings = settingsStore.toAigcSettings(),
+            settingsStore = settingsStore,
+            recommendationPreferenceDao = contentFilterDatabase.recommendationPreferenceDao(),
+            contentTypeWeights = settingsStore.toContentTypeWeights(),
         ).filter(items)
     }
 
     override suspend fun applyBlocklistFilter(items: List<FeedDisplayItem>): List<FeedDisplayItem> {
         val visible = filterHiddenContentTypes(items, settingsStore.toContentTypeFilterSettings())
         val notBlocked = filterBlockedDisplayItems(visible, contentFilterDatabase.blockedContentDao())
-        return filterNotInterestedDisplayItems(notBlocked, contentFilterDatabase.notInterestedDao())
+        val afterNotInterested = filterNotInterestedDisplayItems(notBlocked, contentFilterDatabase.notInterestedDao())
+        return applyAigcToFeedItems(afterNotInterested, settingsStore.toAigcSettings(), settingsStore)
     }
 
     override suspend fun recordContentInteraction(feed: Feed) {

@@ -43,6 +43,7 @@ import coil3.compose.AsyncImage
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Text
 
 @Composable
@@ -173,7 +174,7 @@ private fun VoterRow(
     AppListItem(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(AppTokens.radius.md))
             .clickable(onClick = onClick),
         leadingContent = {
             AsyncImage(

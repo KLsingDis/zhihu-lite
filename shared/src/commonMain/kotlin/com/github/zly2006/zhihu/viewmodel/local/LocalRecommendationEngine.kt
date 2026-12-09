@@ -23,6 +23,7 @@ import com.github.zly2006.zhihu.data.target
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
+import com.github.zly2006.zhihu.viewmodel.filter.ContentTypeWeights
 import com.github.zly2006.zhihu.viewmodel.local.LocalReasonPreference
 import com.github.zly2006.zhihu.viewmodel.local.applyReasonDiversity
 import com.github.zly2006.zhihu.viewmodel.local.buildLocalRecommendationReason
@@ -63,7 +64,10 @@ class LocalRecommendationEngine(
         }
     }
 
-    suspend fun generateRecommendations(limit: Int = 20): List<LocalRecommendationEntry> = withContext(Dispatchers.Default) {
+    suspend fun generateRecommendations(
+        limit: Int = 20,
+        contentTypeWeights: ContentTypeWeights = ContentTypeWeights.DEFAULT,
+    ): List<LocalRecommendationEntry> = withContext(Dispatchers.Default) {
         initialize()
 
         var candidates = collectCandidateResults(dao, limit)
@@ -81,7 +85,7 @@ class LocalRecommendationEngine(
         val behaviorProfile = userBehaviorAnalyzer.buildBehaviorProfile()
         val ranked = candidates
             .mapNotNull { candidate ->
-                rankCandidate(candidate, behaviorProfile)
+                rankCandidate(candidate, behaviorProfile, contentTypeWeights)
             }.sortedByDescending { it.finalScore }
 
         if (ranked.isEmpty()) {
@@ -354,6 +358,7 @@ internal fun extractQuestionIdFromContentId(contentId: String): String? {
 internal fun rankCandidate(
     candidate: CrawlingResult,
     behaviorProfile: UserBehaviorAnalyzer.RecommendationBehaviorProfile,
+    contentTypeWeights: ContentTypeWeights = ContentTypeWeights.DEFAULT,
 ): RankedLocalResult? {
     val identity = parseLocalContentIdentity(candidate.contentId, candidate.url) ?: return null
     val normalizedResult = if (candidate.contentId == identity.value) {
@@ -367,7 +372,8 @@ internal fun rankCandidate(
     val reasonWeight = normalizedResult.reason.defaultWeight * reasonPreference.multiplier
     val contentWeight = contentAffinity?.multiplier ?: 1.0
     val freshnessWeight = getFreshnessWeight(normalizedResult.createdAt)
-    val finalScore = normalizedResult.score * reasonWeight * contentWeight * freshnessWeight
+    val typeWeight = contentTypeWeights.weightOf(identity.type)
+    val finalScore = normalizedResult.score * reasonWeight * contentWeight * freshnessWeight * typeWeight
 
     return RankedLocalResult(
         result = normalizedResult,

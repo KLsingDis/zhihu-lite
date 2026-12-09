@@ -43,6 +43,7 @@ import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.CloudOff
 import com.github.zly2006.zhihu.ui.icons.ErrorOutline
+import com.github.zly2006.zhihu.ui.icons.History
 import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.ui.icons.WifiOff
 import com.github.zly2006.zhihu.ui.primitives.Icon
@@ -50,6 +51,7 @@ import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.UserFacingError
 import com.github.zly2006.zhihu.util.UserFacingErrorKind
+import com.github.zly2006.zhihu.util.formatRelativeTime
 
 private fun UserFacingErrorKind.icon(): ImageVector = when (this) {
     UserFacingErrorKind.NoNetwork, UserFacingErrorKind.Timeout -> AppIcons.WifiOff
@@ -178,6 +180,50 @@ fun AppOfflineBanner(
                     Text("重试", style = AppTheme.type.labelLarge)
                 }
             }
+        }
+    }
+}
+
+/**
+ * 冷启动先展示上次缓存时的提示条。
+ *
+ * 与 [AppOfflineBanner] 的区别是：这里没有错误，只是内容还不是最新的，
+ * 所以用安静的中性色，让用户知道「看到的是旧内容，正在后台更新」。
+ *
+ * [savedAtEpochMillis] 为 0 表示旧格式缓存、写入时间未知，只写「上次缓存」不编造时间。
+ */
+@Composable
+fun FeedStaleCacheBanner(
+    savedAtEpochMillis: Long,
+    modifier: Modifier = Modifier,
+) {
+    val label = if (savedAtEpochMillis > 0L) {
+        "正在显示上次缓存 · ${formatRelativeTime(savedAtEpochMillis / 1000)}更新"
+    } else {
+        "正在显示上次缓存"
+    }
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = AppTheme.colors.secondaryContainer,
+        contentColor = AppTheme.colors.onSecondaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = AppTokens.spacing.md, vertical = AppTokens.spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = AppIcons.History,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(AppTokens.spacing.sm))
+            Text(
+                text = label,
+                style = AppTheme.type.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

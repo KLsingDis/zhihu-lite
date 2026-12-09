@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Text
 
 /**
@@ -59,7 +60,7 @@ internal fun PinFeedImages(
                 modifier = modifier
                     .fillMaxWidth(1f / 3f)
                     .aspectRatio(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(AppTokens.radius.sm))
                     .testTag("pin_feed_image_0"),
                 contentScale = ContentScale.Crop,
             )
@@ -139,7 +140,7 @@ private fun PinFeedImage(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(AppTokens.radius.sm))
             .testTag("pin_feed_image_$index"),
     ) {
         AsyncImage(

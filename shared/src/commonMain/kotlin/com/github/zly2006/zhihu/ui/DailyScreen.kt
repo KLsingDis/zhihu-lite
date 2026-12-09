@@ -63,6 +63,7 @@ import com.github.zly2006.zhihu.data.fetchDailyStoryDestination
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.isLiteVariant
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppCardDefaults
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
@@ -70,6 +71,7 @@ import com.github.zly2006.zhihu.ui.components.AppDatePickerDialog
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppPullToRefresh
 import com.github.zly2006.zhihu.ui.components.AppScaffold
+import com.github.zly2006.zhihu.ui.components.AppSkeleton
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
@@ -81,9 +83,11 @@ import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.formatDailyDate
 import com.github.zly2006.zhihu.util.formatDailyDateSelection
 import com.github.zly2006.zhihu.viewmodel.DailyViewModel
+import com.github.zly2006.zhihu.viewmodel.getOrFetchContentDetail
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -105,7 +109,8 @@ fun DailyScreen(
     navigationPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val navigator = LocalNavigator.current
-    val httpClient = rememberPaginationEnvironment(allowGuestAccess = false).httpClient()
+    val environment = rememberPaginationEnvironment(allowGuestAccess = false)
+    val httpClient = environment.httpClient()
     val uriHandler = LocalUriHandler.current
     val viewModel = viewModel { DailyViewModel() }
     var isRefreshing by remember { mutableStateOf(false) }
@@ -113,6 +118,7 @@ fun DailyScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var missingOriginStoryUrl by remember { mutableStateOf<String?>(null) }
     var pendingDateSelection by remember { mutableStateOf<String?>(null) }
+    var openingStoryId by remember { mutableStateOf<Long?>(null) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
@@ -146,6 +152,29 @@ fun DailyScreen(
     LaunchedEffect(Unit) {
         if (viewModel.sections.isEmpty()) {
             viewModel.loadLatest(httpClient)
+        }
+    }
+
+    // 首屏列表出来后预取前 4 条日报的站内目标；点击时命中缓存即可立即导航。
+    // 不预取整页：详情接口是逐条请求，首屏 4 条足够覆盖最常见的点击。
+    LaunchedEffect(viewModel.sections) {
+        val stories = viewModel.sections
+            .firstOrNull()
+            ?.stories
+            ?.take(4)
+            .orEmpty()
+        if (stories.isEmpty()) return@LaunchedEffect
+        supervisorScope {
+            stories.forEach { story ->
+                launch(Dispatchers.Default) {
+                    runCatching {
+                        val destination = httpClient.fetchDailyStoryDestination(story)
+                        // 解析出站内目标后顺手预取正文；Article/Question/Pin 的详情页
+                        // 都走 ContentDetailCache，点击后可以直接命中。
+                        if (destination != null) environment.getOrFetchContentDetail(destination)
+                    }
+                }
+            }
         }
     }
 
@@ -276,23 +305,18 @@ fun DailyScreen(
         ) {
             when {
                 viewModel.isLoading -> {
-                    Box(
+                    LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(scaffoldPadding)
                             .testTag(DAILY_SCREEN_LOADING_TAG),
-                        contentAlignment = Alignment.Center,
+                        contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp),
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            AppCircularProgressIndicator()
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                "正在加载...",
-                                style = AppTheme.type.bodyMedium,
-                                color = AppTheme.colors.onSurface.copy(alpha = 0.6f),
+                        items(5) {
+                            DailyStorySkeleton(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
                             )
                         }
                     }
@@ -359,16 +383,22 @@ fun DailyScreen(
                             items(section.stories, key = { "story_${it.id}" }) { story ->
                                 DailyStoryCard(
                                     story = story,
+                                    loading = openingStoryId == story.id,
                                     modifier = Modifier.testTag("daily_screen_story_${story.id}"),
                                     onClick = {
                                         scope.launch {
-                                            val destination = withContext(Dispatchers.Default) {
-                                                httpClient.fetchDailyStoryDestination(story)
-                                            }
-                                            if (destination != null) {
-                                                navigator.onNavigate(destination)
-                                            } else {
-                                                missingOriginStoryUrl = story.url
+                                            openingStoryId = story.id
+                                            try {
+                                                val destination = withContext(Dispatchers.Default) {
+                                                    httpClient.fetchDailyStoryDestination(story)
+                                                }
+                                                if (destination != null) {
+                                                    navigator.onNavigate(destination)
+                                                } else {
+                                                    missingOriginStoryUrl = story.url
+                                                }
+                                            } finally {
+                                                openingStoryId = null
                                             }
                                         }
                                     },
@@ -437,74 +467,116 @@ fun DateHeader(
 }
 
 @Composable
+private fun DailyStorySkeleton(modifier: Modifier = Modifier) {
+    com.github.zly2006.zhihu.ui.components.AppCard(
+        modifier = modifier,
+        shape = RoundedCornerShape(AppTokens.radius.md),
+        colors = AppCardDefaults.cardColors(containerColor = AppTheme.colors.surface),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AppSkeleton(
+                modifier = Modifier
+                    .weight(0.3f)
+                    .height(78.dp)
+                    .clip(RoundedCornerShape(AppTokens.radius.sm)),
+            )
+            Column(
+                modifier = Modifier.weight(0.7f),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                AppSkeleton(Modifier.fillMaxWidth().height(18.dp))
+                AppSkeleton(Modifier.fillMaxWidth(0.82f).height(18.dp))
+                AppSkeleton(Modifier.width(96.dp).height(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
 fun DailyStoryCard(
     story: DailyStory,
     modifier: Modifier = Modifier,
+    loading: Boolean = false,
     onClick: () -> Unit,
 ) {
     com.github.zly2006.zhihu.ui.components.AppCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
+            .clickable(enabled = !loading, onClick = onClick),
+        shape = RoundedCornerShape(AppTokens.radius.md),
         colors = AppCardDefaults.cardColors(
             containerColor = AppTheme.colors.surface,
         ),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            // 左侧图片区域
-            if (story.images.isNotEmpty()) {
-                AsyncImage(
-                    model = story.images.first(),
-                    contentDescription = story.title,
-                    modifier = Modifier
-                        .weight(0.3f, fill = true)
-                        .clip(RoundedCornerShape(8.dp)),
-                    contentScale = ContentScale.Crop,
-                )
-            }
-
-            // 右侧内容区域
-            Column(
-                modifier = Modifier.weight(0.7f),
-                verticalArrangement = Arrangement.SpaceBetween,
+        Box {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // 标题
-                Text(
-                    text = story.title,
-                    style = AppTheme.type.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
-                    ),
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                    color = AppTheme.colors.onSurface,
-                )
+                // 左侧图片区域
+                if (story.images.isNotEmpty()) {
+                    AsyncImage(
+                        model = story.images.first(),
+                        contentDescription = story.title,
+                        modifier = Modifier
+                            .weight(0.3f, fill = true)
+                            .clip(RoundedCornerShape(AppTokens.radius.sm)),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
 
-                // 底部信息
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                // 右侧内容区域
+                Column(
+                    modifier = Modifier.weight(0.7f),
+                    verticalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Icon(
-                        imageVector = AppIcons.AccessTime,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = AppTheme.colors.onSurface.copy(alpha = 0.6f),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    // 标题
                     Text(
-                        text = story.hint,
-                        style = AppTheme.type.bodySmall.copy(
-                            fontSize = 12.sp,
+                        text = story.title,
+                        style = AppTheme.type.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp,
                         ),
-                        color = AppTheme.colors.onSurface.copy(alpha = 0.6f),
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis,
+                        color = AppTheme.colors.onSurface,
                     )
+
+                    // 底部信息
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.AccessTime,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = AppTheme.colors.onSurface.copy(alpha = 0.6f),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = story.hint,
+                            style = AppTheme.type.bodySmall.copy(
+                                fontSize = 12.sp,
+                            ),
+                            color = AppTheme.colors.onSurface.copy(alpha = 0.6f),
+                        )
+                    }
+                }
+            }
+            if (loading) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(AppTheme.colors.scrim.copy(alpha = 0.08f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppCircularProgressIndicator(Modifier.size(24.dp))
                 }
             }
         }

@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 
@@ -60,7 +61,7 @@ fun CreateCollectionDialog(
             },
         ) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(AppTokens.radius.lg),
                 color = AppTheme.colors.surface,
                 modifier = Modifier
                     .fillMaxWidth()

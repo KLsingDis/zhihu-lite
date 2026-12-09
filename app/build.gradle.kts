@@ -50,8 +50,8 @@ android {
         applicationId = "com.klsing.zhihu"
         minSdk = 27
         targetSdk = 35
-        versionCode = property("app.versionCode").toString().toIntOrNull() ?: 1
-        versionName = property("app.versionName").toString()
+        versionCode = rootProject.extra["appVersionCode"] as Int
+        versionName = rootProject.extra["appVersionName"] as String
 
         testInstrumentationRunner = "com.github.zly2006.zhihu.ZhihuInstrumentedTestRunner"
     }
@@ -61,6 +61,12 @@ android {
         create("full") {
             dimension = "version"
             buildConfigField("boolean", "IS_LITE", "false")
+            // full 的 onnxruntime 原生库按 ABI 提供 4 份（合计约 110 MB）。full 是实验变体，
+            // 只保留 arm64-v8a：与本仓库 Rust 库的编译目标一致，也让 full release 不必背着
+            // x86/x86_64/armeabi-v7a 的冗余原生库发布。lite 不受影响。
+            ndk {
+                abiFilters += "arm64-v8a"
+            }
         }
         create("lite") {
             dimension = "version"
@@ -164,15 +170,12 @@ android {
 
     androidComponents {
         beforeVariants(selector().all()) { variantBuilder ->
-            val flavorName = variantBuilder.flavorName
             if (variantBuilder.buildType == "release") {
-                val minify =
-                    when (flavorName) {
-                        "lite" -> true
-                        else -> false
-                    }
-                variantBuilder.isMinifyEnabled = minify
-                variantBuilder.shrinkResources = minify
+                // 1.0.0：full 也启用 R8。此前只有 lite 压缩，full release 会带完整未裁剪
+                // 依赖，APK 达 143 MB；full 仅比 lite 多 sentence_embeddings（ONNX Runtime
+                // + Rust tokenizer），其 JNI 入口依赖默认的 native 方法保留规则，可安全压缩。
+                variantBuilder.isMinifyEnabled = true
+                variantBuilder.shrinkResources = true
             }
         }
     }

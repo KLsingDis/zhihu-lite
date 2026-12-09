@@ -76,7 +76,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fleeksoft.ksoup.Ksoup
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.data.Feed
-import com.github.zly2006.zhihu.data.decodeQuestionContentDetail
 import com.github.zly2006.zhihu.data.target
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Question
@@ -126,6 +125,7 @@ import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.viewmodel.ContentLoadEnvironment
 import com.github.zly2006.zhihu.viewmodel.addReadHistory
 import com.github.zly2006.zhihu.viewmodel.feed.QuestionFeedViewModel
+import com.github.zly2006.zhihu.viewmodel.getOrFetchContentDetail
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
 import kotlinx.coroutines.launch
@@ -154,12 +154,8 @@ private suspend fun loadQuestion(
     question: Question,
 ): DataHolder.Question? {
     environment.addReadHistory(question.questionId.toString(), "question")
-    val include =
-        "read_count,visit_count,answer_count,voteup_count,comment_count,follower_count,detail,excerpt,author,relationship.is_following,topics"
-    val jsonObject =
-        environment.fetchJson("https://www.zhihu.com/api/v4/questions/${question.questionId}", include)
-            ?: return null
-    val questionData = decodeQuestionContentDetail(jsonObject)
+    val questionData = environment.getOrFetchContentDetail(question) as? DataHolder.Question
+        ?: return null
     environment.postHistoryDestination(Question(question.questionId, questionData.title))
     environment.recordContentOpenEvent(destination = question, questionId = question.questionId)
     return questionData

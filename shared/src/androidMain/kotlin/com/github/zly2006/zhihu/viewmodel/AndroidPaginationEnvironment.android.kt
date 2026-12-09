@@ -80,12 +80,15 @@ import com.github.zly2006.zhihu.viewmodel.filter.FeedContentFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.FeedDisplayFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.ForegroundReadFilterPipeline
 import com.github.zly2006.zhihu.viewmodel.filter.androidKeywordSemanticMatcher
+import com.github.zly2006.zhihu.viewmodel.filter.applyAigcToFeedItems
 import com.github.zly2006.zhihu.viewmodel.filter.contentFilterSettings
 import com.github.zly2006.zhihu.viewmodel.filter.filterBlockedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.filterHiddenContentTypes
 import com.github.zly2006.zhihu.viewmodel.filter.filterNotInterestedDisplayItems
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
+import com.github.zly2006.zhihu.viewmodel.filter.toAigcSettings
 import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeFilterSettings
+import com.github.zly2006.zhihu.viewmodel.filter.toContentTypeWeights
 import com.github.zly2006.zhihu.viewmodel.local.LocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.buildLocalRecommendationEngine
 import com.github.zly2006.zhihu.viewmodel.local.getLocalContentDatabase
@@ -95,12 +98,15 @@ import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.cache.HttpCache
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.setBody
+import io.ktor.http.Url
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -140,8 +146,10 @@ open class SharedAndroidPaginationEnvironment(
         }
     }
 
-    override val accountClient: ZhihuAccountClient?
-        get() = if (allowGuestAccess && !settingsStore.getBoolean("loginForRecommendation", true)) null else androidZhihuAccountStore(context).client
+    // 游客也走账号客户端：退出登录时保留的 d_c0 需要参与 x-zse-96 签名，
+    // 否则知乎会把公开接口判成 anticrawl（403），首页和搜索直接不可用。
+    override val accountClient: ZhihuAccountClient
+        get() = androidZhihuAccountStore(context).client
 
     // 游客推荐流只管推荐本身；正文、评论等仍按已登录账号请求。
     override val authenticatedAccountClient: ZhihuAccountClient?
@@ -166,8 +174,6 @@ open class SharedAndroidPaginationEnvironment(
     override fun httpClient(profile: ZhihuRequestProfile): HttpClient = accountClient?.httpClient(profile) ?: if (profile == ZhihuRequestProfile.Mobile) guestMobileClient.value else guestWebClient.value
 
     override fun close() {
-        if (guestMobileClient.isInitialized()) guestMobileClient.value.close()
-        if (guestWebClient.isInitialized()) guestWebClient.value.close()
         if (aigcVoteClient.isInitialized()) aigcVoteClient.value.close()
     }
 
@@ -210,6 +216,9 @@ open class SharedAndroidPaginationEnvironment(
     ) {
         if (error is HttpStatusException) {
             Log.e(tag, "Response: ${error.bodyText}", error)
+            if (tryShowLoginRequiredDialog(error)) {
+                return
+            }
             if (tryShowLoginExpiredDialog(error)) {
                 return
             }
@@ -248,6 +257,7 @@ open class SharedAndroidPaginationEnvironment(
         ),
         reverseBlock = settingsStore.getBoolean("reverseBlock", false),
         contentTypeFilter = settingsStore.toContentTypeFilterSettings(),
+        contentTypeWeights = settingsStore.toContentTypeWeights(),
     )
 
     override fun localHistory(): List<NavDestination> = historyStorage.history
@@ -380,6 +390,10 @@ open class SharedAndroidPaginationEnvironment(
             ),
             blockedFeedRecordDao = filterDatabase.blockedFeedRecordDao(),
             notInterestedDao = filterDatabase.notInterestedDao(),
+            aigcSettings = settingsStore.toAigcSettings(),
+            settingsStore = settingsStore,
+            recommendationPreferenceDao = filterDatabase.recommendationPreferenceDao(),
+            contentTypeWeights = settingsStore.toContentTypeWeights(),
         ).filter(items)
     }
 
@@ -387,7 +401,8 @@ open class SharedAndroidPaginationEnvironment(
         val visible = filterHiddenContentTypes(items, context.contentFilterSettings().contentTypeFilter)
         val filterDatabase = getContentFilterDatabase(context)
         val notBlocked = filterBlockedDisplayItems(visible, filterDatabase.blockedContentDao())
-        return filterNotInterestedDisplayItems(notBlocked, filterDatabase.notInterestedDao())
+        val afterNotInterested = filterNotInterestedDisplayItems(notBlocked, filterDatabase.notInterestedDao())
+        return applyAigcToFeedItems(afterNotInterested, settingsStore.toAigcSettings(), settingsStore)
     }
 
     override suspend fun recordContentInteraction(feed: Feed) {
@@ -513,6 +528,38 @@ open class SharedAndroidPaginationEnvironment(
             ),
         )
     }
+
+    /**
+     * 服务端对游客的部分接口直接返回 403 `need_login`（搜索、部分日报接口等）。
+     * 与上游 `HttpFailureClassification` 一致：这种情况按“需要登录”处理，
+     * 不再把原始 JSON 和 curl 调试信息弹给用户。
+     */
+    private fun tryShowLoginRequiredDialog(error: HttpStatusException): Boolean {
+        if (!error.isLoginRequiredResponse()) return false
+        context.mainExecutor.execute {
+            if (context.canSafelyShowDialog()) {
+                AlertDialog
+                    .Builder(context)
+                    .setTitle("需要登录")
+                    .setMessage("该功能需要登录后才能使用。")
+                    .setPositiveButton("去登录") { _, _ -> requestLoginNavigation() }
+                    .setNegativeButton("取消", null)
+                    .show()
+            }
+        }
+        return true
+    }
+
+    private fun HttpStatusException.isLoginRequiredResponse(): Boolean = runCatching {
+        val errorBody = json.parseToJsonElement(bodyText).jsonObject["error"]?.jsonObject
+            ?: return@runCatching false
+        if (errorBody["need_login"]?.jsonPrimitive?.booleanOrNull == true) {
+            return@runCatching true
+        }
+        val redirect = errorBody["redirect"]?.jsonPrimitive?.contentOrNull
+            ?: return@runCatching false
+        Url(redirect).parameters["need_login"] == "true"
+    }.getOrDefault(false)
 
     private fun tryShowLoginExpiredDialog(error: HttpStatusException): Boolean {
         try {

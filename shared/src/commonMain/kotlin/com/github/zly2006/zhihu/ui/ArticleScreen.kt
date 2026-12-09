@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import coil3.compose.AsyncImage
+import com.github.zly2006.zhihu.data.AigcLevel
 import com.github.zly2006.zhihu.data.VoteUpState
 import com.github.zly2006.zhihu.markdown.RenderMarkdown
 import com.github.zly2006.zhihu.navigation.Article
@@ -87,6 +88,7 @@ import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Topic
+import com.github.zly2006.zhihu.navigation.requestLoginPrompt
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.platform.isArticleHtmlExportSupported
 import com.github.zly2006.zhihu.platform.isArticleImageExportSupported
@@ -107,6 +109,7 @@ import com.github.zly2006.zhihu.ui.article.rememberArticleTopBarState
 import com.github.zly2006.zhihu.ui.article.rememberBottomBarAvoidingBringIntoViewSpec
 import com.github.zly2006.zhihu.ui.article.voteUpActiveButtonColors
 import com.github.zly2006.zhihu.ui.article.voteUpNeutralButtonColors
+import com.github.zly2006.zhihu.ui.components.AnswerVerticalOverscroll
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
@@ -135,6 +138,7 @@ import com.github.zly2006.zhihu.ui.icons.Comment
 import com.github.zly2006.zhihu.ui.icons.MoreVert
 import com.github.zly2006.zhihu.ui.icons.SkipNext
 import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.util.formatFullDateTime
@@ -142,6 +146,8 @@ import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
 import com.github.zly2006.zhihu.util.smoothGradient
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
 import com.github.zly2006.zhihu.viewmodel.addReadHistory
+import com.github.zly2006.zhihu.viewmodel.filter.AigcScorer
+import com.github.zly2006.zhihu.viewmodel.filter.toAigcSettings
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
 import kotlinx.coroutines.delay
@@ -194,6 +200,7 @@ fun ArticleScreen(
     // 门控触觉实例在组合期捕获，必选传进 ViewModel 回调（结果触觉，haptics-research #8）。
     val haptic = LocalHapticFeedback.current
     val contentBlocker = rememberContentBlocker()
+    val account = rememberAccountSettingsAccountState().value
     var showBlockAuthorDialog by remember(article.type, article.id) { mutableStateOf(false) }
     val density = LocalDensity.current
     val readingPlayerOverlayPaddingPx = with(density) { readingPlayerOverlayPadding.roundToPx() }
@@ -548,7 +555,13 @@ fun ArticleScreen(
                                 when (viewModel.voteUpState) {
                                     VoteUpState.Neutral -> {
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Up, haptic) },
+                                            onClick = {
+                                                if (account.login) {
+                                                    viewModel.toggleVoteUp(environment, VoteUpState.Up, haptic)
+                                                } else {
+                                                    requestLoginPrompt("赞同")
+                                                }
+                                            },
                                             colors = voteUpNeutralButtonColors(),
                                             shape = RectangleShape,
                                             contentPadding = PaddingValues(horizontal = 0.dp),
@@ -559,7 +572,13 @@ fun ArticleScreen(
                                             Text(text = viewModel.voteUpCount.toString())
                                         }
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Down, haptic) },
+                                            onClick = {
+                                                if (account.login) {
+                                                    viewModel.toggleVoteUp(environment, VoteUpState.Down, haptic)
+                                                } else {
+                                                    requestLoginPrompt("反对")
+                                                }
+                                            },
                                             colors = voteUpNeutralButtonColors(),
                                             shape = RectangleShape,
                                             modifier = Modifier.height(AppButtonDefaults.MinHeight).width(AppButtonDefaults.MinHeight),
@@ -602,7 +621,13 @@ fun ArticleScreen(
                             }
                             Row(horizontalArrangement = Arrangement.End) {
                                 AppIconButton(
-                                    onClick = { showCollectionDialog = true },
+                                    onClick = {
+                                        if (account.login) {
+                                            showCollectionDialog = true
+                                        } else {
+                                            requestLoginPrompt("收藏")
+                                        }
+                                    },
                                     colors = AppIconButtonDefaults.iconButtonColors(
                                         containerColor = if (viewModel.isFavorited) AppTokens.semantic.bookmark else AppTheme.colors.secondaryContainer,
                                         contentColor = if (viewModel.isFavorited) AppTokens.semantic.onBookmark else AppTheme.colors.onSecondaryContainer,
@@ -791,6 +816,67 @@ fun ArticleScreen(
                             }
                         }
 
+                        /**
+                         * 端侧 AIGC 判定摘要。
+                         *
+                         * 与上方的「N 人认为包含 AIGC」是两回事：那是平台侧的人工/投票标记，
+                         * 这里是本机规则跑出来的推测，必须分开呈现，避免用户把两者混为一谈。
+                         * 只在设置里开启识别后出现，未命中时不占位。
+                         */
+                        @Composable
+                        fun ColumnScope.ArticleAigcAssessment() {
+                            val aigcSettings = settings.toAigcSettings()
+                            if (!aigcSettings.enabled) return
+                            val body = viewModel.content.ifBlank { viewModel.previewContent }
+                            val verdict = remember(viewModel.title, body) {
+                                AigcScorer.assess(
+                                    title = viewModel.title,
+                                    summary = viewModel.previewExcerpt,
+                                    body = body,
+                                    config = aigcSettings.scoringConfig,
+                                )
+                            }
+                            if (!verdict.isHit) return
+                            val highlySuspected = verdict.level == AigcLevel.HIGHLY_SUSPECTED
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("article_aigc_assessment"),
+                                shape = AppTokens.shapes.small,
+                                color = if (highlySuspected) {
+                                    AppTheme.colors.errorContainer
+                                } else {
+                                    AppTheme.colors.secondaryContainer
+                                },
+                                contentColor = if (highlySuspected) {
+                                    AppTheme.colors.onErrorContainer
+                                } else {
+                                    AppTheme.colors.onSecondaryContainer
+                                },
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = if (highlySuspected) "端侧判定：高度疑似 AIGC" else "端侧判定：疑似 AIGC",
+                                        style = AppTheme.type.labelLarge,
+                                    )
+                                    if (verdict.reasons.isNotEmpty()) {
+                                        Text(
+                                            text = verdict.reasons.joinToString("；"),
+                                            style = AppTheme.type.bodySmall,
+                                        )
+                                    }
+                                    Text(
+                                        text = "由本机文本特征规则推测，仅供参考，不代表平台结论。",
+                                        style = AppTheme.type.labelSmall,
+                                    )
+                                }
+                            }
+                        }
+
                         if (viewModel.content.isEmpty() && viewModel.attachment == null) {
                             if (viewModel.previewContent.isNotBlank()) {
                                 RenderMarkdown(
@@ -858,6 +944,7 @@ fun ArticleScreen(
                                     DateTexts()
                                 }
                                 ArticleVotersSocialCredit()
+                                ArticleAigcAssessment()
                                 if (endorsements.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     FlowRow(
@@ -933,7 +1020,24 @@ fun ArticleScreen(
             .fillMaxSize()
             .testTag("article_screen_root"),
     ) {
-        MainContent()
+        if (article.type == ArticleType.Answer && nav?.nextAnswer != null) {
+            AnswerVerticalOverscroll(
+                previousAnswer = null,
+                nextAnswer = nav.nextAnswer,
+                onNavigatePrevious = {},
+                onNavigateNext = answerNavigationState::navigateToNext,
+                isAtTop = { scrollState.value == 0 },
+                isAtBottom = { scrollState.value >= effectiveScrollMaxValue },
+                scrollState = scrollState,
+                // 文章底栏（赞同/评论/更多）压在系统手势区之上，预览卡再抬高，
+                // 否则只会露出「下一个回答」标签，卡片主体被底栏盖住。
+                previewBottomPadding = 96.dp,
+            ) {
+                MainContent()
+            }
+        } else {
+            MainContent()
+        }
 
         VerticalReadingProgressBar(
             scrollState = scrollState,
@@ -1011,6 +1115,7 @@ fun ArticleScreen(
         },
         onBlockContent = contentBlocker::block,
         onNotInterested = { target -> contentBlocker.notInterested(target) },
+        onMoreLikeThis = { target -> contentBlocker.moreLikeThis(target) },
     )
 
     ArticleSummarySheet(

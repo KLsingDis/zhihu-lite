@@ -130,13 +130,19 @@ git log -1 --format=%h           # 记下 94479f45，作为 reset 锚点
 | 1 | `CommentScreen` 接 `AppScaffold` + 四态契约 | 该文件无 `AppScaffold`（全库命中 36 个文件，不含它） | 未吸收 → 1.1 做 |
 | 2 | `FollowScreen` / `HotListScreen` 接 `AppScaffold` | 同样不在命中列表 | 未吸收 → 1.1 做 |
 | 3 | 共享 `AppNavTransitions` | `ui/AppNavTransitions.kt` 存在，`ZhihuMain` 两处 NavHost 全接入 | 已吸收 → 核销 |
-| 4 | 裸圆角 / 裸字号收口 | `AppRadius` token 已有；仍有 33 处 `RoundedCornerShape(数字)`（排除 `app/`）、47 处 `fontSize = 数字.sp` | 部分吸收 → 1.1 收口 |
+| 4 | 裸圆角 / 裸字号收口 | `AppRadius` token 已有；合并后实测 32 处 `RoundedCornerShape(数字)`（排除 `app/`）、40 处 `fontSize = 数字.sp` | 部分吸收 → 1.1 收圆角 / 字号进 1.2（用户裁决 A） |
 | 5 | 文档 6 处矛盾 | E14 重写三份文档，合并 master 后再生矛盾 | 合并后一次性回归核对 |
 | 6 | 「减少动效」跟随 `ANIMATOR_DURATION_SCALE` | `ReduceMotion.android.kt` 读该开关 + `ContentObserver`，`LocalReduceMotion` 注入，token 退化 `snap()` | 已吸收 → 核销 |
 | 7 | 删按压缩放，统一 state-layer | `AppButtons` / `AppControls` 无 `pressScale` / 缩放 `graphicsLayer`，走 `InkIndication` | 已吸收 → 核销（形状 morph 降为 1.2 观察项） |
 | 8 | duo3 胶囊例外 | E9 已删 duo3 | 作废 |
 
 净剩 4 项（1、2、4、5），全部进 1.1。
+
+### 5.1 E8-4 收口口径（用户裁决 A，2026-12-09）
+
+- **圆角**：1.1 做，零视觉替换。阶梯值映射 `4→radius.xs`、`8→radius.sm`、`12→radius.md`、`16→radius.lg`、`28→radius.xlInc`，共 28 处（13 个文件）。保留 4 处非阶梯值：`AppNavigationBar.kt` 1dp、`ShareDialogComponent.kt` 2dp、`NotificationTimelineScreen.kt` 14dp、`PinScreen.kt` 18dp。
+- **字号**：进 1.2。E14 字阶（hero 22 / body 15 / meta 13 / eyebrow 12 / 页标题 26）非 M3 档位，直接换会改动已签核视觉，且无设备验证。1.2 先出语义字阶表 + 截图签核，再替换 40 处裸 `fontSize`。
+- 裁决动机：1.1 的目标是「合并 + 出可覆盖安装的包」，圆角是纯 token 替换、零视觉风险；字号需要视觉决策，不应塞进发版前夜。
 
 ## 六、验收
 
@@ -202,8 +208,15 @@ APK 内的 versionCode 用 Gradle 侧输出或 `aapt2 dump badging <sdk绝对路
 
 ## 九、偏离记录
 
-（执行中凡「做不到原计划」都记这里，附原因）
+- **版本号与 E8 收口未拆成独立提交**：原计划写「一个合并提交 + 若干独立提交」，但 merge 未 `git commit` 前索引处于未合并态，无法分批提交。改为全部落入单笔原子合并提交，牺牲可读性换可回滚性（`git reset --hard 4e1d529d`）。
+- **E8-4 只做圆角，字号进 1.2**：合并后实测裸圆角 32 处（非计划的 33）、裸字号 40 处（非计划的 47）。E14 已重定非 M3 字阶，换 typography 会改动已签核视觉且无设备验证，用户裁决 A：圆角零视觉替换现在做，字号 1.2 先出语义字阶表。
+- **`SettingsSearchScreen` 刷新 FAB 搜索项**：取 E14（能力已随 E14-b 删除），master 的旧索引残留不保留。
 
 ## 十、执行日志
 
-（每完成一步追加：日期 / 内容 / 门禁结果）
+- 2026-12-09：`git merge master`，24 文件 / 54 处冲突全部手工解完，`git grep '^<<<<<<< '` 对 app/shared/docs 零命中。
+- 2026-12-09：M3 合规迁移 5 个文件 + 白名单 `AnswerVerticalOverscroll.kt`（32→33）；`node tools/check_m3_imports.mjs` 报 33 files / 0 stale。
+- 2026-12-09：版本号改造完成，`output-metadata.json` 实测 `versionCode 10100` / `versionName 1.1.0`。
+- 2026-12-09：E8-1/2 完成（CommentScreen 四态 + 三页 `AppScaffold`）；E8-4 圆角 token 化 28 处。
+- 2026-12-09：门禁五连全绿——`assembleLiteDebug` 2m31s、`:app:assembleLiteDebugAndroidTest`、4 组 ktlint、`:shared:jvmTest` 1m24s、M3 gate 0。
+- 2026-12-09：APK 图标复核通过；E7/E8 设备项记入 `docs/roadmap.md` 阻塞表。

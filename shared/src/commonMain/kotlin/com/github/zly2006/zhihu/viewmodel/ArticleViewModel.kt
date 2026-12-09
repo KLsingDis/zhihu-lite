@@ -125,10 +125,10 @@ class ArticleViewModel(
         private set
     var content by mutableStateOf("")
     var attachment by mutableStateOf<JsonElement?>(null)
-    var voteUpCount by mutableIntStateOf(0)
-    var commentCount by mutableIntStateOf(0)
+    var voteUpCount by mutableIntStateOf(article.voteUpCount)
+    var commentCount by mutableIntStateOf(article.commentCount)
     var voteUpState by mutableStateOf(VoteUpState.Neutral)
-    var votersTotal by mutableIntStateOf(0)
+    var votersTotal by mutableIntStateOf(article.voteUpCount)
         private set
     var votersNextUrl by mutableStateOf<String?>(null)
         private set
@@ -281,11 +281,10 @@ class ArticleViewModel(
                 try {
                     if (article.type == ArticleType.Answer) {
                         val sharedData = sharedArticleAnswerSwitchState
-                        val answer = environment.fetchContentDetail(article) as? DataHolder.Answer
+                        val answer = environment.getOrFetchContentDetail(article) as? DataHolder.Answer
                         if (answer != null) {
                             exportSourceContent = answer
                             title = answer.question.title
-                            authorName = answer.author.name
                             authorId = answer.author.id
                             authorUrlToken = answer.author.urlToken
                             content = applySegmentInfosToHtml(
@@ -296,9 +295,12 @@ class ArticleViewModel(
                                 contentType = "answer",
                             )
                             attachment = answer.attachment
-                            authorBio = answer.author.headline
-                            authorAvatarSrc = answer.author.avatarUrl
-                            authorBadge = answer.author.badgeV2.officialBadge()
+                            // 标题/作者名以详情为准；头像/简介/badge 只在缺失时补，
+                            // 避免 AsyncImage 换 URL 造成「头像先有、文字后到」的闪动。
+                            authorName = answer.author.name
+                            if (authorBio.isBlank()) authorBio = answer.author.headline
+                            if (authorAvatarSrc.isBlank()) authorAvatarSrc = answer.author.avatarUrl
+                            if (authorBadge == null) authorBadge = answer.author.badgeV2.officialBadge()
                             voteUpCount = answer.voteupCount
                             votersTotal = answer.voteupCount
                             commentCount = answer.commentCount
@@ -366,7 +368,7 @@ class ArticleViewModel(
                             Log.e("ArticleViewModel", "Answer not found")
                         }
                     } else if (article.type == ArticleType.Article) {
-                        val article = environment.fetchContentDetail(article) as? DataHolder.Article
+                        val article = environment.getOrFetchContentDetail(article) as? DataHolder.Article
                         if (article != null) {
                             endorsements = emptyList()
                             exportSourceContent = article
@@ -384,9 +386,9 @@ class ArticleViewModel(
                             authorId = article.author.id
                             authorUrlToken = article.author.urlToken
                             authorName = article.author.name
-                            authorBio = article.author.headline
-                            authorAvatarSrc = article.author.avatarUrl
-                            authorBadge = article.author.badgeV2.officialBadge()
+                            if (authorBio.isBlank()) authorBio = article.author.headline
+                            if (authorAvatarSrc.isBlank()) authorAvatarSrc = article.author.avatarUrl
+                            if (authorBadge == null) authorBadge = article.author.badgeV2.officialBadge()
                             voteUpState = VoteUpState.from(article.reaction?.relation?.vote)
                             updatedAt = article.updated
                             createdAt = article.created

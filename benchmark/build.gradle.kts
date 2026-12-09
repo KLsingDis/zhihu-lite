@@ -45,6 +45,9 @@ android {
         // 与被测 app 的 benchmark buildType 同名匹配；测试模块默认只有 debug，
         // 不声明就不会生成 liteBenchmark 变体。
         create("benchmark") {
+            // 自定义 buildType 默认不继承 debug 签名；不显式接 debug
+            // 时产物没有证书，真机安装报 INSTALL_PARSE_FAILED_NO_CERTIFICATES。
+            signingConfig = signingConfigs.getByName("debug")
             // app 的 benchmark 变体是 minified（带 mapping），AGP 的
             // checkTestedAppObfuscation 要求测试模块同样开启 shrink。
             // 注意：com.android.test 模块的 R8 不读 proguardFiles（实测 AGP 9.5.1

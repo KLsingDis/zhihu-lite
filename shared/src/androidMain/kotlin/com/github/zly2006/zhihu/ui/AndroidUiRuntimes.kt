@@ -193,6 +193,7 @@ actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
                             userDao = database.blockedUserDao(),
                             questionAuthorDao = database.blockedQuestionAuthorDao(),
                             topicDao = database.blockedTopicDao(),
+                            recommendationPreferenceDao = database.recommendationPreferenceDao(),
                         ),
                     )
                     file

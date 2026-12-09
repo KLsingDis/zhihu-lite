@@ -46,6 +46,7 @@ class ZhihuDailyClientTest {
             "<a class='originUrl' href='https://example.com/unknown'>未知</a><div class='view-more'><a href='https://zhuanlan.zhihu.com/p/123'>更多</a></div>",
             "<div class='view-more'><a href='https://www.zhihu.com/question/456'>更多</a></div>",
         ).forEach { body ->
+            clearDailyStoryDestinationCache()
             var requestCount = 0
             val client = HttpClient(
                 MockEngine { request ->

@@ -26,7 +26,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -74,6 +73,7 @@ import com.github.zly2006.zhihu.ui.components.AppFilledTonalIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
+import com.github.zly2006.zhihu.ui.components.LoginGate
 import com.github.zly2006.zhihu.ui.components.SettingGroupDividerStyle
 import com.github.zly2006.zhihu.ui.components.SettingIconPresentation
 import com.github.zly2006.zhihu.ui.components.SettingItem
@@ -86,7 +86,7 @@ import com.github.zly2006.zhihu.ui.icons.Bookmark
 import com.github.zly2006.zhihu.ui.icons.Code
 import com.github.zly2006.zhihu.ui.icons.FilterAlt
 import com.github.zly2006.zhihu.ui.icons.Groups
-import com.github.zly2006.zhihu.ui.icons.KeyboardArrowRight
+import com.github.zly2006.zhihu.ui.icons.Lock
 import com.github.zly2006.zhihu.ui.icons.Logout
 import com.github.zly2006.zhihu.ui.icons.Palette
 import com.github.zly2006.zhihu.ui.icons.Person
@@ -120,6 +120,7 @@ const val ACCOUNT_SETTINGS_SEARCH_TAG = "accountSettings.search"
 const val ACCOUNT_SETTINGS_SYSTEM_TAG = "accountSettings.system"
 const val ACCOUNT_SETTINGS_DEVELOPER_TAG = "accountSettings.developer"
 const val ACCOUNT_SETTINGS_LICENSES_TAG = "accountSettings.licenses"
+const val ACCOUNT_SETTINGS_PRIVACY_TAG = "accountSettings.privacy"
 const val ACCOUNT_SETTINGS_IDENTITY_MANAGEMENT_TAG = "accountSettings.identityManagement"
 
 /**
@@ -242,54 +243,13 @@ fun AccountSettingScreen(
                     }
                 }
             } else {
-                // 未登录时不复用单行设置项：图标列会把仅有标题的行撑到 60dp，单独一行显得又高又空。
-                // 改成头像占位 + 登录入口卡片，和已登录时的头像信息区保持同一视觉层级。
-                Surface(
-                    onClick = { requestLogin() },
+                // 未登录入口与关注、通知共用同一张 LoginGate；外层保留原 testTag 兼容既有自动化。
+                LoginGate(
+                    onLogin = { requestLogin() },
                     modifier = Modifier
                         .padding(16.dp, 8.dp, 16.dp, 16.dp)
-                        .fillMaxWidth()
                         .testTag(ACCOUNT_SETTINGS_LOGIN_ITEM_TAG),
-                    shape = AppTokens.shapes.large,
-                    color = AppTheme.colors.surfaceContainerLow,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .background(AppTheme.colors.primaryContainer, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                AppIcons.Person,
-                                contentDescription = null,
-                                tint = AppTheme.colors.onPrimaryContainer,
-                                modifier = Modifier.size(36.dp),
-                            )
-                        }
-                        Spacer(Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "登录知乎",
-                                style = AppTheme.type.titleMedium,
-                            )
-                            Text(
-                                text = "登录后可同步收藏、关注和推荐",
-                                style = AppTheme.type.bodySmall,
-                                color = AppTheme.colors.onSurfaceVariant,
-                            )
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Icon(
-                            AppIcons.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = AppTheme.colors.onSurfaceVariant,
-                        )
-                    }
-                }
+                )
             }
 
             if (data.login) {
@@ -488,6 +448,14 @@ fun AccountSettingScreen(
                             tint = AppTheme.colors.onSurfaceVariant,
                         )
                     },
+                )
+                SettingItem(
+                    title = { Text("隐私政策") },
+                    description = { Text("数据留在本机，联网去向逐条说明") },
+                    icon = { Icon(AppIcons.Lock, null) },
+                    rowKind = SettingRowKind.Navigation,
+                    modifier = Modifier.testTag(ACCOUNT_SETTINGS_PRIVACY_TAG),
+                    onClick = { navigator.onNavigate(Account.PrivacyPolicy) },
                 )
                 SettingItem(
                     title = { Text("开源许可") },

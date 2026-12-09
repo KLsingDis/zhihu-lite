@@ -61,12 +61,27 @@ data class ZhihuSavedAccount(
 data class ZhihuAccounts(
     val activeAccountId: String? = null,
     val accounts: List<ZhihuSavedAccount> = emptyList(),
+    /**
+     * 游客态会话：退出登录后仍保留设备身份 Cookie（当前只保留 `d_c0`）。
+     * 缺少它时知乎会把公开接口判成 anticrawl，游客连搜索和文章正文都打不开。
+     */
+    val guestSession: ZhihuAccountSession = ZhihuAccountSession(),
 ) {
     val session: ZhihuAccountSession
-        get() = accounts.firstOrNull { it.id == activeAccountId }?.session ?: guestZhihuAccountSession
+        get() = accounts.firstOrNull { it.id == activeAccountId }?.session ?: guestSession
 }
 
-private val guestZhihuAccountSession = ZhihuAccountSession()
+/**
+ * 退出登录只保留设备身份 Cookie，登录令牌和账号资料必须随账号一起消失。
+ */
+internal fun ZhihuAccountSession.toGuestDeviceSession(): ZhihuAccountSession = ZhihuAccountSession(
+    login = false,
+    cookies = cookies
+        .filterKeys { it == "d_c0" }
+        .filterValues(String::isNotBlank)
+        .toMutableMap(),
+    userAgent = userAgent,
+)
 
 interface ZhihuAccountSessionStore {
     fun readText(): String?
@@ -91,7 +106,7 @@ class ZhihuAccountRepository(
                 val id = session.accountSlotId()
                 ZhihuAccounts(id, listOf(ZhihuSavedAccount(id, session)))
             } else {
-                ZhihuAccounts()
+                ZhihuAccounts(guestSession = session.toGuestDeviceSession())
             }
         }
         loaded.copy(
@@ -112,7 +127,8 @@ class ZhihuAccountRepository(
             val id = session.accountSlotId()
             saveAccounts(ZhihuAccounts(id, listOf(ZhihuSavedAccount(id, session))))
         } else {
-            clear()
+            val guestSession = session.toGuestDeviceSession()
+            if (guestSession.cookies.isEmpty()) clear() else saveAccounts(ZhihuAccounts(guestSession = guestSession))
         }
     }
 

@@ -109,6 +109,8 @@
 
 输入框用 `AppTokens.radius.field`（16dp 独立语义位）。纸面的「软」来自大圆角与留白，不来自阴影。
 
+1.1.0 已把阶梯值上的裸圆角全部换成 `AppTokens.radius.*`。仍保留 4 处非阶梯值，属刻意的局部几何而非遗漏：`AppNavigationBar.kt` 指示器 1dp、`ShareDialogComponent.kt` 分享卡片 2dp、`NotificationTimelineScreen.kt` 时间线节点 14dp、`PinScreen.kt` 收藏夹卡片 18dp。新增代码仍应走 token；确需非阶梯值时在提交说明里写明理由。
+
 ## 五、动效
 
 ### 供给（E13，原样保留）
@@ -202,6 +204,7 @@
 | --- | --- |
 | 底栏高度 | `AppNavigationBarHeight` = 80dp（不含系统手势区），必须有文字 |
 | 信息流顶栏 | 64dp，标题 `headlineSmall` + Bold，左右 20dp |
+| 信息流卡片 | 圆角 20dp，标题通栏在最上，头像行退到标题下方，分线从行边距起 |
 | 设置页图标块 | 36dp 圆角方块，分组容器 20dp，开关行整行可点 |
 | 开关滑块 | 开启时画对勾，关闭态不画图标 |
 

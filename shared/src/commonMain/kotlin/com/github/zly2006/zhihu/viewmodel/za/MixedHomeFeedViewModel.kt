@@ -44,6 +44,14 @@ class MixedHomeFeedViewModel :
     }
 
     override suspend fun fetchFeeds(environment: PaginationEnvironment) {
+        // 缓存阶段要知道「哪些条目是这次真正换新的」：子视图模型共享 displayItems，
+        // 同 key 的新对象会替换掉缓存对象，按对象是否变化即可区分新旧。
+        val trackingStartupCache = startupCacheSavedAtEpochMillis != null
+        val beforeFetch = if (trackingStartupCache) {
+            displayItems.associateBy { it.stableKey }
+        } else {
+            emptyMap()
+        }
         coroutineScope {
             listOf(
                 async { android.fetchFeeds(environment) },
@@ -51,6 +59,20 @@ class MixedHomeFeedViewModel :
             ).joinAll()
         }
         isLoading = false
+        // 两路子请求各自把异常转成了自己的错误状态，且失败时不会写入条目。
+        // 合并页必须接手这个错误，否则首页没有任何内容又拿不到错误，只能永远显示骨架屏。
+        if (displayItems.isEmpty()) {
+            adoptErrorFrom(web)
+            adoptErrorFrom(android)
+        }
+        if (trackingStartupCache) {
+            finishStartupCacheRefresh(
+                displayItems
+                    .asSequence()
+                    .filter { beforeFetch[it.stableKey] !== it }
+                    .mapTo(HashSet()) { it.stableKey },
+            )
+        }
     }
 
     override suspend fun recordContentInteraction(environment: ContentInteractionEnvironment, feed: Feed) {

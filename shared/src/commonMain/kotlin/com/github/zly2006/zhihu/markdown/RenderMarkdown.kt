@@ -63,6 +63,7 @@ import com.github.zly2006.zhihu.platform.rememberImageSaver
 import com.github.zly2006.zhihu.platform.rememberImageSharer
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
 import com.github.zly2006.zhihu.ui.components.LocalSegmentActionSheetHost
 import com.github.zly2006.zhihu.ui.components.LocalSegmentCommentHost
@@ -193,7 +194,7 @@ fun RenderVideoBox(
     modifier: Modifier = Modifier,
 ) {
     val navigator = LocalNavigator.current
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(AppTokens.radius.sm)
 
     Box(
         modifier = modifier

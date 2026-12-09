@@ -61,8 +61,8 @@ kotlin {
 }
 
 val debugBundle = layout.buildDirectory.dir("bin/macosArm64/debugApp/ZhihuPlusPlusUiDebug.app")
-val appVersionName = providers.gradleProperty("app.versionName").get()
-val appVersionCode = providers.gradleProperty("app.versionCode").get()
+val appVersionName = rootProject.extra["appVersionName"] as String
+val appVersionCode = (rootProject.extra["appVersionCode"] as Int).toString()
 val sharedMacosResources =
     project(":shared").layout.buildDirectory.dir("kotlin-multiplatform-resources/aggregated-resources/macosArm64")
 

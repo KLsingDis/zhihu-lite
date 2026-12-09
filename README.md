@@ -52,19 +52,29 @@ Android 直接安装 APK。桌面端（Windows、Linux）与 macOS 版本由 CI 
 - **账号数据保存在本机**，不上传到任何第三方服务器。
 - **网络请求主要发往知乎**：内容、图片和账号操作都通过知乎的接口完成。
 - **检查更新时会访问 GitHub**，只查询最新版本号，不包含账号信息。
-- **两项数据发送默认关闭**：「AIGC 标记」投票和崩溃报告都需要在设置里主动开启。开启后，相关数据会发送到上游作者的服务器 `aigc-vote.ai.fintechedu.cn`；不开启就不会发送。
+- **一项数据发送默认关闭**：「AIGC 标记」需要你在「设置 → 系统与更新」里主动开启。开启后，相关数据会发送到上游作者的服务器 `aigc-vote.ai.fintechedu.cn`；不开启就不会发送。详见 [PRIVACY.md](PRIVACY.md)。
 - **公式字体按需下载**：渲染 LaTeX 公式时，字体会从公共镜像站下载，请求不包含账号信息。
-- **没有使用统计**：上游的匿名遥测已删除。
+- **没有使用统计**：应用不含统计、广告或自动崩溃上报链路。
 
 ## 构建
 
 需要 JDK 与 Android SDK。本项目在本机使用 JDK 21 验证。
 
 ```bash
-./gradlew assembleLiteDebug                                   # Android 调试包
+./gradlew assembleLiteDebug                                   # Android 调试包（lite）
 ./gradlew :desktopApp:packageReleaseDistributionForCurrentOS # 当前系统的桌面安装包
 ./gradlew :macosApp:packageReleaseMacosApp                    # macOS 应用，需在 macOS 上执行
 ```
+
+`full` 变体额外依赖端侧句向量能力，构建前需要 Android NDK 29、Rust 工具链与 `cargo-ndk`：
+
+```bash
+rustup target add aarch64-linux-android
+cargo install cargo-ndk
+./gradlew assembleFullDebug                                 # 与 lite 分开一次调用
+```
+
+`full` 只提供 `arm64-v8a`（与 `rs-hf-tokenizer` 的编译目标一致）；其余设备请用 `lite`。
 
 开发流程与提交前检查见 [AGENTS.md](AGENTS.md) 和 [docs/engineering.md](docs/engineering.md)。
 

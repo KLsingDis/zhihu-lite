@@ -236,7 +236,7 @@ fun ContentFilterSettingsScreen(
                 SettingItemWithSwitch(
                     modifier = Modifier.testTag("contentFilterSettings:autoRefreshHomeOnStartup"),
                     title = { Text("启动时自动刷新首页") },
-                    description = { Text("关闭后优先显示上次获取的一批首页推荐；没有缓存时仍会加载新推荐") },
+                    description = { Text("开启时先显示上次缓存，再自动联网更新；关闭时只显示上次缓存，没有缓存才联网加载") },
                     checked = autoRefreshHomeOnStartup.value,
                     onCheckedChange = { checked ->
                         autoRefreshHomeOnStartup.value = checked
@@ -685,6 +685,32 @@ fun ContentFilterSettingsScreen(
                     modifier = Modifier.testTag("contentFilterSettings:blocklist"),
                     title = { Text("管理屏蔽列表") },
                     onClick = { navigator.onNavigate(Account.RecommendSettings.Blocklist) },
+                    endAction = {
+                        Icon(
+                            AppIcons.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = AppTheme.colors.onSurfaceVariant,
+                        )
+                    },
+                )
+                SettingItem(
+                    modifier = Modifier.testTag("contentFilterSettings:preferences"),
+                    title = { Text("推荐偏好") },
+                    description = { Text("按内容类型、兴趣话题和作者调整排序，只改顺序不隐藏内容") },
+                    onClick = { navigator.onNavigate(Account.RecommendSettings.Preferences) },
+                    endAction = {
+                        Icon(
+                            AppIcons.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = AppTheme.colors.onSurfaceVariant,
+                        )
+                    },
+                )
+                SettingItem(
+                    modifier = Modifier.testTag("contentFilterSettings:aigc"),
+                    title = { Text("AIGC 内容识别") },
+                    description = { Text("在本机识别疑似 AI 生成的回答和文章，可只标记、降权或隐藏") },
+                    onClick = { navigator.onNavigate(Account.RecommendSettings.Aigc) },
                     endAction = {
                         Icon(
                             AppIcons.KeyboardArrowRight,

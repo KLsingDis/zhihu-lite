@@ -87,12 +87,14 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
+import com.github.zly2006.zhihu.navigation.requestLoginPrompt
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberImagePreviewOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
@@ -666,6 +668,7 @@ fun PeopleScreen(
     val paginationEnvironment = rememberPaginationEnvironment(allowGuestAccess = false)
     val viewModel = composeViewModel { PersonViewModel(person) }
     val coroutineScope = rememberCoroutineScope()
+    val account = rememberAccountSettingsAccountState().value
 
     val pagerState = rememberPagerState(
         initialPage = peopleScreenInitialPage(person),
@@ -754,42 +757,58 @@ fun PeopleScreen(
                                 .padding(horizontal = 8.dp)
                                 .testTag(PEOPLE_SCREEN_HEADER_TAG),
                             onFollowToggle = {
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.toggleFollow(paginationEnvironment)
-                                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                    } catch (e: Exception) {
-                                        userMessages.showShortMessage("操作失败: ${e.message}")
-                                        haptic.performHapticFeedback(HapticFeedbackType.Reject)
+                                if (!account.login) {
+                                    requestLoginPrompt("关注")
+                                } else {
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.toggleFollow(paginationEnvironment)
+                                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                                        } catch (e: Exception) {
+                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                            haptic.performHapticFeedback(HapticFeedbackType.Reject)
+                                        }
                                     }
                                 }
                             },
                             onBlockToggle = {
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.toggleBlock(paginationEnvironment)
-                                    } catch (e: Exception) {
-                                        userMessages.showShortMessage("操作失败: ${e.message}")
+                                if (!account.login) {
+                                    requestLoginPrompt("屏蔽")
+                                } else {
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.toggleBlock(paginationEnvironment)
+                                        } catch (e: Exception) {
+                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                        }
                                     }
                                 }
                             },
                             onRecommendationBlockToggle = {
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.toggleRecommendationBlock(paginationEnvironment)
-                                        userMessages.showShortMessage(if (viewModel.isBlockedInRecommendations) "已屏蔽推荐" else "已取消屏蔽推荐")
-                                    } catch (e: Exception) {
-                                        userMessages.showShortMessage("操作失败: ${e.message}")
+                                if (!account.login) {
+                                    requestLoginPrompt("屏蔽推荐")
+                                } else {
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.toggleRecommendationBlock(paginationEnvironment)
+                                            userMessages.showShortMessage(if (viewModel.isBlockedInRecommendations) "已屏蔽推荐" else "已取消屏蔽推荐")
+                                        } catch (e: Exception) {
+                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                        }
                                     }
                                 }
                             },
                             onQuestionAuthorBlockToggle = {
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.toggleQuestionAuthorBlock(paginationEnvironment)
-                                        userMessages.showShortMessage(if (viewModel.isBlockedAsQuestionAuthor) "已屏蔽其提问" else "已取消屏蔽其提问")
-                                    } catch (e: Exception) {
-                                        userMessages.showShortMessage("操作失败: ${e.message}")
+                                if (!account.login) {
+                                    requestLoginPrompt("屏蔽其提问")
+                                } else {
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.toggleQuestionAuthorBlock(paginationEnvironment)
+                                            userMessages.showShortMessage(if (viewModel.isBlockedAsQuestionAuthor) "已屏蔽其提问" else "已取消屏蔽其提问")
+                                        } catch (e: Exception) {
+                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                        }
                                     }
                                 }
                             },
@@ -1142,7 +1161,7 @@ private fun FollowingSubscriptionsPage(
                 AppOutlinedButton(
                     onClick = { selectedPage = index },
                     modifier = Modifier.testTag("people_screen_subscription_tab_$index"),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(AppTokens.radius.sm),
                     colors = if (selectedPage == index) {
                         AppButtonDefaults.outlinedButtonColors(
                             containerColor = AppTheme.colors.primaryContainer,
@@ -1514,7 +1533,7 @@ private fun StatItem(label: String, value: Int, onClick: () -> Unit = {}, tag: S
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .then(if (tag != null) Modifier.testTag(tag) else Modifier)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(AppTokens.radius.sm))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp),
     ) {
@@ -1580,7 +1599,7 @@ private fun SortBar(
             modifier = Modifier
                 .weight(1f)
                 .then(if (hotTag != null) Modifier.testTag(hotTag) else Modifier),
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(AppTokens.radius.sm),
             colors = if (currentSort == "voteups") {
                 AppButtonDefaults.outlinedButtonColors(
                     containerColor = AppTheme.colors.primaryContainer,
@@ -1597,7 +1616,7 @@ private fun SortBar(
             modifier = Modifier
                 .weight(1f)
                 .then(if (timeTag != null) Modifier.testTag(timeTag) else Modifier),
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(AppTokens.radius.sm),
             colors = if (currentSort == "created") {
                 AppButtonDefaults.outlinedButtonColors(
                     containerColor = AppTheme.colors.primaryContainer,

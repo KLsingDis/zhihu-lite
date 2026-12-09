@@ -100,7 +100,7 @@ fun CollectionDialogComponent(
                                 .clickable {
                                     showCreateDialog = true
                                 },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(AppTokens.radius.md),
                             color = AppTheme.colors.primaryContainer,
                         ) {
                             Row(
@@ -160,7 +160,7 @@ private fun CollectionItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onToggle() },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppTokens.radius.md),
         color = AppTheme.colors.surfaceVariant,
     ) {
         Row(

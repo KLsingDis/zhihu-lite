@@ -23,13 +23,15 @@ import kotlin.time.Clock
 
 @Serializable
 data class BlocklistBackup(
-    val version: Int = 3,
+    val version: Int = 4,
     val exportTime: Long = Clock.System.now().toEpochMilliseconds(),
     val keywords: List<KeywordBackup> = emptyList(),
     val nlpKeywords: List<NlpKeywordBackup> = emptyList(),
     val users: List<UserBackup> = emptyList(),
     val questionAuthors: List<UserBackup> = emptyList(),
     val topics: List<TopicBackup> = emptyList(),
+    val topicPreferences: List<PreferenceBackup> = emptyList(),
+    val authorPreferences: List<PreferenceBackup> = emptyList(),
 )
 
 @Serializable
@@ -58,6 +60,14 @@ data class TopicBackup(
     val topicName: String,
 )
 
+/** 推荐偏好的备份项：类型由所在字段（话题 / 作者）决定，这里只存 id、标签和权重。 */
+@Serializable
+data class PreferenceBackup(
+    val targetId: String,
+    val label: String = "",
+    val weight: Double = 0.0,
+)
+
 data class BlocklistStats(
     val keywordCount: Int,
     val userCount: Int,
@@ -75,11 +85,13 @@ suspend fun encodeBlocklistBackup(
     userDao: BlockedUserDao,
     questionAuthorDao: BlockedQuestionAuthorDao,
     topicDao: BlockedTopicDao,
+    recommendationPreferenceDao: RecommendationPreferenceDao? = null,
 ): String {
     val allKeywords = keywordDao.getAllKeywords()
     val users = userDao.getAllUsers()
     val questionAuthors = questionAuthorDao.getAllUsers()
     val topics = topicDao.getAllTopics()
+    val preferences = recommendationPreferenceDao?.getAll().orEmpty()
 
     val backup = BlocklistBackup(
         keywords = allKeywords
@@ -91,6 +103,12 @@ suspend fun encodeBlocklistBackup(
         users = users.map { UserBackup(it.userId, it.userName, it.urlToken ?: "", it.avatarUrl ?: "") },
         questionAuthors = questionAuthors.map { UserBackup(it.userId, it.userName, it.urlToken ?: "", it.avatarUrl ?: "") },
         topics = topics.map { TopicBackup(it.topicId, it.topicName) },
+        topicPreferences = preferences
+            .filter { it.targetType == RecommendationPreference.TARGET_TOPIC }
+            .map { PreferenceBackup(it.targetId, it.label, it.weight) },
+        authorPreferences = preferences
+            .filter { it.targetType == RecommendationPreference.TARGET_AUTHOR }
+            .map { PreferenceBackup(it.targetId, it.label, it.weight) },
     )
 
     return blocklistBackupJson.encodeToString(BlocklistBackup.serializer(), backup)
@@ -102,6 +120,7 @@ suspend fun importBlocklistBackupFromJsonText(
     questionAuthorDao: BlockedQuestionAuthorDao,
     topicDao: BlockedTopicDao,
     text: String,
+    recommendationPreferenceDao: RecommendationPreferenceDao? = null,
 ): String {
     val backup = blocklistBackupJson.decodeFromString(BlocklistBackup.serializer(), text)
 
@@ -143,6 +162,31 @@ suspend fun importBlocklistBackupFromJsonText(
     backup.topics.filter { it.topicId.isNotBlank() }.forEach { topic ->
         topicDao.insertTopic(BlockedTopic(topicId = topic.topicId, topicName = topic.topicName))
     }
+    // 老版本备份没有偏好字段，这里用默认空列表兼容；导入会覆盖同 id 的现有权重。
+    recommendationPreferenceDao?.let { dao ->
+        backup.topicPreferences
+            .filter { it.targetId.isNotBlank() && it.weight > 0.0 }
+            .forEach { preference ->
+                dao.setPreference(
+                    targetType = RecommendationPreference.TARGET_TOPIC,
+                    targetId = preference.targetId,
+                    label = preference.label,
+                    weight = preference.weight,
+                )
+            }
+        backup.authorPreferences
+            .filter { it.targetId.isNotBlank() && it.weight != 0.0 }
+            .forEach { preference ->
+                dao.setPreference(
+                    targetType = RecommendationPreference.TARGET_AUTHOR,
+                    targetId = preference.targetId,
+                    label = preference.label,
+                    weight = preference.weight,
+                )
+            }
+    }
 
-    return "关键词 ${backup.keywords.size} · NLP ${backup.nlpKeywords.size} · 用户 ${backup.users.size} · 提问者 ${backup.questionAuthors.size} · 主题 ${backup.topics.size}"
+    return "关键词 ${backup.keywords.size} · NLP ${backup.nlpKeywords.size} · 用户 ${backup.users.size} · " +
+        "提问者 ${backup.questionAuthors.size} · 主题 ${backup.topics.size} · " +
+        "偏好 ${backup.topicPreferences.size + backup.authorPreferences.size}"
 }

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ContentCopy
 import com.github.zly2006.zhihu.ui.icons.GetApp
@@ -78,7 +79,7 @@ fun ExportDialogComponent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(AppTokens.radius.lg),
                 color = AppCardDefaults.cardColors().containerColor,
                 contentColor = AppTheme.colors.onSurface,
             ) {
@@ -101,7 +102,7 @@ fun ExportDialogComponent(
                             .fillMaxWidth()
                             .padding(vertical = 4.dp),
                         onClick = {},
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppTokens.radius.md),
                         color = AppTheme.colors.surfaceVariant,
                         enabled = false,
                     ) {
@@ -150,7 +151,7 @@ fun ExportDialogComponent(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppTokens.radius.md),
                         color = AppTheme.colors.secondaryContainer,
                         enabled = isHtmlExportSupported && !isExporting,
                     ) {
@@ -200,7 +201,7 @@ fun ExportDialogComponent(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppTokens.radius.md),
                         color = AppTheme.colors.secondaryContainer,
                         enabled = isImageExportSupported && !isExporting,
                     ) {
@@ -234,7 +235,7 @@ fun ExportDialogComponent(
                             onExportMarkdown()
                             onDismiss()
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppTokens.radius.md),
                         color = AppTheme.colors.secondaryContainer,
                         enabled = !isExporting,
                     ) {
@@ -307,7 +308,7 @@ fun ExportDialogComponent(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppTokens.radius.md),
                         color = AppTheme.colors.tertiaryContainer,
                         enabled = isImageExportSupported && !isExporting,
                     ) {

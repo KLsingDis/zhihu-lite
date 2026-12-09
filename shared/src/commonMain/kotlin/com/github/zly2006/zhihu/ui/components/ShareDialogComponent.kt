@@ -174,7 +174,7 @@ private fun MenuActionButton(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled) { onClick() },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(AppTokens.radius.md),
         color = if (enabled) backgroundColor else backgroundColor.copy(alpha = 0.5f),
     ) {
         Row(

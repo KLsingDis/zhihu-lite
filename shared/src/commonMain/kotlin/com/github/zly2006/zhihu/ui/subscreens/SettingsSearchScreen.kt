@@ -235,6 +235,26 @@ private val settingsSearchEntries = buildList {
     )
     add(
         SettingsSearchEntry(
+            id = "recommend.preferences",
+            title = "推荐偏好",
+            section = "推荐系统与内容过滤",
+            description = "调整内容类型权重、兴趣话题和作者偏好。",
+            destination = Account.RecommendSettings.Preferences,
+            keywords = listOf("兴趣", "话题", "作者", "权重", "更多类似", "少看"),
+        ),
+    )
+    add(
+        SettingsSearchEntry(
+            id = "recommend.aigc",
+            title = "AIGC 内容识别",
+            section = "推荐系统与内容过滤",
+            description = "在本机识别疑似 AI 生成的内容，可标记、降权或隐藏。",
+            destination = Account.RecommendSettings.Aigc,
+            keywords = listOf("AI", "AIGC", "生成内容", "降权"),
+        ),
+    )
+    add(
+        SettingsSearchEntry(
             id = "recommend.blockedHistory",
             title = "屏蔽记录",
             section = "推荐系统与内容过滤",
@@ -273,6 +293,16 @@ private val settingsSearchEntries = buildList {
             description = "调试、签名、Cookie 和实验入口。",
             destination = Account.DeveloperSettings,
             keywords = listOf("Cookie", "调试", "签名请求", "验证登录", "刷新Token"),
+        ),
+    )
+    add(
+        SettingsSearchEntry(
+            id = "about.privacy",
+            title = "隐私政策",
+            section = "关于",
+            description = "数据保存在哪里、联网请求发往何处。",
+            destination = Account.PrivacyPolicy,
+            keywords = listOf("隐私", "政策", "数据", "权限", "AIGC 上传"),
         ),
     )
     add(

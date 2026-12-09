@@ -27,13 +27,18 @@ import com.github.zly2006.zhihu.util.signZhihuFetchRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.HttpClientEngineFactory
+import io.ktor.client.plugins.api.SetupRequest
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
 import io.ktor.client.request.request
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.isSuccess
 import kotlinx.atomicfu.locks.ReentrantLock
 import kotlinx.atomicfu.locks.reentrantLock
 import kotlinx.atomicfu.locks.withLock
@@ -73,13 +78,22 @@ class ZhihuAccountClient internal constructor(
         get() = !closed && accountState.value.activeAccountId == accountId
     private val cookies = accountState.value.session.cookies
         .toMutableMap()
-    private val client = createAccountHttpClient(cookies, accountState.value.session.userAgent, accountStore.sessionLock) {
-        if (isCurrent) {
-            val current = load()
-            // 以已保存会话为准；写入失败后的同值 Cookie 仍需重试保存。
-            if (current.cookies != cookies) accountState.save(current.copy(cookies = cookies.toMutableMap()))
-        }
-    }
+    private val client = createAccountHttpClient(
+        cookies = cookies,
+        userAgent = accountState.value.session.userAgent,
+        cookieLock = accountStore.sessionLock,
+        onCookieChanged = {
+            if (isCurrent) {
+                val current = load()
+                // 以已保存会话为准；写入失败后的同值 Cookie 仍需重试保存。
+                if (current.cookies != cookies) accountState.save(current.copy(cookies = cookies.toMutableMap()))
+            }
+        },
+        beforeRequest = { host ->
+            // 游客第一次请求前补建 d_c0；没有它公开接口会被服务端当成 anticrawl 拒绝。
+            if (isZhihuWebHost(host)) accountStore.ensureGuestDeviceSession(cookies)
+        },
+    )
 
     fun load(): ZhihuAccountSession {
         val accounts = accountState.value
@@ -109,6 +123,8 @@ class ZhihuAccountClient internal constructor(
         block: suspend HttpRequestBuilder.() -> Unit = {},
     ): HttpResponse {
         check(isCurrent) { "账号客户端已失效" }
+        // 先补齐游客设备 Cookie，后面签名才能带上 d_c0。
+        accountStore.ensureGuestDeviceSession(cookies)
         accountStore.restorePendingCommentIdentities()
         check(isCurrent) { "账号客户端已失效" }
         // 仅复制 Cookie 时持锁；签名计算和网络等待保持在锁外。
@@ -232,6 +248,8 @@ class ZhihuAccountStore internal constructor(
     private val credentialRefreshes = mutableMapOf<String, CredentialRefreshState>()
     private var mutableClient = ZhihuAccountClient(this)
     private val commentIdentityMutex = Mutex()
+    private val guestDeviceMutex = Mutex()
+    private var guestDeviceFailureAt: TimeMark? = null
 
     val accountsState: StateFlow<ZhihuAccounts> = accountState.state.asStateFlow()
     val session: ZhihuAccountSession
@@ -399,6 +417,58 @@ class ZhihuAccountStore internal constructor(
         }
     }
 
+    /**
+     * 游客态补齐设备身份 Cookie。全新安装从未登录过时没有任何 Cookie，
+     * 知乎会把公开接口判成 anticrawl；上游用 `GET /signin` + `POST /udid` 换 `d_c0`。
+     */
+    internal suspend fun ensureGuestDeviceSession(liveCookies: MutableMap<String, String>) {
+        if (accountState.value.activeAccountId != null) return
+        if (liveCookies["d_c0"]?.isNotBlank() == true) return
+        if (guestDeviceFailureAt?.let { it.elapsedNow() < GUEST_DEVICE_RETRY_INTERVAL } == true) return
+        guestDeviceMutex.withLock {
+            if (accountState.value.activeAccountId != null) return
+            if (liveCookies["d_c0"]?.isNotBlank() == true) return
+            if (guestDeviceFailureAt?.let { it.elapsedNow() < GUEST_DEVICE_RETRY_INTERVAL } == true) return
+            try {
+                if (!initializeGuestDevice(liveCookies)) guestDeviceFailureAt = TimeSource.Monotonic.markNow()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                // 风控或断网时静默失败，请求照常发出，由调用方按错误态展示。
+                guestDeviceFailureAt = TimeSource.Monotonic.markNow()
+            }
+        }
+    }
+
+    private suspend fun initializeGuestDevice(liveCookies: MutableMap<String, String>): Boolean {
+        val guest = accountState.value.guestSession
+        val requestCookies = liveCookies.toMutableMap()
+        val bootstrap = createAccountHttpClient(
+            requestCookies,
+            guest.userAgent.ifBlank { DEFAULT_ZHIHU_USER_AGENT },
+        )
+        try {
+            val signin = bootstrap.get(ZHIHU_SIGNIN_URL) {
+                createDesktopHeaders(ZHIHU_HOME_URL).forEach { (name, value) -> header(name, value) }
+            }
+            if (!signin.status.isSuccess()) return false
+            val device = bootstrap.post(GUEST_UDID_URL) {
+                createZhihuLoginHeaders(requestCookies, ZHIHU_SIGNIN_REFERER_URL).forEach { (name, value) -> header(name, value) }
+                signZhihuFetchRequest(requestCookies)
+            }
+            if (!device.status.isSuccess()) return false
+            val deviceCookie = requestCookies["d_c0"]?.takeIf(String::isNotBlank) ?: return false
+            sessionLock.withLock {
+                if (accountState.value.activeAccountId != null) return@withLock
+                liveCookies["d_c0"] = deviceCookie
+                accountState.saveGuestSession(mapOf("d_c0" to deviceCookie))
+            }
+            return true
+        } finally {
+            bootstrap.close()
+        }
+    }
+
     suspend fun completeIdentityChange(
         sourceClient: ZhihuAccountClient,
         body: String,
@@ -555,10 +625,10 @@ internal class ZhihuAccountState(
         val activeId = current.activeAccountId
         val updated = if (activeId == null) {
             if (!session.login) {
-                ZhihuAccounts()
+                ZhihuAccounts(guestSession = session.toGuestDeviceSession())
             } else {
                 val id = session.accountSlotId()
-                ZhihuAccounts(id, listOf(ZhihuSavedAccount(id, session)))
+                ZhihuAccounts(id, listOf(ZhihuSavedAccount(id, session)), guestSession = current.guestSession)
             }
         } else {
             current.copy(
@@ -573,6 +643,17 @@ internal class ZhihuAccountState(
     fun saveAccount(id: String, session: ZhihuAccountSession) {
         val current = value
         persist(current.copy(accounts = current.accounts.map { if (it.id == id) it.copy(session = session) else it }))
+    }
+
+    /** 游客态只更新设备 Cookie，保留已保存账号列表不动。 */
+    fun saveGuestSession(cookies: Map<String, String>) {
+        val current = value
+        if (current.activeAccountId != null) return
+        val guestSession = current.guestSession.copy(
+            login = false,
+            cookies = cookies.filterValues(String::isNotBlank).toMutableMap(),
+        )
+        persist(current.copy(guestSession = guestSession))
     }
 
     fun savePendingCommentIdentity(id: String, session: ZhihuAccountSession?) {
@@ -618,29 +699,59 @@ internal class ZhihuAccountState(
     }
 
     fun remove(id: String) {
+        val removed = value.accounts.firstOrNull { it.id == id }?.session
         val remaining = value.accounts.filterNot { it.id == id }
         val activeId = if (value.activeAccountId == id) remaining.firstOrNull()?.id else value.activeAccountId
-        persist(ZhihuAccounts(activeId, remaining))
+        // 退出最后一个账号时保留设备 Cookie，游客态仍需用它给公开请求签名。
+        val guestSession = if (activeId == null) {
+            removed?.toGuestDeviceSession() ?: value.guestSession
+        } else {
+            value.guestSession
+        }
+        persist(ZhihuAccounts(activeId, remaining, guestSession))
     }
 
     fun removeCurrent() {
-        value.activeAccountId?.let(::remove) ?: repository.clear()
+        // 已是游客时也保留设备 Cookie，只清登录身份。
+        value.activeAccountId?.let(::remove) ?: persist(value)
     }
 
     private fun persist(accounts: ZhihuAccounts) {
-        if (accounts.accounts.isEmpty()) repository.clear() else repository.saveAccounts(accounts)
+        // 游客设备会话也要落盘，否则退出登录后公开接口会因缺少 d_c0 被服务端拒绝。
+        if (accounts.accounts.isEmpty() && accounts.guestSession.cookies.isEmpty()) {
+            repository.clear()
+        } else {
+            repository.saveAccounts(accounts)
+        }
         state.value = accounts
     }
 }
+
+internal const val GUEST_UDID_URL = "https://www.zhihu.com/udid"
+
+/** 首次补建失败后的冷却时间，避免风控期间每个请求都重启握手。 */
+private val GUEST_DEVICE_RETRY_INTERVAL = 5.minutes
+
+/** 只有知乎主站接口需要 `d_c0` 参与签名；图片 CDN 加了反而增加握手次数。 */
+private fun isZhihuWebHost(host: String): Boolean =
+    host.equals("zhihu.com", ignoreCase = true) || host.endsWith(".zhihu.com", ignoreCase = true)
 
 internal fun createAccountHttpClient(
     cookies: MutableMap<String, String>,
     userAgent: String,
     cookieLock: ReentrantLock = reentrantLock(),
     onCookieChanged: () -> Unit = {},
+    beforeRequest: (suspend (host: String) -> Unit)? = null,
 ): HttpClient {
     val configure: io.ktor.client.HttpClientConfig<*>.() -> Unit = {
         installZhihuCommonClientConfig(cookies, userAgent, onCookieChanged, cookieLock = cookieLock)
+        if (beforeRequest != null) {
+            install(
+                createClientPlugin("ZhihuGuestDeviceBootstrap") {
+                    on(SetupRequest) { request -> beforeRequest(request.url.host) }
+                },
+            )
+        }
     }
     return accountHttpClientEngineForTesting?.let { HttpClient(it, configure) }
         ?: HttpClient(accountHttpClientEngineFactory, configure)

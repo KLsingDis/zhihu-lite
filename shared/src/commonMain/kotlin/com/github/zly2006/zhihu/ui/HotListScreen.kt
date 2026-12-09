@@ -17,8 +17,13 @@
 
 package com.github.zly2006.zhihu.ui
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +39,9 @@ import com.github.zly2006.zhihu.data.HotListFeed
 import com.github.zly2006.zhihu.platform.UserMessageDuration
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppErrorState
+import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.ContentBlockMenuItems
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
@@ -111,45 +118,56 @@ fun HotListScreen(
         }
     }
 
-    Column {
-        FeedTopBar(
-            title = "热榜",
-            topInset = innerPadding.calculateTopPadding(),
-        )
-        val listPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding())
-        FeedPullToRefresh(viewModel, environment) {
-            val errorStateContent: (@Composable () -> Unit)? = viewModel.userFacingError?.let { error ->
-                {
-                    AppErrorState(
-                        error = error,
-                        onRetry = { viewModel.refresh(environment) },
+    AppScaffold(
+        containerColor = AppTheme.colors.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            FeedTopBar(
+                title = "热榜",
+                topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+            )
+        },
+    ) { scaffoldPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = scaffoldPadding.calculateTopPadding()),
+        ) {
+            val listPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding())
+            FeedPullToRefresh(viewModel, environment) {
+                val errorStateContent: (@Composable () -> Unit)? = viewModel.userFacingError?.let { error ->
+                    {
+                        AppErrorState(
+                            error = error,
+                            onRetry = { viewModel.refresh(environment) },
+                        )
+                    }
+                }
+                val skeletonContent: (@Composable () -> Unit)? = if (!viewModel.isEnd) {
+                    { FeedSkeletonList(showAvatar = false) }
+                } else {
+                    null
+                }
+                PaginatedList(
+                    items = viewModel.displayItems,
+                    listState = listState,
+                    onLoadMore = { viewModel.loadMore(environment) },
+                    modifier = Modifier
+                        .testTag(HOT_LIST_LIST_TAG),
+                    contentPadding = listPadding,
+                    isEnd = { viewModel.isEnd },
+                    footer = ProgressIndicatorFooter,
+                    emptyContent = errorStateContent ?: skeletonContent,
+                ) { item ->
+                    FeedCard(
+                        item,
+                        readingQueueSourceId = readingQueueSourceId.takeIf { isActive },
+                        thumbnailUrl = (item.feed as? HotListFeed)?.children?.firstOrNull()?.thumbnail,
+                        menuItems = { dismissMenu ->
+                            ContentBlockMenuItems(item, dismissMenu, contentBlocker)
+                        },
                     )
                 }
-            }
-            val skeletonContent: (@Composable () -> Unit)? = if (!viewModel.isEnd) {
-                { FeedSkeletonList(showAvatar = false) }
-            } else {
-                null
-            }
-            PaginatedList(
-                items = viewModel.displayItems,
-                listState = listState,
-                onLoadMore = { viewModel.loadMore(environment) },
-                modifier = Modifier
-                    .testTag(HOT_LIST_LIST_TAG),
-                contentPadding = listPadding,
-                isEnd = { viewModel.isEnd },
-                footer = ProgressIndicatorFooter,
-                emptyContent = errorStateContent ?: skeletonContent,
-            ) { item ->
-                FeedCard(
-                    item,
-                    readingQueueSourceId = readingQueueSourceId.takeIf { isActive },
-                    thumbnailUrl = (item.feed as? HotListFeed)?.children?.firstOrNull()?.thumbnail,
-                    menuItems = { dismissMenu ->
-                        ContentBlockMenuItems(item, dismissMenu, contentBlocker)
-                    },
-                )
             }
         }
     }

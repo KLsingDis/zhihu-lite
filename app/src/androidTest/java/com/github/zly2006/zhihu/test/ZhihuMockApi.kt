@@ -144,21 +144,23 @@ object ZhihuMockApi {
                 }
                 """.trimIndent(),
         )
-        mockJson(
-            method = HttpMethod.Get,
-            url = "https://api.zhihu.com/topstory/recommend?include=data%5B%2A%5D.content%2Cexcerpt%2Cheadline",
-            body = emptyFeedResponse,
-        )
-        mockJson(
-            method = HttpMethod.Get,
-            url = "https://www.zhihu.com/api/v3/feed/topstory/hot-lists/total?limit=50&mobile=true&include=data%5B%2A%5D.content%2Cexcerpt%2Cheadline",
-            body = emptyFeedResponse,
-        )
-        mockJson(
-            method = HttpMethod.Get,
-            url = "https://www.zhihu.com/api/v4/notifications/v2/recent?limit=20&include=data%5B%2A%5D.content%2Cexcerpt%2Cheadline",
-            body = emptyFeedResponse,
-        )
+        // 分页请求会把 include 拼到 URL 末尾，且 include 会随字段需求变化；按基础地址前缀匹配，
+        // 避免新增 include 字段后默认路由失配、弹出「错误 404」调试弹窗遮住被测界面。
+        listOf(
+            "https://api.zhihu.com/topstory/recommend?",
+            "https://www.zhihu.com/api/v3/feed/topstory/hot-lists/total?",
+            "https://www.zhihu.com/api/v4/notifications/v2/recent?",
+            "https://api.zhihu.com/unify-consumption/read_history?",
+            "https://api.zhihu.com/moments_v3?",
+            "https://www.zhihu.com/api/v3/moments?",
+            "https://localhost?",
+        ).forEach { urlPrefix ->
+            mockJsonPrefix(
+                method = HttpMethod.Get,
+                urlPrefix = urlPrefix,
+                body = emptyFeedResponse,
+            )
+        }
         mockJson(
             method = HttpMethod.Get,
             url = "https://api.zhihu.com/notifications/v3/message/v3?limit=20",
@@ -182,26 +184,6 @@ object ZhihuMockApi {
                 body = emptyFeedResponse,
             )
         }
-        mockJson(
-            method = HttpMethod.Get,
-            url = "https://api.zhihu.com/unify-consumption/read_history?offset=0&limit=10&include=data%5B%2A%5D.content%2Cexcerpt%2Cheadline",
-            body = emptyFeedResponse,
-        )
-        mockJson(
-            method = HttpMethod.Get,
-            url = "https://api.zhihu.com/moments_v3?feed_type=recommend&include=data%5B%2A%5D.content%2Cexcerpt%2Cheadline",
-            body = emptyFeedResponse,
-        )
-        mockJson(
-            method = HttpMethod.Get,
-            url = "https://www.zhihu.com/api/v3/moments?limit=10&desktop=true&include=data%5B%2A%5D.content%2Cexcerpt%2Cheadline",
-            body = emptyFeedResponse,
-        )
-        mockJson(
-            method = HttpMethod.Get,
-            url = "http://localhost?include=data%5B%2A%5D.content%2Cexcerpt%2Cheadline",
-            body = emptyFeedResponse,
-        )
         mockJson(
             method = HttpMethod.Get,
             url = "https://api.zhihu.com/moments/recent?type=raw",

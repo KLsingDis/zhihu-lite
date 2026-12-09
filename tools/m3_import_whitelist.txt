@@ -32,3 +32,4 @@ shared/src/jvmTest/kotlin/com/github/zly2006/zhihu/perf/JvmPerfBaselineTest.kt
 shared/src/macosMain/kotlin/com/github/zly2006/zhihu/platform/MacosUserMessageHost.kt
 shared/src/nativeMain/kotlin/com/github/zly2006/zhihu/theme/PlatformTheme.native.kt
 shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/primitives/Icon.kt
+shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/AnswerVerticalOverscroll.kt

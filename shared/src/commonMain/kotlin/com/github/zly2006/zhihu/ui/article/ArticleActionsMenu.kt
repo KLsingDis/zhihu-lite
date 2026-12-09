@@ -74,6 +74,7 @@ import com.github.zly2006.zhihu.ui.icons.FilterCenterFocus
 import com.github.zly2006.zhihu.ui.icons.Flag
 import com.github.zly2006.zhihu.ui.icons.GetApp
 import com.github.zly2006.zhihu.ui.icons.Share
+import com.github.zly2006.zhihu.ui.icons.ThumbUp
 import com.github.zly2006.zhihu.ui.icons.VisibilityOff
 import com.github.zly2006.zhihu.ui.icons.VolumeOff
 import com.github.zly2006.zhihu.ui.icons.VolumeUp
@@ -116,6 +117,7 @@ fun ArticleActionsMenu(
     onSetImmersiveDoubleTap: () -> Unit = {},
     onBlockContent: ((ContentBlockTarget) -> Unit)? = null,
     onNotInterested: ((ContentBlockTarget) -> Unit)? = null,
+    onMoreLikeThis: ((ContentBlockTarget) -> Unit)? = null,
 ) {
     val navigator = LocalNavigator.current
     val accounts by rememberZhihuAccountStore().accountsState.collectAsState()
@@ -493,6 +495,20 @@ fun ArticleActionsMenu(
                     onBlockContent?.invoke(target)
                 },
             )
+        }
+        if (onMoreLikeThis != null) {
+            val target = blockTargets.firstOrNull { !it.authorId.isNullOrBlank() }
+            if (target != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                MenuActionButton(
+                    icon = AppIcons.ThumbUp,
+                    text = "更多类似",
+                    onClick = {
+                        onDismissRequest()
+                        onMoreLikeThis.invoke(target)
+                    },
+                )
+            }
         }
         if (onNotInterested != null && blockTargets.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))

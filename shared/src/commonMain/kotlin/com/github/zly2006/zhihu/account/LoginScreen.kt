@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,9 +40,15 @@ import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
+import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
+import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppSegmentedChoice
 import com.github.zly2006.zhihu.ui.components.AppTextButton
+import com.github.zly2006.zhihu.ui.components.AppTopAppBar
+import com.github.zly2006.zhihu.ui.icons.AppIcons
+import com.github.zly2006.zhihu.ui.icons.ArrowBack
+import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Text
 
 enum class LoginMethod(
@@ -64,6 +71,8 @@ expect fun WebLoginPane(onLoginSuccess: (String) -> Unit)
 @Composable
 fun LoginScreen(
     onLoginComplete: () -> Unit,
+    onNavigateBack: () -> Unit,
+    onContinueAsGuest: () -> Unit,
 ) {
     val openExternalUrl = rememberExternalUrlOpener()
     var noticeStep by rememberSaveable {
@@ -74,45 +83,95 @@ fun LoginScreen(
     }
     var loggedInUsername by remember { mutableStateOf<String?>(null) }
     val onLoginSuccess: (String) -> Unit = { username -> loggedInUsername = username }
+    // 手机号面板自带协议说明，其它方式在这里补一句用途，避免三块内容层级不一致。
+    val methodHint = when (selectedMethod) {
+        LoginMethod.Phone -> null
+        LoginMethod.Qr -> "打开知乎 App 扫一扫。"
+        LoginMethod.Web -> "备用方式：在页面里用知乎账号登录。"
+    }
 
-    if (noticeStep < LOGIN_NOTICE_COUNT) {
-        val notice = loginNotices[noticeStep]
-        LoginNoticeScreen(
-            stepTag = "login_notice_step_${noticeStep + 1}",
-            message = notice.message,
-            secondaryButtonText = notice.secondaryButtonText,
-            onSecondaryAction = {
-                when (noticeStep) {
-                    0 -> openExternalUrl("https://www.zhihu.com/app/")
-                    1 -> openExternalUrl("https://www.zhihu.com/term/zhihu-terms")
-                }
-            },
-            onConfirm = { noticeStep++ },
-        )
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            // 登录方式互斥单选：用分段控件保持 40dp 单行，避免三个按钮被 weight 压窄后中文换行撑高。
-            AppSegmentedChoice(
-                options = supportedLoginMethods.map { it to it.label },
-                selected = selectedMethod,
-                onSelect = { selectedMethod = it },
-                tagFor = { it.tag },
+    AppScaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            AppTopAppBar(
+                title = { Text("登录知乎") },
+                navigationIcon = {
+                    AppIconButton(onClick = onNavigateBack) {
+                        Icon(AppIcons.ArrowBack, contentDescription = "返回")
+                    }
+                },
+                actions = {
+                    AppTextButton(
+                        onClick = onContinueAsGuest,
+                        modifier = Modifier.testTag("login_guest"),
+                    ) {
+                        Text("先逛逛")
+                    }
+                },
             )
-
+        },
+    ) { innerPadding ->
+        if (noticeStep < LOGIN_NOTICE_COUNT) {
+            val notice = loginNotices[noticeStep]
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                    .fillMaxSize()
+                    .padding(innerPadding),
             ) {
-                when (selectedMethod) {
-                    LoginMethod.Phone -> PhoneLoginPane(onLoginSuccess)
-                    LoginMethod.Qr -> QrLoginPane(onLoginSuccess)
-                    LoginMethod.Web -> WebLoginPane(onLoginSuccess)
+                LoginNoticeScreen(
+                    stepTag = "login_notice_step_${noticeStep + 1}",
+                    message = notice.message,
+                    secondaryButtonText = notice.secondaryButtonText,
+                    onSecondaryAction = {
+                        when (noticeStep) {
+                            0 -> openExternalUrl("https://www.zhihu.com/app/")
+                            1 -> openExternalUrl("https://www.zhihu.com/term/zhihu-terms")
+                        }
+                    },
+                    onConfirm = { noticeStep++ },
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .imePadding()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(
+                    text = "登录后同步关注、收藏、通知和阅读记录。",
+                    style = AppTheme.type.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
+                )
+
+                // 登录方式互斥单选：用分段控件保持 40dp 单行，避免三个按钮被 weight 压窄后中文换行撑高。
+                AppSegmentedChoice(
+                    options = supportedLoginMethods.map { it to it.label },
+                    selected = selectedMethod,
+                    onSelect = { selectedMethod = it },
+                    tagFor = { it.tag },
+                )
+
+                methodHint?.let { hint ->
+                    Text(
+                        text = hint,
+                        style = AppTheme.type.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                ) {
+                    when (selectedMethod) {
+                        LoginMethod.Phone -> PhoneLoginPane(onLoginSuccess)
+                        LoginMethod.Qr -> QrLoginPane(onLoginSuccess)
+                        LoginMethod.Web -> WebLoginPane(onLoginSuccess)
+                    }
                 }
             }
         }

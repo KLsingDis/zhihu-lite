@@ -59,12 +59,14 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Notification
 import com.github.zly2006.zhihu.navigation.Person
+import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.navigation.resolveContent
 import com.github.zly2006.zhihu.notification.NotificationSettingsStore
 import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppBadge
 import com.github.zly2006.zhihu.ui.components.AppBadgedBox
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
@@ -72,6 +74,7 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppPullToRefresh
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
+import com.github.zly2006.zhihu.ui.components.LoginGate
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.icons.AppIcons
@@ -117,8 +120,11 @@ fun NotificationScreen() {
     val coroutineScope = rememberCoroutineScope()
     val userMessages = rememberUserMessageSink()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val account = rememberAccountSettingsAccountState().value
 
-    LaunchedEffect(lifecycleOwner, environment) {
+    LaunchedEffect(lifecycleOwner, environment, account.login) {
+        // 游客没有消息可拉，避免未登录时刷新直接失败。
+        if (!account.login) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             viewModel.refresh(environment)
         }
@@ -135,7 +141,7 @@ fun NotificationScreen() {
                     }
                 },
                 actions = {
-                    if (viewModel.unreadCount > 0) {
+                    if (account.login && viewModel.unreadCount > 0) {
                         AppIconButton(onClick = {
                             coroutineScope.launch {
                                 if (viewModel.markAllAsRead(environment)) {
@@ -158,6 +164,23 @@ fun NotificationScreen() {
             )
         },
     ) { paddingValues ->
+        if (!account.login) {
+            // 游客只看登录入口，不挂下拉刷新，避免误触后请求返回未登录错误。
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp),
+            ) {
+                LoginGate(
+                    onLogin = { requestLoginNavigation() },
+                    compact = true,
+                    title = "登录后查看消息",
+                    description = "赞同、评论和关注提醒会汇总在这里。",
+                )
+            }
+            return@AppScaffold
+        }
         AppPullToRefresh(
             isRefreshing = viewModel.isLoading,
             onRefresh = { viewModel.refresh(environment) },
@@ -231,7 +254,7 @@ private fun NotificationCategoryRow(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(AppTokens.radius.md))
                     .testTag("notification_category_${category.entryName}")
                     .clickable { onCategoryClick(category) }
                     .padding(vertical = 4.dp),
@@ -511,7 +534,7 @@ fun NotificationItemView(
             notification.sourceText().takeIf { it.isNotBlank() }?.let { sourceText ->
                 Spacer(modifier = Modifier.height(10.dp))
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(AppTokens.radius.sm),
                     color = AppTheme.colors.surfaceVariant.copy(alpha = 0.5f),
                     modifier = Modifier.fillMaxWidth(),
                 ) {

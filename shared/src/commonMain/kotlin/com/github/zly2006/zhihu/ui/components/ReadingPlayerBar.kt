@@ -53,6 +53,7 @@ import com.github.zly2006.zhihu.reading.ReadingPlaybackStatus
 import com.github.zly2006.zhihu.reading.ReadingPlayerState
 import com.github.zly2006.zhihu.reading.ReadingQueueItem
 import com.github.zly2006.zhihu.theme.AppTheme
+import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Check
 import com.github.zly2006.zhihu.ui.icons.GraphicEq
@@ -110,7 +111,7 @@ fun ReadingPlayerBar(
 ) {
     val item = state.currentItem ?: return
 
-    val containerShape = RoundedCornerShape(28.dp)
+    val containerShape = RoundedCornerShape(AppTokens.radius.xlInc)
     Box(
         modifier = modifier
             .fillMaxWidth()

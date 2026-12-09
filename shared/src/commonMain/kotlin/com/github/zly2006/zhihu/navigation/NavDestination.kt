@@ -128,6 +128,12 @@ data object Account : TopLevelDestination {
         data object Blocklist : NavDestination
 
         @Serializable
+        data object Aigc : NavDestination
+
+        @Serializable
+        data object Preferences : NavDestination
+
+        @Serializable
         data object BlockedFeedHistory : NavDestination
     }
 
@@ -144,6 +150,9 @@ data object Account : TopLevelDestination {
 
     @Serializable
     data object OpenSourceLicenses : NavDestination
+
+    @Serializable
+    data object PrivacyPolicy : NavDestination
 
     @Serializable
     data object DeveloperSettings : NavDestination {
@@ -237,6 +246,9 @@ data class Article(
     val contentPreviewKey: String? = null,
     val authorBadgeJson: String? = null,
     val createdAt: Long = 0L,
+    /** 列表已有的赞同/评论数，详情返回前先用它渲染底栏，避免 0 → 实际值跳动。 */
+    val voteUpCount: Int = 0,
+    val commentCount: Int = 0,
 ) : NavDestination {
     /** 路由只携带 JSON 字符串（自定义类无法作为 navigation-compose 的路由参数），消费面统一走此属性。 */
     val authorBadge: OfficialBadge?

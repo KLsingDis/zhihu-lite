@@ -119,3 +119,40 @@ $env:JVM_PERF_BASELINE="1"
 ```
 
 结果在 `shared/build/test-results/jvmTest/TEST-com.github.zly2006.zhihu.perf.JvmPerfBaselineTest.xml` 的 `<system-out>` 里，每行以 `PERF ` 开头。多轮复测时重复执行上面的命令，取中位数的分布而不是单轮值。
+
+## 八、冷启动缓存优先（stale-while-revalidate，2026-12-06）
+
+目标不是把网络请求变快，而是把「用户看到第一屏内容」与「网络第一页到达」解耦：启动先渲染上次会话的首屏快照，网络结果到了再把新内容排到前面。
+
+### 做法
+
+| 环节 | 实现 |
+| --- | --- |
+| 快照编解码 | `ui/FeedStartupSnapshot.kt`：`encodeFeedStartupSnapshot` / `decodeFeedStartupSnapshot`，格式为 `{savedAtEpochMillis, items}`；只保留前 10 条并丢弃 `raw`，避免多态字段冲突与体积膨胀；兼容上一版的裸数组格式（视为时间未知，仍可用） |
+| 磁盘读写 | `ui/FeedStartupCache.kt`：`readFeedStartupCache` / `writeFeedStartupCache`，在 `Dispatchers.Default` 执行，任何失败都按「没有缓存」处理；超过 24h（`FEED_STARTUP_CACHE_MAX_AGE_MILLIS`）按无缓存处理 |
+| 缓存文件名 | 首页 `home_feed_startup_cache_<mode>_<accountScope>.json`；关注页 `feed_startup_cache_follow_recommend_<accountScope>.json` / `..._follow_dynamic_...`。空账号落 `guest`，换账号不串内容。旧的无账号维度文件名不迁移——它本身就分辨不出内容属于谁 |
+| 上屏与重排 | `BaseFeedViewModel.showStartupCache` 只在列表为空时写入缓存并记住 `startupCacheSavedAtEpochMillis`；网络第一页到达后，单路模式用 `mergeFreshPageOverCached` 按服务端顺序把新页整体排到前面，MIXED 模式由 `MixedHomeFeedViewModel` 在 `joinAll` 后按对象身份判定新旧，调用 `finishStartupCacheRefresh` |
+| 重复 key | 新对象顶替旧对象（`addDisplayItems` 原地替换），不再保留缓存里的旧对象——旧对象的 `raw` 已被快照丢弃，留着就再也拿不回来 |
+| 写缓存时机 | 只写「当前首屏」`displayItems.take(10)`；`startupCacheSavedAtEpochMillis != null`（列表仍是缓存内容）时不重写，避免每次退后台都用新时间戳给旧缓存续命 |
+| 刷新语义 | `autoRefreshHomeOnStartup` 现在只表示「启动后是否联网刷新」，不再表示「跳过缓存」；关掉它时展示缓存但不发请求，打开时（默认）缓存先上屏、随后静默刷新 |
+| 清空时机 | 手动刷新、下拉刷新、重选 tab 刷新都会清掉 `startupCacheKeys` / `startupCacheSavedAtEpochMillis` 并清空列表，走原来的骨架屏 → 新内容路径 |
+| 横幅优先级 | 有内容且请求失败 → 红色错误横幅（不再要求错误属于连接问题）；否则有缓存时间戳且有内容 → `FeedStaleCacheBanner`（「正在显示上次缓存 · X 前更新」，时间未知时只写「正在显示上次缓存」）。失败或空页不清 `savedAt`——内容确实还是旧的 |
+
+### 同类产品对照
+
+主流信息流客户端（知乎官方、微博、小红书、X/Twitter 一类）普遍采用同一模式：本地快照先出内容，请求回来后增量更新，失败时保留旧内容并提示。区别只在缓存粒度（整页/单卡）与是否展示「上次更新于 X」。本实现选择整页首屏快照 + 最多 10 条，理由是启动阶段只需要填满首屏，更深的缓存收益低于解码与内存成本。
+
+### 设备实测（2026-12-06，设备 `2c322698`）
+
+| 场景 | 结果 |
+| --- | --- |
+| 首页冷启动（force-stop 后 2.2s 截图） | 卡片、标题、摘要已在屏，顶栏通知角标随网络结果补上，无骨架屏 |
+| 首页冷启动 5s | 图片、通知角标补齐，列表顺序保持缓存优先 |
+| 首页冷启动 + 缓存横幅 | 缓存先上屏时顶部出现「正在显示上次缓存 · 刚刚更新」，约 6s 后联网成功横幅消失，新内容排到最前（MIXED 重排生效） |
+| 关注 → 推荐（首次进入 1.2s 截图） | 缓存卡片已出，横幅为时间未知的「正在显示上次缓存」，联网后消失 |
+| 关注 → 动态（冷启动后 1.2s 截图） | 缓存卡片已出，不再长时间停在骨架屏；正常加载时不出现横幅 |
+| 飞行模式冷启动 | 缓存内容 + 红色错误横幅「无法连接网络 · 请检查 Wi-Fi 或移动数据是否可用，然后重试。」+ 重试按钮 |
+| 恢复网络后点重试 | 错误横幅消失，内容刷新为新结果 |
+| 缓存文件 | 确认新格式 `{"savedAtEpochMillis":...,"items":[...]}`，文件名为 `home_feed_startup_cache_mixed_<账号 id>.json`、`feed_startup_cache_follow_recommend_<账号 id>.json` |
+
+已知限制：动态首次请求偶发被服务端重置（本机网络/风控），与缓存逻辑无关；无缓存时仍会走骨架屏。

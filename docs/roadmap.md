@@ -2,6 +2,8 @@
 
 两条轨道并行记账：**外观与性能轨道（E）**是当前主线，**功能轨道（M）**来自 `docs/secondary-dev-prd.md`；E5 之后进入 M7 大屏适配，M3 顺延。
 
+**当前交付目标：严格按 PRD 全量交付 `1.0.0`，期间不发中间 Release。范围、阶段、出口标准与默认裁决见 `docs/release-1.0-plan.md`。**
+
 每完成一项就更新本页状态；某项被阻塞必须写清缺什么。
 
 ## 一、外观与性能轨道（E）
@@ -15,8 +17,8 @@
 | E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 进行中（JVM 基线与 Macrobenchmark 模块均就绪，见 `docs/perf-baseline.md`；设备运行并入 E6） |
 | E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 已完成（净删 2024 行，见下文 E5 完成记录；功能清单回归受设备阻塞，见 E6） |
 | E6 | 设备级验证 | 真机或 AVD 上验证断网、真实错误、滚动掉帧、动效终点 | 进行中（真机 Xiaomi 2210132C 通道已打通；动效终点/E11 三项真机验收与品牌图标核对已完成，见 E11 完成记录；断网、真实错误响应、120Hz 掉帧实测仍未做） |
-| E7 | 配色统一为 X：默认直出 X 调色板、语义色收口、动态取色降为可选 | 默认亮暗均为 X 身份色；状态色只走 `AppTokens.semantic`；六页亮暗截图签核 | 代码与文档完成（`1cda8a8e` / `034b35ec` / E7-3），待六页亮暗截图签核 |
-| E8 | UI 一致性治理：页面脚手架接入、共享转场、圆角/字号收口、动效开关与文档剩余矛盾 | 见 `docs/ui-x-consistency-review.md` 第七节 | 未开始 |
+| E7 | 配色统一为 X：默认直出 X 调色板、语义色收口、动态取色降为可选 | 默认亮暗均为 X 身份色；状态色只走 `AppTokens.semantic`；六页亮暗截图签核 | 代码与文档完成（`1cda8a8e` / `034b35ec` / E7-3）；旧六页签核随 E14 重写作废，需在 1.1.0 构建上重出 12 张，无设备记阻塞项（不作 1.1.0 出口条件） |
+| E8 | UI 一致性治理：页面脚手架接入、共享转场、圆角/字号收口、动效开关与文档剩余矛盾 | 见 `docs/ui-x-consistency-review.md` 第七节 | 1.1.0 已收口：`CommentScreen` 四态 + `AppScaffold`、`FollowScreen` / `HotListScreen` 接入（E8-1/2）；阶梯裸圆角 token 化，4 处非阶梯值留档（E8-4）；文档矛盾回归核对（E8-5）；`AppNavTransitions` / 减少动效 / 按压缩放核销；裸字号因 E14 非 M3 字阶进 1.2（先出语义字阶表 + 截图签核） |
 | E9 | 品牌简化：清除上游用户可见痕迹（社区入口、徽章链、公告链、遥测）、翻页整组、duo3 实验组；外观设置收敛为明暗 + 动态取色 + 字号 | 每提交门禁三连全绿；被删偏好键与符号全库零残留；AGPL 头与技术标识不动；docs 同步 | 已完成（`6d176ee8`…`20a99ae2` 品牌/社区/徽章/公告/遥测/翻页组/外观收敛/duo3 组删除 + 更新源改指自建发版仓库 `KLsingDis/zhihu-lite`；JVM 截图面前端测试通过，见下文 E9 完成记录；设备级逐屏与动效验收并入 E6） |
 | E10 | M3E 视觉全量：形状与排版切到 Expressive 官方档位，解锁 alpha 组件内置新形态；设置页单选组换 SegmentedButton | 主题根不再用旧 5 档 shapes / 上游 typography 覆盖默认；`AppTokens.shapes` 扩到 8 档并逐点重映射消费面；六屏截图核对层级与中文行长；每提交门禁三连全绿；`docs/design.md` 形状/排版表同步 | 代码与文档完成（形状 8 档 `5ee6b8a1`、双层字阶 `d4f3e30f`、主题模式/评论区样式/信息流样式单选组切 `AppSegmentedChoice` 分段按钮）；JVM 截图核对设置页分段组已过，设备端逐屏验收并入 E6 |
 | E11 | 验收体验修复：长文上滑顶栏不展开、打开回答跳动、页面转场不丝滑（顶栏 enterAlways、路由预填 + 占位 + 缓存恢复、转场收敛单一实现、卡片→文章共享元素） | 每提交门禁三连全绿（动到 androidTest 引用面加跑第四项）；视觉改动临时 JVM 截图核对后即删；核心逻辑有单测；真机观感验收并入 E6 | 已完成（`5ef35c5f` / `a8220609` / `86e64c35` / `89098d8f` / `9cffc2cd` + 真机白屏修复 `2e3c6c88`，见下文 E11 完成记录；真机三项验收通过） |
@@ -92,6 +94,8 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 第一个假设（`MdAst.extractInlineChildren` 的 O(n²) 空白节点判断）已实测量证伪，改动已回退；结论与下一步定位写在基线文档第五节。
 - 入口用例 `JvmPerfBaselineTest` 受 `JVM_PERF_BASELINE=1` 门控，不进日常门禁。
 - `benchmark` 模块（Macrobenchmark）已建立（`3368b201`），R8 走 `testProguardFiles`，missing-class 走 7 条 dontwarn + androidx.test 反射保持；设备侧数字仍阻塞，见第三节。
+- 冷启动改为缓存优先（stale-while-revalidate）：首页与关注页两个 tab 各自保存首屏快照，启动先出内容再联网重排；`autoRefreshHomeOnStartup` 收窄为「是否联网刷新」。做法、同类产品对照与真机截图结论写在 `docs/perf-baseline.md` 第八节。真机实测：首页冷启动 2.2s 已有内容，关注/动态切页 1.2s 已有内容。
+- 缓存优先补完账号隔离与时效：文件按账号维度命名（空账号落 `guest`），快照带 `savedAtEpochMillis`，24h 过期按无缓存处理；新对象顶替同 key 旧对象（旧缓存对象的 `raw` 已丢，留着也补不回来）；新增 `FeedStaleCacheBanner` 显示缓存更新时间，错误横幅优先于缓存横幅，失败/空页不清时间戳。真机验证：横幅随联网成功消失、飞行模式显示错误横幅、恢复网络点重试后横幅消失。
 
 ### E5 的完成记录
 
@@ -161,6 +165,13 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 阻塞已解除（2026-12-04）：首个 Release `0.32.1` 已经 REST API 发布到 `KLsingDis/zhihu-lite`（资产 `qingyue-lite.apk`），应用内「检查更新」真机实测显示「已经是最新版本」，404 不再出现。发版与验收记录见 E13 完成记录。
 
+### 2026-12-05 局部恢复：底部上滑切换下一个回答
+
+- 用户反馈原版「滑到底部继续上滑看下一个回答」消失；根因是 E9 `52b9539b` 删除翻页/回答切换整组功能。
+- 只恢复 `AnswerVerticalOverscroll` + 预览卡 + `ArticleScreen` 接线，不恢复翻页设置组、音量键翻页、横向切回答、双击动作、阅读播放器偏移状态。
+- 默认灵敏度 1.0、触发阈值 80dp；保留「下一个回答」FAB；预览卡底部让出文章操作栏 96dp。
+- 验证：`dampedOverscrollOffset` JVM 单测、门禁全绿；真机滑到底上滑可切到下一个回答，预览标签「松手切换」可见。预览卡的作者/标题依赖下一个回答预取完成，未完成时仅显示标签。
+
 ### E11 的完成记录
 
 修复用户验收发现的三个体验问题，分五个提交，每提交均通过门禁（`assembleLiteDebug`、4 个 ktlint source set、`:shared:jvmTest`；E11-5 另加 `:app:compileLiteDebugAndroidTestKotlin`）：
@@ -187,6 +198,11 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
   - 真机验收同时暴露并修复了 E11-2 的启动白屏崩溃：`Article.authorBadge: OfficialBadge?` 自定义类路由字段让 navigation-compose 2.9.2 在 `composable<Article>` 注册期抛 `IllegalArgumentException`，改为 `authorBadgeJson: String?` 承载（`2e3c6c88`，附 3 个路由承载单测）。
 
 本轮未排期的遗留：Markdown 无尺寸图片解码引起的跳动；deeplink 回 tab 时 `scrollToPage` 瞬时跳。
+
+### 1.2 已登记遗留
+
+- **裸字号收口（E8-4 余下部分）**：E14 已把字阶重定为 hero 22 / body 15 / meta 13 / eyebrow 12 / 页标题 26，均非 M3 档位。直接换 `Typography` 会改动已签核视觉，且本机无设备只能靠 JVM 截图核对。1.2 先出语义字阶表（命名 + 用途 + 截图），签核后再替换 `fontSize = 数字.sp`。
+- P4 / snackbar 统一消息通道（`UserMessageSink` 语义化 + `AppScaffold` 的 `snackbarHost` 槽位）：属 1.2 功能项，不在 1.1.0 修文档矛盾的范围。
 
 ### E12 的完成记录
 
@@ -230,11 +246,42 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 真机验收（Xiaomi 2210132C，录屏抽帧）：底栏点击 ~200ms crossfade 无位移无白屏 PASS、横滑跟手 PASS、减少动效 A/B PASS（观测点取底栏 autoHide 滑动；设置页 push 因首组合掉帧不可用作观测点，已注记）。临时 JVM 截图核对后用例与截图已删。
 
-发版与装机（委托范围内）：liteRelease 沿用 `~/.android/debug.keystore` 签名（与设备旧包同身份，覆盖安装保留登录态；正式签名线留 M6）；GitHub Release `0.32.1`（release id 468165256）发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,053,088 字节，contentType 符合 updater 过滤口径）；真机覆盖安装实测 versionName=0.32.1 / versionCode=752 / 无 DEBUGGABLE，启动无崩溃；应用内「检查更新」显示「已经是最新版本」。验收临时改动的用户设置（autoHideBottomBar、animator_duration_scale）均已恢复原值。
+发版与装机（委托范围内）：liteRelease 沿用 `~/.android/debug.keystore` 签名（与设备旧包同身份，覆盖安装保留登录态；正式签名线留 M6）；GitHub Release `0.32.1`（release id 468165256，2026-12-06 复核为 **draft**：未生成 tag、`releases/latest` 不可见；同日按用户确认删除）曾创建于 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,053,088 字节，contentType 符合 updater 过滤口径）；真机覆盖安装实测 versionName=0.32.1 / versionCode=752 / 无 DEBUGGABLE，启动无崩溃。验收临时改动的用户设置（autoHideBottomBar、animator_duration_scale）均已恢复原值。
+
+后续发版（2026-12-06）：`0.32.2`（versionCode=753，HEAD `295706ca`，release id 470559288，标题「这也 0.32.2」）已发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,069,476 字节，SHA-256 `ec36a071…05414c0`，contentType 符合 updater 过滤口径），匿名 `releases/latest` 已指向该版本；真机 2c322698 覆盖安装实测 versionName=0.32.2 / versionCode=753 / 无 DEBUGGABLE，登录态保留，首页仅保留「+」FAB、卡片标题通栏，应用内「检查更新」显示「已经是最新版本」。`0.32.1` 草稿已按用户确认删除；当前仅存 `0.32.2` 一个 Release 与 tag。
+
+正式发版（2026-12-07）：`1.0.0`（versionCode=754，HEAD `9b03cd7a`，包内 `GIT_HASH=d9ddc3b`，release id 471783226，标题「这也 1.0.0」，tag `1.0.0`）已发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,102,228 字节，SHA-256 `fedac06b…4483d7037`）与 `qingyue-full.apk`（44,316,469 字节，SHA-256 `9613f071…29d8ea6a76`），contentType 均为 `application/vnd.android.package-archive`；匿名 `releases/latest` 与 `tags` 复核 tag/资产/正文均正确。
+
+发布前复核（2026-12-07）：匿名 `releases/latest`、`releases` 列表与 `tags` 全为空，网页端只有一个 `0.32.2` 残留草案——即上一段的 `0.32.2` 已不处于已发布状态（原因未查明，可能是网页端撤销/删除）。本次 `1.0.0` 发布后匿名 API 恢复正常，当前仓库仅有 `1.0.0` 一个 Release 与 tag；`0.32.2` 草案未动，留待用户裁决。
 
 已知缺口（当时记录不修，后经用户裁决=修、已另立提交修复）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。定因、六处修复、JVM 取证与基线对照见 `docs/motion-e13-plan.md` §八；真机回归清单仍待设备许可。
 
 macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧验证留待 mac 设备（见阻塞项）。
+
+### 登录与未登录态改造（`handoff/2026-12-05-login-redesign`）的完成记录
+
+按 `docs/open-design/login-redesign-plan.md` 实施，P1/P2 已落地（`ab4f13a5`；前置 cherry-pick `d1c09f3d`、`7e14e9b5`）：
+
+| 范围 | 内容 |
+| --- | --- |
+| 登录页 | 返回 + 「登录知乎」标题、`AppSegmentedChoice` 三方式、扫码/网页提示行、`imePadding()`；手机号面板去掉重复标题 |
+| LoginGate | 账户页、关注、通知共用；关注与通知未登录不再请求接口 |
+| 拦截弹层 | 赞同/反对、收藏、关注/屏蔽、评论未登录统一弹层，「去登录」跳登录页 |
+| testTag | 新增 `login_gate_root`、`login_gate_login`、`login_prompt_sheet`、`login_prompt_confirm`、`login_prompt_cancel`，保留三个 `login_mode_*` |
+
+P3 真机验收已完成（2026-12-05，Xiaomi M2012K11AC / Android 13）：五条验收在登录态与游客态均通过，暗色 + 字体 1.3 与横屏（2320×1080）复验通过，截图归档在 `docs/qa/login-redesign-p3/`。门禁四连（`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`）在 Windows 本机全绿。
+
+P3 期间收敛的游客态问题（对照上游 `allowGuestAccess = WEB` 策略）：
+
+| 问题 | 处理 |
+| --- | --- |
+| 游客首页无限骨架屏 | `PaginationViewModel` 错误字段改为 Compose 状态；`MixedHomeFeedViewModel` 接手子视图模型错误；失败展示 `home_error_state` |
+| 游客接口被判 anticrawl | 退出登录保留设备 Cookie `d_c0`；游客请求统一走 `ZhihuAccountClient`，`d_c0` 参与 `x-zse-96` 签名 |
+| 安卓推荐接口要求登录 | 游客强制 WEB 推荐模式，避免双路并发加速触发风控 |
+| 首页反复弹登录 | 每会话只自动引导一次；登录页新增「先逛逛」（`login_guest`），写入 `loginForRecommendation=false` |
+| 原始 403 JSON 弹窗 | `need_login` 归类为「需要登录」友好弹层，「去登录」/「取消」 |
+
+已知限制：游客高频请求触发的服务端风控升级无法在客户端绕过；测试网络被判 `unhuman` 人机验证时，即使已有 `d_c0`，游客读取仍会被 403 拦截，只能引导到网页版验证。全新安装的设备身份问题已解决（`ZhihuGuestDeviceBootstrap` 通过 `GET /signin` + `POST /udid` 补建 `d_c0`）。
 
 ## 二、功能轨道（M，来自 PRD）
 
@@ -243,10 +290,10 @@ macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧�
 | M0 | 工具链与基线构建 | 已完成 |
 | M1 | 改名、token、错误中文化 | 已完成（设备验证缺口见下） |
 | M2 | 顶栏收敛、`FeedCard` 时间线、骨架屏、暗色校正 | 已完成 |
-| M3 | 屏蔽补全（作者 + 内容）、内容类型开关 | 进行中（F4 屏蔽、F3 类型开关、「不感兴趣」已完成，见下文；真机核对受设备阻塞） |
+| M3 | 屏蔽补全（作者 + 内容）、内容类型开关 | 代码与真机核对均完成（2026-12-06，证据见 `docs/qa/m3/`）；想法/热榜正向命中与六处列表跨页确认并入 1.0.0 的 P5 回归 |
 | M4 | 动效与反馈 | 并入 E2/E3 |
-| M5 | 推荐偏好与 AIGC 判定 | 未开始 |
-| M6 | 合规与发布 | 未开始 |
+| M5 | 推荐偏好与 AIGC 判定 | F5 AIGC 端侧判定已完成（2026-12-06，规则可解释 + 单测 + 视觉核对，样本待补）；F6 推荐偏好已完成（2026-12-06，类型权重 + 话题 / 作者偏好 + 更多类似，数据库 v10） |
+| M6 | 合规与发布 | 产物已备（2026-12-06）：`CHANGELOG.md`、`PRIVACY.md` + App 内隐私政策页、关于页入口、版本线 1.0.0 / 754、发布文案，lite 4.1 MB / full 44.3 MB（仅 arm64-v8a）均构建并验签；GitHub 上传、全量回归与 full 装机待 P5 |
 | M7 | 大屏适配（平板 / 折叠 / 桌面宽屏） | 进行中（探针通过，见 `docs/tablet-adaptation.md`） |
 
 执行顺序：E5 → M7 → M3 → M5 → M6（M6 发布必须最后）。M7 编号按立项顺序，不代表排在 M3 之前已开工。
@@ -272,6 +319,21 @@ M3 已落地的语义：
 - 「不感兴趣」与屏蔽分开存储（`NotInterestedRecord`，v9 迁移）：被点内容永久剔除，作者 / 话题只做稳定后移（同类降权但不消失），撤销只删记录并放回条目，不回收 LOCAL 推荐引擎的负反馈。
 - 详情页点「不感兴趣」只写记录并提示，无法同时移除返回栈里的列表条目。
 
+### M3 真机核对（2026-12-06）
+
+设备 `2c322698`（Xiaomi 2210132C，已装 0.32.2 / 753 release），证据与结论表见 `docs/qa/m3/README.md`（18 张截图）。
+
+已实测通过：
+
+- F3：类型开关可切换并持久化；隐藏视频 / 想法 / 热榜同时开启后首页正常渲染，无崩溃与空白（隐藏视频属间接验证：开关开启后首屏无视频卡片）；核对后全部复原为关。
+- F4 屏蔽作者：详情页入口 → 确认弹窗 → Snackbar「已屏蔽用户「奥特之父」」→ 下一次刷新后从首页消失 → 屏蔽列表统计 1 → 解除后归零并显示「暂无屏蔽用户」。
+- F4 屏蔽内容：条目**立即**移除，Snackbar 带被屏蔽标题与「撤销」；「已屏蔽内容」分页显示「屏蔽内容 · 城闭喧 · 12-06 11:43」；删除后提示「已取消屏蔽」并回到「暂无屏蔽内容」；撤销后条目立即回原位。
+- F6.3 不感兴趣：条目立即移除，Snackbar「已减少「猛药美白…」的推荐」；撤销后立即回原位。
+
+未直击、并入 1.0.0 的 P5 回归：想法 / 热榜开关的正向命中（本次首页、关注、日报均未出现该类型卡片）、六处列表逐处确认同一条被屏蔽内容消失、「不感兴趣」重新进入后不再出现（无管理页，Snackbar 消失后不可再验）。
+
+核对后设备数据已复原（屏蔽用户 0、已屏蔽内容 0、类型开关全关）；仅残留 1 条不可管理的「不感兴趣」记录。
+
 ## 三、阻塞项
 
 | 阻塞 | 影响 | 解除条件 |
@@ -286,6 +348,9 @@ M3 已落地的语义：
 | ~~真机当前未连接~~ 已解除：56ab4991 已连接（2026-12-04），API 36 / HyperOS V816，SEGMENT_*/TOGGLE_* 原生生效无需回退；b/c 逐期真机随验完成 | 剩余缺口：触觉四象限取证须物理手指配合（d 期验收）、发版前装机冒烟随发版执行 | d 期验收时物理手指配合完成四象限 |
 | full 变体本机不可编译（既有环境阻塞，2026-12-04 核实本机无 cargo/rustup，`:sentence_embeddings:buildRustLib` 必败） | E14-c 的 `app/src/full/.../NLPKeywordManagementScreen.kt` 修复（CardDefaults→AppCardDefaults，与 lite 侧已编译验证的 QRCodeScanActivity 完全同模式）未经 full 编译验证；lite 门禁不受影响 | 在有 Rust 工具链的机器上跑 `:app:compileFullDebugKotlin`（须与 lite 任务分开 Gradle 调用，shared/build.gradle.kts guard） |
 | 更新通道 404 复现（2026-12-04 真机走查 beab189 debug 包 snackbar 实证：`api.github.com/re...` 404；与 0.32.1 发布后「404 不再出现」记录矛盾） | 应用内「检查更新」不可用；发版线验收阻塞 | 发版前查 `KLsingDis/zhihu-lite` 仓库可见性/改名/限流与 updater 请求 URL，真机复现并修复 |
+| 登录改造游客态已知限制 | ~~全新安装无 `d_c0`~~ 已解决：`ZhihuGuestDeviceBootstrap` 用 `GET /signin` + `POST /udid` 补建设备身份；剩余为服务端 `unhuman` 人机验证与高频请求风控升级，客户端无法绕过 | 等待服务端策略放宽；验证码需引导到网页版完成 |
+| 1.1.0 设备走查未做（本机当前无可用设备 / 未获许可） | E7 六页亮暗 12 张需在 1.1.0 构建上重出；E14-d 触觉四象限（须物理手指）、sheet 拖拽；`AppScaffold` 改造后的 inset 与评论 sheet 圆角视觉核对；覆盖安装 1.0.0 → 1.1.0 与 launcher 掩膜 | 取得设备许可后逐项执行并留证据 |
+| 1.1.0「检查更新」正向命中无法验证（线上无更高 Release） | 只回归了「已是最新」；正向命中留待下一次真实发布 | 发布 1.1.0 后再装旧包验证 |
 
 ## 四、横切约定
 

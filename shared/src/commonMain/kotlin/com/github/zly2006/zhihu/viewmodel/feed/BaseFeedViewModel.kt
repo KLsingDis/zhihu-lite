@@ -48,11 +48,74 @@ abstract class BaseFeedViewModel : PaginationViewModel<Feed>(typeOf<Feed>()) {
     var isPullToRefresh by mutableStateOf(false)
         protected set
 
+    /** 启动缓存上屏时的条目 key；网络第一页到达后据此把新内容重排到前面。 */
+    private var startupCacheKeys: Set<String>? = null
+
+    /**
+     * 当前列表来自启动缓存时，缓存的写入时间（0 表示旧格式、时间未知）。
+     * 联网拿到第一页后自动清空，界面据此收起「正在显示上次缓存」提示。
+     */
+    var startupCacheSavedAtEpochMillis: Long? by mutableStateOf(null)
+        private set
+
     override fun processResponse(environment: PaginationEnvironment, data: List<Feed>, rawData: JsonArray) {
         super.processResponse(environment, data, rawData)
         val loadedItems = data.flattenFeeds().map { createDisplayItem(environment, it) }
-        addDisplayItems(loadedItems)
         latestLoadedDisplayItems.value = loadedItems
+
+        if (startupCacheKeys == null) {
+            addDisplayItems(loadedItems)
+            return
+        }
+        // 空页不算真的更新过：保留缓存横幅，避免「还是旧内容却没有提示」。
+        if (loadedItems.isEmpty()) return
+        // 缓存阶段：按服务端顺序把这一页整体排到前面，并用新对象覆盖同 key 的缓存对象。
+        startupCacheKeys = null
+        startupCacheSavedAtEpochMillis = null
+        replaceDisplayItems(mergeFreshPageOverCached(displayItems.toList(), loadedItems))
+    }
+
+    /**
+     * 先把上次会话的首屏缓存放到列表里，让冷启动立刻有内容，再由调用方请求第一页。
+     *
+     * 列表已有内容时不做任何事：缓存只服务于空白首屏，不能覆盖用户正在看的东西。
+     */
+    fun showStartupCache(items: List<FeedDisplayItem>, savedAtEpochMillis: Long = 0L) {
+        if (displayItems.isNotEmpty() || items.isEmpty()) return
+        addDisplayItems(items)
+        latestLoadedDisplayItems.value = items
+        startupCacheKeys = items.mapTo(HashSet(items.size)) { it.stableKey }
+        startupCacheSavedAtEpochMillis = savedAtEpochMillis
+    }
+
+    /**
+     * 合并页（[com.github.zly2006.zhihu.viewmodel.za.MixedHomeFeedViewModel]）抓完多路子流后调用：
+     * 子视图模型只会往共享列表追加，由这里统一把这次更新的条目排到缓存前面。
+     *
+     * [freshKeys] 应包含「本次新出现」与「同 key 被新对象替换」的条目。
+     */
+    internal fun finishStartupCacheRefresh(freshKeys: Set<String>) {
+        if (startupCacheKeys == null) return
+        // 没有任何新条目（子请求全部失败）时保留「正在显示上次缓存」：内容确实还是旧的。
+        if (freshKeys.isEmpty()) return
+        startupCacheKeys = null
+        startupCacheSavedAtEpochMillis = null
+        replaceDisplayItems(orderFreshItemsFirst(displayItems.toList(), freshKeys))
+    }
+
+    private fun replaceDisplayItems(newItems: List<FeedDisplayItem>) {
+        if (newItems == displayItems.toList()) return
+        displayItems.clear()
+        displayItems.addAll(newItems)
+    }
+
+    /** 缓存已在屏上时刷新：不清空列表，网络第一页到达后再把新内容排到前面。 */
+    fun refreshAfterStartupCache(environment: PaginationEnvironment) {
+        if (startupCacheKeys == null) {
+            refresh(environment)
+            return
+        }
+        requestFirstPage(environment)
     }
 
     /**
@@ -77,12 +140,16 @@ abstract class BaseFeedViewModel : PaginationViewModel<Feed>(typeOf<Feed>()) {
     }
 
     override fun refresh(environment: PaginationEnvironment) {
+        startupCacheKeys = null
+        startupCacheSavedAtEpochMillis = null
         displayItems.clear()
         super.refresh(environment)
     }
 
     suspend fun pullToRefresh(environment: PaginationEnvironment) {
         isPullToRefresh = true
+        startupCacheKeys = null
+        startupCacheSavedAtEpochMillis = null
         displayItems.clear()
         if (isLoading) return
         errorMessage = null
@@ -109,9 +176,13 @@ abstract class BaseFeedViewModel : PaginationViewModel<Feed>(typeOf<Feed>()) {
     }
 
     fun addDisplayItems(newItems: List<FeedDisplayItem>) {
-        newItems.forEach {
-            if (displayItems.none { existing -> existing.stableKey == it.stableKey }) {
-                displayItems.add(it)
+        newItems.forEach { fresh ->
+            val existingIndex = displayItems.indexOfFirst { it.stableKey == fresh.stableKey }
+            if (existingIndex >= 0) {
+                // 同一条目以新数据为准：启动缓存里的 raw 为 null，不替换就永远补不回来。
+                displayItems[existingIndex] = fresh
+            } else {
+                displayItems.add(fresh)
             }
         }
     }
@@ -235,4 +306,28 @@ internal fun MutableList<FeedDisplayItem>.replaceHomeFeedItemsWithFilteredResult
         .map { this[it] }
         .sortedBy { filteredOrder[it.stableKey] ?: Int.MAX_VALUE }
     foregroundSlots.forEachIndexed { slotIndex, slot -> this[slot] = sortedItems[slotIndex] }
+}
+
+/**
+ * 把 [freshKeys] 对应的条目整体挪到列表前面，其余条目保持原来的相对顺序。
+ *
+ * 合并页（多路子流共享一个列表）拿不到「这一页」的服务端顺序，只能按 key 的新旧程度重排。
+ */
+internal fun orderFreshItemsFirst(
+    items: List<FeedDisplayItem>,
+    freshKeys: Set<String>,
+): List<FeedDisplayItem> = items.sortedBy { if (it.stableKey in freshKeys) 0 else 1 }
+
+/**
+ * 单路信息流的第一页合并：新页按服务端顺序整体前置，同 key 的缓存条目被新对象替换。
+ *
+ * 缓存对象在写盘时丢掉了 `raw`，只按 key 去重保留旧对象会让「屏蔽提问者 / 屏蔽话题」
+ * 和详情内联内容对这些卡片永久失效，所以必须用新对象覆盖。
+ */
+internal fun mergeFreshPageOverCached(
+    cachedItems: List<FeedDisplayItem>,
+    freshPage: List<FeedDisplayItem>,
+): List<FeedDisplayItem> {
+    val freshKeys = freshPage.mapTo(HashSet(freshPage.size)) { it.stableKey }
+    return freshPage + cachedItems.filterNot { it.stableKey in freshKeys }
 }

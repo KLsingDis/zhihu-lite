@@ -50,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -111,6 +112,7 @@ import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
 import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.FeedPullToRefresh
 import com.github.zly2006.zhihu.ui.components.FeedSkeletonList
+import com.github.zly2006.zhihu.ui.components.FeedStaleCacheBanner
 import com.github.zly2006.zhihu.ui.components.FeedTopBar
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
@@ -136,20 +138,16 @@ import com.github.zly2006.zhihu.viewmodel.QualityFilterMode
 import com.github.zly2006.zhihu.viewmodel.feed.BaseFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.feed.HomeFeedInteractionViewModel
 import com.github.zly2006.zhihu.viewmodel.feed.HomeFeedViewModel
+import com.github.zly2006.zhihu.viewmodel.getOrFetchContentDetail
 import com.github.zly2006.zhihu.viewmodel.local.LocalHomeFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.za.AndroidHomeFeedViewModel
 import com.github.zly2006.zhihu.viewmodel.za.MixedHomeFeedViewModel
 import io.ktor.client.request.get
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
-import kotlinx.io.buffered
+import kotlinx.coroutines.launch
 import kotlinx.io.files.Path
-import kotlinx.io.files.SystemFileSystem
-import kotlinx.io.readString
-import kotlinx.io.writeString
 import kotlinx.serialization.json.Json
 
 const val PREFERENCE_NAME = "com.github.zly2006.zhihu_preferences"
@@ -166,6 +164,7 @@ const val HOME_NOTIFICATION_BADGE_TAG = "home_notification_badge"
 const val HOME_FEED_LIST_TAG = "home_feed_list"
 const val HOME_ERROR_STATE_TAG = "home_error_state"
 const val HOME_OFFLINE_BANNER_TAG = "home_offline_banner"
+const val HOME_STALE_CACHE_BANNER_TAG = "home_stale_cache_banner"
 
 // Pager can dispose this page while its feed ViewModels survive. Keep the header rows and
 // synchronization owner alive too, so restoring a saved list index does not shift the visible card.
@@ -174,6 +173,14 @@ private class HomeScreenState(
 ) : ViewModel() {
     val remoteHistory = RemoteHistorySync(settings)
     val dismissedUpdateVersion = mutableStateOf<String?>(null)
+    private var guestLoginPrompted = false
+
+    /** 游客只自动引导一次；从登录页返回后不再反复弹，避免把首页变成返回不掉的循环。 */
+    fun takeGuestLoginPrompt(loggedIn: Boolean, loginForRecommendation: Boolean): Boolean {
+        if (loggedIn || !loginForRecommendation || guestLoginPrompted) return false
+        guestLoginPrompted = true
+        return true
+    }
 }
 
 /**
@@ -214,15 +221,18 @@ fun HomeScreen(
     )
 
     // 获取当前推荐算法设置
+    val account = rememberAccountSettingsAccountState().value
     val currentRecommendationMode =
         RecommendationMode.entries.find {
             it.key == settings.getString("recommendationMode", RecommendationMode.MIXED.key)
         } ?: RecommendationMode.MIXED
-    val startupCacheFile = remember(appPrivateDirectory, currentRecommendationMode) {
-        Path(appPrivateDirectory, homeFeedStartupCacheFileName(currentRecommendationMode))
+    // 游客只有 Web 推荐流可读：安卓端推荐接口要求登录，两路并发还会加快触发服务端风控，
+    // 结果是首页既没有内容也没有错误，只剩骨架屏。和上游 `allowGuestAccess = mode == WEB` 对齐。
+    val recommendationMode = if (account.login) currentRecommendationMode else RecommendationMode.WEB
+    val startupCacheFile = remember(appPrivateDirectory, recommendationMode, account.id) {
+        Path(appPrivateDirectory, homeFeedStartupCacheFileName(recommendationMode, account.id))
     }
 
-    val account = rememberAccountSettingsAccountState().value
     if (account.login && !account.hasRequiredCookie) {
         AppAlertDialog(
             onDismissRequest = {},
@@ -238,7 +248,7 @@ fun HomeScreen(
     val updateState by rememberSystemUpdateState().collectAsState()
     val updateAnnouncement = updateState as? SystemUpdateState.UpdateAvailable
     val isDebuggable = rememberHomeIsDebuggable()
-    val viewModel: BaseFeedViewModel = when (currentRecommendationMode) {
+    val viewModel: BaseFeedViewModel = when (recommendationMode) {
         RecommendationMode.WEB -> viewModel { HomeFeedViewModel() }
         RecommendationMode.ANDROID -> viewModel { AndroidHomeFeedViewModel() }
         RecommendationMode.LOCAL -> viewModel { LocalHomeFeedViewModel() }
@@ -248,8 +258,9 @@ fun HomeScreen(
     val contentBlocker = rememberContentBlocker(
         items = { viewModel.displayItems },
         onNotInterested = { item -> localHomeViewModel?.onLocalItemNotInterested(item) },
+        onMoreLikeThis = { item -> localHomeViewModel?.onLocalItemMoreLikeThis(item) ?: false },
     )
-    val readingQueueSourceId = "home:${currentRecommendationMode.name}"
+    val readingQueueSourceId = "home:${recommendationMode.name}"
     RegisterReadingQueueSource(
         sourceId = readingQueueSourceId,
         items = viewModel.displayItems,
@@ -258,6 +269,7 @@ fun HomeScreen(
     var dismissedUpdateVersion by homeState.dismissedUpdateVersion
 
     val listState = rememberLazyListState()
+    val prefetchScope = rememberCoroutineScope()
     var cachedScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
     var cachedRefreshTrigger by remember { mutableIntStateOf(refreshTrigger) }
     LaunchedEffect(scrollToTopTrigger, isActive) {
@@ -297,22 +309,22 @@ fun HomeScreen(
     }
 
     val latestLoadedDisplayItems = viewModel.latestLoadedDisplayItems.value
-    LaunchedEffect(latestLoadedDisplayItems) {
-        if (latestLoadedDisplayItems.isNotEmpty()) {
-            encodeHomeFeedStartupSnapshot(latestLoadedDisplayItems)?.let { serialized ->
-                withContext(Dispatchers.Default) {
-                    runCatching {
-                        SystemFileSystem.sink(startupCacheFile).buffered().use { it.writeString(serialized) }
-                    }
-                }
-            }
+    val startupCacheSavedAtEpochMillis = viewModel.startupCacheSavedAtEpochMillis
+    LaunchedEffect(latestLoadedDisplayItems, startupCacheSavedAtEpochMillis) {
+        // savedAt 非空说明列表还是从缓存恢复的旧内容，不该用新的时间戳把它续命。
+        if (latestLoadedDisplayItems.isNotEmpty() && startupCacheSavedAtEpochMillis == null) {
+            // 只缓存当前首屏：翻到很深的页再退出时，下次启动不该把那一页顶到最前面。
+            writeFeedStartupCache(
+                startupCacheFile,
+                viewModel.displayItems.take(FEED_STARTUP_SNAPSHOT_MAX_ITEMS),
+            )
         }
     }
 
     val completedPageCount = viewModel.completedPageCount
     LaunchedEffect(completedPageCount) {
         if (completedPageCount > 0 &&
-            currentRecommendationMode == RecommendationMode.WEB &&
+            recommendationMode == RecommendationMode.WEB &&
             settings.getString(QUALITY_FILTER_MODE_PREFERENCE_KEY, QualityFilterMode.RULES.name) == QualityFilterMode.HIDE.name &&
             viewModel.displayItems.isEmpty() &&
             !viewModel.isEnd
@@ -321,7 +333,7 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(lifecycleOwner, currentRecommendationMode, account.login, account.id, autoRefreshOnStartup, isActive) {
+    LaunchedEffect(lifecycleOwner, recommendationMode, account.login, account.id, autoRefreshOnStartup, isActive) {
         if (!isActive) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             if (account.login &&
@@ -331,34 +343,17 @@ fun HomeScreen(
             ) {
                 remoteHistory.start(homeState.viewModelScope, baseEnvironment)
             }
-            if (!account.login && settings.getBoolean("loginForRecommendation", true)) {
+            if (homeState.takeGuestLoginPrompt(account.login, settings.getBoolean("loginForRecommendation", true))) {
                 requestLoginNavigation()
             } else if (viewModel.displayItems.isEmpty()) {
-                val cachedItems = if (autoRefreshOnStartup) {
-                    emptyList()
-                } else {
-                    withContext(Dispatchers.Default) {
-                        runCatching {
-                            if (SystemFileSystem.exists(startupCacheFile)) {
-                                SystemFileSystem.source(startupCacheFile).buffered().use { source ->
-                                    decodeHomeFeedStartupSnapshot(source.readString())
-                                }
-                            } else {
-                                emptyList()
-                            }
-                        }.getOrDefault(emptyList())
-                    }
+                // 冷启动先展示上次的首屏，再决定是否联网更新。autoRefresh 只控制要不要刷新，
+                // 不再让「自动刷新」变成「跳过缓存、停在骨架屏等网络」。
+                val cached = readFeedStartupCache(startupCacheFile)
+                if (cached.items.isNotEmpty()) {
+                    viewModel.showStartupCache(cached.items, cached.savedAtEpochMillis)
                 }
-                if (cachedItems.isNotEmpty()) {
-                    remoteHistory.awaitRecentPage()
-                    val unreadCachedItems = remoteHistory.filterRemoteReads(cachedItems)
-                    if (unreadCachedItems.isEmpty()) {
-                        viewModel.refresh(paginationEnvironment)
-                    } else {
-                        viewModel.addDisplayItems(unreadCachedItems)
-                    }
-                } else {
-                    viewModel.refresh(paginationEnvironment)
+                if (autoRefreshOnStartup || cached.items.isEmpty()) {
+                    viewModel.refreshAfterStartupCache(paginationEnvironment)
                 }
             }
         }
@@ -507,15 +502,25 @@ fun HomeScreen(
                     emptyContent = errorStateContent ?: skeletonContent,
                     topContent = {
                         val bannerError = viewModel.userFacingError
-                        if (bannerError != null && bannerError.isConnectivityIssue && viewModel.displayItems.isNotEmpty()) {
+                        val staleCacheSavedAt = viewModel.startupCacheSavedAtEpochMillis
+                        when {
                             // 已有内容时不能用整页错误态顶掉列表，改成顶部横幅说明「这次刷新失败」。
-                            item(key = "home_offline_banner") {
+                            bannerError != null && viewModel.displayItems.isNotEmpty() -> item(key = "home_offline_banner") {
                                 AppOfflineBanner(
                                     error = bannerError,
                                     modifier = Modifier
                                         .padding(horizontal = AppTokens.spacing.sm, vertical = AppTokens.spacing.xxs)
                                         .testTag(HOME_OFFLINE_BANNER_TAG),
                                     onRetry = { viewModel.refresh(paginationEnvironment) },
+                                )
+                            }
+
+                            staleCacheSavedAt != null && viewModel.displayItems.isNotEmpty() -> item(key = "home_stale_cache_banner") {
+                                FeedStaleCacheBanner(
+                                    savedAtEpochMillis = staleCacheSavedAt,
+                                    modifier = Modifier
+                                        .padding(horizontal = AppTokens.spacing.sm, vertical = AppTokens.spacing.xxs)
+                                        .testTag(HOME_STALE_CACHE_BANNER_TAG),
                                 )
                             }
                         }
@@ -621,6 +626,13 @@ fun HomeScreen(
                             localHomeViewModel?.onLocalItemOpened(clickedItem)
                         }
                         if (destination != null) {
+                            // 点击时先预取详情，与页面转场并行；文章页随后命中
+                            // ContentDetailCache，减少「先摘要后全文」的骨架窗口。
+                            if (destination is Article) {
+                                prefetchScope.launch {
+                                    paginationEnvironment.getOrFetchContentDetail(destination)
+                                }
+                            }
                             navigator.onNavigate(destination)
                         }
                     }

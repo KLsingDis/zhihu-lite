@@ -234,6 +234,7 @@ actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
                         userDao = database.blockedUserDao(),
                         questionAuthorDao = database.blockedQuestionAuthorDao(),
                         topicDao = database.blockedTopicDao(),
+                        recommendationPreferenceDao = database.recommendationPreferenceDao(),
                     ),
                 )
                 return "已导出到 ${file.absolutePath}"

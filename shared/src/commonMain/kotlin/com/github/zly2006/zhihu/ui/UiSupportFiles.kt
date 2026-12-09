@@ -341,9 +341,6 @@ internal const val PEOPLE_PROFILE_INCLUDE_PATH =
     "allow_message,is_followed,is_following,is_org,is_blocking,badge_v2,answer_count,follower_count,following_count,articles_count,question_count,pins_count"
 
 @Composable
-expect fun rememberHomeIsDebuggable(): Boolean
-
-@Composable
 expect fun rememberCommentEmojiInlineContent(emojiKeys: Set<String>): Map<String, InlineTextContent>
 
 data class CommentEmoji(
@@ -357,6 +354,9 @@ expect fun rememberCommentEmojis(): List<CommentEmoji>
 expect fun commentEmojiInlineKey(placeholder: String): String?
 
 expect fun Modifier.commentSelectionWorkaround(): Modifier
+
+@Composable
+expect fun rememberHomeIsDebuggable(): Boolean
 
 @Composable
 fun rememberBlocklistRuleImporter(
@@ -377,6 +377,7 @@ fun rememberBlocklistRuleImporter(
                 questionAuthorDao = database.blockedQuestionAuthorDao(),
                 topicDao = database.blockedTopicDao(),
                 text = bytes.decodeToString(),
+                recommendationPreferenceDao = database.recommendationPreferenceDao(),
             )
         }
         onImported(summary)

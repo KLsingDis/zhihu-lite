@@ -134,6 +134,8 @@ X 的观感来自"中性表面分层 + 单一强调蓝"，不是来自把界面�
 
 非颜色 6 条（E8 开场统一改）：`MotionScheme.standard()` 已换 `expressive()`；转场"共享元素"未实现；顶栏 64dp；圆角 token 与 50 处裸值；动效时长口径；"三套 UI 风格"叙述（`UiStyle` 已删；duo3 beta 例外已随 E9 整体删除）。
 
+> 1.1.0 回归核对结论：`expressive()`、共享元素 `AppSharedTransition`、顶栏 64dp、motion 档位（50/150/200/300/900）四处文档与代码一致；圆角已 token 化（4 处非阶梯值留档）；"三套 UI 风格"只在 `secondary-dev-prd.md` 作为历史 PRD 留存。
+
 ## 四、目标配色
 
 ### 4.1 角色表（暗色默认取 X dim）
@@ -241,8 +243,8 @@ X 的观感来自"中性表面分层 + 单一强调蓝"，不是来自把界面�
 1. `CommentScreen` 接入 `AppScaffold`，补齐加载/空/错误/内容四态契约。
 2. `FollowScreen` / `HotListScreen` 接入 `AppScaffold`。
 3. 抽共享 `AppNavTransitions`，替换 JVM/macOS 各 9 行固定 `tween(300)`。
-4. 32 处裸圆角换 `AppTokens.radius`；裸字号换 typography。
-5. 文档其余 6 处矛盾统一改写（顶栏 64dp、圆角 token、motion 口径、三风格叙述、P4/snackbar、非交互口径）。
+4. 32 处裸圆角换 `AppTokens.radius`；裸字号换 typography。1.1.0 已把阶梯值（4/8/12/16/28）全部 token 化，剩 4 处非阶梯值刻意保留（见 `docs/design.md` 第四节）；裸字号因 E14 已重定非 M3 字阶，进 1.2 先出语义字阶表再替换。
+5. 文档其余 6 处矛盾统一改写（顶栏 64dp、圆角 token、motion 口径、三风格叙述、P4/snackbar、非交互口径）。1.1.0 已回归核对：`MotionScheme.expressive()`、共享元素实现、顶栏 64dp、motion 时长口径均与代码一致；圆角口径按上一条更新；「三套 UI 风格」只作为历史叙述留在 `secondary-dev-prd.md`（PRD 留存，不改写）；P4/snackbar 属 1.2 规划，非交互口径已由 E14 基元覆盖。
 6. "减少动效"开关，跟随系统 `ANIMATOR_DURATION_SCALE`。
 7. 删除按压缩放要求，统一 M3 Expressive state-layer + 形状 morph。
 8. duo3 beta 保留，胶囊/药丸几何记为 beta 例外。（E9 已删除 duo3 实验组，该例外不复存在。）

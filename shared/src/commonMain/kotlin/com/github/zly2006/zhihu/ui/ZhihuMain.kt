@@ -111,6 +111,7 @@ import com.github.zly2006.zhihu.navigation.Home
 import com.github.zly2006.zhihu.navigation.HotList
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Login
+import com.github.zly2006.zhihu.navigation.LoginPromptRequest
 import com.github.zly2006.zhihu.navigation.MainTabs
 import com.github.zly2006.zhihu.navigation.MyCollections
 import com.github.zly2006.zhihu.navigation.NavDestination
@@ -128,6 +129,8 @@ import com.github.zly2006.zhihu.navigation.Video
 import com.github.zly2006.zhihu.navigation.WriteAnswer
 import com.github.zly2006.zhihu.navigation.WritePin
 import com.github.zly2006.zhihu.navigation.loginNavigationRequestFlow
+import com.github.zly2006.zhihu.navigation.loginPromptRequestFlow
+import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
@@ -148,6 +151,7 @@ import com.github.zly2006.zhihu.ui.components.CommentPresentation
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
 import com.github.zly2006.zhihu.ui.components.CompactReadingPlayerButton
 import com.github.zly2006.zhihu.ui.components.LocalUndoMessageHost
+import com.github.zly2006.zhihu.ui.components.LoginPromptSheet
 import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.ReadingPlayerBar
 import com.github.zly2006.zhihu.ui.components.ReadingQueueSheet
@@ -169,6 +173,7 @@ import com.github.zly2006.zhihu.ui.icons.Newspaper
 import com.github.zly2006.zhihu.ui.icons.NewspaperFill
 import com.github.zly2006.zhihu.ui.icons.Whatshot
 import com.github.zly2006.zhihu.ui.icons.WhatshotFill
+import com.github.zly2006.zhihu.ui.subscreens.AigcSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.AppearanceSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.BlockedFeedHistoryScreen
 import com.github.zly2006.zhihu.ui.subscreens.ColorSchemeScreen
@@ -176,7 +181,9 @@ import com.github.zly2006.zhihu.ui.subscreens.ContentFilterSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.DeveloperSettingsScreen
 import com.github.zly2006.zhihu.ui.subscreens.IdentityManagementScreen
 import com.github.zly2006.zhihu.ui.subscreens.OpenSourceLicensesScreen
+import com.github.zly2006.zhihu.ui.subscreens.PrivacyPolicyScreen
 import com.github.zly2006.zhihu.ui.subscreens.ReadingSettingsScreen
+import com.github.zly2006.zhihu.ui.subscreens.RecommendationPreferencesScreen
 import com.github.zly2006.zhihu.ui.subscreens.SettingsSearchScreen
 import com.github.zly2006.zhihu.ui.subscreens.SystemAndUpdateSettingsScreen
 import kotlinx.coroutines.delay
@@ -464,7 +471,9 @@ fun ZhihuMain(
     // 离开文章页时恢复系统状态栏（只在实际切换时触发）
     val isOnArticle = (hasOpenDetail && detailEntry?.destination?.hasRoute<Article>() == true) ||
         navEntry?.destination?.hasRoute<Article>() == true
-    LaunchedEffect(navEntry) {
+    // 双栏布局下详情栏内的页面切换不改 navEntry（搜索、问题等都被放进 detailNavController），
+    // 只看 navEntry 会让手动展开的播放器留在展开态，违反 #550 的「离开阅读页即收起」契约。
+    LaunchedEffect(navEntry, detailEntry?.id) {
         isReadingPlayerExpandedByUser = false
     }
     var wasOnArticle by remember { mutableStateOf(false) }
@@ -571,6 +580,14 @@ fun ZhihuMain(
             navController.navigate(Login) {
                 launchSingleTop = true
             }
+        }
+    }
+
+    // 未登录写操作统一由根级弹层承接，页面只通过 requestLoginPrompt() 发请求。
+    var loginPromptRequest by remember { mutableStateOf<LoginPromptRequest?>(null) }
+    LaunchedEffect(navController) {
+        loginPromptRequestFlow.collect { request ->
+            loginPromptRequest = request
         }
     }
 
@@ -893,6 +910,12 @@ fun ZhihuMain(
                                             composable<Login> {
                                                 LoginScreen(
                                                     onLoginComplete = { navController.popBackStack() },
+                                                    onNavigateBack = { navController.popBackStack() },
+                                                    onContinueAsGuest = {
+                                                        // 与上游一致：游客显式选择后关闭自动登录引导，只保留只读浏览。
+                                                        settings.putBoolean("loginForRecommendation", false)
+                                                        navController.popBackStack()
+                                                    },
                                                 )
                                             }
                                             composable<Question> { navEntry ->
@@ -1183,6 +1206,15 @@ fun ZhihuMain(
         }
     }
 
+    LoginPromptSheet(
+        request = loginPromptRequest,
+        onDismiss = { loginPromptRequest = null },
+        onConfirm = {
+            loginPromptRequest = null
+            requestLoginNavigation()
+        },
+    )
+
     if (showReadingQueue && readingPlayerState.hasSession) {
         ReadingQueueSheet(
             state = readingPlayerState,
@@ -1362,11 +1394,14 @@ private fun NavDestination.isAccountDetailDestination(): Boolean = when (this) {
     Account.ReadingSettings,
     is Account.RecommendSettings,
     Account.RecommendSettings.Blocklist,
+    Account.RecommendSettings.Aigc,
+    Account.RecommendSettings.Preferences,
     Account.RecommendSettings.BlockedFeedHistory,
     Account.IdentityManagement,
     is Account.SystemAndUpdateSettings,
     Account.SettingsSearch,
     Account.OpenSourceLicenses,
+    Account.PrivacyPolicy,
     Account.DeveloperSettings,
     Account.DeveloperSettings.ColorScheme,
     -> true
@@ -1395,6 +1430,12 @@ private fun NavGraphBuilder.accountSettings(
 ) {
     composable<Account.RecommendSettings.Blocklist> {
         BlocklistSettingsScreen(nlpContent)
+    }
+    composable<Account.RecommendSettings.Aigc> {
+        AigcSettingsScreen()
+    }
+    composable<Account.RecommendSettings.Preferences> {
+        RecommendationPreferencesScreen()
     }
     composable<Account.RecommendSettings.BlockedFeedHistory> {
         BlockedFeedHistoryScreen()
@@ -1426,6 +1467,9 @@ private fun NavGraphBuilder.accountSettings(
     }
     composable<Account.OpenSourceLicenses> {
         OpenSourceLicensesScreen()
+    }
+    composable<Account.PrivacyPolicy> {
+        PrivacyPolicyScreen()
     }
     composable<Account.DeveloperSettings> {
         DeveloperSettingsScreen()
