@@ -46,8 +46,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
@@ -68,8 +66,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -85,8 +81,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.rememberLifecycleOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -94,7 +88,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.github.zly2006.zhihu.account.LoginScreen
-import com.github.zly2006.zhihu.filter.ContentOpenFrom
 import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
@@ -141,7 +134,6 @@ import com.github.zly2006.zhihu.ui.adaptive.appWindowSizeClassOf
 import com.github.zly2006.zhihu.ui.adaptive.currentOccludingHingeWidth
 import com.github.zly2006.zhihu.ui.components.AppMainNavigationBar
 import com.github.zly2006.zhihu.ui.components.AppNavigationBarHeight
-import com.github.zly2006.zhihu.ui.components.AppNavigationItem
 import com.github.zly2006.zhihu.ui.components.AppNavigationRail
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.CommentPresentation
@@ -149,107 +141,20 @@ import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
 import com.github.zly2006.zhihu.ui.components.CompactReadingPlayerButton
 import com.github.zly2006.zhihu.ui.components.LocalUndoMessageHost
 import com.github.zly2006.zhihu.ui.components.LoginPromptSheet
-import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.ReadingPlayerBar
 import com.github.zly2006.zhihu.ui.components.ReadingQueueSheet
 import com.github.zly2006.zhihu.ui.components.UndoMessageHost
 import com.github.zly2006.zhihu.ui.components.UndoMessageHostState
 import com.github.zly2006.zhihu.ui.icons.AppIcons
-import com.github.zly2006.zhihu.ui.icons.Bookmarks
 import com.github.zly2006.zhihu.ui.icons.BookmarksFill
-import com.github.zly2006.zhihu.ui.icons.Group
 import com.github.zly2006.zhihu.ui.icons.GroupFill
-import com.github.zly2006.zhihu.ui.icons.History
 import com.github.zly2006.zhihu.ui.icons.HistoryFill
-import com.github.zly2006.zhihu.ui.icons.Home
 import com.github.zly2006.zhihu.ui.icons.HomeFill
-import com.github.zly2006.zhihu.ui.icons.ManageAccounts
 import com.github.zly2006.zhihu.ui.icons.ManageAccountsFill
-import com.github.zly2006.zhihu.ui.icons.Newspaper
 import com.github.zly2006.zhihu.ui.icons.NewspaperFill
-import com.github.zly2006.zhihu.ui.icons.Whatshot
 import com.github.zly2006.zhihu.ui.icons.WhatshotFill
-import com.github.zly2006.zhihu.ui.subscreens.AigcSettingsScreen
-import com.github.zly2006.zhihu.ui.subscreens.AppearanceSettingsScreen
-import com.github.zly2006.zhihu.ui.subscreens.BlockedFeedHistoryScreen
-import com.github.zly2006.zhihu.ui.subscreens.ColorSchemeScreen
-import com.github.zly2006.zhihu.ui.subscreens.ContentFilterSettingsScreen
-import com.github.zly2006.zhihu.ui.subscreens.DeveloperSettingsScreen
-import com.github.zly2006.zhihu.ui.subscreens.IdentityManagementScreen
-import com.github.zly2006.zhihu.ui.subscreens.OpenSourceLicensesScreen
-import com.github.zly2006.zhihu.ui.subscreens.PrivacyPolicyScreen
-import com.github.zly2006.zhihu.ui.subscreens.ReadingSettingsScreen
-import com.github.zly2006.zhihu.ui.subscreens.RecommendationPreferencesScreen
-import com.github.zly2006.zhihu.ui.subscreens.SettingsSearchScreen
-import com.github.zly2006.zhihu.ui.subscreens.SystemAndUpdateSettingsScreen
 import kotlinx.coroutines.delay
-import kotlin.reflect.KClass
 import kotlin.reflect.typeOf
-
-private sealed class MainTabPage(
-    val bottomDestination: TopLevelDestination,
-    val key: String,
-) {
-    data object HomePage : MainTabPage(Home, "home")
-
-    data object FollowPage : MainTabPage(Follow, "follow")
-
-    data object HotListPage : MainTabPage(HotList, "hotlist")
-
-    data object DailyPage : MainTabPage(Daily, "daily")
-
-    data object OnlineHistoryPage : MainTabPage(OnlineHistory, "online_history")
-
-    data object MyCollectionsPage : MainTabPage(MyCollections, "my_collections")
-
-    data object AccountPage : MainTabPage(Account, "account")
-}
-
-/**
- * 主导航 tab 列表：底栏 [AppMainNavigationBar] 与侧边 [AppNavigationRail] 共用。
- *
- * 选中项以分页器目标页为准，保证底栏和 rail 在同一帧显示同一个选中态；
- * 选中用实心图标、未选中用描边图标，`nav_tab_<destination>` tag 保持不变。
- */
-@Composable
-private fun mainNavigationItems(
-    mainPagerState: PagerState,
-    mainTabPages: List<MainTabPage>,
-    bottomBarItems: List<Triple<TopLevelDestination, String, ImageVector>>,
-    tapToScrollToTopEnabled: Boolean,
-    onSelect: (TopLevelDestination) -> Unit,
-    onReselectCurrent: () -> Unit,
-): List<AppNavigationItem> {
-    val currentBottomDestination = mainTabPages
-        .getOrNull(mainPagerState.targetPage)
-        ?.bottomDestination
-    return bottomBarItems.map { (destination, label, icon) ->
-        val selected = currentBottomDestination?.let { it::class == destination::class } == true
-        AppNavigationItem(
-            label = label,
-            icon = icon,
-            unselectedIcon = when (destination) {
-                Home -> AppIcons.Home
-                Follow -> AppIcons.Group
-                HotList -> AppIcons.Whatshot
-                Daily -> AppIcons.Newspaper
-                OnlineHistory -> AppIcons.History
-                MyCollections -> AppIcons.Bookmarks
-                Account -> AppIcons.ManageAccounts
-                else -> icon
-            },
-            selected = selected,
-            tag = "nav_tab_${destination.name.lowercase()}",
-            onClick = {
-                if (!selected) {
-                    onSelect(destination)
-                } else if (tapToScrollToTopEnabled) {
-                    onReselectCurrent()
-                }
-            },
-        )
-    }
-}
 
 internal val LocalReadingPlayerOverlayPadding = staticCompositionLocalOf { 0.dp }
 internal val LocalArticleNavController = staticCompositionLocalOf<NavHostController?> { null }
@@ -347,7 +252,9 @@ fun ZhihuMain(
     val showDetailPane = hasOpenSecondaryDetail &&
         (showListDetail || navEntry?.id == detailOwnerEntryId)
     val hasOpenDetail = showDetailPane && selectedContentDestination != null
-    val useSecondaryContentNavigation = enableLandscapeListDetail && isListPaneContext
+    // 只有大屏横屏分栏模式才把内容详情分流到右侧 detailNavController；
+    // 手机窄屏一律留在主 NavHost 内以完整触发横向弹簧转场与共享元素飞入（修复 E13 §8 / Q-005）。
+    val useSecondaryContentNavigation = showListDetail
     val detailLifecycleOwner = rememberLifecycleOwner(
         maxLifecycle = if (showListDetail || showDetailPane) Lifecycle.State.RESUMED else Lifecycle.State.CREATED,
     )
@@ -724,7 +631,7 @@ fun ZhihuMain(
             }
             LaunchedEffect(navEntry, isLargeLandscape, hasOpenSecondaryDetail, isListPaneContext) {
                 val directReadingDestination = navEntry.readingDestinationOrNull()?.takeIf { it.isDirectDetailReadingDestination() }
-                if (enableLandscapeListDetail && directReadingDestination != null) {
+                if (isLargeLandscape && directReadingDestination != null) {
                     navController.popBackStack()
                     if (navController.currentBackStackEntry == null) navController.navigate(MainTabs)
                     detailOwnerEntryId = navController.currentBackStackEntry?.id
@@ -908,8 +815,8 @@ fun ZhihuMain(
                                                 exitTransition = { articleSwitchExit(pageSlideSpec, pageFadeSpec) },
                                             ) { navEntry ->
                                                 val article: Article = navEntry.toRoute()
-                                                // 启用自适应导航时由 effect 转交详情栈，不创建会抢先消费一次性交接数据的临时页面。
-                                                if (!enableLandscapeListDetail) {
+                                                // 仅在真正启用大屏双栏时由 effect 转交详情栈；手机窄屏留在主 NavHost 渲染以保留共享元素。
+                                                if (!isLargeLandscape) {
                                                     CompositionLocalProvider(
                                                         LocalNavAnimatedVisibilityScope provides this@composable,
                                                     ) {
@@ -999,7 +906,7 @@ fun ZhihuMain(
                                             }
                                             composable<Pin> { navEntry ->
                                                 val pin: Pin = navEntry.toRoute()
-                                                if (!enableLandscapeListDetail) PinScreen(pin)
+                                                if (!isLargeLandscape) PinScreen(pin)
                                             }
                                             accountSettings(reloadBottomBarPreferences, blocklistSettingsNlpContent)
                                             composable<Notification> {
@@ -1199,238 +1106,5 @@ fun ZhihuMain(
                 }
             },
         )
-    }
-}
-
-/**
- * 渲染可配置底部导航主壳内的页面。
- *
- * 每个页面都接收主壳给出的 [innerPadding]，保证系统栏、底部栏和子页面之间的留白一致。
- */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun MainTabsPager(
-    pagerState: PagerState,
-    crossfadeMachine: TabCrossfadeMachine,
-    pages: List<MainTabPage>,
-    scrollToTopTrigger: Int,
-    innerPadding: PaddingValues,
-    collectionDirectBrowseEnabled: Boolean,
-    showHomeTopActions: Boolean,
-) {
-    HorizontalPager(
-        state = pagerState,
-        modifier = Modifier.fillMaxSize(),
-        // 点击 crossfade 期间预组合来源页真实实例（量级与回收见 TabCrossfadeMachine 的内存否决注释）；
-        // idle 恒为 0，常驻页实例数与 E13-a 之前一致。fade 期禁手势，防横滑打断原位叠放。
-        beyondViewportPageCount = crossfadeMachine.beyondViewportPageCount,
-        userScrollEnabled = !crossfadeMachine.isFading,
-        pageNestedScrollConnection = NoOpPagerNestedScrollConnection,
-    ) { pageIndex ->
-        val page = pages.getOrNull(pageIndex) ?: return@HorizontalPager
-        Box(
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    // E13-a（Q12=B）：fade 期来源页 / 目标页原位叠放——translationX 抵消
-                    // pager 布局偏移，alpha 由独立 200ms crossfade 驱动。这版 foundation
-                    // 无 PageTransition API（E11-4 取证），手动 graphicsLayer 实现。
-                    // current / progress 都是绘制期延迟读：动画帧只重绘，不重组。
-                    if (crossfadeMachine.current != null) {
-                        alpha = crossfadeMachine.alphaFor(pageIndex)
-                        translationX = -(pageIndex - pagerState.currentPage - pagerState.currentPageOffsetFraction) * size.width
-                    } else {
-                        // idle（含横滑）：纯空间跟手，全不透明，无淡化。
-                        alpha = 1f
-                        translationX = 0f
-                    }
-                },
-        ) {
-            when (page) {
-                MainTabPage.HomePage -> HomeScreen(
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    innerPadding = innerPadding,
-                    showTopActions = showHomeTopActions,
-                    isActive = pagerState.currentPage == pageIndex,
-                )
-                MainTabPage.FollowPage -> FollowScreen(
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    innerPadding = innerPadding,
-                    parentPagerState = pagerState,
-                    isActive = pagerState.currentPage == pageIndex,
-                )
-                MainTabPage.HotListPage -> HotListScreen(
-                    innerPadding = innerPadding,
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    isActive = pagerState.currentPage == pageIndex,
-                )
-                MainTabPage.DailyPage -> DailyScreen(
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    isActive = pagerState.currentPage == pageIndex,
-                    navigationPadding = innerPadding,
-                )
-                MainTabPage.OnlineHistoryPage -> OnlineHistoryScreen(
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    isActive = pagerState.currentPage == pageIndex,
-                    navigationPadding = innerPadding,
-                )
-                MainTabPage.MyCollectionsPage -> MyCollectionsTopLevelPage(
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    innerPadding = innerPadding,
-                    collectionDirectBrowseEnabled = collectionDirectBrowseEnabled,
-                    isActive = pagerState.currentPage == pageIndex,
-                )
-                MainTabPage.AccountPage -> AccountSettingScreen(
-                    innerPadding = innerPadding,
-                    isActive = pagerState.currentPage == pageIndex,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MyCollectionsTopLevelPage(
-    scrollToTopTrigger: Int,
-    innerPadding: PaddingValues,
-    collectionDirectBrowseEnabled: Boolean,
-    isActive: Boolean,
-) {
-    val account = rememberAccountSettingsAccountState().value
-    if (collectionDirectBrowseEnabled) {
-        CollectionBrowseScreen(
-            urlToken = account.urlToken,
-            contentPadding = innerPadding,
-            showBackButton = false,
-            scrollToTopTrigger = scrollToTopTrigger,
-            isActive = isActive,
-        )
-    } else {
-        CollectionScreen(
-            urlToken = account.urlToken,
-            contentPadding = innerPadding,
-            showBackButton = false,
-            isActive = isActive,
-        )
-    }
-}
-
-private val TopLevelDestination.openFrom: String?
-    get() = when (this) {
-        Home -> ContentOpenFrom.HOME_FEED
-        OnlineHistory -> ContentOpenFrom.HISTORY
-        else -> null
-    }
-
-internal fun NavBackStackEntry?.hasRoute(cls: KClass<out NavDestination>): Boolean {
-    val dest = this?.destination ?: return false
-    return dest.hierarchy.any { it.hasRoute(cls) }
-}
-
-private fun NavBackStackEntry?.readingDestinationOrNull(): NavDestination? = when {
-    this?.destination?.hasRoute<Article>() == true -> runCatching { toRoute<Article>() }.getOrNull()
-    this?.destination?.hasRoute<Pin>() == true -> runCatching { toRoute<Pin>() }.getOrNull()
-    this?.destination?.hasRoute<Question>() == true -> runCatching { toRoute<Question>() }.getOrNull()
-    else -> null
-}
-
-/**
- * 平台入口（deeplink、外部打开）直接压进主栈的阅读内容。
- *
- * 只转移文章和想法：问题页在既有契约里属于左侧列表栈（见 issue #680），
- * 从文章里点问题、听读队列切到问题都必须让问题留在左栏，不能被这里搬走。
- */
-private fun NavDestination.isDirectDetailReadingDestination(): Boolean = when (this) {
-    is Article, is Pin -> true
-    else -> false
-}
-
-private fun NavDestination.isAccountDetailDestination(): Boolean = when (this) {
-    is Account.AppearanceSettings,
-    Account.ReadingSettings,
-    is Account.RecommendSettings,
-    Account.RecommendSettings.Blocklist,
-    Account.RecommendSettings.Aigc,
-    Account.RecommendSettings.Preferences,
-    Account.RecommendSettings.BlockedFeedHistory,
-    Account.IdentityManagement,
-    is Account.SystemAndUpdateSettings,
-    Account.SettingsSearch,
-    Account.OpenSourceLicenses,
-    Account.PrivacyPolicy,
-    Account.DeveloperSettings,
-    Account.DeveloperSettings.ColorScheme,
-    -> true
-    else -> false
-}
-
-private fun NavBackStackEntry?.isListPaneDestination(): Boolean = when {
-    this == null -> false
-    destination.hasRoute<MainTabs>() -> true
-    destination.hasRoute<Search>() -> true
-    destination.hasRoute<Collections>() -> true
-    destination.hasRoute<CollectionContent>() -> true
-    destination.hasRoute<Question>() -> true
-    destination.hasRoute<Person>() -> true
-    destination.hasRoute<Topic>() -> true
-    destination.hasRoute<Notification>() -> true
-    destination.hasRoute<Notification.Entry>() -> true
-    destination.hasRoute<Notification.Invitations>() -> true
-    destination.hasRoute<Account.RecommendSettings.BlockedFeedHistory>() -> true
-    else -> false
-}
-
-private fun NavGraphBuilder.accountSettings(
-    reloadPreferences: () -> Unit,
-    nlpContent: @Composable (onNavigateBack: () -> Unit) -> Unit,
-) {
-    composable<Account.RecommendSettings.Blocklist> {
-        BlocklistSettingsScreen(nlpContent)
-    }
-    composable<Account.RecommendSettings.Aigc> {
-        AigcSettingsScreen()
-    }
-    composable<Account.RecommendSettings.Preferences> {
-        RecommendationPreferencesScreen()
-    }
-    composable<Account.RecommendSettings.BlockedFeedHistory> {
-        BlockedFeedHistoryScreen()
-    }
-    composable<Account.AppearanceSettings> { entry ->
-        val args = entry.toRoute<Account.AppearanceSettings>()
-        AppearanceSettingsScreen(
-            setting = args.setting,
-            onExit = reloadPreferences,
-        )
-    }
-    composable<Account.RecommendSettings> { entry ->
-        val args = entry.toRoute<Account.RecommendSettings>()
-        ContentFilterSettingsScreen(args.setting)
-    }
-    composable<Account.IdentityManagement> {
-        IdentityManagementScreen()
-    }
-    composable<Account.SystemAndUpdateSettings> { entry ->
-        SystemAndUpdateSettingsScreen(
-            setting = entry.toRoute<Account.SystemAndUpdateSettings>().setting,
-        )
-    }
-    composable<Account.ReadingSettings> {
-        ReadingSettingsScreen()
-    }
-    composable<Account.SettingsSearch> {
-        SettingsSearchScreen()
-    }
-    composable<Account.OpenSourceLicenses> {
-        OpenSourceLicensesScreen()
-    }
-    composable<Account.PrivacyPolicy> {
-        PrivacyPolicyScreen()
-    }
-    composable<Account.DeveloperSettings> {
-        DeveloperSettingsScreen()
-    }
-    composable<Account.DeveloperSettings.ColorScheme> {
-        ColorSchemeScreen()
     }
 }

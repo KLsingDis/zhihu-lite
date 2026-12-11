@@ -137,11 +137,29 @@ val FeedDisplayItem.navDestination: NavDestination?
                 excerpt = summary,
                 authorBadge = authorBadgeV2.officialBadge(),
                 createdAt = feed?.target?.createdTime?.takeIf { it > 0L } ?: 0L,
+                // 旧数据里持久化的 navDestinationJson 可能没有计数字段，这里从 feed 目标补齐。
+                voteUpCount = feed?.target?.listVoteUpCount,
+                commentCount = feed?.target?.listCommentCount,
             )
         }
     }
 
 fun NavDestination.toFeedDisplayItemNavDestinationJson(): String = feedNavigationJson.encodeToString<NavDestination>(this)
+
+/** 列表卡片上的赞同数；0 和缺失都当作「没有可信数字」，让详情页画占位骨架。 */
+private val Feed.Target.listVoteUpCount: Int?
+    get() = when (this) {
+        is Feed.AnswerTarget -> voteupCount.takeIf { it > 0 }
+        is Feed.ArticleTarget -> voteupCount.takeIf { it > 0 }
+        else -> null
+    }
+
+private val Feed.Target.listCommentCount: Int?
+    get() = when (this) {
+        is Feed.AnswerTarget -> commentCount.takeIf { it > 0 }
+        is Feed.ArticleTarget -> commentCount.takeIf { it > 0 }
+        else -> null
+    }
 
 val Feed.Target.navDestination: NavDestination?
     get() = when (this) {
@@ -158,8 +176,8 @@ val Feed.Target.navDestination: NavDestination?
             questionId = question.id,
             authorBadgeJson = author?.badgeV2.officialBadge()?.toRouteJson(),
             createdAt = createdTime.takeIf { it > 0L } ?: 0L,
-            voteUpCount = voteupCount.takeIf { it > 0 } ?: 0,
-            commentCount = commentCount.takeIf { it > 0 } ?: 0,
+            voteUpCount = voteupCount.takeIf { it > 0 },
+            commentCount = commentCount.takeIf { it > 0 },
         )
 
         is Feed.ArticleTarget -> Article(
@@ -174,8 +192,8 @@ val Feed.Target.navDestination: NavDestination?
             authorUrlToken = author.urlToken.orEmpty(),
             authorBadgeJson = author.badgeV2.officialBadge()?.toRouteJson(),
             createdAt = createdTime.takeIf { it > 0L } ?: 0L,
-            voteUpCount = voteupCount.takeIf { it > 0 } ?: 0,
-            commentCount = commentCount.takeIf { it > 0 } ?: 0,
+            voteUpCount = voteupCount.takeIf { it > 0 },
+            commentCount = commentCount.takeIf { it > 0 },
         )
 
         is Feed.PinTarget -> Pin(id = id, authorName = author.name)

@@ -174,6 +174,9 @@ data class AppFormMetrics(
  */
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
+/** 二级预览正文高对比文字色（亮 #2E3138 / 暗炭灰 #D7DCE6 / OLED #DCE1EB）。 */
+val LocalM3eBodyTextColor = staticCompositionLocalOf { M3eBodyTextLight }
+
 object AppTokens {
     /** 全局间距阶梯。 */
     val spacing: AppSpacing = AppSpacing()
@@ -211,6 +214,11 @@ object AppTokens {
         extraLargeIncreased = RoundedCornerShape(radius.xlInc),
         extraExtraLarge = RoundedCornerShape(radius.xxl),
     )
+
+    /** 二级预览正文文字色：对比度 > 11.4:1，高于次要元数据色 onSurfaceVariant。 */
+    @Composable
+    @ReadOnlyComposable
+    fun bodyTextColor(): Color = LocalM3eBodyTextColor.current
 
     /**
      * 位移/形变/尺寸变化的官方 spring，泛型以支持 `animateContentSize`、`animateItem` 等

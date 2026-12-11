@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import com.github.zly2006.zhihu.theme.AppTokens
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -143,14 +144,20 @@ class TabCrossfadeController(
     val machine = TabCrossfadeMachine()
     private var job: Job? = null
 
-    /** 点击形态切换：瞬时落位 + 独立 crossfade。同页重选为 no-op。 */
+    /** 点击形态切换：先等一帧让 HorizontalPager 预组合来源/目标页，再瞬时落位并执行 200ms 独立 crossfade。 */
     fun switchTo(targetPage: Int) {
         val transition = machine.beginTransition(pagerState.currentPage, targetPage) ?: return
         job?.cancel()
         job = scope.launch {
-            pagerState.scrollToPage(targetPage)
             val progress = Animatable(0f)
             try {
+                // 修复 Q-004：beginTransition 触发 beyondViewportPageCount 更新后，必须等一帧让
+                // HorizontalPager 完成来源页与目标页的双页组合，否则同帧 scrollToPage 会直接切走未组合页。
+                withFrameNanos { }
+                // 等帧期间被新的 switchTo 顶替（current 已指向新 transition）或整体取消：
+                // 这里不能动 machine，否则会误杀新一次 fade，直接安静退出。
+                if (machine.current !== transition) return@launch
+                pagerState.scrollToPage(targetPage)
                 progress.animateTo(
                     targetValue = 1f,
                     animationSpec = tween(

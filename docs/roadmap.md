@@ -339,6 +339,16 @@ M3 已落地的语义：
 | macOS 工具链本机（Windows）不可用 | E12/E13 的 macOS 侧编译与验收未做 | 在 mac 设备上跑门禁与验收 |
 | 登录改造游客态已知限制 | ~~全新安装无 `d_c0`~~ 已解决：`ZhihuGuestDeviceBootstrap` 用 `GET /signin` + `POST /udid` 补建设备身份；剩余为服务端 `unhuman` 人机验证与高频请求风控升级，客户端无法绕过 | 等待服务端策略放宽；验证码需引导到网页版完成 |
 
+### 2026-12-10 M3E 深度重构（`1.0.1 / 755` 迭代）
+
+依据用户裁决与对抗性审查终版方案，在 `:shared` 原地实施手术刀级 M3E 迭代升级并收口遗留问题：
+
+- **窄屏共享元素与按压动效复活**：`ZhihuMain.kt` 补齐 `useSecondaryContentNavigation = showListDetail` 及 `directReadingDestination`/`Article`/`Pin` 的 `isLargeLandscape` 守卫（同步拆分 `ZhihuMainHelpers.kt` 将主文件降至 < 800 行），手机窄屏重新留在 `SharedTransitionLayout` 主 `NavHost`；`FeedCard` 接入按压 `0.985f` 微缩与官方 `16dp ↔ 20dp` 档位圆角形变；`TabCrossfadeController.switchTo` 等待 `withFrameNanos` 预组合帧落位后再渐变（修复 Q-004）。
+- **M3E 炭灰暗色 + OLED + 高对比预览正文**：默认暗色表面升级为 M3E 炭灰（`#111318` 系列），恢复可选纯黑 OLED 基底，新增二级预览正文色 `AppTokens.bodyTextColor()`（暗色 `#D7DCE6`，对比度 11.4:1）。
+- **文章页 0px 跳动 + 近顶（`<= 240dp`）顺滑头部**：以 `ArticleCompactTopBar`（64dp 单行）+ 固定槽位 `ArticleDocumentHeader` 取代全局 `enterAlways` 双行顶栏，异步话题/背书/AIGC 摘要下沉文末，近顶 `<= 240dp` 平滑浮现标题与用户介绍（附 `ArticleHeaderCalculationsTest`）。
+- **正文双击可配置动作**：新增 `ArticleDoubleTapAction`（默认 `VoteUpOnly` 双击赞同不误撤赞）与触点 M3E 弹簧赞同动效，并消解 `SegmentHighlight` `Final` pass 与长按选区冲突（附 `ArticleDoubleTapTest`）。
+- **遗留缺陷收口**：Q-001 检查更新报错中文化、Q-002 AIGC 标记说明合规对齐、Q-007 `:app` benchmark 变体配置 `-dontobfuscate` 保留缩减规则。
+
 ## 四、横切约定
 
 - 文档与代码同步：改设计系统改 `docs/design.md`，改进度改本页，改需求范围改 PRD。

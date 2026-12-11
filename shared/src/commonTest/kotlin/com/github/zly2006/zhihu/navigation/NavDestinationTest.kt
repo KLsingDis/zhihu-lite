@@ -98,15 +98,45 @@ class NavDestinationTest {
     @Test
     fun withListPreviewKeepsExistingBadgeAndEncodesPreviewOne() {
         val existing = OfficialBadge(title = "已认证", description = "已认证")
-        val kept = (
-            Article(type = ArticleType.Answer, id = 1, authorBadgeJson = existing.toRouteJson())
-                .withListPreview(authorBadge = OfficialBadge(title = "卡片", description = "卡片"))
-            ) as Article
+        val kept = Article(type = ArticleType.Answer, id = 1, authorBadgeJson = existing.toRouteJson())
+            .withListPreview(authorBadge = OfficialBadge(title = "卡片", description = "卡片")) as Article
         assertEquals(existing, kept.authorBadge)
 
         val filled = Article(type = ArticleType.Answer, id = 2)
             .withListPreview(authorBadge = OfficialBadge(title = "卡片", description = "卡片")) as Article
         assertEquals("卡片", filled.authorBadge?.title)
+    }
+
+    @Test
+    fun withListPreviewFillsCountsOnlyWhenRouteHasNone() {
+        // 路由里已有真实计数时，卡片上的数字只用于展示，不能覆盖详情页的首帧数据。
+        val kept = Article(type = ArticleType.Answer, id = 10, voteUpCount = 1395, commentCount = 87)
+            .withListPreview(voteUpCount = 2000, commentCount = 99) as Article
+        assertEquals(1395, kept.voteUpCount)
+        assertEquals(87, kept.commentCount)
+
+        // 旧数据（持久化的 navDestinationJson）没有计数，卡片能给出可信数字时补上。
+        val filled = Article(type = ArticleType.Answer, id = 11)
+            .withListPreview(voteUpCount = 42) as Article
+        assertEquals(42, filled.voteUpCount)
+        assertNull(filled.commentCount)
+    }
+
+    @Test
+    fun unknownCountsStayNullThroughRouteSerialization() {
+        // null 必须原样往返：渲染层靠它区分「未知，画骨架」和「真的是 0」。
+        val encoded = json.encodeToString<NavDestination>(Article(type = ArticleType.Answer, id = 12))
+        val decoded = json.decodeFromString<NavDestination>(encoded) as Article
+        assertNull(decoded.voteUpCount)
+        assertNull(decoded.commentCount)
+
+        val zero = json.decodeFromString<NavDestination>(
+            json.encodeToString<NavDestination>(
+                Article(type = ArticleType.Answer, id = 13, voteUpCount = 0, commentCount = 0),
+            ),
+        ) as Article
+        assertEquals(0, zero.voteUpCount)
+        assertEquals(0, zero.commentCount)
     }
 
     @Test

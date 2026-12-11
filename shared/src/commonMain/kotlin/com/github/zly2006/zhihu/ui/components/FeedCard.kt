@@ -18,9 +18,13 @@
 package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -85,6 +91,8 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppFeedMetrics
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.theme.LocalReduceMotion
+import com.github.zly2006.zhihu.ui.LocalContentDetailPrefetcher
 import com.github.zly2006.zhihu.ui.LocalSelectedContentDestination
 import com.github.zly2006.zhihu.ui.articleSharedAvatarKey
 import com.github.zly2006.zhihu.ui.articleSharedTitleKey
@@ -169,6 +177,26 @@ fun FeedCard(
 
     val metrics = AppTokens.feed
     val maxHeightModifier = if (showPinImages) Modifier else Modifier.heightIn(max = maxHeight)
+    val cardInteractionSource = remember { MutableInteractionSource() }
+    val isCardPressed by cardInteractionSource.collectIsPressedAsState()
+    // 按下即预取正文：详情页 loadArticle 会 join 同一个 in-flight 请求，把摘要→正文的
+    // 替换提前到页面转场期间，减少落位后的高度重排（E12-4）。平台未注入实现时为空。
+    val prefetchContentDetail = LocalContentDetailPrefetcher.current
+    LaunchedEffect(isCardPressed) {
+        if (!isCardPressed || prefetchContentDetail == null || item.isFiltered) return@LaunchedEffect
+        item.navDestination?.let(prefetchContentDetail)
+    }
+    val reduceMotion = LocalReduceMotion.current
+    val cardPressScale by animateFloatAsState(
+        targetValue = if (isCardPressed && !reduceMotion) 0.985f else 1f,
+        animationSpec = AppTokens.fastSpatialSpec(),
+        label = "feedCardPressScale",
+    )
+    val cardCornerRadius by animateDpAsState(
+        targetValue = if (isCardPressed && !reduceMotion) AppTokens.radius.xl else AppTokens.radius.lg,
+        animationSpec = AppTokens.fastSpatialSpec(),
+        label = "feedCardPressCorner",
+    )
 
     if (feedCardStyle == "divider") {
         Column(
@@ -177,7 +205,13 @@ fun FeedCard(
                 .semantics { selected = isSelected }
                 .then(if (isSelected) Modifier.background(selectedContainerColor) else Modifier)
                 .then(maxHeightModifier)
-                .clickable { performClick(item) },
+                .graphicsLayer {
+                    scaleX = cardPressScale
+                    scaleY = cardPressScale
+                }.clickable(
+                    interactionSource = cardInteractionSource,
+                    indication = androidx.compose.foundation.LocalIndication.current,
+                ) { performClick(item) },
         ) {
             FeedTimeline(
                 item = item,
@@ -206,6 +240,7 @@ fun FeedCard(
                 .then(maxHeightModifier)
                 .padding(horizontal = horizontalPadding, vertical = 8.dp),
         ) {
+            val dynamicCardShape = RoundedCornerShape(cardCornerRadius)
             Card(
                 colors = if (isSelected) {
                     CardDefaults.cardColors(containerColor = selectedContainerColor)
@@ -214,12 +249,19 @@ fun FeedCard(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     )
                 },
-                shape = AppTokens.shapes.large,
+                shape = dynamicCardShape,
                 modifier = Modifier
                     .fillMaxWidth()
-                    // X 的卡片靠 1dp 发丝边和底色分层，不加阴影；卡片圆角跟 Expressive 档位（16dp）。
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, AppTokens.shapes.large)
-                    .clickable { performClick(item) },
+                    .graphicsLayer {
+                        scaleX = cardPressScale
+                        scaleY = cardPressScale
+                    }
+                    // X 的卡片靠 1dp 发丝边和底色分层，不加阴影；按压时在官方 16dp(large)↔20dp(extraLarge) 档位形变。
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, dynamicCardShape)
+                    .clickable(
+                        interactionSource = cardInteractionSource,
+                        indication = androidx.compose.foundation.LocalIndication.current,
+                    ) { performClick(item) },
                 // 时间线要靠留白和细线分层，不用阴影；卡片样式用底色区分层级。
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
@@ -328,7 +370,7 @@ private fun FeedTimeline(
                     Text(
                         text = parseEmphasizedHtmlTextWithTheme(item.summary ?: ""),
                         style = bodyStyle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = AppTokens.bodyTextColor(),
                         maxLines = if (thumbnail != null) 3 else 4,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),

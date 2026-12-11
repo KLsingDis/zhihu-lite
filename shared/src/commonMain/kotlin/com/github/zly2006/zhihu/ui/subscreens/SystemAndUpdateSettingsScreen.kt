@@ -390,8 +390,8 @@ fun SystemAndUpdateSettingsScreen(
                     description = {
                         Text(
                             "如果启用，会把正在浏览内容的标题、正文 HTML、更新时间、作者标识哈希，" +
-                                "以及你的知乎公开身份和匿名客户端 ID 发送到我们的服务器，用于汇总标记结果与计算积分。" +
-                                "默认关闭，关闭时不会发送。详见「关于 → 隐私政策」。",
+                                "以及你的知乎公开身份和匿名客户端 ID 发送到第三方 AIGC 标记汇总服务（aigc-vote.ai.fintechedu.cn），" +
+                                "用于汇总标记结果与计算积分。默认关闭，关闭时不会发送。详见「关于 → 隐私政策」。",
                         )
                     },
                     checked = aigcMarkingEnabled,

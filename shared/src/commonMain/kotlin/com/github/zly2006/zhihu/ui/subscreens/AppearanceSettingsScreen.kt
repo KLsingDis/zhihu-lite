@@ -74,12 +74,16 @@ import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.theme.DARK_SURFACE_STYLE_PREFERENCE_KEY
+import com.github.zly2006.zhihu.theme.DarkSurfaceStyle
 import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.theme.ThemeMode
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_COMPACT
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_DEFAULT
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.FORCE_SINGLE_COLUMN_KEY
+import com.github.zly2006.zhihu.ui.article.ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY
+import com.github.zly2006.zhihu.ui.article.ArticleDoubleTapAction
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
@@ -319,6 +323,7 @@ fun AppearanceSettingsScreen(
         ) {
             val useDynamicColor = ThemeManager.getUseDynamicColor()
             val currentThemeMode = ThemeManager.getThemeMode()
+            val currentDarkSurfaceStyle = ThemeManager.getDarkSurfaceStyle()
 
             // ── 主题 ────────────────────────────────────────────────────────────
 
@@ -354,6 +359,29 @@ fun AppearanceSettingsScreen(
                         )
                     },
                 )
+
+                if (currentThemeMode != ThemeMode.LIGHT) {
+                    SettingItem(
+                        title = { Text("暗色表面基底") },
+                        description = { Text("默认使用 M3E 炭灰层次；可切换纯黑 OLED 省电基底。") },
+                        settingKey = DARK_SURFACE_STYLE_PREFERENCE_KEY,
+                        highlightedKey = settingKey,
+                        bringIntoViewRequester = requesterFor(DARK_SURFACE_STYLE_PREFERENCE_KEY),
+                        bottomAction = {
+                            AppSegmentedChoice(
+                                options = DarkSurfaceStyle.entries.map { it to it.label },
+                                selected = currentDarkSurfaceStyle,
+                                onSelect = { style ->
+                                    ThemeManager.setDarkSurfaceStyle(style)
+                                    settings.putString(DARK_SURFACE_STYLE_PREFERENCE_KEY, style.name)
+                                    userMessages.showShortMessage("已切换到${style.label}")
+                                },
+                                modifier = Modifier.padding(top = 8.dp),
+                                tagFor = { "appearanceSettings:darkSurface:$it" },
+                            )
+                        },
+                    )
+                }
 
                 SettingItemWithSwitch(
                     title = { Text("使用 Material You 动态取色") },
@@ -639,6 +667,58 @@ fun AppearanceSettingsScreen(
                     settingKey = "pinAnswerDate",
                     highlightedKey = settingKey,
                     bringIntoViewRequester = requesterFor("pinAnswerDate"),
+                )
+
+                var doubleTapExpanded by remember { mutableStateOf(false) }
+                var doubleTapAction by remember {
+                    mutableStateOf(
+                        ArticleDoubleTapAction.fromPreference(
+                            settings.getStringOrNull(ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY),
+                        ),
+                    )
+                }
+                SettingItem(
+                    title = { Text("正文双击操作") },
+                    description = { Text("双击文章或回答正文时触发的快捷操作；默认赞同不误撤赞。") },
+                    settingKey = ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
+                    highlightedKey = settingKey,
+                    bringIntoViewRequester = requesterFor(ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY),
+                    bottomAction = {
+                        ExposedDropdownMenuBox(
+                            expanded = doubleTapExpanded,
+                            onExpandedChange = { doubleTapExpanded = it },
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        ) {
+                            AppOutlinedTextField(
+                                value = doubleTapAction.label,
+                                onValueChange = {},
+                                readOnly = true,
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = doubleTapExpanded) },
+                                modifier = Modifier
+                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .fillMaxWidth(),
+                            )
+                            AppExposedDropdownMenu(
+                                expanded = doubleTapExpanded,
+                                onDismissRequest = { doubleTapExpanded = false },
+                            ) {
+                                ArticleDoubleTapAction.entries.forEach { action ->
+                                    AppDropdownMenuItem(
+                                        text = { Text(action.label) },
+                                        onClick = {
+                                            doubleTapAction = action
+                                            settings.putString(
+                                                ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
+                                                action.preferenceValue,
+                                            )
+                                            doubleTapExpanded = false
+                                            userMessages.showShortMessage("已设置为：${action.label}")
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    },
                 )
             }
 

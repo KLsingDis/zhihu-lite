@@ -282,8 +282,8 @@ class QuestionAnswerNavigator(
                 authorBio = article.authorBio,
                 authorAvatarUrl = article.avatarSrc ?: "",
                 content = "",
-                voteUpCount = 0,
-                commentCount = 0,
+                voteUpCount = article.voteUpCount,
+                commentCount = article.commentCount,
                 sourceLabel = sourceName,
             )
         }
@@ -512,8 +512,8 @@ class CollectionAnswerNavigator(
                 authorBio = article.authorBio,
                 authorAvatarUrl = article.avatarSrc ?: "",
                 content = "",
-                voteUpCount = 0,
-                commentCount = 0,
+                voteUpCount = article.voteUpCount,
+                commentCount = article.commentCount,
                 sourceLabel = sourceName,
             )
         }
@@ -714,8 +714,8 @@ class PaginationInfoNavigator(
                 authorBio = "",
                 authorAvatarUrl = "",
                 content = "",
-                voteUpCount = 0,
-                commentCount = 0,
+                voteUpCount = null,
+                commentCount = null,
                 sourceLabel = sourceName,
             )
         }

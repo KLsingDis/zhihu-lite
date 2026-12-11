@@ -54,7 +54,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -74,16 +73,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -94,7 +96,6 @@ import com.github.zly2006.zhihu.markdown.RenderMarkdown
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.navigation.LocalNavigator
-import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.navigation.requestLoginPrompt
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
@@ -105,15 +106,27 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.adaptive.LocalAppWindowSizeClass
 import com.github.zly2006.zhihu.ui.adaptive.contentMaxWidth
+import com.github.zly2006.zhihu.ui.article.ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY
+import com.github.zly2006.zhihu.ui.article.ARTICLE_NEAR_TOP_THRESHOLD_DP
+import com.github.zly2006.zhihu.ui.article.ARTICLE_TOP_SNAP_THRESHOLD_DP
 import com.github.zly2006.zhihu.ui.article.AigcFlagSheet
 import com.github.zly2006.zhihu.ui.article.ArticleActionsMenu
+import com.github.zly2006.zhihu.ui.article.ArticleCompactTopBar
+import com.github.zly2006.zhihu.ui.article.ArticleCountPlaceholder
+import com.github.zly2006.zhihu.ui.article.ArticleDocumentHeader
+import com.github.zly2006.zhihu.ui.article.ArticleDoubleTapAction
+import com.github.zly2006.zhihu.ui.article.ArticleDoubleTapBurstOverlay
 import com.github.zly2006.zhihu.ui.article.ArticleLoadingPlaceholder
 import com.github.zly2006.zhihu.ui.article.ArticleSummarySheet
 import com.github.zly2006.zhihu.ui.article.ArticleVideoAttachmentContent
+import com.github.zly2006.zhihu.ui.article.DoubleTapFeedbackBurst
+import com.github.zly2006.zhihu.ui.article.articleBodyDoubleTap
+import com.github.zly2006.zhihu.ui.article.computeArticleNearTopProgress
 import com.github.zly2006.zhihu.ui.article.rememberArticleAnswerNavigationState
 import com.github.zly2006.zhihu.ui.article.rememberArticleBottomBarState
 import com.github.zly2006.zhihu.ui.article.rememberArticleTopBarState
 import com.github.zly2006.zhihu.ui.article.rememberBottomBarAvoidingBringIntoViewSpec
+import com.github.zly2006.zhihu.ui.article.shouldSnapArticleHeaderToTop
 import com.github.zly2006.zhihu.ui.article.voteUpActiveButtonColors
 import com.github.zly2006.zhihu.ui.article.voteUpNeutralButtonColors
 import com.github.zly2006.zhihu.ui.components.AnswerVerticalOverscroll
@@ -123,18 +136,14 @@ import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
-import com.github.zly2006.zhihu.ui.components.AuthorBadge
 import com.github.zly2006.zhihu.ui.components.CollectionDialogComponent
 import com.github.zly2006.zhihu.ui.components.CommentScreenComponent
 import com.github.zly2006.zhihu.ui.components.DraggableRefreshButton
 import com.github.zly2006.zhihu.ui.components.ExportDialogComponent
 import com.github.zly2006.zhihu.ui.components.VerticalReadingProgressBar
 import com.github.zly2006.zhihu.ui.components.VotersSheet
-import com.github.zly2006.zhihu.ui.components.ZhihuTwoRowsTopAppBar
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
-import com.github.zly2006.zhihu.ui.components.rememberEnterAlwaysScrollBehavior
 import com.github.zly2006.zhihu.ui.icons.AppIcons
-import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.Block
 import com.github.zly2006.zhihu.ui.icons.Bookmark
 import com.github.zly2006.zhihu.ui.icons.BookmarkFill
@@ -153,11 +162,12 @@ import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import zhihu.shared.generated.resources.Res
 import zhihu.shared.generated.resources.ic_vote_down_24dp
 import zhihu.shared.generated.resources.ic_vote_up_24dp
-import kotlin.math.max
+import kotlin.time.Clock
 
 private const val SCROLL_THRESHOLD = 10 // 滑动阈值，单位为dp
 private val ScrollThresholdDp = SCROLL_THRESHOLD.dp
@@ -237,6 +247,25 @@ fun ArticleScreen(
     var showAigcFlagSheet by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     var showVoters by rememberSaveable(article.type, article.id) { mutableStateOf(false) }
+    val nearTopThresholdPx = with(density) { ARTICLE_NEAR_TOP_THRESHOLD_DP.dp.toPx() }
+    val snapTopThresholdPx = with(density) { ARTICLE_TOP_SNAP_THRESHOLD_DP.dp.toPx() }
+    val nearTopState by remember(scrollState, nearTopThresholdPx) {
+        derivedStateOf {
+            computeArticleNearTopProgress(
+                scrollY = scrollState.value,
+                thresholdPx = nearTopThresholdPx,
+            )
+        }
+    }
+    val doubleTapActionPref by rememberObservedSetting(settings, ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY) {
+        getString(ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY, ArticleDoubleTapAction.VoteUpOnly.preferenceValue)
+    }
+    val doubleTapAction = remember(doubleTapActionPref) {
+        ArticleDoubleTapAction.fromPreference(doubleTapActionPref)
+    }
+    val haptic = LocalHapticFeedback.current
+    var doubleTapBurst by remember { mutableStateOf<DoubleTapFeedbackBurst?>(null) }
+
     val topBarState = rememberArticleTopBarState(
         scrollState = scrollState,
         autoHide = isTitleAutoHide,
@@ -257,6 +286,61 @@ fun ArticleScreen(
     val sharedData = sharedArticleAnswerSwitchState.takeIf { article.type == ArticleType.Answer }
     var isImmersiveMode by remember(sharedData) {
         mutableStateOf(sharedData?.isImmersiveMode ?: false)
+    }
+
+    fun handleBodyDoubleTap(tapOffset: androidx.compose.ui.geometry.Offset) {
+        when (doubleTapAction) {
+            ArticleDoubleTapAction.None -> Unit
+            ArticleDoubleTapAction.VoteUpOnly -> {
+                if (!account.login) {
+                    requestLoginPrompt("赞同")
+                    return
+                }
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                doubleTapBurst = DoubleTapFeedbackBurst(
+                    id = Clock.System.now().toEpochMilliseconds(),
+                    position = tapOffset,
+                )
+                if (viewModel.voteUpState != VoteUpState.Up) {
+                    viewModel.toggleVoteUp(environment, VoteUpState.Up)
+                }
+            }
+            ArticleDoubleTapAction.ToggleVoteUp -> {
+                if (!account.login) {
+                    requestLoginPrompt("赞同")
+                    return
+                }
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                val targetState = if (viewModel.voteUpState == VoteUpState.Up) VoteUpState.Neutral else VoteUpState.Up
+                if (targetState == VoteUpState.Up) {
+                    doubleTapBurst = DoubleTapFeedbackBurst(
+                        id = Clock.System.now().toEpochMilliseconds(),
+                        position = tapOffset,
+                    )
+                }
+                viewModel.toggleVoteUp(environment, targetState)
+            }
+            ArticleDoubleTapAction.ToggleBookmark -> {
+                if (!account.login) {
+                    requestLoginPrompt("收藏")
+                    return
+                }
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                showCollectionDialog = true
+            }
+            ArticleDoubleTapAction.OpenComments -> {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                openComments()
+            }
+            ArticleDoubleTapAction.ToggleImmersive -> {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                isImmersiveMode = !isImmersiveMode
+            }
+            ArticleDoubleTapAction.ScrollToTop -> {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                coroutineScope.launch { scrollState.animateScrollTo(0) }
+            }
+        }
     }
     val answerNavigationState = rememberArticleAnswerNavigationState(
         switchState = sharedData,
@@ -314,205 +398,41 @@ fun ArticleScreen(
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun MainContent() {
-        val scrollBehavior = rememberEnterAlwaysScrollBehavior()
-        // 记录历史最大滚动范围，避免顶栏展开/收起时 maxValue 短暂变化导致 scrollBehavior 抖动。
-        var scrollStateMaxValue by remember { mutableIntStateOf(0) }
-        LaunchedEffect(scrollState) {
-            snapshotFlow { scrollState.maxValue }.collectLatest { maxValue ->
-                if (maxValue != Int.MAX_VALUE) {
-                    scrollStateMaxValue = max(maxValue, scrollStateMaxValue)
+        val snapSpec = AppTokens.spatialSpec<Float>()
+        val nearTopSnapConnection = remember(scrollState, snapTopThresholdPx, coroutineScope, snapSpec) {
+            object : NestedScrollConnection {
+                override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                    if (shouldSnapArticleHeaderToTop(scrollState.value, snapTopThresholdPx, available.y)) {
+                        coroutineScope.launch {
+                            scrollState.animateScrollTo(0, snapSpec)
+                        }
+                    }
+                    return Velocity.Zero
                 }
             }
         }
+        val compactTitle = viewModel.title.ifBlank { article.title.takeUnless { it == "loading..." }.orEmpty() }
         AppScaffold(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (!isImmersiveMode) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier),
+                .nestedScroll(nearTopSnapConnection),
             topBar = if (isImmersiveMode) {
                 {}
             } else {
                 {
-                    Box(
-                        modifier = Modifier
-                            .onSizeChanged {
-                                topBarState.heightPx = it.height.toFloat()
-                            }.graphicsLayer {
-                                translationY = topBarState.offset.value
-                                alpha = if (topBarState.heightPx > 0f) 1f + (topBarState.offset.value / topBarState.heightPx) else 1f
-                            },
-                    ) {
-                        ZhihuTwoRowsTopAppBar(
-                            navigationIcon = {
-                                AppIconButton(
-                                    onClick = {
-                                        if (articleNavController != null) {
-                                            articleNavController.popBackStack()
-                                        } else {
-                                            navigator.onNavigateBack()
-                                        }
-                                    },
-                                ) {
-                                    Icon(AppIcons.ArrowBack, contentDescription = "返回")
-                                }
-                            },
-                            title = { expanded ->
-                                if (viewModel.title.isBlank() && viewModel.isLoading) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(end = 16.dp),
-                                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                                    ) {
-                                        ArticleLoadingPlaceholder(Modifier.fillMaxWidth().height(24.dp))
-                                        if (expanded) {
-                                            ArticleLoadingPlaceholder(Modifier.fillMaxWidth(0.7f).height(24.dp))
-                                        }
-                                    }
-                                } else {
-                                    Text(
-                                        text = viewModel.title,
-                                        modifier = Modifier
-                                            .padding(if (expanded) PaddingValues(end = 16.dp) else PaddingValues())
-                                            .let {
-                                                if (article.type == ArticleType.Answer && viewModel.questionId != 0L) {
-                                                    it.clickable {
-                                                        navigator.onNavigate(Question(viewModel.questionId, viewModel.title))
-                                                    }
-                                                } else {
-                                                    it
-                                                }
-                                            }
-                                            // E11-5：与卡片标题交叉淡化互变（同键两端必须同为 sharedBounds）。
-                                            .sharedFeedElement(articleSharedTitleKey(article), crossFade = true),
-                                        maxLines = if (expanded) Int.MAX_VALUE else 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            },
-                            subtitle = { expanded ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .padding(if (expanded) PaddingValues(vertical = 16.dp) else PaddingValues(top = 2.dp, bottom = 8.dp))
-                                        .padding(end = 16.dp)
-                                        .fillMaxWidth()
-                                        .clickable(enabled = viewModel.authorId.isNotBlank() || viewModel.authorUrlToken.isNotBlank()) {
-                                            navigator.onNavigate(
-                                                com.github.zly2006.zhihu.navigation.Person(
-                                                    id = viewModel.authorId,
-                                                    urlToken = viewModel.authorUrlToken,
-                                                    name = viewModel.authorName,
-                                                ),
-                                            )
-                                        },
-                                ) {
-                                    if (viewModel.authorAvatarSrc.isNotEmpty()) {
-                                        AsyncImage(
-                                            model = viewModel.authorAvatarSrc,
-                                            contentDescription = "作者头像",
-                                            modifier = Modifier
-                                                .size(if (expanded) 40.dp else 20.dp)
-                                                .clip(CircleShape)
-                                                // E11-5：与卡片头像 hero 缩放互变（两端同为 sharedElement）。
-                                                .sharedFeedElement(articleSharedAvatarKey(article)),
-                                        )
-                                    } else {
-                                        if (viewModel.isLoading) {
-                                            ArticleLoadingPlaceholder(
-                                                Modifier.size(if (expanded) 40.dp else 20.dp).clip(CircleShape),
-                                            )
-                                        } else {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(if (expanded) 40.dp else 20.dp)
-                                                    .clip(CircleShape)
-                                                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                                            )
-                                        }
-                                    }
-
-                                    Spacer(modifier = Modifier.width(if (expanded) 8.dp else 4.dp))
-
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            if (viewModel.authorName.isBlank() && viewModel.isLoading) {
-                                                ArticleLoadingPlaceholder(
-                                                    Modifier
-                                                        .width(96.dp)
-                                                        .height(
-                                                            with(density) {
-                                                                (if (expanded) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium).lineHeight.toDp()
-                                                            },
-                                                        ).padding(vertical = 4.dp),
-                                                )
-                                            } else {
-                                                Text(
-                                                    text = viewModel.authorName,
-                                                    style = if (expanded) {
-                                                        MaterialTheme.typography.bodyMedium.copy(
-                                                            fontSize = 15.sp,
-                                                            fontWeight = FontWeight.SemiBold,
-                                                        )
-                                                    } else {
-                                                        MaterialTheme.typography.labelMedium
-                                                    },
-                                                    color = if (expanded) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    modifier = Modifier.weight(1f, fill = false),
-                                                )
-                                            }
-                                            if (viewModel.authorBadge != null) {
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                AuthorBadge(
-                                                    badge = viewModel.authorBadge,
-                                                    compact = !expanded,
-                                                )
-                                            }
-                                        }
-                                        if (expanded && viewModel.authorBio.isBlank() && viewModel.isLoading) {
-                                            ArticleLoadingPlaceholder(
-                                                Modifier
-                                                    .fillMaxWidth(0.65f)
-                                                    .height(
-                                                        with(density) {
-                                                            MaterialTheme.typography.bodyMedium.lineHeight
-                                                                .toDp()
-                                                        },
-                                                    ).padding(vertical = 4.dp)
-                                                    .testTag("article_author_bio_skeleton"),
-                                            )
-                                        } else if (viewModel.authorBio.isNotEmpty() && expanded) {
-                                            Text(
-                                                text = viewModel.authorBio,
-                                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                    AppIconButton(
-                                        onClick = { showBlockAuthorDialog = true },
-                                        modifier = Modifier.testTag("article_block_author"),
-                                        enabled = viewModel.authorId.isNotBlank(),
-                                    ) {
-                                        Icon(
-                                            AppIcons.Block,
-                                            contentDescription = "屏蔽该作者",
-                                            modifier = Modifier.size(if (expanded) 20.dp else 16.dp),
-                                        )
-                                    }
-                                }
-                            },
-                            scrollBehavior = if (scrollStateMaxValue > 0) scrollBehavior else null,
-                            colors = TopAppBarDefaults.topAppBarColors().copy(
-                                scrolledContainerColor = if (MaterialTheme.colorScheme.surfaceContainer != MaterialTheme.colorScheme.background) {
-                                    MaterialTheme.colorScheme.surfaceContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                                },
-                            ),
-                        )
-                    }
+                    ArticleCompactTopBar(
+                        title = compactTitle,
+                        authorAvatarSrc = viewModel.authorAvatarSrc,
+                        compactTitleAlpha = nearTopState.compactTitleAlpha,
+                        onBackClick = {
+                            if (articleNavController != null) {
+                                articleNavController.popBackStack()
+                            } else {
+                                navigator.onNavigateBack()
+                            }
+                        },
+                        onMoreClick = { showActionsMenu = true },
+                    )
                 }
             },
             bottomBar = if (isImmersiveMode) {
@@ -559,7 +479,7 @@ fun ArticleScreen(
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text(text = viewModel.voteUpCount.toString())
+                                            ArticleCountText(viewModel.voteUpCount)
                                         }
                                         AppButton(
                                             onClick = {
@@ -588,7 +508,7 @@ fun ArticleScreen(
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text(text = viewModel.voteUpCount.toString())
+                                            ArticleCountText(viewModel.voteUpCount)
                                             Spacer(modifier = Modifier.width(8.dp))
                                         }
                                     }
@@ -632,7 +552,7 @@ fun ArticleScreen(
                                 ) {
                                     Icon(AppIcons.Comment, contentDescription = "评论")
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text(text = "${viewModel.commentCount}")
+                                    ArticleCountText(viewModel.commentCount)
                                 }
 
                                 AppIconButton(
@@ -684,6 +604,27 @@ fun ArticleScreen(
                             .padding(innerPadding)
                             .padding(top = 8.dp),
                     ) {
+                        if (!isImmersiveMode) {
+                            ArticleDocumentHeader(
+                                article = article,
+                                viewModel = viewModel,
+                                headerRevealProgress = nearTopState.headerRevealProgress,
+                                isScrolledPastZero = scrollState.value > 0,
+                                onBlockAuthorClick = { showBlockAuthorDialog = true },
+                                showPublishedDate = pinAnswerDate,
+                                onVotersClick = if (article.type == ArticleType.Answer) {
+                                    {
+                                        showVoters = true
+                                        if (viewModel.voters.isEmpty()) {
+                                            viewModel.loadMoreVoters(environment, reset = true)
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
+                            )
+                            Spacer(Modifier.height(14.dp))
+                        }
                         if (isImmersiveMode && viewModel.authorName.isNotBlank()) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -729,21 +670,23 @@ fun ArticleScreen(
 
                         @Suppress("UnusedReceiverParameter") // 确保竖式布局
                         @Composable
-                        fun ColumnScope.DateTexts() {
-                            // createdAt 未到（deeplink 进入、无日期缓存恢复）时不渲染，修「发布于 1970」闪现；
-                            // 加载中用等高占位，详情返回后只换内容不涨行高。
-                            if (viewModel.createdAt > 0L) {
-                                Text(
-                                    "发布于 " + formatFullDateTime(viewModel.createdAt),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 11.sp,
-                                )
-                            } else if (viewModel.isLoading) {
-                                ArticleLoadingPlaceholder(
-                                    Modifier
-                                        .width(140.dp)
-                                        .height(with(density) { 15.sp.toDp() }),
-                                )
+                        fun ColumnScope.DateTexts(showPublishedDate: Boolean) {
+                            if (showPublishedDate) {
+                                // createdAt 未到（deeplink 进入、无日期缓存恢复）时不渲染，修「发布于 1970」闪现；
+                                // 加载中用等高占位，详情返回后只换内容不涨行高。
+                                if (viewModel.createdAt > 0L) {
+                                    Text(
+                                        "发布于 " + formatFullDateTime(viewModel.createdAt),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 11.sp,
+                                    )
+                                } else if (viewModel.isLoading) {
+                                    ArticleLoadingPlaceholder(
+                                        Modifier
+                                            .width(140.dp)
+                                            .height(with(density) { 15.sp.toDp() }),
+                                    )
+                                }
                             }
                             // 列表预填只有 createdAt；updatedAt 要等详情确认，未到时不渲染「编辑于」，
                             // 否则会先闪出一行 1970。
@@ -756,54 +699,11 @@ fun ArticleScreen(
                             }
                         }
 
-                        @Composable
-                        fun ColumnScope.ArticleVotersSocialCredit() {
-                            val contentLabel = when (article.type) {
-                                ArticleType.Answer -> "回答"
-                                ArticleType.Article -> "文章"
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
-                            // 次要信息统一 13sp，和时间线卡片的 meta 行一致。
-                            val votersStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp)
-                            // 切换回答时正文先从缓存恢复，赞同信息稍后加载；先预留一行，避免正文跳动。
-                            Box(
-                                modifier = Modifier.fillMaxWidth().height(
-                                    with(density) {
-                                        votersStyle.lineHeight
-                                            .toDp()
-                                    },
-                                ),
-                            ) {
-                                val text = viewModel.votersSocialText.ifBlank {
-                                    "${formatCompactCount(viewModel.votersTotal)} 人赞同了该$contentLabel"
-                                }
-                                val votersTextModifier = if (article.type == ArticleType.Answer) {
-                                    Modifier.clickable {
-                                        showVoters = true
-                                        if (viewModel.voters.isEmpty()) {
-                                            viewModel.loadMoreVoters(environment, reset = true)
-                                        }
-                                    }
-                                } else {
-                                    Modifier
-                                }
-                                Text(
-                                    text = text,
-                                    style = votersStyle,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = votersTextModifier,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            if (viewModel.aigcSupportVoterCount > 0) {
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "有 ${formatCompactCount(viewModel.aigcSupportVoterCount)} 人认为此${contentLabel}包含AIGC内容",
-                                    style = votersStyle,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
+                        // 沉浸模式不渲染大头部，日期不会出现在固定槽里；此时「置顶回答日期」仍要生效，
+                        // 否则这个设置项在沉浸阅读下会静默失效。
+                        if (pinAnswerDate && isImmersiveMode) {
+                            DateTexts(showPublishedDate = true)
+                            Spacer(Modifier.height(8.dp))
                         }
 
                         /**
@@ -910,44 +810,7 @@ fun ArticleScreen(
                         }
 
                         if (viewModel.content.isNotEmpty() || viewModel.attachment != null) {
-                            if (article.type == ArticleType.Article && viewModel.topics.isNotEmpty()) {
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    viewModel.topics.forEach { topic ->
-                                        com.github.zly2006.zhihu.ui.components.AppFilterChip(
-                                            selected = false,
-                                            onClick = { navigator.onNavigate(Topic(topic.id, topic.name)) },
-                                            label = { Text("# ${topic.name}") },
-                                        )
-                                    }
-                                }
-                                Spacer(Modifier.height(12.dp))
-                            }
                             val endorsements = viewModel.endorsements
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                horizontalAlignment = Alignment.Start,
-                            ) {
-                                if (pinAnswerDate) {
-                                    DateTexts()
-                                }
-                                ArticleVotersSocialCredit()
-                                ArticleAigcAssessment()
-                                if (endorsements.isNotEmpty()) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    FlowRow(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        endorsements.forEach { endorsement ->
-                                            AnswerEndorsementChip(endorsement)
-                                        }
-                                    }
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(16.dp))
                             RenderMarkdown(
                                 html = viewModel.content,
                                 modifier = Modifier
@@ -961,12 +824,51 @@ fun ArticleScreen(
                                 footer = {
                                     ArticleVideoAttachmentContent(viewModel.attachment)
                                     Column(
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        // 平台侧人工/投票得出的 AIGC 标记，与下面的端侧推测是两回事，分开呈现。
+                                        if (viewModel.aigcSupportVoterCount > 0) {
+                                            Text(
+                                                text = "有 ${formatCompactCount(viewModel.aigcSupportVoterCount)} 人认为此" +
+                                                    (if (article.type == ArticleType.Answer) "回答" else "文章") +
+                                                    "包含AIGC内容",
+                                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                                                color = MaterialTheme.colorScheme.error,
+                                            )
+                                        }
+                                        ArticleAigcAssessment()
+                                        if (article.type == ArticleType.Article && viewModel.topics.isNotEmpty()) {
+                                            FlowRow(
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                viewModel.topics.forEach { topic ->
+                                                    com.github.zly2006.zhihu.ui.components.AppFilterChip(
+                                                        selected = false,
+                                                        onClick = { navigator.onNavigate(Topic(topic.id, topic.name)) },
+                                                        label = { Text("# ${topic.name}") },
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        if (endorsements.isNotEmpty()) {
+                                            FlowRow(
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                endorsements.forEach { endorsement ->
+                                                    AnswerEndorsementChip(endorsement)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                                         horizontalAlignment = Alignment.End,
                                     ) {
-                                        if (!pinAnswerDate) {
-                                            DateTexts()
-                                        }
+                                        // 「发布于」只在大头部未固定时才落到文末，避免同一份日期出现两次。
+                                        DateTexts(showPublishedDate = !pinAnswerDate)
                                         if (viewModel.ipInfo != null) {
                                             Text(
                                                 "IP属地：${viewModel.ipInfo}",
@@ -1008,7 +910,11 @@ fun ArticleScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .testTag("article_screen_root"),
+            .testTag("article_screen_root")
+            .articleBodyDoubleTap(
+                enabled = doubleTapAction != ArticleDoubleTapAction.None,
+                onDoubleTap = ::handleBodyDoubleTap,
+            ),
     ) {
         if (article.type == ArticleType.Answer && nav?.nextAnswer != null) {
             AnswerVerticalOverscroll(
@@ -1038,6 +944,15 @@ fun ArticleScreen(
                     bottom = progressBarBottomPadding,
                     end = 2.dp,
                 ),
+        )
+
+        ArticleDoubleTapBurstOverlay(
+            burst = doubleTapBurst,
+            onFinished = { finishedId ->
+                if (doubleTapBurst?.id == finishedId) {
+                    doubleTapBurst = null
+                }
+            },
         )
 
         // 跳转按钮需要压在问题区和回答区之上。
@@ -1190,7 +1105,8 @@ fun ArticleScreen(
     }
     VotersSheet(
         show = showVoters,
-        title = "${formatCompactCount(viewModel.votersTotal)} 人赞同了该回答",
+        title = viewModel.votersTotal?.let { "${formatCompactCount(it)} 人赞同了该回答" }
+            ?: "赞同的人",
         voters = viewModel.voters,
         isLoading = viewModel.votersLoading,
         errorMessage = viewModel.votersError,
@@ -1222,4 +1138,17 @@ fun ArticleScreen(
             viewModel.exportToImageWithComments(environment, commentCount, includeAppAttribution, onComplete)
         },
     )
+}
+
+/**
+ * 赞同 / 评论计数标签：null 时画固定宽度骨架，已知时显示数字。
+ * 不能用 0 顶替未知值，否则首帧先出现「0」再跳成实际值（E12-5）。
+ */
+@Composable
+private fun ArticleCountText(count: Int?) {
+    if (count == null) {
+        ArticleCountPlaceholder()
+    } else {
+        Text(text = count.toString())
+    }
 }

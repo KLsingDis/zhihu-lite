@@ -22,15 +22,29 @@ import androidx.compose.runtime.mutableStateOf
 import com.github.zly2006.zhihu.platform.SettingsStore
 import com.github.zly2006.zhihu.theme.ThemeMode
 
+const val DARK_SURFACE_STYLE_PREFERENCE_KEY = "darkSurfaceStyle"
+
+/**
+ * 暗色模式表面基底档位：默认 M3E 炭灰，或纯黑 OLED 档。
+ */
+enum class DarkSurfaceStyle(
+    val label: String,
+) {
+    CHARCOAL("M3E 炭灰"),
+    OLED_BLACK("纯黑 OLED"),
+}
+
 data class ThemeSnapshot(
     // X 配色是应用身份色，动态取色是用户主动开启的选项。
     val useDynamicColor: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val darkSurfaceStyle: DarkSurfaceStyle = DarkSurfaceStyle.CHARCOAL,
 )
 
 object ThemeManager {
     private val useDynamicColor = mutableStateOf(false)
     private val themeMode = mutableStateOf(ThemeMode.SYSTEM)
+    private val darkSurfaceStyle = mutableStateOf(DarkSurfaceStyle.CHARCOAL)
 
     /** 是否已经有调用方显式加载过主题偏好；见 [loadOnce]。 */
     private var loaded = false
@@ -40,6 +54,9 @@ object ThemeManager {
 
     @Composable
     fun getThemeMode(): ThemeMode = themeMode.value
+
+    @Composable
+    fun getDarkSurfaceStyle(): DarkSurfaceStyle = darkSurfaceStyle.value
 
     var isDarkTheme: Boolean = false
         private set
@@ -54,6 +71,7 @@ object ThemeManager {
     fun load(snapshot: ThemeSnapshot) {
         useDynamicColor.value = snapshot.useDynamicColor
         themeMode.value = snapshot.themeMode
+        darkSurfaceStyle.value = snapshot.darkSurfaceStyle
         loaded = true
     }
 
@@ -70,6 +88,7 @@ object ThemeManager {
     fun snapshot(): ThemeSnapshot = ThemeSnapshot(
         useDynamicColor = useDynamicColor.value,
         themeMode = themeMode.value,
+        darkSurfaceStyle = darkSurfaceStyle.value,
     )
 
     fun setUseDynamicColor(useDynamic: Boolean) {
@@ -78,6 +97,10 @@ object ThemeManager {
 
     fun setThemeMode(mode: ThemeMode) {
         themeMode.value = mode
+    }
+
+    fun setDarkSurfaceStyle(style: DarkSurfaceStyle) {
+        darkSurfaceStyle.value = style
     }
 }
 
@@ -93,9 +116,15 @@ fun readThemeSnapshot(settings: SettingsStore): ThemeSnapshot {
     } catch (_: IllegalArgumentException) {
         ThemeMode.SYSTEM
     }
+    val darkSurfaceStyle = try {
+        DarkSurfaceStyle.valueOf(settings.getString(DARK_SURFACE_STYLE_PREFERENCE_KEY, DarkSurfaceStyle.CHARCOAL.name))
+    } catch (_: IllegalArgumentException) {
+        DarkSurfaceStyle.CHARCOAL
+    }
     return ThemeSnapshot(
         useDynamicColor = settings.getBoolean("useDynamicColor", false),
         themeMode = themeMode,
+        darkSurfaceStyle = darkSurfaceStyle,
     )
 }
 

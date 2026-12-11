@@ -246,9 +246,13 @@ data class Article(
     val contentPreviewKey: String? = null,
     val authorBadgeJson: String? = null,
     val createdAt: Long = 0L,
-    /** 列表已有的赞同/评论数，详情返回前先用它渲染底栏，避免 0 → 实际值跳动。 */
-    val voteUpCount: Int = 0,
-    val commentCount: Int = 0,
+    /**
+     * 列表已有的赞同/评论数，详情返回前先用它渲染底栏，避免 0 → 实际值跳动。
+     * null 表示「还没拿到」，UI 画占位骨架；不能用 0 顶替——0 是真实数值，
+     * 会先渲染出「0 人赞同」再跳成实际值（E12-5）。
+     */
+    val voteUpCount: Int? = null,
+    val commentCount: Int? = null,
 ) : NavDestination {
     /** 路由只携带 JSON 字符串（自定义类无法作为 navigation-compose 的路由参数），消费面统一走此属性。 */
     val authorBadge: OfficialBadge?
@@ -385,6 +389,8 @@ fun NavDestination.withListPreview(
     excerpt: String? = null,
     authorBadge: OfficialBadge? = null,
     createdAt: Long = 0L,
+    voteUpCount: Int? = null,
+    commentCount: Int? = null,
 ): NavDestination = when (this) {
     is Article -> copy(
         title = this.title.takeUnless { it.isBlank() || it == "loading..." }
@@ -395,6 +401,8 @@ fun NavDestination.withListPreview(
         excerpt = this.excerpt?.takeIf(String::isNotBlank) ?: excerpt?.takeIf(String::isNotBlank),
         authorBadgeJson = this.authorBadgeJson ?: authorBadge?.toRouteJson(),
         createdAt = if (this.createdAt > 0L) this.createdAt else createdAt,
+        voteUpCount = this.voteUpCount ?: voteUpCount,
+        commentCount = this.commentCount ?: commentCount,
     )
     is Question -> copy(
         title = this.title.takeUnless { it.isBlank() || it == "loading..." }

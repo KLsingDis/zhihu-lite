@@ -18,12 +18,16 @@
 package com.github.zly2006.zhihu.ui
 
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import com.github.zly2006.zhihu.navigation.Article
+import com.github.zly2006.zhihu.theme.AppTokens
 
 // 卡片→文章的共享元素（E11-5）的接入层：作用域注入（CompositionLocal）、
 // 键推导（articleShared*Key）与挂接（Modifier.sharedFeedElement）唯一实现。
@@ -50,19 +54,44 @@ fun articleSharedAvatarKey(article: Article): String = "article-avatar-${article
  * SharedTransitionLayout / NavHost 作用域内（分栏详情、对话框、测试场景）时
  * 原样返回，调用方无须判空。[crossFade] 用 sharedBounds：内容不拉伸，
  * 过渡中两端内容交叉淡化，适合标题这类文本。
+ *
+ * [boundsTransform] 默认走 [AppTokens.spatialSpec]，与 [navPageEnter] 的页面转场
+ * 共用同一条时间线；默认的 `DefaultBoundsTransform` 是另一条 spring，元素会先于
+ * 页面淡入落地，观感就是「落位前跳了一下」（E12-2）。
  */
 @Composable
 @OptIn(ExperimentalSharedTransitionApi::class)
-fun Modifier.sharedFeedElement(key: String?, crossFade: Boolean = false): Modifier {
+fun Modifier.sharedFeedElement(
+    key: String?,
+    crossFade: Boolean = false,
+    boundsTransform: BoundsTransform? = null,
+): Modifier {
     if (key == null) return this
     val shared = LocalSharedTransitionScope.current ?: return this
     val visibility = LocalNavAnimatedVisibilityScope.current ?: return this
+    val matchedBoundsTransform = boundsTransform ?: rememberPageMatchedBoundsTransform()
     return with(shared) {
         val state = rememberSharedContentState(key)
         if (crossFade) {
-            this@sharedFeedElement.sharedBounds(state, visibility)
+            this@sharedFeedElement.sharedBounds(
+                sharedContentState = state,
+                animatedVisibilityScope = visibility,
+                boundsTransform = matchedBoundsTransform,
+            )
         } else {
-            this@sharedFeedElement.sharedElement(state, visibility)
+            this@sharedFeedElement.sharedElement(
+                sharedContentState = state,
+                animatedVisibilityScope = visibility,
+                boundsTransform = matchedBoundsTransform,
+            )
         }
     }
+}
+
+/** 共享元素的 bounds 动画复用页面转场的官方 spring，避免元素与页面各走一条曲线。 */
+@Composable
+@OptIn(ExperimentalSharedTransitionApi::class)
+private fun rememberPageMatchedBoundsTransform(): BoundsTransform {
+    val spec = AppTokens.spatialSpec<Rect>()
+    return remember(spec) { BoundsTransform { _, _ -> spec } }
 }

@@ -75,6 +75,17 @@ import me.zly2006.markdown.parser.ast.Node
 import me.zly2006.markdown.parser.ast.SegmentHighlight
 import me.zly2006.markdown.renderer.LocalOnSegmentHighlightClick
 import kotlin.math.roundToInt
+import kotlin.time.Clock
+
+private var lastSegmentHighlightTapAtMillis: Long = 0L
+
+/** 供正文双击手势查询：最近 350ms 内是否刚触发过段评划线或链接/图片点击，避免冲突误赞。 */
+internal fun markMarkdownContentInteractionTapped() {
+    lastSegmentHighlightTapAtMillis = Clock.System.now().toEpochMilliseconds()
+}
+
+internal fun wasSegmentHighlightRecentlyTapped(nowMs: Long): Boolean =
+    (nowMs - lastSegmentHighlightTapAtMillis) in 0L..350L
 
 /**
  * 在可选中的 Markdown 子树外承载划线交互弹窗。
@@ -169,6 +180,7 @@ internal fun SegmentHighlightInteractionHost(
     val displayTexts = remember(document) { document.segmentDisplayTexts() }
     val onSegmentHighlightClick: (SegmentHighlight) -> Unit = remember(displayTexts) {
         { node ->
+            lastSegmentHighlightTapAtMillis = Clock.System.now().toEpochMilliseconds()
             selectedHighlight = node.interactionKey to node.toSegmentHighlightSpan(
                 displayText = displayTexts[node.segmentThreadKey()] ?: node.text,
             )

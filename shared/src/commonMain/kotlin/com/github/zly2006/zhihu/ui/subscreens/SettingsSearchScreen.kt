@@ -49,8 +49,10 @@ import com.github.zly2006.zhihu.navigation.Notification
 import com.github.zly2006.zhihu.notification.NotificationType
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
+import com.github.zly2006.zhihu.theme.DARK_SURFACE_STYLE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.FORCE_SINGLE_COLUMN_KEY
+import com.github.zly2006.zhihu.ui.article.ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
@@ -163,6 +165,7 @@ private fun notificationEntry(
 
 private val settingsSearchEntries = buildList {
     add(appearanceEntry("appearance.nightMode", "主题模式", "切换浅色、深色或跟随系统。", "nightMode", listOf("夜间模式", "深色模式", "暗色模式", "浅色模式", "跟随系统")))
+    add(appearanceEntry("appearance.darkSurfaceStyle", "暗色表面基底", "切换 M3E 炭灰层次或纯黑 OLED 基底。", DARK_SURFACE_STYLE_PREFERENCE_KEY, listOf("炭灰", "纯黑", "OLED", "暗色")))
     add(appearanceEntry("appearance.dynamicColor", "使用 Material You 动态取色", "Android 12+ 根据系统壁纸取色。", "dynamicColor", listOf("动态颜色", "壁纸取色", "主题色")))
     add(appearanceEntry("appearance.forceSingleColumn", "强制单栏", "关闭时按窗口宽度自动切换列表 / 详情双栏；打开后大屏也始终单栏。", FORCE_SINGLE_COLUMN_KEY, listOf("单栏", "双栏", "分栏", "平板", "横屏")))
     add(appearanceEntry("appearance.commentStyle", "评论区样式", "切换默认或简洁评论输入栏样式。", COMMENT_STYLE_PREFERENCE_KEY, listOf("评论", "简洁", "输入框", "发送按钮")))
@@ -175,6 +178,7 @@ private val settingsSearchEntries = buildList {
     add(appearanceEntry("appearance.autoHideArticleBottomBar", "自动隐藏回答底部按钮", "滚动阅读时自动隐藏底部操作栏。", "autoHideArticleBottomBar"))
     add(appearanceEntry("appearance.buttonSkipAnswer", "显示跳转下一个回答按钮", "在回答页显示快速跳转按钮。", "buttonSkipAnswer", listOf("下一个回答")))
     add(appearanceEntry("appearance.pinAnswerDate", "置顶回答日期", "调整回答日期在正文中的位置。", "pinAnswerDate"))
+    add(appearanceEntry("appearance.doubleTapAction", "正文双击操作", "配置双击文章或回答正文的快捷操作（赞同、收藏、评论、沉浸阅读等）。", ARTICLE_DOUBLE_TAP_ACTION_PREFERENCE_KEY, listOf("双击", "点赞", "赞同", "手势")))
     add(
         appearanceEntry(
             "appearance.bottomBar",

@@ -84,3 +84,29 @@ val XTertiaryContainerDim = Color(0xFF4A0F28)
 val XOnTertiaryContainerDim = Color(0xFFFBD3E2)
 val XErrorContainerDim = Color(0xFF5C1319)
 val XOnErrorContainerDim = Color(0xFFFBD3D6)
+
+// M3E 炭灰（Charcoal）中性暗色表面与高对比三级文字阶梯
+val M3eBackgroundCharcoal = Color(0xFF111318)
+val M3eSurfaceContainerLowestCharcoal = Color(0xFF0C0E12)
+val M3eSurfaceContainerLowCharcoal = Color(0xFF191C22)
+val M3eSurfaceContainerCharcoal = Color(0xFF1E2128)
+val M3eSurfaceContainerHighCharcoal = Color(0xFF282B33)
+val M3eSurfaceContainerHighestCharcoal = Color(0xFF323640)
+val M3eTextCharcoal = Color(0xFFF1F3F9)
+val M3eTextSecondaryCharcoal = Color(0xFF939AA8)
+val M3eOutlineCharcoal = Color(0xFF6B7280)
+val M3eDividerCharcoal = Color(0xFF2D313B)
+
+// 可选 OLED 纯黑档表面
+val M3eBackgroundOled = Color(0xFF000000)
+val M3eSurfaceContainerLowestOled = Color(0xFF000000)
+val M3eSurfaceContainerLowOled = Color(0xFF0E1014)
+val M3eSurfaceContainerOled = Color(0xFF15181E)
+val M3eSurfaceContainerHighOled = Color(0xFF1F232B)
+val M3eSurfaceContainerHighestOled = Color(0xFF282C36)
+val M3eDividerOled = Color(0xFF242830)
+
+// 二级预览正文高对比色（解决暗色摘要发闷灰字问题，对比度 > 11.4:1）
+val M3eBodyTextLight = Color(0xFF2E3138)
+val M3eBodyTextDark = Color(0xFFD7DCE6)
+val M3eBodyTextOled = Color(0xFFDCE1EB)

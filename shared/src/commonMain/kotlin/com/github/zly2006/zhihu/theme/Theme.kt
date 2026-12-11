@@ -30,57 +30,55 @@ import androidx.compose.ui.graphics.Color
 import com.github.zly2006.zhihu.platform.rememberReduceMotionEnabled
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 
-private val DarkColorScheme = xColorScheme(dark = true)
-
-private val LightColorScheme = xColorScheme(dark = false)
+private val DarkCharcoalColorScheme = xColorScheme(dark = true, oled = false)
+private val DarkOledColorScheme = xColorScheme(dark = true, oled = true)
+private val LightColorScheme = xColorScheme(dark = false, oled = false)
 
 /**
- * 由 X 调色板派生的完整 Material3 配色，也是应用的默认身份配色。
+ * 由 M3E 中性炭灰 / OLED 灰阶与 X 身份强调色派生的完整 Material3 配色。
  *
  * 用户主动开启动态取色时，仅强调族由系统壁纸色覆盖（见 [mergeDynamicAccents]），
- * 中性层仍是这里的 X 灰阶。
- * 必须覆盖全部角色；只改 primary 会让次要容器、错误色等回落到 Material 默认的
- * 紫色基线，暗色下表现为「背景明明是黑的，卡片和按钮却泛紫」。
+ * 中性层仍是这里的 M3E 炭灰 / OLED 灰阶。
  */
-private fun xColorScheme(dark: Boolean): ColorScheme = if (dark) {
+private fun xColorScheme(dark: Boolean, oled: Boolean): ColorScheme = if (dark) {
     darkColorScheme(
         primary = XBlue,
         onPrimary = Color.White,
         primaryContainer = XBlueContainerDim,
         onPrimaryContainer = XBlueOnContainerDim,
         inversePrimary = XBlueDim,
-        secondary = XTextSecondaryDim,
-        onSecondary = XBackgroundDim,
-        secondaryContainer = XSurfaceContainerHighDim,
-        onSecondaryContainer = XTextDim,
+        secondary = M3eTextSecondaryCharcoal,
+        onSecondary = if (oled) M3eBackgroundOled else M3eBackgroundCharcoal,
+        secondaryContainer = if (oled) M3eSurfaceContainerHighOled else M3eSurfaceContainerHighCharcoal,
+        onSecondaryContainer = M3eTextCharcoal,
         tertiary = XLikePink,
         onTertiary = Color.White,
         tertiaryContainer = XTertiaryContainerDim,
         onTertiaryContainer = XOnTertiaryContainerDim,
-        background = XBackgroundDim,
-        onBackground = XTextDim,
-        surface = XBackgroundDim,
-        onSurface = XTextDim,
-        surfaceVariant = XSurfaceContainerDim,
-        onSurfaceVariant = XTextSecondaryDim,
-        // X 的卡片只靠灰阶分层，不叠加主色着色（M3 tonal elevation 会往表面叠蓝）。
-        surfaceTint = XBackgroundDim,
-        inverseSurface = XTextDim,
+        background = if (oled) M3eBackgroundOled else M3eBackgroundCharcoal,
+        onBackground = M3eTextCharcoal,
+        surface = if (oled) M3eBackgroundOled else M3eBackgroundCharcoal,
+        onSurface = M3eTextCharcoal,
+        surfaceVariant = if (oled) M3eSurfaceContainerOled else M3eSurfaceContainerCharcoal,
+        onSurfaceVariant = M3eTextSecondaryCharcoal,
+        // 卡片只靠灰阶分层，不叠加主色着色（M3 tonal elevation 会往表面叠蓝）。
+        surfaceTint = if (oled) M3eBackgroundOled else M3eBackgroundCharcoal,
+        inverseSurface = M3eTextCharcoal,
         inverseOnSurface = XTextLight,
         error = XRedDim,
         onError = XOnErrorDim,
         errorContainer = XErrorContainerDim,
         onErrorContainer = XOnErrorContainerDim,
-        outline = XOutlineDim,
-        outlineVariant = XDividerDim,
+        outline = M3eOutlineCharcoal,
+        outlineVariant = if (oled) M3eDividerOled else M3eDividerCharcoal,
         scrim = Color.Black,
-        surfaceBright = XSurfaceContainerHighestDim,
-        surfaceDim = XSurfaceContainerLowestDim,
-        surfaceContainer = XSurfaceContainerDim,
-        surfaceContainerHigh = XSurfaceContainerHighDim,
-        surfaceContainerHighest = XSurfaceContainerHighestDim,
-        surfaceContainerLow = XSurfaceContainerLowDim,
-        surfaceContainerLowest = XSurfaceContainerLowestDim,
+        surfaceBright = if (oled) M3eSurfaceContainerHighestOled else M3eSurfaceContainerHighestCharcoal,
+        surfaceDim = if (oled) M3eSurfaceContainerLowestOled else M3eSurfaceContainerLowestCharcoal,
+        surfaceContainer = if (oled) M3eSurfaceContainerOled else M3eSurfaceContainerCharcoal,
+        surfaceContainerHigh = if (oled) M3eSurfaceContainerHighOled else M3eSurfaceContainerHighCharcoal,
+        surfaceContainerHighest = if (oled) M3eSurfaceContainerHighestOled else M3eSurfaceContainerHighestCharcoal,
+        surfaceContainerLow = if (oled) M3eSurfaceContainerLowOled else M3eSurfaceContainerLowCharcoal,
+        surfaceContainerLowest = if (oled) M3eSurfaceContainerLowestOled else M3eSurfaceContainerLowestCharcoal,
     )
 } else {
     lightColorScheme(
@@ -174,28 +172,40 @@ private fun ZhihuMaterialTheme(
     content: @Composable () -> Unit,
 ) {
     val useDynamicColor = ThemeManager.getUseDynamicColor()
+    val darkSurfaceStyle = ThemeManager.getDarkSurfaceStyle()
+    val isOledDark = darkTheme && darkSurfaceStyle == DarkSurfaceStyle.OLED_BLACK
     val platformDynamicColorScheme = platformDynamicColorScheme(darkTheme)
+    val fallbackScheme = when {
+        isOledDark -> DarkOledColorScheme
+        darkTheme -> DarkCharcoalColorScheme
+        else -> LightColorScheme
+    }
 
     val baseColorScheme = when {
-        // 动态取色只让强调族跟壁纸，中性层仍是 X 灰阶，避免信息流表面被壁纸色污染。
+        // 动态取色只让强调族跟壁纸，中性层仍是 M3E 炭灰 / OLED 灰阶，避免信息流表面被壁纸色污染。
         useDynamicColor && platformDynamicColorScheme != null ->
-            mergeDynamicAccents(platformDynamicColorScheme, if (darkTheme) DarkColorScheme else LightColorScheme)
-        // 默认身份色直接用 X 手工调好的完整调色板，保留 X 的中性表面（#15202B 等）。
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+            mergeDynamicAccents(platformDynamicColorScheme, fallbackScheme)
+        else -> fallbackScheme
+    }
+    val bodyTextColor = when {
+        isOledDark -> M3eBodyTextOled
+        darkTheme -> M3eBodyTextDark
+        else -> M3eBodyTextLight
     }
 
     // 根节点换成 Expressive 主题：注入 MotionScheme.expressive()，组件的官方
     // 动效（弹层、按钮状态、指示条）走带轻微过冲的弹簧，而不是 standard() 的
     // 平滑曲线——后者在视觉上接近「没有动效」。AppTokens.spatialSpec() /
     // effectsSpec() 也从这里取同一份 spec，业务代码不自己拼 spring 参数。
-    MaterialExpressiveTheme(
-        colorScheme = baseColorScheme,
-        motionScheme = MotionScheme.expressive(),
-        typography = Typography,
-        shapes = AppTokens.shapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalM3eBodyTextColor provides bodyTextColor) {
+        MaterialExpressiveTheme(
+            colorScheme = baseColorScheme,
+            motionScheme = MotionScheme.expressive(),
+            typography = Typography,
+            shapes = AppTokens.shapes,
+            content = content,
+        )
+    }
 }
 
 @Composable
