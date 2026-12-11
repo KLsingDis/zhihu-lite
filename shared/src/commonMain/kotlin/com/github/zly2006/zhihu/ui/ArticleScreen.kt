@@ -918,7 +918,9 @@ fun ArticleScreen(
                 onDoubleTap = ::handleBodyDoubleTap,
             ),
     ) {
-        if (article.type == ArticleType.Answer && nav?.nextAnswer != null) {
+        // 对回答页稳定挂载：nextAnswer 会随 loadNext 清空，若把子树上挂条件绑在它身上，
+        // 旧页退场转场中会出现子树卸载/重排（闪一下顶部）。
+        if (article.type == ArticleType.Answer && nav != null) {
             AnswerVerticalOverscroll(
                 previousAnswer = null,
                 nextAnswer = nav.nextAnswer,

@@ -437,15 +437,24 @@ class QuestionAnswerNavigator(
         }
     }
 
-    override suspend fun prefetchNext(currentArticleId: Long) = destinationsMutex.withLock {
-        if (nextAnswerContent != null) return@withLock
-        ensureDestinationsLocked(currentArticleId, 1)
-        val nextDest = destinations.firstOrNull() ?: return@withLock
-        if (nextDest.type != ArticleType.Answer) return@withLock
-        try {
-            nextAnswerContent = fetchCached(nextDest)
+    override suspend fun prefetchNext(currentArticleId: Long) {
+        // 内容抓取不占用队列锁：loadNext / remainingAnswersSnapshot 不能等网络。
+        val target = destinationsMutex.withLock {
+            if (nextAnswerContent != null) return
+            ensureDestinationsLocked(currentArticleId, 1)
+            destinations.firstOrNull()?.takeIf { it.type == ArticleType.Answer }
+        } ?: return
+        val content = try {
+            fetchCached(target)
         } catch (e: Exception) {
             Log.w("QuestionAnswerNavigator", "Failed to pre-load next answer content", e)
+            return
+        } ?: return
+        // 抓取期间队头可能已被消费或换向，只在队头仍是同一个回答时写入。
+        destinationsMutex.withLock {
+            if (nextAnswerContent == null && destinations.firstOrNull()?.id == target.id) {
+                nextAnswerContent = content
+            }
         }
     }
 }
@@ -612,16 +621,20 @@ class CollectionAnswerNavigator(
         }
     }
 
-    override suspend fun prefetchNext(currentArticleId: Long) = queueMutex.withLock {
-        if (nextAnswerContent != null) return@withLock
-        ensureQueueLocked(1)
-        val article = prefetchedArticle ?: queue.firstOrNull() ?: return@withLock
-        if (prefetchedArticle == null) {
-            prefetchedArticle = queue.removeFirstOrNull()
+    override suspend fun prefetchNext(currentArticleId: Long) {
+        // 内容抓取不占用队列锁：remainingAnswersSnapshot 与 loadNext 不能等网络。
+        val article = queueMutex.withLock {
+            if (nextAnswerContent != null) return
+            ensureQueueLocked(1)
+            val candidate = prefetchedArticle ?: queue.firstOrNull() ?: return
+            if (prefetchedArticle == null) {
+                prefetchedArticle = queue.removeFirstOrNull()
+            }
+            candidate
         }
-        try {
-            val detail = environment.getOrFetchContentDetail(article) as? DataHolder.Answer ?: return@withLock
-            nextAnswerContent = CachedAnswerContent(
+        val content = try {
+            val detail = environment.getOrFetchContentDetail(article) as? DataHolder.Answer ?: return
+            CachedAnswerContent(
                 article = article,
                 title = detail.question.title,
                 authorName = detail.author.name,
@@ -639,6 +652,10 @@ class CollectionAnswerNavigator(
             )
         } catch (e: Exception) {
             Log.w("CollectionAnswerNavigator", "Failed to pre-load next answer content", e)
+            return
+        }
+        queueMutex.withLock {
+            if (nextAnswerContent == null) nextAnswerContent = content
         }
     }
 
@@ -813,14 +830,24 @@ class PaginationInfoNavigator(
     }
 
     // currentArticleId 未使用：队列来自 API，无需过滤当前回答
-    override suspend fun prefetchNext(currentArticleId: Long) = nextQueueMutex.withLock {
-        if (nextAnswerContent != null) return@withLock
-        ensureNextQueueLocked(1)
-        val id = nextQueue.firstOrNull() ?: return@withLock
-        try {
-            nextAnswerContent = fetchCached(id)
+    override suspend fun prefetchNext(currentArticleId: Long) {
+        // 内容抓取不占用队列锁：remainingAnswersSnapshot 与 loadNext 不能等网络。
+        val id = nextQueueMutex.withLock {
+            if (nextAnswerContent != null) return
+            ensureNextQueueLocked(1)
+            nextQueue.firstOrNull() ?: return
+        }
+        val content = try {
+            fetchCached(id)
         } catch (e: Exception) {
             Log.w("PaginationInfoNavigator", "Failed to pre-load next answer content", e)
+            return
+        } ?: return
+        // 抓取期间队头可能已被消费，只在队头仍是同一条回答时写入。
+        nextQueueMutex.withLock {
+            if (nextAnswerContent == null && nextQueue.firstOrNull() == id) {
+                nextAnswerContent = content
+            }
         }
     }
 

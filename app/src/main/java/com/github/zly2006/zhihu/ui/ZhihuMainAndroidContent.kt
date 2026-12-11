@@ -57,6 +57,7 @@ fun AndroidZhihuMain(navController: NavHostController) {
             mainTabNavigationTarget = activity.mainTabNavigationTarget,
             navigate = activity::navigate,
             navigateContent = activity::navigateIn,
+            replaceCurrent = activity::replaceIn,
             enableLandscapeListDetail = true,
             setCurrentMainTabOpenFrom = activity::setCurrentMainTabOpenFrom,
             consumeMainTabNavigationTarget = activity::consumeMainTabNavigationTarget,

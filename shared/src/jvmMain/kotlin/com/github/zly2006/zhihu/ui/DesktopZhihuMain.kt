@@ -120,8 +120,13 @@ fun DesktopZhihuMain() {
      *
      * @param route 要打开的页面
      * @param targetController 持有目标页面返回栈的控制器
+     * @param replace 为 true 时用 [route] 替换栈顶页面，供回答上下切换使用
      */
-    fun navigate(route: NavDestination, targetController: NavHostController = navController) {
+    fun navigate(
+        route: NavDestination,
+        targetController: NavHostController = navController,
+        replace: Boolean = false,
+    ) {
         when (route) {
             is Video -> {
                 val current = runCatching {
@@ -179,7 +184,15 @@ fun DesktopZhihuMain() {
                     },
                     source = currentContentOpenSource(targetController),
                 )
-                targetController.navigate(route)
+                val replacedDestinationId = if (replace) targetController.currentDestination?.id else null
+                targetController.navigate(route) {
+                    // 回答切换：旧页在本次导航里出栈，新页直接压入，避免两段转场。
+                    if (replacedDestinationId != null) {
+                        popUpTo(replacedDestinationId) {
+                            inclusive = true
+                        }
+                    }
+                }
             }
         }
     }
@@ -189,6 +202,9 @@ fun DesktopZhihuMain() {
         mainTabNavigationTarget = mainTabNavigationTarget,
         navigate = ::navigate,
         navigateContent = { destination, targetController -> navigate(destination, targetController) },
+        replaceCurrent = { destination, targetController ->
+            navigate(destination, targetController, replace = true)
+        },
         enableLandscapeListDetail = true,
         setCurrentMainTabOpenFrom = { currentMainTabOpenFrom = it },
         consumeMainTabNavigationTarget = { destination ->

@@ -175,6 +175,7 @@ internal val LocalArticleNavController = staticCompositionLocalOf<NavHostControl
  * @param navController 主内容 NavHost；顶层 tab 和默认内容页使用它维护返回栈。
  * @param navigate 平台主导航入口，负责处理顶层 tab 与外部导航。
  * @param navigateContent 指定内容 NavHost 的导航入口；大屏列表/详情布局通过它打开右侧内容。
+ * @param replaceCurrent 用目标替换指定 NavHost 的栈顶页面；仅用于回答上下切换，未提供时退回 pop + push。
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Suppress("RestrictedApi")
@@ -185,6 +186,7 @@ fun ZhihuMain(
     mainTabNavigationTarget: TopLevelDestination?,
     navigate: (NavDestination) -> Unit,
     navigateContent: (NavDestination, NavHostController) -> Unit = { destination, _ -> navigate(destination) },
+    replaceCurrent: ((NavDestination, NavHostController) -> Unit)? = null,
     enableLandscapeListDetail: Boolean = false,
     setCurrentMainTabOpenFrom: (String?) -> Unit,
     consumeMainTabNavigationTarget: (TopLevelDestination) -> Unit,
@@ -557,6 +559,11 @@ fun ZhihuMain(
                 },
                 onNavigateBack = detailNavController::popBackStack,
                 onNavigateTopLevel = ::navigateTopLevel,
+                // 替换只用于回答上下切换，目标永远是详情栏里的回答页；详情栏自身是空态时
+                // 调用方会先判定栈顶不是回答页，退回 onNavigate。
+                onReplaceCurrent = replaceCurrent?.let { replace ->
+                    { destination -> replace(destination, detailNavController) }
+                },
             ),
             LocalSelectedContentDestination provides selectedContentDestination,
             LocalReadingPlayerOverlayPadding provides readingPlayerOverlayPadding,
@@ -721,6 +728,10 @@ fun ZhihuMain(
                                     },
                                     onNavigateBack = navController::popBackStack,
                                     onNavigateTopLevel = ::navigateTopLevel,
+                                    // 单栏布局的回答切换直接替换主返回栈栈顶，避免 pop 回列表再 push。
+                                    onReplaceCurrent = replaceCurrent?.let { replace ->
+                                        { destination -> replace(destination, navController) }
+                                    },
                                 ),
                                 LocalReadingPlayerOverlayPadding provides readingPlayerOverlayPadding,
                                 LocalSelectedContentDestination provides selectedContentDestination,
