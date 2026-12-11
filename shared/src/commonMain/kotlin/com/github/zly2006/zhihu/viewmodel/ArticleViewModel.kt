@@ -93,7 +93,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -126,6 +126,16 @@ class ArticleViewModel(
     var voteUpCount by mutableStateOf(article.voteUpCount)
     var commentCount by mutableStateOf(article.commentCount)
     var voteUpState by mutableStateOf(VoteUpState.Neutral)
+
+    /** 赞同按钮：乐观更新、连点串行化与失败回滚，见 [VoteUpCoordinator]。 */
+    internal val voteUp = VoteUpCoordinator(
+        scope = viewModelScope,
+        currentState = { voteUpState },
+        currentCount = { voteUpCount },
+        onState = { voteUpState = it },
+        onCount = { voteUpCount = it },
+        submit = ::submitVoteUp,
+    )
 
     /**
      * 赞同数只有一个来源：[voteUpCount]。
@@ -281,6 +291,8 @@ class ArticleViewModel(
         ipInfo = cached.ipInfo
         endorsements = cached.endorsements
         votersSocialText = cached.votersSocialText
+        // 缓存正文里的计数就是「服务端已确认」值，乐观更新以它为基线。
+        voteUp.syncConfirmed(voteUpState, cached.voteUpCount)
     }
 
     val isFavorited: Boolean
@@ -323,6 +335,7 @@ class ArticleViewModel(
                             questionId = answer.question.id
                             answerNextIds = answer.paginationInfo?.nextAnswerIds.orEmpty()
                             voteUpState = VoteUpState.from(answer.reaction?.relation?.vote)
+                            voteUp.syncConfirmed(voteUpState, voteUpCount)
                             updatedAt = answer.updatedTime
                             createdAt = answer.createdTime
                             ipInfo = answer.ipInfo
@@ -405,6 +418,7 @@ class ArticleViewModel(
                             if (authorAvatarSrc.isBlank()) authorAvatarSrc = article.author.avatarUrl
                             if (authorBadge == null) authorBadge = article.author.badgeV2.officialBadge()
                             voteUpState = VoteUpState.from(article.reaction?.relation?.vote)
+                            voteUp.syncConfirmed(voteUpState, voteUpCount)
                             updatedAt = article.updated
                             createdAt = article.created
                             ipInfo = article.ipInfo
@@ -656,36 +670,38 @@ class ArticleViewModel(
         }
     }
 
-    fun toggleVoteUp(environment: ZhihuApiEnvironment, newState: VoteUpState) {
-        viewModelScope.launch {
-            try {
-                val endpoint = when (article.type) {
-                    ArticleType.Answer -> "https://www.zhihu.com/api/v4/answers/${article.id}/voters"
-                    ArticleType.Article -> "https://www.zhihu.com/api/v4/articles/${article.id}/voters"
-                }
-
-                val response = environment
-                    .post(endpoint) {
-                        when (article.type) {
-                            ArticleType.Answer -> setBody(mapOf("type" to newState.key))
-                            ArticleType.Article -> setBody(mapOf("voting" to if (newState == VoteUpState.Up) 1 else 0))
-                        }
-                        contentType(ContentType.Application.Json)
-                    }.jsonObject()
-
-                voteUpState = newState
-                voteUpCount = response["voteup_count"]!!.jsonPrimitive.int
-                if (article.type == ArticleType.Answer) {
-                    loadAnswerRelationshipEndorsement(environment)
-                    loadMoreVoters(environment, reset = true)
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("ArticleViewModel", "Vote up failed", e)
-                userMessages.showShortMessage("点赞失败: ${e.message}")
-            }
+    /**
+     * 提赞同/反对/取消。界面状态由 [VoteUpCoordinator] 先行乐观切换，这里只负责网络与提示。
+     * 返回服务端确认后的赞同数；失败返回 null（已提示用户）。
+     */
+    private suspend fun submitVoteUp(environment: ZhihuApiEnvironment, newState: VoteUpState): Int? = try {
+        val endpoint = when (article.type) {
+            ArticleType.Answer -> "https://www.zhihu.com/api/v4/answers/${article.id}/voters"
+            ArticleType.Article -> "https://www.zhihu.com/api/v4/articles/${article.id}/voters"
         }
+
+        val response = environment
+            .post(endpoint) {
+                when (article.type) {
+                    ArticleType.Answer -> setBody(mapOf("type" to newState.key))
+                    ArticleType.Article -> setBody(mapOf("voting" to if (newState == VoteUpState.Up) 1 else 0))
+                }
+                contentType(ContentType.Application.Json)
+            }.jsonObject()
+
+        if (article.type == ArticleType.Answer) {
+            // 赞同者名单和「某某等人赞同」文案都是次要信息，成功后再异步刷新，
+            // 不参与按钮反馈路径；它们写回计数时也不会覆盖刚确认的值。
+            loadAnswerRelationshipEndorsement(environment)
+            loadMoreVoters(environment, reset = true)
+        }
+        response["voteup_count"]?.jsonPrimitive?.intOrNull
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e("ArticleViewModel", "Vote up failed", e)
+        userMessages.showShortMessage("点赞失败: ${e.message}")
+        null
     }
 
     fun updateAigcReadProgress(
@@ -906,8 +922,11 @@ class ArticleViewModel(
                     reset = reset,
                 )
                 voters.replaceOrAppendUniqueVoters(page.data, reset)
-                // 赞同者分页的 totals 就是赞同数，直接写回唯一来源，避免两处数字不一致。
-                voteUpCount = page.paging.totals.takeIf { it > 0 } ?: voteUpCount
+                // 赞同者分页的 totals 可能是上一次请求的旧快照（E12-5 的「1395 回落 1394」），
+                // 只在还没有可信数字时补位，不覆盖详情或点赞刚确认的计数。
+                if (voteUpCount == null) {
+                    voteUpCount = page.paging.totals.takeIf { it > 0 }
+                }
                 votersNextUrl = page.nextUrlOrNull()
             } catch (e: CancellationException) {
                 throw e

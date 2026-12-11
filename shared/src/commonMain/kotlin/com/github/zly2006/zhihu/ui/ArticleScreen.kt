@@ -302,7 +302,7 @@ fun ArticleScreen(
                     position = tapOffset,
                 )
                 if (viewModel.voteUpState != VoteUpState.Up) {
-                    viewModel.toggleVoteUp(environment, VoteUpState.Up)
+                    viewModel.voteUp.toggle(environment, VoteUpState.Up)
                 }
             }
             ArticleDoubleTapAction.ToggleVoteUp -> {
@@ -318,7 +318,7 @@ fun ArticleScreen(
                         position = tapOffset,
                     )
                 }
-                viewModel.toggleVoteUp(environment, targetState)
+                viewModel.voteUp.toggle(environment, targetState)
             }
             ArticleDoubleTapAction.ToggleBookmark -> {
                 if (!account.login) {
@@ -467,7 +467,7 @@ fun ArticleScreen(
                                         AppButton(
                                             onClick = {
                                                 if (account.login) {
-                                                    viewModel.toggleVoteUp(environment, VoteUpState.Up)
+                                                    viewModel.voteUp.toggle(environment, VoteUpState.Up)
                                                 } else {
                                                     requestLoginPrompt("赞同")
                                                 }
@@ -480,11 +480,13 @@ fun ArticleScreen(
                                             Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
                                             Spacer(modifier = Modifier.width(4.dp))
                                             ArticleCountText(viewModel.voteUpCount)
+                                            // 与已赞同态保持同样的尾部留白，切换状态时图标和数字不横向跳动。
+                                            Spacer(modifier = Modifier.width(8.dp))
                                         }
                                         AppButton(
                                             onClick = {
                                                 if (account.login) {
-                                                    viewModel.toggleVoteUp(environment, VoteUpState.Down)
+                                                    viewModel.voteUp.toggle(environment, VoteUpState.Down)
                                                 } else {
                                                     requestLoginPrompt("反对")
                                                 }
@@ -500,7 +502,7 @@ fun ArticleScreen(
 
                                     VoteUpState.Up -> {
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral) },
+                                            onClick = { viewModel.voteUp.toggle(environment, VoteUpState.Neutral) },
                                             colors = voteUpActiveButtonColors(),
                                             shape = RectangleShape,
                                             contentPadding = PaddingValues(horizontal = 0.dp),
@@ -515,7 +517,7 @@ fun ArticleScreen(
 
                                     VoteUpState.Down -> {
                                         AppButton(
-                                            onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral) },
+                                            onClick = { viewModel.voteUp.toggle(environment, VoteUpState.Neutral) },
                                             colors = voteUpActiveButtonColors(),
                                             shape = RectangleShape,
                                             modifier = Modifier.height(ButtonDefaults.MinHeight),
