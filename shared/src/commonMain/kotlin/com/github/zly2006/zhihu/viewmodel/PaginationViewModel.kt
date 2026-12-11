@@ -105,6 +105,21 @@ abstract class PaginationViewModel<T : Any>(
     var allowGuestAccess = false
     protected var lastPaging: ZhihuPaging? by mutableStateOf(null)
     open val isEnd: Boolean get() = lastPaging?.isEnd == true
+
+    /**
+     * 本次加载是否由用户下拉刷新触发。界面只用它决定是否点亮顶部的下拉指示器；
+     * 自动首屏加载、翻页都不经过 [refreshFromUserPull]，因此不会把指示器误点亮。
+     */
+    var isUserPullRefresh: Boolean by mutableStateOf(false)
+        private set
+
+    /** 本次加载是否是「翻页」请求（首屏与下拉刷新为 false）。界面据此只显示底部小指示器。 */
+    var isLoadingNextPage: Boolean by mutableStateOf(false)
+        private set
+
+    /** 是否已经成功落地过一页。区分「还没加载」与「加载完确实为空」，避免空态首帧闪烁。 */
+    val hasLoadedFirstPage: Boolean get() = lastPaging != null
+
     protected abstract val initialUrl: String
     private var currentJob: Job? = null
     protected open val shouldLogDecodeFailures: Boolean = true
@@ -119,6 +134,21 @@ abstract class PaginationViewModel<T : Any>(
 
     open fun refresh(environment: PaginationEnvironment) {
         requestFirstPage(environment)
+    }
+
+    /**
+     * 用户下拉刷新入口。只有走这里才会点亮顶部下拉指示器；
+     * [refresh] 继续供自动刷新（进入页面、返回前台）复用，保持静默。
+     *
+     * 不能叫 `pullToRefresh`：`BaseFeedViewModel` 已有同名的挂起函数，
+     * 基类里再放一个同签名非挂起函数会撞成重载冲突。
+     */
+    fun refreshFromUserPull(environment: PaginationEnvironment) {
+        if (isLoading) return
+        isUserPullRefresh = true
+        refresh(environment)
+        // refresh 可能没有真正开始加载（例如列表已结束），别让指示器一直转。
+        if (!isLoading) isUserPullRefresh = false
     }
 
     /**
@@ -198,12 +228,17 @@ abstract class PaginationViewModel<T : Any>(
     @OptIn(DelicateCoroutinesApi::class)
     open fun loadMore(environment: PaginationEnvironment) {
         if (isLoading || isEnd) return // 使用新的isEnd getter
+        isLoadingNextPage = lastPaging != null
         isLoading = true
         currentJob = viewModelScope.launch {
             try {
                 fetchFeeds(environment)
             } catch (e: Exception) {
                 errorHandle(e)
+            } finally {
+                isLoading = false
+                isLoadingNextPage = false
+                isUserPullRefresh = false
             }
         }
     }

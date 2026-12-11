@@ -328,6 +328,18 @@ M3 已落地的语义：
 
 核对后设备数据已复原（屏蔽用户 0、已屏蔽内容 0、类型开关全关）；仅残留 1 条不可管理的「不感兴趣」记录。
 
+### 2026-12-11 通知页加载态收敛（单指示器）
+
+消息主页和通知分类页此前在首屏、自动重拉、翻页时会叠加两个循环指示器（顶部下拉圈 + 底部翻页圈），且首屏为转圈而非内容骨架；时间线页的自动已读请求还挂在首屏加载链上，拉长了“转圈”时间。
+
+- 分页基类新增 `isUserPullRefresh` / `isLoadingNextPage` / `hasLoadedFirstPage` 与 `refreshFromUserPull`：顶部指示器只对用户下拉可见，底部只在真正翻页时出现，首屏与自动重拉全程静默（`PaginationViewModel.kt`）。
+- 两页空列表改四态：错误卡片可重试、未加载显示骨架、已加载为空显示文案（`NotificationScreen.kt` / `NotificationTimelineScreen.kt`）。
+- 新增 `NotificationSkeletonList`，行结构与真实会话行同构（52dp 头像 + 两行文字，16/12 边距）。
+- 自动已读移出首屏等待链，内容上屏后后台发送；`markAsReadPending` 防重入，成功才置位，失败下次仍重试（`NotificationViewModel.kt`）。
+- 测试：`autoMarkAsReadDoesNotDelayFirstPageContent`（`readall` 挂起时首屏已完成）与 `pullToRefreshMarksOnlyUserInitiatedRefresh`（标记只在下拉期间为真、结束复位）。
+- 契约写入 `docs/notification-center.md` 的「加载态契约」。
+- 未闭环：真机观感核对，见阻塞项。
+
 ## 三、阻塞项
 
 | 阻塞 | 影响 | 解除条件 |
@@ -338,6 +350,7 @@ M3 已落地的语义：
 | 窄屏内容 push/pop 无空间转场（gate bug，上游 #754 引入） | 手机上内容页进出为硬换出；底栏 tab 与横滑不受影响 | 修复候选已实证（`isLargeLandscape` 守卫），属导航形态变更，待用户裁决后另立提交与回归验收（`docs/motion-e13-plan.md` §八） |
 | macOS 工具链本机（Windows）不可用 | E12/E13 的 macOS 侧编译与验收未做 | 在 mac 设备上跑门禁与验收 |
 | 登录改造游客态已知限制 | ~~全新安装无 `d_c0`~~ 已解决：`ZhihuGuestDeviceBootstrap` 用 `GET /signin` + `POST /udid` 补建设备身份；剩余为服务端 `unhuman` 人机验证与高频请求风控升级，客户端无法绕过 | 等待服务端策略放宽；验证码需引导到网页版完成 |
+| 通知页加载态改动缺真机观感核对 | 首屏骨架、下拉指示器、翻页指示器的实际位置、手势与替换跳变只有代码与 JVM 测试保证 | 真机逐项走：首屏只有骨架、下拉只有顶部一个圈、返回消息主页全程静默、翻页只有底部一个圈、错误态可重试 |
 
 ### 2026-12-10 M3E 深度重构（`1.0.1 / 755` 迭代）
 

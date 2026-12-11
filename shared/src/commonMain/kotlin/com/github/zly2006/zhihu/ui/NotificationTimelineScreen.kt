@@ -20,6 +20,7 @@ package com.github.zly2006.zhihu.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,8 +61,10 @@ import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
+import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppScaffold
+import com.github.zly2006.zhihu.ui.components.NotificationSkeletonList
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.icons.AppIcons
@@ -115,14 +118,16 @@ fun NotificationTimelineScreen(
     ) { paddingValues ->
         val pullToRefreshState = androidx.compose.material3.pulltorefresh
             .rememberPullToRefreshState()
+        // 只有用户下拉才点亮顶部指示器；自动刷新、首屏加载和翻页都不显示。
+        val isUserRefreshing = viewModel.isUserPullRefresh && viewModel.isLoading
         PullToRefreshBox(
-            isRefreshing = viewModel.isLoading,
-            onRefresh = { viewModel.refresh(environment) },
+            isRefreshing = isUserRefreshing,
+            onRefresh = { viewModel.refreshFromUserPull(environment) },
             state = pullToRefreshState,
             indicator = {
                 androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
                     state = pullToRefreshState,
-                    isRefreshing = viewModel.isLoading,
+                    isRefreshing = isUserRefreshing,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = paddingValues.calculateTopPadding()),
@@ -138,8 +143,32 @@ fun NotificationTimelineScreen(
                 modifier = Modifier
                     .fillMaxSize(),
                 contentPadding = paddingValues,
-                footer = ProgressIndicatorFooter,
+                footer = { state ->
+                    if (viewModel.isLoadingNextPage) ProgressIndicatorFooter(state)
+                },
                 key = { it.stableId },
+                emptyContent = {
+                    val error = viewModel.userFacingError
+                    when {
+                        error != null -> AppErrorState(
+                            error = error,
+                            onRetry = { viewModel.refresh(environment) },
+                        )
+                        !viewModel.hasLoadedFirstPage -> NotificationSkeletonList()
+                        else -> Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 40.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "这类通知还没有内容",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
             ) { notification ->
                 when {
                     notification.type == "empty" -> {

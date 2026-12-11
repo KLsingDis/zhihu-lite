@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.lifecycle.viewModelScope
 import com.github.zly2006.zhihu.account.ZhihuRequestProfile
 import com.github.zly2006.zhihu.data.MOBILE_NOTIFICATION_MESSAGE_URL
 import com.github.zly2006.zhihu.data.MobileNotificationAuthor
@@ -49,6 +50,7 @@ import io.ktor.http.formUrlEncode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -208,6 +210,7 @@ class NotificationTimelineViewModel(
     }
     override val include = ""
     private var markedAsRead = false
+    private var markAsReadPending = false
 
     val readAllUrl: String
         get() = "$MOBILE_NOTIFICATION_TIMELINE_URL/$entryName/actions/readall"
@@ -242,8 +245,16 @@ class NotificationTimelineViewModel(
                 ?.let { ZhihuJson.decodeJson<ZhihuPaging>(it) }
                 ?: ZhihuPaging(isEnd = true, next = "")
 
-            if (!markedAsRead && notificationEnvironment.notificationSettingsStore.getAutoMarkAsReadEnabled()) {
-                markedAsRead = markAsRead(environment)
+            // 自动已读是写操作，不能挂在首屏加载链上：内容先上屏，已读请求后台发送。
+            if (!markedAsRead &&
+                !markAsReadPending &&
+                notificationEnvironment.notificationSettingsStore.getAutoMarkAsReadEnabled()
+            ) {
+                markAsReadPending = true
+                viewModelScope.launch {
+                    markedAsRead = markAsRead(environment)
+                    markAsReadPending = false
+                }
             }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
