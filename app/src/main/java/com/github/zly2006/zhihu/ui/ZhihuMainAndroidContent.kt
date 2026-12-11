@@ -20,11 +20,18 @@ package com.github.zly2006.zhihu.ui
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.github.zly2006.zhihu.MainActivity
+import com.github.zly2006.zhihu.data.asApiEnvironment
+import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.platform.androidUserMessageSink
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
+import com.github.zly2006.zhihu.viewmodel.getOrFetchContentDetail
+import kotlinx.coroutines.launch
 
 /**
  * Android 平台的 Zhihu++ 主界面入口。
@@ -35,29 +42,41 @@ import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
 @Composable
 fun AndroidZhihuMain(navController: NavHostController) {
     val activity = LocalActivity.current as MainActivity
-    ZhihuMain(
-        navController = navController,
-        mainTabNavigationTarget = activity.mainTabNavigationTarget,
-        navigate = activity::navigate,
-        navigateContent = activity::navigateIn,
-        enableLandscapeListDetail = true,
-        setCurrentMainTabOpenFrom = activity::setCurrentMainTabOpenFrom,
-        consumeMainTabNavigationTarget = activity::consumeMainTabNavigationTarget,
-        preferenceState = rememberAndroidZhihuMainPreferenceState(),
-        articleContent = { article, navEntry ->
-            val viewModel: ArticleViewModel = viewModel(navEntry) {
-                ArticleViewModel(article, activity.httpClient, androidUserMessageSink(activity))
-            }
-            ArticleScreen(article, viewModel)
-        },
-        sentenceSimilarityContent = {
-            SentenceSimilarityTestScreen()
-        },
-        blocklistSettingsNlpContent = { onNavigateBack ->
-            NLPKeywordManagementScreen(
-                innerPadding = PaddingValues(),
-                onNavigateBack = onNavigateBack,
-            )
-        },
-    )
+    // 卡片按下即预取详情正文（E12-4）：与文章页共用 ContentDetailCache，
+    // 它会把这次 in-flight 请求 direct join 掉，省一轮往返。
+    val prefetchScope = rememberCoroutineScope()
+    val prefetchEnvironment = remember(activity) { activity.asApiEnvironment() }
+    val prefetchContentDetail: (NavDestination) -> Unit = remember(prefetchScope, prefetchEnvironment) {
+        { destination ->
+            prefetchScope.launch { prefetchEnvironment.getOrFetchContentDetail(destination) }
+        }
+    }
+    CompositionLocalProvider(LocalContentDetailPrefetcher provides prefetchContentDetail) {
+        ZhihuMain(
+            navController = navController,
+            mainTabNavigationTarget = activity.mainTabNavigationTarget,
+            navigate = activity::navigate,
+            navigateContent = activity::navigateIn,
+            replaceCurrent = activity::replaceIn,
+            enableLandscapeListDetail = true,
+            setCurrentMainTabOpenFrom = activity::setCurrentMainTabOpenFrom,
+            consumeMainTabNavigationTarget = activity::consumeMainTabNavigationTarget,
+            preferenceState = rememberAndroidZhihuMainPreferenceState(),
+            articleContent = { article, navEntry ->
+                val viewModel: ArticleViewModel = viewModel(navEntry) {
+                    ArticleViewModel(article, activity.httpClient, androidUserMessageSink(activity))
+                }
+                ArticleScreen(article, viewModel)
+            },
+            sentenceSimilarityContent = {
+                SentenceSimilarityTestScreen()
+            },
+            blocklistSettingsNlpContent = { onNavigateBack ->
+                NLPKeywordManagementScreen(
+                    innerPadding = PaddingValues(),
+                    onNavigateBack = onNavigateBack,
+                )
+            },
+        )
+    }
 }

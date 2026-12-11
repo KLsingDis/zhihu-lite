@@ -19,6 +19,8 @@ package com.github.zly2006.zhihu.viewmodel
 
 import com.github.zly2006.zhihu.account.ZhihuAccountClient
 import com.github.zly2006.zhihu.account.ZhihuRequestProfile
+import com.github.zly2006.zhihu.notification.NotificationSettingsStore
+import com.github.zly2006.zhihu.notification.NotificationType
 import com.github.zly2006.zhihu.util.ZhihuMessageBodyEncryptor
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -32,8 +34,14 @@ import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -357,6 +365,147 @@ class NotificationViewModelTest {
         viewModel.refreshLatest(environment)
         assertEquals(listOf("sent", "new-2", "new-1", "old"), viewModel.allData.map { it.id })
     }
+
+    /**
+     * 自动已读是写请求，不能卡在首屏加载链上：内容先上屏、`isLoading` 先复位，
+     * 已读请求继续在后台挂着。
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun autoMarkAsReadDoesNotDelayFirstPageContent() = runTest {
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        try {
+            val readAllStarted = CompletableDeferred<Unit>()
+            val readAllHandled = CompletableDeferred<Unit>()
+            val releaseReadAll = CompletableDeferred<Unit>()
+            val client = HttpClient(
+                MockEngine { request ->
+                    if (request.method == HttpMethod.Post) {
+                        readAllStarted.complete(Unit)
+                        releaseReadAll.await()
+                        respond("", HttpStatusCode.NoContent).also { readAllHandled.complete(Unit) }
+                    } else {
+                        respond(
+                            timelinePage(listOf("n-1", "n-2")),
+                            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                        )
+                    }
+                },
+            ) {
+                install(ContentNegotiation) { json() }
+            }
+            val viewModel = NotificationTimelineViewModel(MobileNotificationCategory.Comment.entryName)
+
+            viewModel.refresh(notificationEnvironment(client, autoMarkAsRead = true))
+            awaitCondition { readAllStarted.isCompleted }
+
+            // 已读请求还挂着，首屏内容与加载态已经收尾。
+            assertFalse(releaseReadAll.isCompleted)
+            assertEquals(listOf("n-1", "n-2"), viewModel.allData.map { it.id })
+            assertFalse(viewModel.isLoading)
+
+            releaseReadAll.complete(Unit)
+            awaitCondition { readAllHandled.isCompleted }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    /**
+     * 只有用户下拉才点亮顶部指示器；首屏加载和翻页都不能把它带亮，
+     * 加载完成后所有标记都要复位。
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun pullToRefreshMarksOnlyUserInitiatedRefresh() = runTest {
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        try {
+            val requestStarted = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val client = HttpClient(
+                MockEngine {
+                    requestStarted.complete(Unit)
+                    release.await()
+                    respond(
+                        timelinePage(listOf("n-1")),
+                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                    )
+                },
+            ) {
+                install(ContentNegotiation) { json() }
+            }
+            val viewModel = NotificationTimelineViewModel(MobileNotificationCategory.Comment.entryName)
+
+            viewModel.refreshFromUserPull(notificationEnvironment(client))
+            awaitCondition { requestStarted.isCompleted }
+
+            assertTrue(viewModel.isLoading)
+            assertTrue(viewModel.isUserPullRefresh)
+            assertFalse(viewModel.isLoadingNextPage)
+
+            release.complete(Unit)
+            awaitCondition { !viewModel.isLoading }
+
+            assertFalse(viewModel.isUserPullRefresh)
+            assertFalse(viewModel.isLoadingNextPage)
+            assertEquals(listOf("n-1"), viewModel.allData.map { it.id })
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    /** 轮询真实时间，等 MockEngine 在其它线程上的响应落地。 */
+    private suspend fun awaitCondition(condition: () -> Boolean) {
+        withContext(Dispatchers.Default) {
+            repeat(2_000) {
+                if (condition()) return@withContext
+                delay(2)
+            }
+            error("等待条件超时")
+        }
+    }
+
+    private fun notificationEnvironment(
+        client: HttpClient,
+        autoMarkAsRead: Boolean = false,
+    ) = object : NotificationEnvironment {
+        override val notificationSettingsStore: NotificationSettingsStore =
+            FakeNotificationSettingsStore(autoMarkAsRead)
+
+        override val accountClient: ZhihuAccountClient? = null
+
+        override fun httpClient(profile: ZhihuRequestProfile) = client
+
+        override suspend fun handleFetchFailure(tag: String?, error: Exception) = throw error
+    }
+
+    private class FakeNotificationSettingsStore(
+        private val autoMarkAsRead: Boolean,
+    ) : NotificationSettingsStore {
+        override fun getSystemNotificationEnabled(type: NotificationType) = true
+
+        override fun setSystemNotificationEnabled(type: NotificationType, enabled: Boolean) = Unit
+
+        override fun getDisplayInAppEnabled(type: NotificationType) = true
+
+        override fun setDisplayInAppEnabled(type: NotificationType, enabled: Boolean) = Unit
+
+        override fun getAutoMarkAsReadEnabled() = autoMarkAsRead
+
+        override fun setAutoMarkAsReadEnabled(enabled: Boolean) = Unit
+
+        override fun getUnreadBadgeEnabled() = true
+
+        override fun setUnreadBadgeEnabled(enabled: Boolean) = Unit
+    }
+
+    private fun timelinePage(ids: List<String>): String =
+        """
+        {
+          "data": [${ids.joinToString(",") { """{"id":"$it","unique_id":"$it","type":"notification","created":1}""" }}],
+          "paging": {"is_end":true,"next":""}
+        }
+        """.trimIndent()
 
     private fun privateMessageEnvironment(client: HttpClient) = object : MobileHomeFeedEnvironment {
         override val accountClient: ZhihuAccountClient? = null

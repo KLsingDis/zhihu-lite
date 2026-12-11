@@ -337,16 +337,28 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
+     * 用 [route] 替换 [targetController] 的栈顶页面，供回答上下切换使用。
+     *
+     * 旧回答出栈与新回答入栈合并为一次导航，转场不会先退回来源列表。
+     */
+    fun replaceIn(route: NavDestination, targetController: NavHostController) {
+        navigate(route, targetController, popup = false, replace = true)
+    }
+
+    /**
      * 通过指定返回栈打开页面。主控制器承载主壳和列表，详情控制器承载大屏右侧内容。
+     *
+     * @param replace 为 true 时先弹出当前栈顶，再压入 [route]，两段落在同一次导航里
      */
     private fun navigate(
         route: NavDestination,
         targetController: NavHostController,
         popup: Boolean,
+        replace: Boolean = false,
     ) {
         if (route is CommentHolder) {
             AndroidArticleNavigationHandoff.prepareComment(route)
-            navigate(route.article, targetController, popup)
+            navigate(route.article, targetController, popup, replace)
             return
         }
         AndroidArticleNavigationHandoff.clearCommentUnless(route)
@@ -394,6 +406,7 @@ class MainActivity : ComponentActivity() {
             navigateToMainTabs()
             return
         }
+        val replacedDestinationId = if (replace) targetController.currentDestination?.id else null
         targetController.navigate(route) {
             // A secondary NavHost scopes content ViewModels by back-stack entry. Reusing
             // the same Article destination here keeps the old entry-scoped article alive
@@ -403,6 +416,12 @@ class MainActivity : ComponentActivity() {
                 popUpTo(MainTabs) {
                     // clear the back stack and viewModels
                     saveState = true
+                }
+            }
+            // 回答切换：旧页在本次导航里出栈，新页直接压入，避免 pop + push 两段转场。
+            if (replacedDestinationId != null) {
+                popUpTo(replacedDestinationId) {
+                    inclusive = true
                 }
             }
         }

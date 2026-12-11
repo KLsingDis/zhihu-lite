@@ -43,3 +43,9 @@ val AppDanger = Color(0xFFF4212E)
 
 /** 「喜欢」粉，只用于喜欢语义（AppTokens.semantic.like）。 */
 val AppLike = Color(0xFFF91880)
+
+// 二级预览正文高对比色（解决暗色摘要发闷灰字问题，对比度 > 11.4:1）。
+// 不进 ColorScheme：它表达「预览正文」这一语义层，由主题根经 LocalBodyTextColor 下发。
+val BodyTextLight = Color(0xFF2E3138)
+val BodyTextDark = Color(0xFFD7DCE6)
+val BodyTextOled = Color(0xFFDCE1EB)

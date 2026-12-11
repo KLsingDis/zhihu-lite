@@ -17,8 +17,10 @@
 
 package com.github.zly2006.zhihu.ui.article
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppSkeleton
 
@@ -28,5 +30,16 @@ internal fun ArticleLoadingPlaceholder(modifier: Modifier = Modifier) {
     AppSkeleton(
         modifier = modifier,
         shape = AppTokens.shapes.extraSmall,
+    )
+}
+
+/**
+ * 赞同 / 评论计数还没拿到时的占位：宽度按三位数字预留，数字到位后按钮不会左右抽动。
+ * 计数未知时不能渲染 0——0 会被当成真实值，「0 → 实际值」的跳变正是 E12-5 之一。
+ */
+@Composable
+internal fun ArticleCountPlaceholder(modifier: Modifier = Modifier) {
+    ArticleLoadingPlaceholder(
+        modifier = modifier.size(width = 24.dp, height = 12.dp),
     )
 }

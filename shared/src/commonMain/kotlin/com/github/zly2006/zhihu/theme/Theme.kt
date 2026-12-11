@@ -26,6 +26,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -57,6 +58,28 @@ internal fun mergeDynamicAccents(dynamic: ColorScheme, base: ColorScheme): Color
     onTertiary = dynamic.onTertiary,
     tertiaryContainer = dynamic.tertiaryContainer,
     onTertiaryContainer = dynamic.onTertiaryContainer,
+)
+
+/**
+ * 可选 OLED 纯黑档：在种子派生暗色板上把纸面层压到纯黑（省电 + 纯黑观感），
+ * 强调族、文字色与语义色仍是种子派生值，不另起一套手写色板。
+ *
+ * 容器阶梯按纯黑起点重排（0 / 10 / 17 / 25 / 34 通道），保证卡片与背景仍有
+ * design.md 要求的可见层级差；outlineVariant 同步压暗，避免纯黑底上出现亮划线。
+ */
+private val DarkOledColorScheme: ColorScheme = SeedDarkColorScheme.copy(
+    background = Color(0xFF000000),
+    surface = Color(0xFF000000),
+    surfaceTint = Color(0xFF000000),
+    surfaceDim = Color(0xFF000000),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF0A0D10),
+    surfaceContainer = Color(0xFF111418),
+    surfaceContainerHigh = Color(0xFF191D22),
+    surfaceContainerHighest = Color(0xFF22262B),
+    surfaceBright = Color(0xFF2A2E33),
+    outlineVariant = Color(0xFF2E3339),
+    scrim = Color.Black,
 )
 
 @Composable
@@ -103,34 +126,47 @@ private fun ZhihuMaterialTheme(
     content: @Composable () -> Unit,
 ) {
     val useDynamicColor = ThemeManager.getUseDynamicColor()
+    val darkSurfaceStyle = ThemeManager.getDarkSurfaceStyle()
+    val isOledDark = darkTheme && darkSurfaceStyle == DarkSurfaceStyle.OLED_BLACK
     val platformDynamicColorScheme = platformDynamicColorScheme(darkTheme)
-
-    val baseColorScheme = when {
-        // 动态取色只让强调族跟壁纸，中性层仍是种子派生灰阶，避免信息流表面被壁纸色污染。
-        useDynamicColor && platformDynamicColorScheme != null ->
-            mergeDynamicAccents(platformDynamicColorScheme, if (darkTheme) SeedDarkColorScheme else SeedLightColorScheme)
+    val baseScheme = when {
+        // OLED 档只在暗色下生效，亮色仍走种子派生亮板。
+        isOledDark -> DarkOledColorScheme
         darkTheme -> SeedDarkColorScheme
         else -> SeedLightColorScheme
+    }
+    val baseColorScheme = when {
+        // 动态取色只让强调族跟壁纸，中性层仍是种子派生灰阶，避免信息流表面被壁纸色污染。
+        useDynamicColor && platformDynamicColorScheme != null -> mergeDynamicAccents(platformDynamicColorScheme, baseScheme)
+        else -> baseScheme
+    }
+    // 摘要正文色：比 onSurfaceVariant 高一档对比度，避免暗色摘要发闷（> 11.4:1）。
+    val bodyTextColor = when {
+        isOledDark -> BodyTextOled
+        darkTheme -> BodyTextDark
+        else -> BodyTextLight
     }
 
     // 根节点换成 Expressive 主题：注入 MotionScheme.expressive()，组件的官方
     // 动效（弹层、按钮状态、指示条）走带轻微过冲的弹簧，而不是 standard() 的
     // 平滑曲线——后者在视觉上接近「没有动效」。AppTokens.spatialSpec() /
     // effectsSpec() 也从这里取同一份 spec，业务代码不自己拼 spring 参数。
-    MaterialExpressiveTheme(
-        colorScheme = baseColorScheme,
-        motionScheme = MotionScheme.expressive(),
-        typography = Typography,
-        shapes = AppTokens.shapes,
-    ) {
-        // M3 主题根内部会把 LocalIndication 设成 ripple；在 content 里再覆盖一次，
-        // 全 app 的 foundation clickable 默认走自有墨色反馈（去涟漪，design.md §反馈）。
-        // 显式传 ripple() 的 M3 组件在迁移期仍混排，属 transient，随 E14 分期收敛。
-        // 焦点环色在组合期捕获（Node draw 里读不到 internal 的 LocalColorScheme）。
-        val primary = MaterialTheme.colorScheme.primary
-        val inkIndication = remember(primary) { InkIndication(primary) }
-        CompositionLocalProvider(LocalIndication provides inkIndication) {
-            content()
+    CompositionLocalProvider(LocalBodyTextColor provides bodyTextColor) {
+        MaterialExpressiveTheme(
+            colorScheme = baseColorScheme,
+            motionScheme = MotionScheme.expressive(),
+            typography = Typography,
+            shapes = AppTokens.shapes,
+        ) {
+            // M3 主题根内部会把 LocalIndication 设成 ripple；在 content 里再覆盖一次，
+            // 全 app 的 foundation clickable 默认走自有墨色反馈（去涟漪，design.md §反馈）。
+            // 显式传 ripple() 的 M3 组件在迁移期仍混排，属 transient，随 E14 分期收敛。
+            // 焦点环色在组合期捕获（Node draw 里读不到 internal 的 LocalColorScheme）。
+            val primary = MaterialTheme.colorScheme.primary
+            val inkIndication = remember(primary) { InkIndication(primary) }
+            CompositionLocalProvider(LocalIndication provides inkIndication) {
+                content()
+            }
         }
     }
 }

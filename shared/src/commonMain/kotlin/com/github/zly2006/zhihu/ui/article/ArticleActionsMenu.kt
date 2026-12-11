@@ -141,8 +141,8 @@ fun ArticleActionsMenu(
         bodyHtml = viewModel.content.takeIf(String::isNotBlank),
         publishedAt = viewModel.createdAt,
         updatedAt = viewModel.updatedAt,
-        voteUpCount = viewModel.voteUpCount,
-        commentCount = viewModel.commentCount,
+        voteUpCount = viewModel.voteUpCount ?: -1,
+        commentCount = viewModel.commentCount ?: -1,
     )
     val readingPreferences = loadReadingPreferences(readingSettings)
     val readingPlaybackSpeed = loadReadingPlaybackSpeed(readingSettings)

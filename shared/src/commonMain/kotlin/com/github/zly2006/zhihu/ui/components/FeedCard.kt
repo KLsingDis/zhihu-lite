@@ -17,9 +17,12 @@
 
 package com.github.zly2006.zhihu.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -34,6 +37,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.selected
@@ -74,6 +79,8 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppFeedMetrics
 import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
+import com.github.zly2006.zhihu.theme.LocalReduceMotion
+import com.github.zly2006.zhihu.ui.LocalContentDetailPrefetcher
 import com.github.zly2006.zhihu.ui.LocalSelectedContentDestination
 import com.github.zly2006.zhihu.ui.articleSharedAvatarKey
 import com.github.zly2006.zhihu.ui.articleSharedTitleKey
@@ -161,6 +168,23 @@ fun FeedCard(
 
     val metrics = AppTokens.feed
     val maxHeightModifier = if (showPinImages) Modifier else Modifier.heightIn(max = maxHeight)
+    val cardInteractionSource = remember { MutableInteractionSource() }
+    val isCardPressed by cardInteractionSource.collectIsPressedAsState()
+    // 按下即预取正文：详情页 loadArticle 会 join 同一个 in-flight 请求，把摘要→正文的
+    // 替换提前到页面转场期间，减少落位后的高度重排（E12-4）。平台未注入实现时为空。
+    val prefetchContentDetail = LocalContentDetailPrefetcher.current
+    LaunchedEffect(isCardPressed) {
+        if (!isCardPressed || prefetchContentDetail == null || item.isFiltered) return@LaunchedEffect
+        item.navDestination?.let(prefetchContentDetail)
+    }
+    val reduceMotion = LocalReduceMotion.current
+    // 按压反馈只做整体微缩：「这也」卡片圆角是固定档（AppTokens.shapes.extraLarge），
+    // 不参与按压形变，避免 E14 卡片档位回落到 M3 的 16dp 档。
+    val cardPressScale by animateFloatAsState(
+        targetValue = if (isCardPressed && !reduceMotion) 0.985f else 1f,
+        animationSpec = AppTokens.fastSpatialSpec(),
+        label = "feedCardPressScale",
+    )
 
     if (feedCardStyle == "divider") {
         Column(
@@ -169,7 +193,13 @@ fun FeedCard(
                 .semantics { selected = isSelected }
                 .then(if (isSelected) Modifier.background(selectedContainerColor) else Modifier)
                 .then(maxHeightModifier)
-                .clickable { performClick(item) },
+                .graphicsLayer {
+                    scaleX = cardPressScale
+                    scaleY = cardPressScale
+                }.clickable(
+                    interactionSource = cardInteractionSource,
+                    indication = androidx.compose.foundation.LocalIndication.current,
+                ) { performClick(item) },
         ) {
             FeedTimeline(
                 item = item,
@@ -199,7 +229,11 @@ fun FeedCard(
                 .fillMaxWidth()
                 .semantics { selected = isSelected }
                 .then(maxHeightModifier)
-                .padding(horizontal = horizontalPadding, vertical = 8.dp),
+                .padding(horizontal = horizontalPadding, vertical = 8.dp)
+                .graphicsLayer {
+                    scaleX = cardPressScale
+                    scaleY = cardPressScale
+                },
             shape = AppTokens.shapes.extraLarge,
             color = if (isSelected) selectedContainerColor else AppTheme.colors.surfaceContainerLow,
             border = BorderStroke(metrics.hairline, AppTheme.colors.outlineVariant),
@@ -308,7 +342,7 @@ private fun FeedTimeline(
                     Text(
                         text = parseEmphasizedHtmlTextWithTheme(item.summary ?: ""),
                         style = bodyStyle,
-                        color = AppTheme.colors.onSurfaceVariant,
+                        color = AppTokens.bodyTextColor(),
                         maxLines = if (thumbnail != null) 3 else 4,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),

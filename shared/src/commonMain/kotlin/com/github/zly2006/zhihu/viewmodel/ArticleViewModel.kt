@@ -95,7 +95,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -125,11 +125,28 @@ class ArticleViewModel(
         private set
     var content by mutableStateOf("")
     var attachment by mutableStateOf<JsonElement?>(null)
-    var voteUpCount by mutableIntStateOf(article.voteUpCount)
-    var commentCount by mutableIntStateOf(article.commentCount)
+    var voteUpCount by mutableStateOf(article.voteUpCount)
+    var commentCount by mutableStateOf(article.commentCount)
     var voteUpState by mutableStateOf(VoteUpState.Neutral)
-    var votersTotal by mutableIntStateOf(article.voteUpCount)
-        private set
+
+    /** 赞同按钮：乐观更新、连点串行化与失败回滚，见 [VoteUpCoordinator]。 */
+    internal val voteUp = VoteUpCoordinator(
+        scope = viewModelScope,
+        currentState = { voteUpState },
+        currentCount = { voteUpCount },
+        onState = { voteUpState = it },
+        onCount = { voteUpCount = it },
+        submit = ::submitVoteUp,
+    )
+
+    /**
+     * 赞同数只有一个来源：[voteUpCount]。
+     *
+     * 之前 `votersTotal` 与 `voteUpCount` 各存一份，详情、赞同者分页和切回答缓存分别写不同字段，
+     * 会出现头部「1395 人赞同」而底栏胶囊 1394 两个数字（E12-5）。null 表示尚未拿到。
+     */
+    val votersTotal: Int?
+        get() = voteUpCount
     var votersNextUrl by mutableStateOf<String?>(null)
         private set
     var votersLoading by mutableStateOf(false)
@@ -199,6 +216,22 @@ class ArticleViewModel(
     private var aiSummaryJob: Job? = null
     private var exportSourceContent: DataHolder.Content? = null
 
+    init {
+        // 切回答时在构造阶段就把缓存内容铺好：等 LaunchedEffect 再 apply 会先画一帧空状态，
+        // 再整块替换成缓存正文，观感就是落位后正文跳一下（E12-6）。
+        // 只消费与本页同 id/类型的内容，避免分栏复用 ViewModel 时串内容。
+        val switchState = sharedArticleAnswerSwitchState
+        val pending = switchState.pendingInitialContent
+        if (switchState.navigatingFromAnswerSwitch &&
+            pending != null &&
+            pending.article.id == article.id &&
+            pending.article.type == article.type
+        ) {
+            switchState.pendingInitialContent = null
+            applyCachedContent(pending)
+        }
+    }
+
     /**
      * 缓存的回答完整内容，用于水平滑动预览。
      */
@@ -210,14 +243,12 @@ class ArticleViewModel(
         val authorAvatarUrl: String,
         val authorBadge: OfficialBadge? = null,
         val content: String,
-        val voteUpCount: Int,
-        val commentCount: Int,
+        val voteUpCount: Int?,
+        val commentCount: Int?,
         val createdAt: Long = 0L,
         val updatedAt: Long = 0L,
         val ipInfo: String? = null,
         val endorsements: List<DataHolder.AnswerEndorsementDisplay> = emptyList(),
-        /** 赞同总数：0 时恢复侧回退 voteUpCount，保证切回答首帧不闪「0 人赞同」。 */
-        val votersTotal: Int = 0,
         val votersSocialText: String = "",
         /** 来源标签，用于 UI 显示，例如 "此问题"、"「收藏夹名称」" */
         val sourceLabel: String = "此问题",
@@ -240,7 +271,6 @@ class ArticleViewModel(
         updatedAt = updatedAt,
         ipInfo = ipInfo,
         endorsements = endorsements,
-        votersTotal = votersTotal,
         votersSocialText = votersSocialText,
         sourceLabel = sourceLabel,
     )
@@ -262,8 +292,9 @@ class ArticleViewModel(
         updatedAt = cached.updatedAt
         ipInfo = cached.ipInfo
         endorsements = cached.endorsements
-        votersTotal = cached.votersTotal.takeIf { it > 0 } ?: cached.voteUpCount
         votersSocialText = cached.votersSocialText
+        // 缓存正文里的计数就是「服务端已确认」值，乐观更新以它为基线。
+        voteUp.syncConfirmed(voteUpState, cached.voteUpCount)
     }
 
     val isFavorited: Boolean
@@ -302,11 +333,11 @@ class ArticleViewModel(
                             if (authorAvatarSrc.isBlank()) authorAvatarSrc = answer.author.avatarUrl
                             if (authorBadge == null) authorBadge = answer.author.badgeV2.officialBadge()
                             voteUpCount = answer.voteupCount
-                            votersTotal = answer.voteupCount
                             commentCount = answer.commentCount
                             questionId = answer.question.id
                             answerNextIds = answer.paginationInfo?.nextAnswerIds.orEmpty()
                             voteUpState = VoteUpState.from(answer.reaction?.relation?.vote)
+                            voteUp.syncConfirmed(voteUpState, voteUpCount)
                             updatedAt = answer.updatedTime
                             createdAt = answer.createdTime
                             ipInfo = answer.ipInfo
@@ -381,7 +412,6 @@ class ArticleViewModel(
                                 contentType = "article",
                             )
                             voteUpCount = article.voteupCount
-                            votersTotal = article.voteupCount
                             commentCount = article.commentCount
                             authorId = article.author.id
                             authorUrlToken = article.author.urlToken
@@ -390,6 +420,7 @@ class ArticleViewModel(
                             if (authorAvatarSrc.isBlank()) authorAvatarSrc = article.author.avatarUrl
                             if (authorBadge == null) authorBadge = article.author.badgeV2.officialBadge()
                             voteUpState = VoteUpState.from(article.reaction?.relation?.vote)
+                            voteUp.syncConfirmed(voteUpState, voteUpCount)
                             updatedAt = article.updated
                             createdAt = article.created
                             ipInfo = article.ipInfo
@@ -650,44 +681,38 @@ class ArticleViewModel(
         }
     }
 
-    fun toggleVoteUp(
-        environment: ZhihuApiEnvironment,
-        newState: VoteUpState,
-        haptic: HapticFeedback,
-    ) {
-        viewModelScope.launch {
-            try {
-                val endpoint = when (article.type) {
-                    ArticleType.Answer -> "https://www.zhihu.com/api/v4/answers/${article.id}/voters"
-                    ArticleType.Article -> "https://www.zhihu.com/api/v4/articles/${article.id}/voters"
-                }
-
-                val response = environment
-                    .post(endpoint) {
-                        when (article.type) {
-                            ArticleType.Answer -> setBody(mapOf("type" to newState.key))
-                            ArticleType.Article -> setBody(mapOf("voting" to if (newState == VoteUpState.Up) 1 else 0))
-                        }
-                        contentType(ContentType.Application.Json)
-                    }.jsonObject()
-
-                voteUpState = newState
-                voteUpCount = response["voteup_count"]!!.jsonPrimitive.int
-                votersTotal = voteUpCount
-                if (article.type == ArticleType.Answer) {
-                    loadAnswerRelationshipEndorsement(environment)
-                    loadMoreVoters(environment, reset = true)
-                }
-                // 成功确认放在 try 末尾：附属刷新失败也走 Reject，不会 Confirm/Reject 双发。
-                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("ArticleViewModel", "Vote up failed", e)
-                userMessages.showShortMessage("点赞失败: ${e.message}")
-                haptic.performHapticFeedback(HapticFeedbackType.Reject)
-            }
+    /**
+     * 提赞同/反对/取消。界面状态由 [VoteUpCoordinator] 先行乐观切换，这里只负责网络与提示。
+     * 返回服务端确认后的赞同数；失败返回 null（已提示用户）。
+     */
+    private suspend fun submitVoteUp(environment: ZhihuApiEnvironment, newState: VoteUpState): Int? = try {
+        val endpoint = when (article.type) {
+            ArticleType.Answer -> "https://www.zhihu.com/api/v4/answers/${article.id}/voters"
+            ArticleType.Article -> "https://www.zhihu.com/api/v4/articles/${article.id}/voters"
         }
+
+        val response = environment
+            .post(endpoint) {
+                when (article.type) {
+                    ArticleType.Answer -> setBody(mapOf("type" to newState.key))
+                    ArticleType.Article -> setBody(mapOf("voting" to if (newState == VoteUpState.Up) 1 else 0))
+                }
+                contentType(ContentType.Application.Json)
+            }.jsonObject()
+
+        if (article.type == ArticleType.Answer) {
+            // 赞同者名单和「某某等人赞同」文案都是次要信息，成功后再异步刷新，
+            // 不参与按钮反馈路径；它们写回计数时也不会覆盖刚确认的值。
+            loadAnswerRelationshipEndorsement(environment)
+            loadMoreVoters(environment, reset = true)
+        }
+        response["voteup_count"]?.jsonPrimitive?.intOrNull
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e("ArticleViewModel", "Vote up failed", e)
+        userMessages.showShortMessage("点赞失败: ${e.message}")
+        null
     }
 
     fun updateAigcReadProgress(
@@ -908,7 +933,11 @@ class ArticleViewModel(
                     reset = reset,
                 )
                 voters.replaceOrAppendUniqueVoters(page.data, reset)
-                votersTotal = page.paging.totals.takeIf { it > 0 } ?: voteUpCount
+                // 赞同者分页的 totals 可能是上一次请求的旧快照（E12-5 的「1395 回落 1394」），
+                // 只在还没有可信数字时补位，不覆盖详情或点赞刚确认的计数。
+                if (voteUpCount == null) {
+                    voteUpCount = page.paging.totals.takeIf { it > 0 }
+                }
                 votersNextUrl = page.nextUrlOrNull()
             } catch (e: CancellationException) {
                 throw e

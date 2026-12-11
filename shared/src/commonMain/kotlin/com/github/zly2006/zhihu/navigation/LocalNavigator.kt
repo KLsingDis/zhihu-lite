@@ -26,6 +26,13 @@ data class Navigator(
     val onNavigate: (NavDestination) -> Unit,
     val onNavigateBack: () -> Unit,
     val onNavigateTopLevel: (TopLevelDestination) -> Unit = {},
+    /**
+     * 用目标替换当前栈顶页面，供回答上下切换使用。
+     *
+     * 为 null 时调用方退回「pop 后 push」，代价是两段转场（旧页先退回列表、再推入新页）。
+     * 平台实现应把替换合并成一次导航操作，旧页退场与新页进场落在同一段转场里。
+     */
+    val onReplaceCurrent: ((NavDestination) -> Unit)? = null,
 )
 
 /**

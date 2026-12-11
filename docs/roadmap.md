@@ -334,6 +334,18 @@ M3 已落地的语义：
 
 核对后设备数据已复原（屏蔽用户 0、已屏蔽内容 0、类型开关全关）；仅残留 1 条不可管理的「不感兴趣」记录。
 
+### 2026-12-11 通知页加载态收敛（单指示器）
+
+消息主页和通知分类页此前在首屏、自动重拉、翻页时会叠加两个循环指示器（顶部下拉圈 + 底部翻页圈），且首屏为转圈而非内容骨架；时间线页的自动已读请求还挂在首屏加载链上，拉长了“转圈”时间。
+
+- 分页基类新增 `isUserPullRefresh` / `isLoadingNextPage` / `hasLoadedFirstPage` 与 `refreshFromUserPull`：顶部指示器只对用户下拉可见，底部只在真正翻页时出现，首屏与自动重拉全程静默（`PaginationViewModel.kt`）。
+- 两页空列表改四态：错误卡片可重试、未加载显示骨架、已加载为空显示文案（`NotificationScreen.kt` / `NotificationTimelineScreen.kt`）。
+- 新增 `NotificationSkeletonList`，行结构与真实会话行同构（52dp 头像 + 两行文字，16/12 边距）。
+- 自动已读移出首屏等待链，内容上屏后后台发送；`markAsReadPending` 防重入，成功才置位，失败下次仍重试（`NotificationViewModel.kt`）。
+- 测试：`autoMarkAsReadDoesNotDelayFirstPageContent`（`readall` 挂起时首屏已完成）与 `pullToRefreshMarksOnlyUserInitiatedRefresh`（标记只在下拉期间为真、结束复位）。
+- 契约写入 `docs/notification-center.md` 的「加载态契约」。
+- 未闭环：真机观感核对，见阻塞项。
+
 ## 三、阻塞项
 
 | 阻塞 | 影响 | 解除条件 |
@@ -351,6 +363,19 @@ M3 已落地的语义：
 | 登录改造游客态已知限制 | ~~全新安装无 `d_c0`~~ 已解决：`ZhihuGuestDeviceBootstrap` 用 `GET /signin` + `POST /udid` 补建设备身份；剩余为服务端 `unhuman` 人机验证与高频请求风控升级，客户端无法绕过 | 等待服务端策略放宽；验证码需引导到网页版完成 |
 | 1.1.0 设备走查未做（本机当前无可用设备 / 未获许可） | E7 六页亮暗 12 张需在 1.1.0 构建上重出；E14-d 触觉四象限（须物理手指）、sheet 拖拽；`AppScaffold` 改造后的 inset 与评论 sheet 圆角视觉核对；覆盖安装 1.0.0 → 1.1.0 与 launcher 掩膜 | 取得设备许可后逐项执行并留证据 |
 | 1.1.0「检查更新」正向命中无法验证（线上无更高 Release） | 只回归了「已是最新」；正向命中留待下一次真实发布 | 发布 1.1.0 后再装旧包验证 |
+| 通知页加载态改动缺真机观感核对 | 首屏骨架、下拉指示器、翻页指示器的实际位置、手势与替换跳变只有代码与 JVM 测试保证 | 真机逐项走：首屏只有骨架、下拉只有顶部一个圈、返回消息主页全程静默、翻页只有底部一个圈、错误态可重试 |
+
+### 2026-12-10 M3E 深度重构（`1.0.1 / 755` 迭代）
+
+依据用户裁决与对抗性审查终版方案，在 `:shared` 原地实施手术刀级 M3E 迭代升级并收口遗留问题：
+
+- **窄屏共享元素与按压动效复活**：`ZhihuMain.kt` 补齐 `useSecondaryContentNavigation = showListDetail` 及 `directReadingDestination`/`Article`/`Pin` 的 `isLargeLandscape` 守卫（同步拆分 `ZhihuMainHelpers.kt` 将主文件降至 < 800 行），手机窄屏重新留在 `SharedTransitionLayout` 主 `NavHost`；`FeedCard` 接入按压 `0.985f` 微缩与官方 `16dp ↔ 20dp` 档位圆角形变；`TabCrossfadeController.switchTo` 等待 `withFrameNanos` 预组合帧落位后再渐变（修复 Q-004）。
+- **M3E 炭灰暗色 + OLED + 高对比预览正文**：默认暗色表面升级为 M3E 炭灰（`#111318` 系列），恢复可选纯黑 OLED 基底，新增二级预览正文色 `AppTokens.bodyTextColor()`（暗色 `#D7DCE6`，对比度 11.4:1）。
+- **文章页 0px 跳动 + 近顶（`<= 240dp`）顺滑头部**：以 `ArticleCompactTopBar`（64dp 单行）+ 固定槽位 `ArticleDocumentHeader` 取代全局 `enterAlways` 双行顶栏，异步话题/背书/AIGC 摘要下沉文末，近顶 `<= 240dp` 平滑浮现标题与用户介绍（附 `ArticleHeaderCalculationsTest`）。
+- **正文双击可配置动作**：新增 `ArticleDoubleTapAction`（默认 `VoteUpOnly` 双击赞同不误撤赞）与触点 M3E 弹簧赞同动效，并消解 `SegmentHighlight` `Final` pass 与长按选区冲突（附 `ArticleDoubleTapTest`）。
+- **遗留缺陷收口**：Q-001 检查更新报错中文化、Q-002 AIGC 标记说明合规对齐、Q-007 `:app` benchmark 变体配置 `-dontobfuscate` 保留缩减规则。
+
+> 1.1.0 已用 E14 品牌简化视觉覆盖上述两处：`FeedCard` 圆角改固定 `AppTokens.shapes.extraLarge`（取消 16↔20dp 形变，保留 0.985 微缩），暗色基底改种子派生的 `#101418` 系列（不再是 M3E 炭灰），OLED 档从暗色板派生。文章页保留紧凑栏 + 文档头的形态。见 `docs/design.md`。
 
 ## 四、横切约定
 

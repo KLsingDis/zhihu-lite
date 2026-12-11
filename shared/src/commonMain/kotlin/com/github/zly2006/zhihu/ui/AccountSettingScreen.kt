@@ -392,7 +392,13 @@ fun AccountSettingScreen(
                     userMessages.showShortMessage("发现新$versionType ${state.version}")
                 }
                 if (updateState is SystemUpdateState.Error) {
-                    userMessages.showLongMessage("检查更新失败: ${(updateState as SystemUpdateState.Error).message}")
+                    val rawMessage = (updateState as SystemUpdateState.Error).message
+                    val friendlyMessage = when {
+                        rawMessage.contains("404") -> "暂无可用更新信息，请稍后再试"
+                        rawMessage.contains("timeout", ignoreCase = true) -> "检查更新超时，请检查网络连接"
+                        else -> "暂时无法获取更新信息，请前往「系统与更新」重试"
+                    }
+                    userMessages.showLongMessage(friendlyMessage)
                 }
             }
 

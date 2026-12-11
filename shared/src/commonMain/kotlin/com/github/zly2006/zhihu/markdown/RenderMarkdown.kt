@@ -70,6 +70,7 @@ import com.github.zly2006.zhihu.ui.components.LocalSegmentCommentHost
 import com.github.zly2006.zhihu.ui.components.SegmentActionSheet
 import com.github.zly2006.zhihu.ui.components.SegmentActionSheetState
 import com.github.zly2006.zhihu.ui.components.SegmentHighlightInteractionHost
+import com.github.zly2006.zhihu.ui.components.markMarkdownContentInteractionTapped
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.PlayArrow
 import com.github.zly2006.zhihu.ui.primitives.Icon
@@ -337,6 +338,7 @@ private fun RenderMarkdownDocument(
             Box(modifier = modifier) {
                 NoDoubleClickSelectionScope {
                     val onLinkClick: (String) -> Unit = { url ->
+                        markMarkdownContentInteractionTapped()
                         resolveContent(url)?.let { navigator.onNavigate(it) }
                             ?: openExternalUrl(url)
                     }

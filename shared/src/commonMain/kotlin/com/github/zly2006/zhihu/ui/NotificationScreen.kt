@@ -70,11 +70,13 @@ import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.components.AppBadge
 import com.github.zly2006.zhihu.ui.components.AppBadgedBox
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
+import com.github.zly2006.zhihu.ui.components.AppErrorState
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppPullToRefresh
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.LoginGate
+import com.github.zly2006.zhihu.ui.components.NotificationSkeletonList
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ProgressIndicatorFooter
 import com.github.zly2006.zhihu.ui.icons.AppIcons
@@ -181,9 +183,11 @@ fun NotificationScreen() {
             }
             return@AppScaffold
         }
+        // 只有用户下拉才点亮顶部指示器；自动刷新、首屏加载和翻页都不显示。
+        val isUserRefreshing = viewModel.isUserPullRefresh && viewModel.isLoading
         AppPullToRefresh(
-            isRefreshing = viewModel.isLoading,
-            onRefresh = { viewModel.refresh(environment) },
+            isRefreshing = isUserRefreshing,
+            onRefresh = { viewModel.refreshFromUserPull(environment) },
             modifier = Modifier.fillMaxSize(),
             topPadding = paddingValues.calculateTopPadding(),
         ) {
@@ -193,8 +197,32 @@ fun NotificationScreen() {
                 isEnd = { viewModel.isEnd },
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = paddingValues,
-                footer = ProgressIndicatorFooter,
+                footer = { state ->
+                    if (viewModel.isLoadingNextPage) ProgressIndicatorFooter(state)
+                },
                 key = { it.stableId },
+                emptyContent = {
+                    val error = viewModel.userFacingError
+                    when {
+                        error != null -> AppErrorState(
+                            error = error,
+                            onRetry = { viewModel.refresh(environment) },
+                        )
+                        !viewModel.hasLoadedFirstPage -> NotificationSkeletonList()
+                        else -> Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 40.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "还没有会话消息",
+                                style = AppTheme.type.bodyMedium,
+                                color = AppTheme.colors.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
                 topContent = {
                     item(key = "notification_categories") {
                         NotificationCategoryRow(

@@ -20,7 +20,9 @@ package com.github.zly2006.zhihu.navigation
 import com.github.zly2006.zhihu.account.ZhihuAccountClient
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import kotlinx.serialization.json.JsonObject
@@ -35,7 +37,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class QuestionAnswerNavigatorTest {
     @BeforeTest
     fun ignoreOpenedAnswersByDefault() {
@@ -205,6 +209,49 @@ class QuestionAnswerNavigatorTest {
         assertEquals(listOf(103L, 104L), snapshot.await())
         prefetch.await()
         assertEquals(103L, navigator.loadNext()?.id)
+    }
+
+    @Test
+    fun answerSnapshotAndLoadNextAreNotBlockedByInFlightContentPrefetch() = runTest {
+        val fetchStarted = CompletableDeferred<Unit>()
+        val finishFetch = CompletableDeferred<Unit>()
+        val environment = object : ZhihuApiEnvironment {
+            override val accountClient: ZhihuAccountClient? = null
+
+            override suspend fun fetchJson(
+                url: String,
+                include: String,
+            ): JsonObject {
+                fetchStarted.complete(Unit)
+                finishFetch.await()
+                return buildJsonObject {}
+            }
+
+            override suspend fun handleFetchFailure(
+                tag: String?,
+                error: Exception,
+            ): Unit = throw error
+        }
+        val navigator = QuestionAnswerNavigator(
+            questionId = 1L,
+            initialNextAnswers = listOf(answer(7301L), answer(7302L)),
+            environment = environment,
+        )
+
+        val prefetch = async { navigator.prefetchNext(7000L) }
+        fetchStarted.await()
+        // 内容请求挂起时，队列快照与切换取队头必须立刻返回：它们只该等队列锁，不该等网络。
+        val snapshot = async { navigator.remainingAnswersSnapshot(7000L, limit = 8).map(Article::id) }
+        val loaded = async { navigator.loadNext()?.id }
+        advanceUntilIdle()
+
+        assertEquals(listOf(7301L, 7302L), snapshot.await())
+        assertEquals(7301L, loaded.await())
+
+        finishFetch.complete(Unit)
+        prefetch.await()
+        // 抓取途中队头已被消费，迟到的内容不得写给下一个回答。
+        assertNull(navigator.nextAnswer)
     }
 
     @Test

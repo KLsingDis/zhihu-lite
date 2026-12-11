@@ -30,9 +30,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Shape
@@ -115,6 +117,58 @@ fun FeedSkeletonList(
                 HorizontalDivider(
                     modifier = Modifier.padding(start = metrics.rowPaddingH),
                     thickness = metrics.hairline,
+                    color = AppTheme.colors.outlineVariant,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 通知中心首屏骨架。行结构与消息会话行一致：52dp 圆头像 + 右侧两行文字，
+ * 水平/垂直边距与真实行相同，替换成真实内容时不会跳动。
+ */
+@Composable
+fun NotificationSkeletonList(
+    modifier: Modifier = Modifier,
+    itemCount: Int = 6,
+) {
+    val alpha = rememberSkeletonAlpha()
+    Column(modifier = modifier.fillMaxWidth()) {
+        repeat(itemCount) { index ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AppSkeleton(
+                    modifier = Modifier.size(52.dp),
+                    shape = CircleShape,
+                    alpha = alpha,
+                )
+                Spacer(Modifier.width(14.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    AppSkeleton(
+                        modifier = Modifier
+                            .height(16.dp)
+                            .fillMaxWidth(0.46f),
+                        alpha = alpha,
+                    )
+                    AppSkeleton(
+                        modifier = Modifier
+                            .height(13.dp)
+                            .fillMaxWidth(0.88f),
+                        alpha = alpha,
+                    )
+                }
+            }
+            if (index != itemCount - 1) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 16.dp),
                     color = AppTheme.colors.outlineVariant,
                 )
             }

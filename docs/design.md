@@ -51,6 +51,7 @@
 | 卡片 / 分组行 | `surfaceContainerLow` |
 | 浮起元素（弹层、菜单） | `surfaceContainerHigh` |
 | 主文字 | `onSurface` |
+| 预览正文（信息流摘要） | `AppTokens.bodyTextColor()`（亮 `#2E3138` / 暗 `#D7DCE6` / OLED `#DCE1EB`） |
 | 次要文字（作者、时间、来源） | `onSurfaceVariant` |
 | 分割线 | `outlineVariant` |
 | 选中态 | `secondaryContainer` / `onSecondaryContainer` |
@@ -58,6 +59,8 @@
 | 错误 | `error` / `onErrorContainer` |
 
 注意两处与旧版的差异：`tertiary` 现在是种子派生的第三强调（紫调），**不再指向喜欢粉**；喜欢粉只走 `AppTokens.semantic.like`。`error` 角色是派生红（亮 #BA1A1A / 暗 #FFB4AB），删除等危险操作用 `semantic.danger`（#F4212E）。
+
+暗色层级必须保持可见的通道差：卡片与背景至少相差 6~10 个通道值。默认暗色基底为种子派生中性近黑（`#101418` / `#181C20` / `#1D2024` / `#272A2F` / `#32353A`），并支持切换纯黑 OLED 档（`#000000`，容器阶梯从暗色板派生、不另起手写色板，见 `theme/Theme.kt` 的 `DarkOledColorScheme`）。自定义主题色已随外观收敛删除，见 `docs/roadmap.md` E9。
 
 ### 语义色
 
@@ -129,18 +132,19 @@
 
 | 交互 | 动效 |
 | --- | --- |
-| 按下 | InkIndication 墨色 tint（§三）；按压跟手位移用 `snap()`；缩放档只用于浮层覆盖与小部件进出场（`AppTokens.scale`），按下本身不做缩放 |
-| 页面转场（进详情） | 横向 spatial spring 滑入 + effects 淡入，退出页同步淡出 |
-| 卡片→文章共享元素 | 标题 `sharedBounds` 交叉淡化、头像 `sharedElement` hero；E14-a 头像挂键移底部元数据行（降级预案=不挂键） |
-| 回答切换 | 新页从手势方向滑入 + 淡入，旧页反向滑走 + 淡出 |
-| 页面返回 | 反向 spatial spring 滑出，被返回页 effects 淡入 |
+| 按下 | InkIndication 墨色 tint（§三）；按压跟手位移用 `snap()`；缩放档只用于浮层覆盖与小部件进出场（`AppTokens.scale`），基础按压不做缩放；信息流卡片例外，保留 `fastSpatialSpec()` 的 `0.985f` 微缩，圆角固定 `AppTokens.shapes.extraLarge`、不做档位形变；减少动效开启时退化为 `snap()` |
+| 页面转场（进详情） | 横向 spatial spring 滑入 + effects 淡入，退出的页面同步淡出 |
+| 卡片→文章共享元素 | 标题 `sharedBounds` 交叉淡化（文本不拉伸）、作者头像 `sharedElement` hero 缩放；E14-a 头像挂键移底部署名行（降级预案=不挂键）；两端类型必须一致，卡片头像为首字回退块时不挂键（色块不飞向网络头像），无匹配伙伴的页面照常普通转场 |
+| 回答切换 | 新页从手势方向滑入 + 淡入，旧页朝反方向滑走 + 淡出；默认方向退场从「不退出」改为淡出（方向映射见 `AppNavTransitions.articleSwitchEnter/Exit`） |
+| 页面返回 | 反向 spatial spring 滑出，被返回的页面 effects 淡入 |
 | 列表项出现 | effects 淡入 + 8dp 上移，只在首屏 |
 | 下拉刷新 | 指示器跟手（E14-d 换自有蓝墨弧），松手后 effects 回弹 |
 | 底部弹层 | spatial 上滑，遮罩 effects 同步淡入 |
 | 对话框 | spatial 放大 0.9→1，与遮罩同步 |
-| Tab 切换 | 点击 = 200ms 独立 crossfade（`ui/TabCrossfade.kt`）；横滑 = 纯空间跟手不淡化 |
+| Tab 切换 | 指示条 spatial 移动；点击 = 200ms 独立 crossfade（`ui/TabCrossfade.kt`：来源/目标页原位叠放、无空间位移，fade 期预组合真实实例、结束即回收）；横滑 = 纯空间跟手、不淡化（这版 foundation 无 `PageTransition` API，手动 graphicsLayer 实现） |
 | 双击当前 tab（E14-b） | ~300ms 窗口内第二次点击 = 回顶部 + 刷新全部 feed tab；不受回顶部开关限制 |
-| 长文顶栏折叠 | enterAlways 跟手；松手终点按手势方向 commit |
+| 长文顶栏折叠 | 64dp 轻量紧凑单行顶栏 + 文档流固定槽位大头部：长文中段往回滑时仅保留单行返回与标题不遮挡正文；滑入距顶 `<= 240dp` 区间后，顶栏小标题淡出，大标题与用户介绍顺滑浮现归位（`< 88dp` 惯性归顶吸附） |
+| 正文双击 | 可配置手势（默认双击赞同不误撤赞 + 触点 M3E 弹簧微动效与轻触觉），兼容段评划线与长按选词 |
 | Snackbar | spatial 从底部滑入，可撤销 |
 | 骨架呼吸 | tween 900ms 反向无限，透明度 0.06→0.12 |
 
