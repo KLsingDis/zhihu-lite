@@ -125,6 +125,11 @@ android {
         // minify 特判，benchmark 两个 flavor 都保持 minify + shrink，与 lite release 一致。
         create("benchmark") {
             initWith(getByName("release"))
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+                "benchmark-proguard-rules.pro",
+            )
             signingConfig = signingConfigs.getByName("debug")
             buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
             manifestPlaceholders["zhihuBuildType"] = "benchmark"
