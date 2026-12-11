@@ -346,6 +346,16 @@ M3 已落地的语义：
 - 契约写入 `docs/notification-center.md` 的「加载态契约」。
 - 未闭环：真机观感核对，见阻塞项。
 
+### 2026-12-11 1.1.0 合并与发版
+
+`feat/brand-simplify` 与 `master` 以单批原子合并收口（`a346db2c`，双亲 `eb32aee0` + `1d43bb8a`），视觉以 E14 品牌简化为根、行为以 master 为准：色板走种子 tonal 派生（品牌蓝 `#1D9BF0` 钉死，暗色基底 `#101418` 系列，OLED 档从暗色板派生），文章页取 64dp 紧凑顶栏 + 文档头，`FeedCard` 圆角固定 `AppTokens.shapes.extraLarge` 并保留 0.985 微缩，投票乐观更新、未知计数骨架占位、窄屏导航守卫等 master 行为一并保留。
+
+- 门禁五连全绿：`assembleLiteDebug`、`:app:assembleLiteDebugAndroidTest`、4 组 ktlint、`:shared:jvmTest`、`node tools/check_m3_imports.mjs`。
+- 版本 `1.1.0 / 10100`；`liteRelease` APK 用 debug keystore 经环境变量签名，证书 SHA-256 与 1.0.0 一致（`7baa8f10…428fab`），可覆盖安装。
+- launcher 图标拆包复核：`res/BW.xml` adaptive-icon（背景 `#ff53c5f7`，前景 `res/V6.xml` inset 6dp → `res/Wn.png`），APK 内像素哈希与仓库 `f574fa72` 原画一致，无 monochrome。
+- 发版说明见 `docs/release-notes-1.1.0.md`；本次只发 `qingyue-lite.apk`，full 变体仍受本机无 Rust 工具链阻塞。
+- 真机走查（六页亮暗 12 张、双击点赞帧数、下拉首帧、覆盖安装、触觉四象限、sheet 拖拽）与「检查更新」正向命中仍未验，见阻塞项。
+
 ## 三、阻塞项
 
 | 阻塞 | 影响 | 解除条件 |
