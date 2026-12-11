@@ -353,7 +353,7 @@ M3 已落地的语义：
 - 门禁五连全绿：`assembleLiteDebug`、`:app:assembleLiteDebugAndroidTest`、4 组 ktlint、`:shared:jvmTest`、`node tools/check_m3_imports.mjs`。
 - 版本 `1.1.0 / 10100`；`liteRelease` APK 用 debug keystore 经环境变量签名，证书 SHA-256 与 1.0.0 一致（`7baa8f10…428fab`），可覆盖安装。
 - launcher 图标拆包复核：`res/BW.xml` adaptive-icon（背景 `#ff53c5f7`，前景 `res/V6.xml` inset 6dp → `res/Wn.png`），APK 内像素哈希与仓库 `f574fa72` 原画一致，无 monochrome。
-- 发版说明见 `docs/release-notes-1.1.0.md`；本次只发 `qingyue-lite.apk`，full 变体仍受本机无 Rust 工具链阻塞。
+- 发版说明见 `docs/release-notes-1.1.0.md`；GitHub Release 已正式发布（<https://github.com/KLsingDis/zhihu-lite/releases/tag/1.1.0>，tag 指向 `80102e47`）。本次只发 `qingyue-lite.apk`，full 变体仍受本机无 Rust 工具链阻塞。
 - 真机走查（六页亮暗 12 张、双击点赞帧数、下拉首帧、覆盖安装、触觉四象限、sheet 拖拽）与「检查更新」正向命中仍未验，见阻塞项。
 
 ## 三、阻塞项
@@ -372,7 +372,7 @@ M3 已落地的语义：
 | 更新通道 404 复现（2026-12-04 真机走查 beab189 debug 包 snackbar 实证：`api.github.com/re...` 404；与 0.32.1 发布后「404 不再出现」记录矛盾） | 应用内「检查更新」不可用；发版线验收阻塞 | 发版前查 `KLsingDis/zhihu-lite` 仓库可见性/改名/限流与 updater 请求 URL，真机复现并修复 |
 | 登录改造游客态已知限制 | ~~全新安装无 `d_c0`~~ 已解决：`ZhihuGuestDeviceBootstrap` 用 `GET /signin` + `POST /udid` 补建设备身份；剩余为服务端 `unhuman` 人机验证与高频请求风控升级，客户端无法绕过 | 等待服务端策略放宽；验证码需引导到网页版完成 |
 | 1.1.0 设备走查未做（本机当前无可用设备 / 未获许可） | E7 六页亮暗 12 张需在 1.1.0 构建上重出；E14-d 触觉四象限（须物理手指）、sheet 拖拽；`AppScaffold` 改造后的 inset 与评论 sheet 圆角视觉核对；覆盖安装 1.0.0 → 1.1.0 与 launcher 掩膜 | 取得设备许可后逐项执行并留证据 |
-| 1.1.0「检查更新」正向命中无法验证（线上无更高 Release） | 只回归了「已是最新」；正向命中留待下一次真实发布 | 发布 1.1.0 后再装旧包验证 |
+| 1.1.0「检查更新」正向命中未验证 | 1.1.0 已正式发布（`KLsingDis/zhihu-lite` tag `1.1.0`，`qingyue-lite.apk`），但只有代码层 `/releases/latest` 可达性核对，未在旧包上实测到「发现新版本 → 下载 → 安装」 | 装 1.0.0 旧包，在真机上点「检查更新」走完正向链路并留证据 |
 | 通知页加载态改动缺真机观感核对 | 首屏骨架、下拉指示器、翻页指示器的实际位置、手势与替换跳变只有代码与 JVM 测试保证 | 真机逐项走：首屏只有骨架、下拉只有顶部一个圈、返回消息主页全程静默、翻页只有底部一个圈、错误态可重试 |
 
 ### 2026-12-10 M3E 深度重构（`1.0.1 / 755` 迭代）
