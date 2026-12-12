@@ -248,11 +248,11 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 
 发版与装机（委托范围内）：liteRelease 沿用 `~/.android/debug.keystore` 签名（与设备旧包同身份，覆盖安装保留登录态；正式签名线留 M6）；GitHub Release `0.32.1`（release id 468165256，2026-12-06 复核为 **draft**：未生成 tag、`releases/latest` 不可见；同日按用户确认删除）曾创建于 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,053,088 字节，contentType 符合 updater 过滤口径）；真机覆盖安装实测 versionName=0.32.1 / versionCode=752 / 无 DEBUGGABLE，启动无崩溃。验收临时改动的用户设置（autoHideBottomBar、animator_duration_scale）均已恢复原值。
 
-后续发版（2026-12-06）：`0.32.2`（versionCode=753，HEAD `295706ca`，release id 470559288，标题「这也 0.32.2」）已发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,069,476 字节，SHA-256 `ec36a071…05414c0`，contentType 符合 updater 过滤口径），匿名 `releases/latest` 已指向该版本；真机 2c322698 覆盖安装实测 versionName=0.32.2 / versionCode=753 / 无 DEBUGGABLE，登录态保留，首页仅保留「+」FAB、卡片标题通栏，应用内「检查更新」显示「已经是最新版本」。`0.32.1` 草稿已按用户确认删除；当前仅存 `0.32.2` 一个 Release 与 tag。
+后续发版（2026-12-06）：`0.32.2`（versionCode=753，HEAD `295706ca`，release id 470559288，标题「这也 0.32.2」）创建于 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,069,476 字节，SHA-256 `ec36a071…05414c0`）。**2026-12-12 复核为 draft**：未生成 tag、匿名 `releases/latest` 返回 404；此前记录的「已发布」状态没有保持住，是撤销还是未真正发布未查明。真机 2c322698 曾覆盖安装实测 versionName=0.32.2 / versionCode=753 / 无 DEBUGGABLE，登录态保留，首页仅保留「+」FAB、卡片标题通栏。`0.32.1` 草稿已按用户确认删除。
 
-正式发版（2026-12-07）：`1.0.0`（versionCode=754，HEAD `9b03cd7a`，包内 `GIT_HASH=d9ddc3b`，release id 471783226，标题「这也 1.0.0」，tag `1.0.0`）已发布到 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,102,228 字节，SHA-256 `fedac06b…4483d7037`）与 `qingyue-full.apk`（44,316,469 字节，SHA-256 `9613f071…29d8ea6a76`），contentType 均为 `application/vnd.android.package-archive`；匿名 `releases/latest` 与 `tags` 复核 tag/资产/正文均正确。
+正式发版记录（2026-12-07）：`1.0.0`（versionCode=754，HEAD `9b03cd7a`，包内 `GIT_HASH=d9ddc3b`，release id 471783226，标题「这也 1.0.0」）创建于 `KLsingDis/zhihu-lite`，资产 `qingyue-lite.apk`（4,102,228 字节，SHA-256 `fedac06b…4483d7037`）与 `qingyue-full.apk`（44,316,469 字节，SHA-256 `9613f071…29d8ea6a76`），contentType 均为 `application/vnd.android.package-archive`。**2026-12-12 复核为 draft**：无 tag、匿名 `releases/latest` 返回 404；上游记录中的「已发布」与当前 API 事实不符。
 
-发布前复核（2026-12-07）：匿名 `releases/latest`、`releases` 列表与 `tags` 全为空，网页端只有一个 `0.32.2` 残留草案——即上一段的 `0.32.2` 已不处于已发布状态（原因未查明，可能是网页端撤销/删除）。本次 `1.0.0` 发布后匿名 API 恢复正常，当前仓库仅有 `1.0.0` 一个 Release 与 tag；`0.32.2` 草案未动，留待用户裁决。
+发布状态复核（2026-12-12）：`gh release list` 显示 `1.1.0`、`1.0.0`、`0.32.2` 三个 Release **全部为 draft**；`git ls-remote --tags origin` 为空；匿名 `GET https://api.github.com/repos/KLsingDis/zhihu-lite/releases/latest` 返回 **404**。仓库当前没有任何已发布 Release 与 tag；历史记录里「已发布 / 匿名 API 正确」的表述以本节为准。
 
 已知缺口（当时记录不修，后经用户裁决=修、已另立提交修复）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。定因、六处修复、JVM 取证与基线对照见 `docs/motion-e13-plan.md` §八；真机回归清单仍待设备许可。
 
@@ -353,21 +353,23 @@ M3 已落地的语义：
 - 门禁五连全绿：`assembleLiteDebug`、`:app:assembleLiteDebugAndroidTest`、4 组 ktlint、`:shared:jvmTest`、`node tools/check_m3_imports.mjs`。
 - 版本 `1.1.0 / 10100`；`liteRelease` APK 用 debug keystore 经环境变量签名，证书 SHA-256 与 1.0.0 一致（`7baa8f10…428fab`），可覆盖安装。
 - launcher 图标拆包复核：`res/BW.xml` adaptive-icon（背景 `#ff53c5f7`，前景 `res/V6.xml` inset 6dp → `res/Wn.png`），APK 内像素哈希与仓库 `f574fa72` 原画一致，无 monochrome。
-- 发版说明见 `docs/release-notes-1.1.0.md`；GitHub Release 已正式发布（<https://github.com/KLsingDis/zhihu-lite/releases/tag/1.1.0>，tag 指向 `80102e47`）。本次只发 `qingyue-lite.apk`，full 变体仍受本机无 Rust 工具链阻塞。
-- 真机走查（六页亮暗 12 张、双击点赞帧数、下拉首帧、覆盖安装、触觉四象限、sheet 拖拽）与「检查更新」正向命中仍未验，见阻塞项。
+- 发版说明见 `docs/release-notes-1.1.0.md`。GitHub Release `1.1.0` 当时是 **draft**（2026-12-12 复核：无 tag、匿名 `releases/latest` 404）；final 重建包与发布操作见下一节。本次只发 `qingyue-lite.apk`，full 变体仍受本机无 Rust 工具链阻塞。
+- 真机走查、触觉四象限、sheet 拖拽与 top overscroll 在 2026-12-12 的 final 构建上完成；「检查更新」正向命中仍未验，见阻塞项。
 
-### 2026-12-12 1.1.0 真机验收（报告：`docs/qa/1.1.0-device/REPORT.md`）
+### 2026-12-12 1.1.0 final 构建真机验收（报告：`docs/qa/1.1.0-device/REPORT.md`）
 
-设备 Xiaomi 2210132C / Android 16，被测包为 GitHub Release `1.1.0` 的 `qingyue-lite.apk`（SHA-256 `38dd9a38…54d00d`）；证据留在 `E:\Temp\opencode\zhihu-qa\20261211-1.1.0\`，不进仓库。
+设备 Xiaomi 2210132C / Android 16；被测包为 **final 重建** `qingyue-lite-final.apk`（4,246,925 B，SHA-256 `7E99784231FDF319588B436C3FFB0EF2C5B5D18403A58B37ED851CF5CAE8440F`，基线 `master` @ `4fb72922`，含 `5bd79045`），签名证书 `7baa8f10…9428fab`；证据留在 `E:\Temp\opencode\zhihu-qa\20261212-1.1.0-final\`，不进仓库。旧 draft 包（`38dd9a38…54d00d`）与首轮证据作废。
 
-- **覆盖安装**：`install -r` → `Success`；versionCode `10100` / versionName `1.1.0`；firstInstallTime 仍为 `2026-12-10 01:11:56`、lastUpdateTime 变新；登录态与「强制单栏」标记保留。
-- **E7 12 张（页面集 A：日报替换热榜）**：`check_shots.py` 复跑 `exit=0`；12 张 1080×2400，每张 `mCurrentOrientation=0`、无输入法、无弹窗；同页亮暗首 3 条文本一致。
-- **E8**：评论页正常/空/错误三态渲染通过（加载中态未取证）；输入栏距屏幕底 84px=32dp（手势条 16dp + 内边距 16dp，无双倍留白）；sheet 上滑前后 dump 字节相同、下滑可关闭。
-- **触觉 2×2**：系统开+App 开有记录、其余三格无记录，与预期矩阵一致；反例留档——AOSP 键 `haptic_feedback_enabled=0` 在 MIUI 上不抑制振动，最终以 `haptic_feedback_disable` 为准。
-- **帧数据**：首页滚动 934 帧 Janky 2 (0.21%)、P50 6ms / P90 16ms / P99 44ms，但 framestats 残留 1 个 123.7ms 长帧 → 未达「无单帧 >100ms」，记部分通过；下拉刷新 442 帧 Janky 0 (0.00%)。
-- **顶部下拉切上一个回答**（`5bd79045`）：三次触发均落到另一条回答；「上一条」id 一致性未验（默认排序不保证相邻）。
-- **底栏实心底**（`82ad40ed`）：暗色底栏 `#111417`、亮色 `#ECEEF4`，与页面底色同值；autoHide 隐藏后无空条残留。
-- **仍缺口**：launcher 掩膜（1.1.0 构建未重拍）、双击点赞帧数据（采集时被转横屏）、120fps 录屏（本机 `screenrecord` 无 `--fps`）、评论加载中态、错误态断网负向控制存档、系统侧设置复原（设备掉线）；「检查更新」正向命中按裁决不做。
+- **覆盖安装**：`install -r` → `Success`；versionCode `10100` / versionName `1.1.0`；firstInstallTime 仍为 `2026-12-10 01:11:56`、lastUpdateTime `2026-12-12 19:17:59`；非 DEBUGGABLE；登录态保留。
+- **E7 12 张（页面集 A：日报替换热榜）**：`check_shots.py` 复跑 `exit=0`；12 张 1080×2400，每张 `mCurrentOrientation=0`、无输入法、无弹窗；六组配对中五组文本完全一致，首页仅差相对时间文案。
+- **输入栏与大屏 sheet**：输入栏距屏底 84px=32dp（手势条 42px=16dp + 内边距 16dp，无双倍留白）；sheet 上滑为内容滚动（首项 610→316，第二次仅 1px 过冲）、下滑可关闭、圆角约 20dp。
+- **评论三态与断网恢复**：正常 / 空 / 错误渲染正确；`airplane=1` + `Active default network: none` + `ping` 失败时错误态可复现，恢复网络后重试成功。**加载中态未验**；断网从问题页直接点评论会弹出含原始异常文本的 snackbar（`QuestionScreen.kt:225` 既有路径），登记为已知问题。
+- **触觉 2×2**：系统开+App 开 2 次真实播放（90ms）；App 关 0 次；系统关+App 开 2 次请求但 duration 0–2ms、无 `start`（系统丢弃）；系统关+App 关 0 次；复原后复跑再次 2 次 90/91ms。AOSP 键 `haptic_feedback_enabled=0` 在 MIUI 上不抑制振动，反例留档，最终以 `haptic_feedback_disable` 为准。
+- **帧数据**：滚动 A 388 帧 Janky 1 (0.26%)、framestats max 16.93ms；滚动 B 448 帧 Janky 1 (0.22%)、max 6.72ms；下拉刷新 494 帧 Janky 1 (0.20%)、max 22.37ms；双击点赞 120 帧 Janky 1 (0.83%)、max 16.81ms。四项 **>33ms 长帧均为 0**，记通过；点赞 13→14 后已复原。
+- **launcher 掩膜**：final 构建重拍并裁剪，squircle 掩膜下蓝底铺满、白狐居中、无方角/白边/裁切，PASS。
+- **顶部下拉切上一个回答**（`5bd79045`）：13 赞同回答 → 底部上滑到 7 赞同回答 → 顶部下拉回到 13 赞同回答；双向行为通过，未宣称 id 精确往返（默认排序不保证相邻）。
+- **系统复原**：旋转 free / `accelerometer_rotation=1`、`user_rotation=0`、触觉开、动画缩放 1、飞行模式 0、Wi‑Fi 1；夜间与 1080×2400@420 维持既有基线。
+- **仍缺口**：评论加载中态、120fps 录屏（本机 `screenrecord` 无 `--fps`）、「检查更新」正向命中（S12 可选）；「上一条」id 精确往返不作为通过条件。
 
 ## 三、阻塞项
 
@@ -380,12 +382,12 @@ M3 已落地的语义：
 | macOS 工具链本机（Windows）不可用 | E12/E13 的 macOS 侧编译与验收未做 | 在 mac 设备上跑门禁与验收 |
 | E14-a 共享元素头像挂键移底部署名行（真机回归项，JVM 截图只能证静态） | 头像 crossfade 观感与降级预案（头像不挂键只留标题 crossfade）未真机判定 | 取得设备许可后真机走卡片→文章转场并留证据 |
 | ~~品牌图标 launcher 真机掩膜 / 安全区观感~~ 已解除：真机签核通过（2026-12-04，抽屉 Z 区裁切放大，squircle 掩膜下主体收在安全圆内、耳/尾/星点无裁切） | 剩余缺口：圆形掩膜 / 主题图标兜底形态本机未复现（monochrome 已删） | 非阻塞；如有其他掩膜形态设备补观感 |
-| ~~真机当前未连接~~ 已解除：56ab4991 已连接（2026-12-04），API 36 / HyperOS V816，SEGMENT_*/TOGGLE_* 原生生效无需回退；b/c 逐期真机随验完成 | 剩余缺口：触觉四象限取证须物理手指配合（d 期验收）、发版前装机冒烟随发版执行 | d 期验收时物理手指配合完成四象限 |
+| ~~真机当前未连接~~ 已解除：56ab4991 已连接（2026-12-04），API 36 / HyperOS V816，SEGMENT_*/TOGGLE_* 原生生效无需回退；b/c 逐期真机随验完成 | 已解除（2026-12-12）：触觉四象限与发版前装机冒烟均在 final 构建完成 | 无需再补 |
 | full 变体本机不可编译（既有环境阻塞，2026-12-04 核实本机无 cargo/rustup，`:sentence_embeddings:buildRustLib` 必败） | E14-c 的 `app/src/full/.../NLPKeywordManagementScreen.kt` 修复（CardDefaults→AppCardDefaults，与 lite 侧已编译验证的 QRCodeScanActivity 完全同模式）未经 full 编译验证；lite 门禁不受影响 | 在有 Rust 工具链的机器上跑 `:app:compileFullDebugKotlin`（须与 lite 任务分开 Gradle 调用，shared/build.gradle.kts guard） |
-| 更新通道 404 复现（2026-12-04 真机走查 beab189 debug 包 snackbar 实证：`api.github.com/re...` 404；与 0.32.1 发布后「404 不再出现」记录矛盾） | 应用内「检查更新」不可用；发版线验收阻塞 | 发版前查 `KLsingDis/zhihu-lite` 仓库可见性/改名/限流与 updater 请求 URL，真机复现并修复 |
+| 更新通道 404（2026-12-04 真机走查 beab189 debug 包 snackbar 实证：`api.github.com/re...` 404） | 应用内「检查更新」不可用。2026-12-12 复核确认根因条件：`KLsingDis/zhihu-lite` 的 `1.1.0` / `1.0.0` / `0.32.2` 全是 draft、无 tag、匿名 `releases/latest` 404 | 把 1.1.0 正式发布后再用旧包复测「检查更新」正向命中 |
 | 登录改造游客态已知限制 | ~~全新安装无 `d_c0`~~ 已解决：`ZhihuGuestDeviceBootstrap` 用 `GET /signin` + `POST /udid` 补建设备身份；剩余为服务端 `unhuman` 人机验证与高频请求风控升级，客户端无法绕过 | 等待服务端策略放宽；验证码需引导到网页版完成 |
-| 1.1.0 设备走查（2026-12-12 已大部分闭环，见 `docs/qa/1.1.0-device/REPORT.md`） | 已通过：覆盖安装与数据保留、E7 12 张（页面集 A）、评论三态 + inset + sheet、触觉 2×2、滚动/刷新帧数据、顶部下拉切上一条、底栏实心底。仍缺：launcher 掩膜（1.1.0 构建未重拍）、双击点赞帧数据（采集时被转横屏）、120fps 录屏（本机 `screenrecord` 无 `--fps`）、评论加载中态、错误态断网负向控制存档 | 设备接回后补拍/复测，逐项写入报告 |
-| 1.1.0「检查更新」正向命中未验证 | 1.1.0 已正式发布（`KLsingDis/zhihu-lite` tag `1.1.0`，`qingyue-lite.apk`），但只有代码层 `/releases/latest` 可达性核对，未在旧包上实测到「发现新版本 → 下载 → 安装」 | 装 1.0.0 旧包，在真机上点「检查更新」走完正向链路并留证据 |
+| 1.1.0 设备走查（2026-12-12 final 构建，见 `docs/qa/1.1.0-device/REPORT.md`） | 已通过：覆盖安装与数据保留、E7 12 张（页面集 A）、输入栏 inset + sheet、评论三态与断网恢复、触觉 2×2、滚动/刷新/双击点赞帧数据（无 >33ms 长帧）、launcher 掩膜、顶部下拉切上一条、系统复原。仍缺：评论加载中态、120fps 录屏（本机 `screenrecord` 无 `--fps`）；「上一条」id 精确往返不作为通过条件 | 后续用限速代理或换录屏工具补测 |
+| 1.1.0「检查更新」正向命中未验证 | 仓库当前 `1.1.0` / `1.0.0` / `0.32.2` 三个 Release **均为 draft**、无 tag、匿名 `releases/latest` 404；因此还没有可被旧包命中的已发布版本 | 发布 1.1.0 后，用 `install -r -d` 装回 1.0.0 旧包，点「检查更新」走完发现 → 下载 → 安装，再装回 1.1.0 |
 | 通知页加载态改动缺真机观感核对 | 首屏骨架、下拉指示器、翻页指示器的实际位置、手势与替换跳变只有代码与 JVM 测试保证 | 真机逐项走：首屏只有骨架、下拉只有顶部一个圈、返回消息主页全程静默、翻页只有底部一个圈、错误态可重试 |
 
 ### 2026-12-10 M3E 深度重构（`1.0.1 / 755` 迭代）
