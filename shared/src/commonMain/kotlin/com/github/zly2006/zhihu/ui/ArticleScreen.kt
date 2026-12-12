@@ -442,6 +442,7 @@ fun ArticleScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp)
+                                .padding(top = 8.dp)
                                 .padding(bottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding() + 8.dp)
                                 .height(36.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -573,7 +574,8 @@ fun ArticleScreen(
                         if (bottomBarState.showSlot) {
                             Box(
                                 modifier = Modifier
-                                    .onSizeChanged { bottomBarState.heightPx = it.height.toFloat() }
+                                    // 底色必须在 graphicsLayer 内侧：放在外侧时底栏自动隐藏只会把
+                                    // 胶囊滑走、实心底留在原地，正文下方留一条空条。
                                     .graphicsLayer {
                                         translationY = bottomBarState.offset.value
                                         alpha = if (bottomBarState.heightPx > 0f) {
@@ -581,7 +583,11 @@ fun ArticleScreen(
                                         } else {
                                             1f
                                         }
-                                    },
+                                    }
+                                    // 正文滚到底栏时会被这条实心底完全遮住。底栏没有底色时，
+                                    // 胶囊之间与下方会透出正文，看起来像图标浮在文字上。
+                                    .background(AppTheme.colors.surfaceContainer)
+                                    .onSizeChanged { bottomBarState.heightPx = it.height.toFloat() },
                             ) {
                                 ActionBarContent()
                             }
