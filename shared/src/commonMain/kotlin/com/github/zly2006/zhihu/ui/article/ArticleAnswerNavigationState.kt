@@ -51,6 +51,9 @@ internal class ArticleAnswerNavigationState(
     var navigatingToNextAnswer by mutableStateOf(false)
         private set
 
+    var navigatingToPreviousAnswer by mutableStateOf(false)
+        private set
+
     val answerNavigator: AnswerNavigator?
         get() = switchState?.navigator
 
@@ -65,6 +68,34 @@ internal class ArticleAnswerNavigationState(
         val pending = state.pendingInitialContent ?: return
         viewModel.applyCachedContent(pending)
         state.pendingInitialContent = null
+    }
+
+    fun navigateToPrevious() {
+        if (navigatingToPreviousAnswer) return
+        val state = switchState ?: return
+        val answerNavigator = state.navigator ?: return
+        state.answerTransitionDirection = ArticleAnswerTransitionDirection.VERTICAL_PREVIOUS
+        state.navigatingFromAnswerSwitch = true
+        answerNavigator.pushAnswer(viewModel.toCachedContent(sourceLabel = answerNavigator.sourceName))
+
+        val historyPrevious = answerNavigator.goToPrevious()
+        if (historyPrevious != null) {
+            state.pendingInitialContent = historyPrevious
+            state.promoteForNavigation(state.answerTransitionDirection)
+            navigate(historyPrevious.article)
+            return
+        }
+
+        state.pendingInitialContent = answerNavigator.previousAnswer
+        state.promoteForNavigation(state.answerTransitionDirection)
+        navigatingToPreviousAnswer = true
+        coroutineScope.launch {
+            try {
+                answerNavigator.loadPrevious()?.let { navigate(it.article) }
+            } finally {
+                navigatingToPreviousAnswer = false
+            }
+        }
     }
 
     fun navigateToNext() {

@@ -924,9 +924,9 @@ fun ArticleScreen(
         // 旧页退场转场中会出现子树卸载/重排（闪一下顶部）。
         if (article.type == ArticleType.Answer && nav != null) {
             AnswerVerticalOverscroll(
-                previousAnswer = null,
+                previousAnswer = nav.previousAnswer,
                 nextAnswer = nav.nextAnswer,
-                onNavigatePrevious = {},
+                onNavigatePrevious = answerNavigationState::navigateToPrevious,
                 onNavigateNext = answerNavigationState::navigateToNext,
                 isAtTop = { scrollState.value == 0 },
                 isAtBottom = { scrollState.value >= effectiveScrollMaxValue },
