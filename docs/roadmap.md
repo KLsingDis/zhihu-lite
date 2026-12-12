@@ -17,7 +17,7 @@
 | E4 | 性能基线 + 定向优化 | JVM 侧基线数据落文档；Android Macrobenchmark 模块就绪；已证实瓶颈的改动有前后对比；无设备时帧率指标标阻塞 | 进行中（JVM 基线与 Macrobenchmark 模块均就绪，见 `docs/perf-baseline.md`；设备运行并入 E6） |
 | E5 | 代码瘦身：WebView 正文渲染整链、tiqian 双渲染器、本地历史旧页、死代码 | 净删行数有统计；删除项不再被路由/设置/测试引用；功能清单回归通过 | 已完成（净删 2024 行，见下文 E5 完成记录；功能清单回归受设备阻塞，见 E6） |
 | E6 | 设备级验证 | 真机或 AVD 上验证断网、真实错误、滚动掉帧、动效终点 | 进行中（真机 Xiaomi 2210132C 通道已打通；动效终点/E11 三项真机验收与品牌图标核对已完成，见 E11 完成记录；断网、真实错误响应、120Hz 掉帧实测仍未做） |
-| E7 | 配色统一为 X：默认直出 X 调色板、语义色收口、动态取色降为可选 | 默认亮暗均为 X 身份色；状态色只走 `AppTokens.semantic`；六页亮暗截图签核 | 代码与文档完成（`1cda8a8e` / `034b35ec` / E7-3）；旧六页签核随 E14 重写作废，需在 1.1.0 构建上重出 12 张，无设备记阻塞项（不作 1.1.0 出口条件） |
+| E7 | 配色统一为 X：默认直出 X 调色板、语义色收口、动态取色降为可选 | 默认亮暗均为 X 身份色；状态色只走 `AppTokens.semantic`；六页亮暗截图签核 | 代码与文档完成（`1cda8a8e` / `034b35ec` / E7-3）；旧六页签核随 E14 重写作废；1.1.0 构建上已于 2026-12-12 重出 12 张（页面集 A：日报替换热榜，`check_shots.py` exit=0），见 `docs/qa/1.1.0-device/REPORT.md` |
 | E8 | UI 一致性治理：页面脚手架接入、共享转场、圆角/字号收口、动效开关与文档剩余矛盾 | 见 `docs/ui-x-consistency-review.md` 第七节 | 1.1.0 已收口：`CommentScreen` 四态 + `AppScaffold`、`FollowScreen` / `HotListScreen` 接入（E8-1/2）；阶梯裸圆角 token 化，4 处非阶梯值留档（E8-4）；文档矛盾回归核对（E8-5）；`AppNavTransitions` / 减少动效 / 按压缩放核销；裸字号因 E14 非 M3 字阶进 1.2（先出语义字阶表 + 截图签核） |
 | E9 | 品牌简化：清除上游用户可见痕迹（社区入口、徽章链、公告链、遥测）、翻页整组、duo3 实验组；外观设置收敛为明暗 + 动态取色 + 字号 | 每提交门禁三连全绿；被删偏好键与符号全库零残留；AGPL 头与技术标识不动；docs 同步 | 已完成（`6d176ee8`…`20a99ae2` 品牌/社区/徽章/公告/遥测/翻页组/外观收敛/duo3 组删除 + 更新源改指自建发版仓库 `KLsingDis/zhihu-lite`；JVM 截图面前端测试通过，见下文 E9 完成记录；设备级逐屏与动效验收并入 E6） |
 | E10 | M3E 视觉全量：形状与排版切到 Expressive 官方档位，解锁 alpha 组件内置新形态；设置页单选组换 SegmentedButton | 主题根不再用旧 5 档 shapes / 上游 typography 覆盖默认；`AppTokens.shapes` 扩到 8 档并逐点重映射消费面；六屏截图核对层级与中文行长；每提交门禁三连全绿；`docs/design.md` 形状/排版表同步 | 代码与文档完成（形状 8 档 `5ee6b8a1`、双层字阶 `d4f3e30f`、主题模式/评论区样式/信息流样式单选组切 `AppSegmentedChoice` 分段按钮）；JVM 截图核对设置页分段组已过，设备端逐屏验收并入 E6 |
@@ -356,6 +356,19 @@ M3 已落地的语义：
 - 发版说明见 `docs/release-notes-1.1.0.md`；GitHub Release 已正式发布（<https://github.com/KLsingDis/zhihu-lite/releases/tag/1.1.0>，tag 指向 `80102e47`）。本次只发 `qingyue-lite.apk`，full 变体仍受本机无 Rust 工具链阻塞。
 - 真机走查（六页亮暗 12 张、双击点赞帧数、下拉首帧、覆盖安装、触觉四象限、sheet 拖拽）与「检查更新」正向命中仍未验，见阻塞项。
 
+### 2026-12-12 1.1.0 真机验收（报告：`docs/qa/1.1.0-device/REPORT.md`）
+
+设备 Xiaomi 2210132C / Android 16，被测包为 GitHub Release `1.1.0` 的 `qingyue-lite.apk`（SHA-256 `38dd9a38…54d00d`）；证据留在 `E:\Temp\opencode\zhihu-qa\20261211-1.1.0\`，不进仓库。
+
+- **覆盖安装**：`install -r` → `Success`；versionCode `10100` / versionName `1.1.0`；firstInstallTime 仍为 `2026-12-10 01:11:56`、lastUpdateTime 变新；登录态与「强制单栏」标记保留。
+- **E7 12 张（页面集 A：日报替换热榜）**：`check_shots.py` 复跑 `exit=0`；12 张 1080×2400，每张 `mCurrentOrientation=0`、无输入法、无弹窗；同页亮暗首 3 条文本一致。
+- **E8**：评论页正常/空/错误三态渲染通过（加载中态未取证）；输入栏距屏幕底 84px=32dp（手势条 16dp + 内边距 16dp，无双倍留白）；sheet 上滑前后 dump 字节相同、下滑可关闭。
+- **触觉 2×2**：系统开+App 开有记录、其余三格无记录，与预期矩阵一致；反例留档——AOSP 键 `haptic_feedback_enabled=0` 在 MIUI 上不抑制振动，最终以 `haptic_feedback_disable` 为准。
+- **帧数据**：首页滚动 934 帧 Janky 2 (0.21%)、P50 6ms / P90 16ms / P99 44ms，但 framestats 残留 1 个 123.7ms 长帧 → 未达「无单帧 >100ms」，记部分通过；下拉刷新 442 帧 Janky 0 (0.00%)。
+- **顶部下拉切上一个回答**（`5bd79045`）：三次触发均落到另一条回答；「上一条」id 一致性未验（默认排序不保证相邻）。
+- **底栏实心底**（`82ad40ed`）：暗色底栏 `#111417`、亮色 `#ECEEF4`，与页面底色同值；autoHide 隐藏后无空条残留。
+- **仍缺口**：launcher 掩膜（1.1.0 构建未重拍）、双击点赞帧数据（采集时被转横屏）、120fps 录屏（本机 `screenrecord` 无 `--fps`）、评论加载中态、错误态断网负向控制存档、系统侧设置复原（设备掉线）；「检查更新」正向命中按裁决不做。
+
 ## 三、阻塞项
 
 | 阻塞 | 影响 | 解除条件 |
@@ -371,7 +384,7 @@ M3 已落地的语义：
 | full 变体本机不可编译（既有环境阻塞，2026-12-04 核实本机无 cargo/rustup，`:sentence_embeddings:buildRustLib` 必败） | E14-c 的 `app/src/full/.../NLPKeywordManagementScreen.kt` 修复（CardDefaults→AppCardDefaults，与 lite 侧已编译验证的 QRCodeScanActivity 完全同模式）未经 full 编译验证；lite 门禁不受影响 | 在有 Rust 工具链的机器上跑 `:app:compileFullDebugKotlin`（须与 lite 任务分开 Gradle 调用，shared/build.gradle.kts guard） |
 | 更新通道 404 复现（2026-12-04 真机走查 beab189 debug 包 snackbar 实证：`api.github.com/re...` 404；与 0.32.1 发布后「404 不再出现」记录矛盾） | 应用内「检查更新」不可用；发版线验收阻塞 | 发版前查 `KLsingDis/zhihu-lite` 仓库可见性/改名/限流与 updater 请求 URL，真机复现并修复 |
 | 登录改造游客态已知限制 | ~~全新安装无 `d_c0`~~ 已解决：`ZhihuGuestDeviceBootstrap` 用 `GET /signin` + `POST /udid` 补建设备身份；剩余为服务端 `unhuman` 人机验证与高频请求风控升级，客户端无法绕过 | 等待服务端策略放宽；验证码需引导到网页版完成 |
-| 1.1.0 设备走查未做（本机当前无可用设备 / 未获许可） | E7 六页亮暗 12 张需在 1.1.0 构建上重出；E14-d 触觉四象限（须物理手指）、sheet 拖拽；`AppScaffold` 改造后的 inset 与评论 sheet 圆角视觉核对；覆盖安装 1.0.0 → 1.1.0 与 launcher 掩膜 | 取得设备许可后逐项执行并留证据 |
+| 1.1.0 设备走查（2026-12-12 已大部分闭环，见 `docs/qa/1.1.0-device/REPORT.md`） | 已通过：覆盖安装与数据保留、E7 12 张（页面集 A）、评论三态 + inset + sheet、触觉 2×2、滚动/刷新帧数据、顶部下拉切上一条、底栏实心底。仍缺：launcher 掩膜（1.1.0 构建未重拍）、双击点赞帧数据（采集时被转横屏）、120fps 录屏（本机 `screenrecord` 无 `--fps`）、评论加载中态、错误态断网负向控制存档 | 设备接回后补拍/复测，逐项写入报告 |
 | 1.1.0「检查更新」正向命中未验证 | 1.1.0 已正式发布（`KLsingDis/zhihu-lite` tag `1.1.0`，`qingyue-lite.apk`），但只有代码层 `/releases/latest` 可达性核对，未在旧包上实测到「发现新版本 → 下载 → 安装」 | 装 1.0.0 旧包，在真机上点「检查更新」走完正向链路并留证据 |
 | 通知页加载态改动缺真机观感核对 | 首屏骨架、下拉指示器、翻页指示器的实际位置、手势与替换跳变只有代码与 JVM 测试保证 | 真机逐项走：首屏只有骨架、下拉只有顶部一个圈、返回消息主页全程静默、翻页只有底部一个圈、错误态可重试 |
 

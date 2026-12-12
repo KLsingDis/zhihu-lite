@@ -269,3 +269,15 @@ macOS / iOS 实机、真实平板 / 折叠屏、Android 13 以下真机、full �
 - E8 收口：`CommentScreen` / `FollowScreen` / `HotListScreen` 接入 `AppScaffold`；28 处阶梯裸圆角换 token，4 处非阶梯值留档；文档矛盾回归核对通过。
 - 未做（设备阻塞）：E7 六页亮暗 12 张重出、触觉四象限、sheet 拖拽、launcher 掩膜、覆盖安装、改造后的 inset 与圆角视觉核对；「检查更新」正向命中因线上无更高 Release 无法验证。均记入 `docs/roadmap.md` 阻塞项，不作 1.1.0 出口条件。
 
+### 2026-12-12 / 1.1.0 真机验收（Xiaomi 2210132C / Android 16）
+
+完整判定、六字段证据与缺口清单见 `docs/qa/1.1.0-device/REPORT.md`；本条只记可复用的方法与坑。
+
+- 被测包必须是发布资产而非本地构建：`qingyue-lite.apk` 4,229,746 B / SHA-256 `38dd9a38…54d00d`，`install -r` 后 firstInstallTime 保持 1.0.0 首装时间才算「覆盖」而非「重装」。
+- 12 张截图判定用 `python docs/qa/tools/check_shots.py <dir>`（尺寸 / 亮度 / 暗亮一致性 / 去重），退出码 0 才算过；只数文件数量和体积不算证据。本轮页面集为「日报替换热榜」（默认底栏无热榜）。
+- **触觉四象限的判定键**：MIUI 上必须用 `settings put system haptic_feedback_disable 0|1`；AOSP 键 `haptic_feedback_enabled=0` 实测**不**抑制 App 振动（有振动记录的反例已留档）。`dumpsys vibrator_manager` 是滚动历史，必须按测量时间窗过滤，并用窗口前后的同应用记录做负向控制。
+- **横屏假故障**：MIUI 会反复把 `accelerometer_rotation` 改回 1 并转横屏；横屏时 `uiautomator dump` 返回 3312 字节空树、`screencap` 只剩黑底 + 图块。遇到「页面全黑、dump 空」先查 `dumpsys display | grep mCurrentOrientation`，不要记成 App 缺陷。
+- 帧数据取 `dumpsys gfxinfo <pkg>` 的聚合行（`Total frames rendered` / `Janky frames: X (Y%)` / 分位数）；`framestats` 只保留最近约 120 帧，且同进程 `reset` 会连历史一起清，复测要「先 reset 再单次操作」。
+- inset 数值判定：输入区元素底边到屏幕底的距离要扣掉系统手势条（本机 42px = 16dp），剩下的才是内边距；只看截图目测容易把「16dp 内边距」误判成「双倍留白」。
+- 仍缺口：launcher 掩膜、双击点赞帧数据、120fps 录屏（本机 `screenrecord` 无 `--fps`）、评论加载中态、错误态断网负向控制存档、系统侧设置复原。
+
