@@ -57,7 +57,6 @@ import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.TtsState
 import com.github.zly2006.zhihu.ui.articleActionText
 import com.github.zly2006.zhihu.ui.articleSpeechText
-import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.ContentBlockTarget
 import com.github.zly2006.zhihu.ui.components.MyModalBottomSheet
@@ -91,18 +90,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-@Composable
-internal fun voteUpActiveButtonColors() = AppButtonDefaults.buttonColors(
-    containerColor = AppTheme.colors.primary,
-    contentColor = AppTheme.colors.onPrimary,
-)
-
-@Composable
-internal fun voteUpNeutralButtonColors() = AppButtonDefaults.buttonColors(
-    containerColor = AppTheme.colors.secondaryContainer,
-    contentColor = AppTheme.colors.onSecondaryContainer,
-)
 
 @Composable
 fun ArticleActionsMenu(
