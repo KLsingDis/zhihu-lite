@@ -363,16 +363,18 @@ internal fun ArticleDocumentHeader(
                 }
             }
 
-            AppIconButton(
-                onClick = onBlockAuthorClick,
-                modifier = Modifier.testTag("article_block_author"),
-                enabled = viewModel.authorId.isNotBlank(),
-            ) {
-                Icon(
-                    AppIcons.Block,
-                    contentDescription = "屏蔽该作者",
-                    modifier = Modifier.size(20.dp),
-                )
+            if (!viewModel.authorIsFollowing) {
+                AppIconButton(
+                    onClick = onBlockAuthorClick,
+                    modifier = Modifier.testTag("article_block_author"),
+                    enabled = viewModel.authorId.isNotBlank(),
+                ) {
+                    Icon(
+                        AppIcons.Block,
+                        contentDescription = "屏蔽该作者",
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
 

@@ -103,6 +103,7 @@ class ArticleViewModel(
     var authorBio by mutableStateOf(article.authorBio.takeUnless { it == "loading..." }.orEmpty())
     var authorAvatarSrc by mutableStateOf(article.avatarSrc.orEmpty())
     var authorBadge by mutableStateOf<OfficialBadge?>(article.authorBadge)
+    var authorIsFollowing by mutableStateOf(article.authorIsFollowing)
 
     // 列表预填仍待详情确认，不用于阅读进度、回答缓存或导出。
     val previewExcerpt = article.excerpt.orEmpty()
@@ -234,6 +235,7 @@ class ArticleViewModel(
         val authorBio: String,
         val authorAvatarUrl: String,
         val authorBadge: OfficialBadge? = null,
+        val authorIsFollowing: Boolean = false,
         val content: String,
         val voteUpCount: Int?,
         val commentCount: Int?,
@@ -256,6 +258,7 @@ class ArticleViewModel(
         authorBio = authorBio,
         authorAvatarUrl = authorAvatarSrc,
         authorBadge = authorBadge,
+        authorIsFollowing = authorIsFollowing,
         content = content,
         voteUpCount = voteUpCount,
         commentCount = commentCount,
@@ -277,6 +280,7 @@ class ArticleViewModel(
         authorBio = cached.authorBio
         authorAvatarSrc = cached.authorAvatarUrl
         authorBadge = cached.authorBadge
+        authorIsFollowing = cached.authorIsFollowing
         content = cached.content
         voteUpCount = cached.voteUpCount
         commentCount = cached.commentCount
@@ -324,6 +328,7 @@ class ArticleViewModel(
                             if (authorBio.isBlank()) authorBio = answer.author.headline
                             if (authorAvatarSrc.isBlank()) authorAvatarSrc = answer.author.avatarUrl
                             if (authorBadge == null) authorBadge = answer.author.badgeV2.officialBadge()
+                            authorIsFollowing = answer.author.isFollowing
                             voteUpCount = answer.voteupCount
                             commentCount = answer.commentCount
                             questionId = answer.question.id
@@ -349,6 +354,7 @@ class ArticleViewModel(
                                     excerpt = answer.excerpt,
                                     authorId = answer.author.id,
                                     authorUrlToken = answer.author.urlToken,
+                                    authorIsFollowing = answer.author.isFollowing,
                                     questionId = answer.question.id,
                                 ),
                             )
@@ -411,6 +417,7 @@ class ArticleViewModel(
                             if (authorBio.isBlank()) authorBio = article.author.headline
                             if (authorAvatarSrc.isBlank()) authorAvatarSrc = article.author.avatarUrl
                             if (authorBadge == null) authorBadge = article.author.badgeV2.officialBadge()
+                            authorIsFollowing = article.author.isFollowing
                             voteUpState = VoteUpState.from(article.reaction?.relation?.vote)
                             voteUp.syncConfirmed(voteUpState, voteUpCount)
                             updatedAt = article.updated
@@ -431,6 +438,7 @@ class ArticleViewModel(
                                     excerpt = article.excerpt,
                                     authorId = article.author.id,
                                     authorUrlToken = article.author.urlToken,
+                                    authorIsFollowing = article.author.isFollowing,
                                 ),
                             )
                             environment.recordOpenEvent(this@ArticleViewModel.article, null)

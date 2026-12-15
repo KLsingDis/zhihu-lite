@@ -245,6 +245,7 @@ data class Article(
     val questionId: Long = 0L,
     val contentPreviewKey: String? = null,
     val authorBadgeJson: String? = null,
+    val authorIsFollowing: Boolean = false,
     val createdAt: Long = 0L,
     /**
      * 列表已有的赞同/评论数，详情返回前先用它渲染底栏，避免 0 → 实际值跳动。
