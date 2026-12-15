@@ -35,6 +35,7 @@ object SentenceEmbeddingManager {
     private const val TOKENIZER_URL = "https://huggingface.co/shibing624/text2vec-base-chinese/resolve/main/onnx/tokenizer.json"
 
     private val mutex = Mutex()
+    private val encodeMutex = Mutex()
     private val _state = MutableStateFlow<ModelState>(ModelState.Uninitialized)
     val state: StateFlow<ModelState> = _state.asStateFlow()
 
@@ -92,16 +93,23 @@ object SentenceEmbeddingManager {
     }
 
     suspend fun encode(text: String, context: Context? = null): FloatArray? {
-        if (mutex.isLocked && embedding == null) return null // 模型正在加载，返回 null 表示无法编码
-        val model = ensureModel(context)
-        return model.encode(text)
+        if (embedding == null) {
+            if (mutex.isLocked) return null // 模型正在加载，返回 null 表示无法编码
+            ensureModel(context)
+        }
+        return encodeMutex.withLock {
+            val model = embedding ?: return@withLock null
+            model.encode(text)
+        }
     }
 
     suspend fun unload() {
-        mutex.withLock {
-            embedding?.close()
-            embedding = null
-            _state.value = ModelState.Uninitialized
+        encodeMutex.withLock {
+            mutex.withLock {
+                embedding?.close()
+                embedding = null
+                _state.value = ModelState.Uninitialized
+            }
         }
     }
 }

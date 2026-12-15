@@ -51,20 +51,20 @@ class SentenceEmbedding {
     ) = withContext(Dispatchers.IO) {
         hfTokenizer = HFTokenizer(tokenizerBytes)
         ortEnvironment = OrtEnvironment.getEnvironment()
-        val options =
-            OrtSession.SessionOptions().apply {
-                if (useFP16) {
-                    addNnapi(EnumSet.of(NNAPIFlags.USE_FP16, NNAPIFlags.CPU_DISABLED))
-                }
-                if (useXNNPack) {
-                    addXnnpack(
-                        mapOf(
-                            "intra_op_num_threads" to "2",
-                        ),
-                    )
-                }
+        OrtSession.SessionOptions().apply {
+            if (useFP16) {
+                addNnapi(EnumSet.of(NNAPIFlags.USE_FP16, NNAPIFlags.CPU_DISABLED))
             }
-        ortSession = ortEnvironment.createSession(modelFilepath, options)
+            if (useXNNPack) {
+                addXnnpack(
+                    mapOf(
+                        "intra_op_num_threads" to "2",
+                    ),
+                )
+            }
+        }.use { options ->
+            ortSession = ortEnvironment.createSession(modelFilepath, options)
+        }
         this@SentenceEmbedding.useTokenTypeIds = useTokenTypeIds
         this@SentenceEmbedding.outputTensorName = outputTensorName
         this@SentenceEmbedding.normalizeEmbedding = normalizeEmbeddings
@@ -79,37 +79,44 @@ class SentenceEmbedding {
         withContext(Dispatchers.IO) {
             val result = hfTokenizer.tokenize(sentence)
             val inputTensorMap = mutableMapOf<String, OnnxTensor>()
-            val idsTensor =
-                OnnxTensor.createTensor(
-                    ortEnvironment,
-                    LongBuffer.wrap(result.ids),
-                    longArrayOf(1, result.ids.size.toLong()),
-                )
-            inputTensorMap["input_ids"] = idsTensor
-            val attentionMaskTensor =
-                OnnxTensor.createTensor(
-                    ortEnvironment,
-                    LongBuffer.wrap(result.attentionMask),
-                    longArrayOf(1, result.attentionMask.size.toLong()),
-                )
-            inputTensorMap["attention_mask"] = attentionMaskTensor
-            if (useTokenTypeIds) {
-                val tokenTypeIdsTensor =
+            var outputs: OrtSession.Result? = null
+            try {
+                val idsTensor =
                     OnnxTensor.createTensor(
                         ortEnvironment,
-                        LongBuffer.wrap(result.tokenTypeIds),
-                        longArrayOf(1, result.tokenTypeIds.size.toLong()),
+                        LongBuffer.wrap(result.ids),
+                        longArrayOf(1, result.ids.size.toLong()),
                     )
-                inputTensorMap["token_type_ids"] = tokenTypeIdsTensor
-            }
-            val outputs = ortSession.run(inputTensorMap)
-            val tokenEmbeddings3D = outputs.get(0).value as Array<Array<FloatArray>>
-            val tokenEmbeddings = tokenEmbeddings3D[0]
-            val pooledEmbedding = meanPooling(tokenEmbeddings, result.attentionMask)
-            return@withContext if (normalizeEmbedding) {
-                normalize(pooledEmbedding)
-            } else {
-                pooledEmbedding
+                inputTensorMap["input_ids"] = idsTensor
+                val attentionMaskTensor =
+                    OnnxTensor.createTensor(
+                        ortEnvironment,
+                        LongBuffer.wrap(result.attentionMask),
+                        longArrayOf(1, result.attentionMask.size.toLong()),
+                    )
+                inputTensorMap["attention_mask"] = attentionMaskTensor
+                if (useTokenTypeIds) {
+                    val tokenTypeIdsTensor =
+                        OnnxTensor.createTensor(
+                            ortEnvironment,
+                            LongBuffer.wrap(result.tokenTypeIds),
+                            longArrayOf(1, result.tokenTypeIds.size.toLong()),
+                        )
+                    inputTensorMap["token_type_ids"] = tokenTypeIdsTensor
+                }
+                val sessionOutputs = ortSession.run(inputTensorMap)
+                outputs = sessionOutputs
+                val tokenEmbeddings3D = sessionOutputs.get(0).value as Array<Array<FloatArray>>
+                val tokenEmbeddings = tokenEmbeddings3D[0]
+                val pooledEmbedding = meanPooling(tokenEmbeddings, result.attentionMask)
+                if (normalizeEmbedding) {
+                    normalize(pooledEmbedding)
+                } else {
+                    pooledEmbedding
+                }
+            } finally {
+                outputs?.close()
+                inputTensorMap.values.forEach { it.close() }
             }
         }
 
@@ -117,36 +124,44 @@ class SentenceEmbedding {
         tokenEmbeddings: Array<FloatArray>,
         attentionMask: LongArray,
     ): FloatArray {
-        var pooledEmbeddings = FloatArray(tokenEmbeddings[0].size) { 0f }
+        val dim = tokenEmbeddings[0].size
+        val pooledEmbeddings = FloatArray(dim)
         var validTokenCount = 0
-
-        tokenEmbeddings
-            .filterIndexed { index, _ -> attentionMask[index] == 1L }
-            .forEachIndexed { index, token ->
-                validTokenCount++
-                token.forEachIndexed { j, value ->
-                    pooledEmbeddings[j] += value
-                }
+        for (i in tokenEmbeddings.indices) {
+            if (i >= attentionMask.size || attentionMask[i] != 1L) continue
+            val token = tokenEmbeddings[i]
+            validTokenCount++
+            val limit = minOf(dim, token.size)
+            for (j in 0 until limit) {
+                pooledEmbeddings[j] += token[j]
             }
+        }
 
         // Avoid division by zero
-        val divisor = max(validTokenCount, 1)
-        pooledEmbeddings = pooledEmbeddings.map { it / divisor }.toFloatArray()
-
+        val divisor = max(validTokenCount, 1).toFloat()
+        for (j in pooledEmbeddings.indices) {
+            pooledEmbeddings[j] /= divisor
+        }
         return pooledEmbeddings
     }
 
     // Function to normalize embeddings
     private fun normalize(embeddings: FloatArray): FloatArray {
-        // Calculate the L2 norm (Euclidean norm)
-        val norm = sqrt(embeddings.sumOf { it * it.toDouble() }).toFloat()
-        // Normalize each embedding by dividing by the norm
-        return embeddings.map { it / norm }.toFloatArray()
+        var sumSquares = 0.0
+        for (value in embeddings) {
+            sumSquares += value.toDouble() * value.toDouble()
+        }
+        val norm = sqrt(sumSquares).toFloat()
+        if (norm == 0f) return embeddings
+        for (i in embeddings.indices) {
+            embeddings[i] /= norm
+        }
+        return embeddings
     }
 
     fun close() {
-        ortSession.close()
-        ortEnvironment.close()
-        hfTokenizer.close()
+        if (this::ortSession.isInitialized) ortSession.close()
+        if (this::ortEnvironment.isInitialized) ortEnvironment.close()
+        if (this::hfTokenizer.isInitialized) hfTokenizer.close()
     }
 }

@@ -18,6 +18,7 @@
 package com.github.zly2006.zhihu.nlp
 
 import android.util.Log
+import com.github.zly2006.zhihu.BuildConfig
 import com.github.zly2006.zhihu.nlp.KeywordSelectionDebug
 import com.github.zly2006.zhihu.nlp.KeywordWithWeight
 import com.github.zly2006.zhihu.nlp.NlpDebugTrace
@@ -28,7 +29,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sqrt
 
 /**
  * NLP服务，用于中文文本的关键词提取和语义相似度计算
@@ -44,7 +44,15 @@ object NLPService {
     private const val MAX_SEGMENT_CHAR_LENGTH = 160
     private const val SEGMENT_WINDOW_STEP = 90
     private const val MIN_SEGMENT_CHAR_LENGTH = 4
+    private const val MAX_EMBEDDING_CACHE_ENTRIES = 128
+    private val DEBUG_LOGS = BuildConfig.DEBUG
     private val SENTENCE_SPLIT_REGEX = "[。！？!?\\n]+".toRegex()
+    private val WHITESPACE_REGEX = "\\s+".toRegex()
+
+    private val embeddingCache = object : LinkedHashMap<String, FloatArray>(MAX_EMBEDDING_CACHE_ENTRIES, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, FloatArray>?): Boolean =
+            size > MAX_EMBEDDING_CACHE_ENTRIES
+    }
 
     private data class SegmentedTextContext(
         val originalText: String,
@@ -69,13 +77,17 @@ object NLPService {
     private suspend fun extractKeywordsInternal(text: String, topN: Int): List<KeywordWithWeight> {
         if (text.isBlank() || topN <= 0) return emptyList()
         val candidates = generateKeywordCandidates(text, topN)
-        val debugTrace = NlpDebugTrace(normalizedText = text.trim(), candidateKeywords = candidates)
-        logDebug("extractKeywordsInternal textLen=${text.length} topN=$topN candidates=${candidates.size}")
+        val debugTrace = if (DEBUG_LOGS) {
+            NlpDebugTrace(normalizedText = text.trim(), candidateKeywords = candidates)
+        } else {
+            null
+        }
+        logDebug { "extractKeywordsInternal textLen=${text.length} topN=$topN candidates=${candidates.size}" }
         if (candidates.isEmpty()) return emptyList()
 
         val mmrResult = selectKeywordsWithMMR(text, candidates, topN, debugTrace)
         if (mmrResult.isNotEmpty()) {
-            logDebug("MMR selected=${mmrResult.map { it.keyword }} trace=$debugTrace")
+            logDebug { "MMR selected=${mmrResult.map { it.keyword }} trace=$debugTrace" }
             return mmrResult
         }
 
@@ -85,7 +97,7 @@ object NLPService {
         val fallbackResult = fallback.mapIndexed { index, keyword ->
             KeywordWithWeight(keyword, 1.0 - index.toDouble() / max(1, denominator))
         }
-        logDebug("Fallback keywords=${fallbackResult.map { it.keyword }} trace=$debugTrace")
+        logDebug { "Fallback keywords=${fallbackResult.map { it.keyword }} trace=$debugTrace" }
         return fallbackResult
     }
 
@@ -105,55 +117,56 @@ object NLPService {
             )
         }
         val keywords = normalizedPhrase
-            .split("\\s+".toRegex())
+            .split(WHITESPACE_REGEX)
             .filter { it.isNotBlank() }
 
-        logDebug("calculatePhraseMatchScore phrase='$normalizedPhrase' keywords=${keywords.joinToString()}")
+        logDebug { "calculatePhraseMatchScore phrase='$normalizedPhrase' keywords=${keywords.joinToString()}" }
         val phraseEmbedding = encodeTextOrNull(normalizedPhrase)
         var bestScore = 0.0
-        val segmentDebug = mutableListOf<SegmentMatchDebug>()
+        val segmentDebug = if (DEBUG_LOGS) mutableListOf<SegmentMatchDebug>() else null
         if (phraseEmbedding != null) {
             var hasSegmentEmbedding = false
             segmentedContext.segmentEmbeddings.forEachIndexed { idx, embedding ->
+                val segmentText = segmentedContext.segments.getOrNull(idx)
                 if (embedding != null) {
                     hasSegmentEmbedding = true
                     val score = cosineToScore(cosineSimilarity(phraseEmbedding, embedding))
-                    segmentDebug.add(
+                    segmentDebug?.add(
                         SegmentMatchDebug(
                             index = idx,
-                            segmentTextPreview = segmentedContext.segments.getOrNull(idx)?.take(80) ?: "",
-                            segmentLength = segmentedContext.segments.getOrNull(idx)?.length ?: 0,
+                            segmentTextPreview = segmentText?.take(80) ?: "",
+                            segmentLength = segmentText?.length ?: 0,
                             embeddingDim = embedding.size,
                             score = score,
                         ),
                     )
-                    logDebug(
-                        "phrase ($normalizedPhrase) vs segment#$idx score=$score segmentLen=${segmentedContext.segments.getOrNull(idx)?.length ?: 0}" +
-                            " (${segmentedContext.segments.getOrNull(idx)})",
-                    )
+                    logDebug {
+                        "phrase ($normalizedPhrase) vs segment#$idx score=$score segmentLen=${segmentText?.length ?: 0}" +
+                            " ($segmentText)"
+                    }
                     if (score > bestScore) {
                         bestScore = score
                     }
-                } else {
+                } else if (segmentDebug != null) {
                     segmentDebug.add(
                         SegmentMatchDebug(
                             index = idx,
-                            segmentTextPreview = segmentedContext.segments.getOrNull(idx)?.take(80) ?: "",
-                            segmentLength = segmentedContext.segments.getOrNull(idx)?.length ?: 0,
+                            segmentTextPreview = segmentText?.take(80) ?: "",
+                            segmentLength = segmentText?.length ?: 0,
                             embeddingDim = null,
                             score = null,
                         ),
                     )
-                    logDebug("phrase vs segment#$idx missing embedding")
+                    logDebug { "phrase vs segment#$idx missing embedding" }
                 }
             }
             if (!hasSegmentEmbedding) {
-                logDebug("phrase bestScore=0.0 (no segment embeddings)")
+                logDebug { "phrase bestScore=0.0 (no segment embeddings)" }
             } else {
-                logDebug("phrase bestScore=$bestScore")
+                logDebug { "phrase bestScore=$bestScore" }
             }
         } else {
-            logDebug("phrase embedding null for '$normalizedPhrase'")
+            logDebug { "phrase embedding null for '$normalizedPhrase'" }
         }
 
         return PhraseMatchResult(
@@ -162,7 +175,7 @@ object NLPService {
             keywords = keywords,
             phraseEmbeddingDim = phraseEmbedding?.size,
             bestScore = bestScore,
-            segmentDebug = segmentDebug,
+            segmentDebug = segmentDebug.orEmpty(),
         )
     }
 
@@ -176,17 +189,19 @@ object NLPService {
 
         val embeddings = segments.mapIndexed { idx, segment ->
             val emb = encodeTextOrNull(segment)
-            val preview = if (emb == null) {
-                "null"
-            } else {
-                val head = emb.take(4).joinToString(prefix = "[", postfix = if (emb.size > 4) ", ...]" else "]")
-                "dim=${emb.size} sample=$head"
+            logDebug {
+                val preview = if (emb == null) {
+                    "null"
+                } else {
+                    val head = emb.take(4).joinToString(prefix = "[", postfix = if (emb.size > 4) ", ...]" else "]")
+                    "dim=${emb.size} sample=$head"
+                }
+                "segment#$idx len=${segment.length} embedding=${emb?.size ?: 0} preview=$preview"
             }
-            logDebug("segment#$idx len=${segment.length} embedding=${emb?.size ?: 0} preview=$preview")
             emb
         }
 
-        logDebug("buildSegmentedContext normalizedLen=${normalized.length} segments=${segments.size}")
+        logDebug { "buildSegmentedContext normalizedLen=${normalized.length} segments=${segments.size}" }
         return SegmentedTextContext(
             originalText = normalized,
             segments = segments,
@@ -196,7 +211,7 @@ object NLPService {
 
     private fun splitTextIntoSegments(text: String): List<String> {
         if (text.isBlank()) return emptyList()
-        logDebug("splitTextIntoSegments len=${text.length}")
+        logDebug { "splitTextIntoSegments len=${text.length}" }
         val rawSentences = SENTENCE_SPLIT_REGEX
             .split(text)
             .map { it.trim() }
@@ -206,16 +221,16 @@ object NLPService {
         for (sentence in rawSentences) {
             if (sentence.isEmpty()) continue
             if (sentence.length <= MAX_SEGMENT_CHAR_LENGTH) {
-                logDebug("sentence kept len=${sentence.length} text='${sentence.take(80)}'")
+                logDebug { "sentence kept len=${sentence.length} text='${sentence.take(80)}'" }
                 segments.add(sentence)
             } else {
                 var start = 0
-                logDebug("sentence sliding len=${sentence.length} text='${sentence.take(80)}'")
+                logDebug { "sentence sliding len=${sentence.length} text='${sentence.take(80)}'" }
                 while (start < sentence.length) {
                     val end = min(sentence.length, start + MAX_SEGMENT_CHAR_LENGTH)
                     val chunk = sentence.substring(start, end)
                     segments.add(chunk)
-                    logDebug("chunk start=$start end=$end len=${chunk.length} text='${chunk.take(80)}'")
+                    logDebug { "chunk start=$start end=$end len=${chunk.length} text='${chunk.take(80)}'" }
                     if (segments.size >= MAX_SEGMENT_COUNT) return segments
                     start += SEGMENT_WINDOW_STEP
                 }
@@ -226,12 +241,12 @@ object NLPService {
         if (segments.isEmpty()) {
             val fallback = text.take(MAX_SEGMENT_CHAR_LENGTH)
             if (fallback.isNotEmpty()) {
-                logDebug("segments empty, fallback len=${fallback.length}")
+                logDebug { "segments empty, fallback len=${fallback.length}" }
                 segments.add(fallback)
             }
         }
 
-        logDebug("splitTextIntoSegments result count=${segments.size} lengths=${segments.map { it.length }}")
+        logDebug { "splitTextIntoSegments result count=${segments.size} lengths=${segments.map { it.length }}" }
         return segments
     }
 
@@ -244,7 +259,7 @@ object NLPService {
             .mapNotNull { it?.trim() }
             .filter { it.length >= MIN_KEYWORD_LENGTH }
             .distinct()
-        logDebug("generateKeywordCandidates topN=$topN pool=$maxPoolSize result=${result.size} list=$result")
+        logDebug { "generateKeywordCandidates topN=$topN pool=$maxPoolSize result=${result.size} list=$result" }
         return result
     }
 
@@ -258,56 +273,82 @@ object NLPService {
         val limitedCandidates = candidates.take(min(candidates.size, MAX_KEYWORD_CANDIDATES))
         if (limitedCandidates.isEmpty()) return emptyList()
 
-        val candidateEmbeddings = buildMap {
-            for (candidate in limitedCandidates) {
-                val embedding = encodeTextOrNull(candidate)
-                if (embedding != null) {
-                    put(candidate, embedding)
-                } else {
-                    logDebug("candidate embedding null for '$candidate'")
-                }
+        val candidateKeywords = ArrayList<String>(limitedCandidates.size)
+        val candidateEmbeddings = ArrayList<FloatArray>(limitedCandidates.size)
+        for (candidate in limitedCandidates) {
+            val embedding = encodeTextOrNull(candidate)
+            if (embedding != null) {
+                candidateKeywords.add(candidate)
+                candidateEmbeddings.add(embedding)
+            } else {
+                logDebug { "candidate embedding null for '$candidate'" }
             }
         }
-        logDebug("selectKeywordsWithMMR limited=${limitedCandidates.size} withEmbeddings=${candidateEmbeddings.size}")
-        if (candidateEmbeddings.isEmpty()) return emptyList()
+        logDebug { "selectKeywordsWithMMR limited=${limitedCandidates.size} withEmbeddings=${candidateEmbeddings.size}" }
+        val candidateCount = candidateEmbeddings.size
+        if (candidateCount == 0) return emptyList()
 
-        val remaining = candidateEmbeddings.toMutableMap()
+        // 文档相关度是固定值，候选间相似度也只算一次，避免 MMR 每轮重复 O(候选数 × 已选数) 的余弦计算。
+        val relevances = DoubleArray(candidateCount) { index ->
+            cosineSimilarity(documentEmbedding, candidateEmbeddings[index])
+        }
+        val similarityMatrix = Array(candidateCount) { DoubleArray(candidateCount) }
+        for (i in 0 until candidateCount) {
+            for (j in i + 1 until candidateCount) {
+                val similarity = cosineSimilarity(candidateEmbeddings[i], candidateEmbeddings[j])
+                similarityMatrix[i][j] = similarity
+                similarityMatrix[j][i] = similarity
+            }
+        }
+
+        val selectedFlags = BooleanArray(candidateCount)
+        val maxRedundancy = DoubleArray(candidateCount)
         val selected = mutableListOf<KeywordWithWeight>()
 
-        while (selected.size < topN && remaining.isNotEmpty()) {
-            var bestKey: String? = null
+        while (selected.size < topN) {
+            var bestIndex = -1
             var bestRelevance = 0.0
             var bestScore = Double.NEGATIVE_INFINITY
-            remaining.forEach { (word, embedding) ->
-                val relevance = cosineSimilarity(documentEmbedding, embedding)
-                val redundancy = selected.maxOfOrNull { keyword ->
-                    val otherEmbedding = candidateEmbeddings[keyword.keyword]
-                    if (otherEmbedding != null) cosineSimilarity(embedding, otherEmbedding) else 0.0
-                } ?: 0.0
+            for (index in 0 until candidateCount) {
+                if (selectedFlags[index]) continue
+                val word = candidateKeywords[index]
+                val relevance = relevances[index]
+                val redundancy = if (selected.isEmpty()) 0.0 else maxRedundancy[index]
                 val score = MMR_LAMBDA * relevance - (1 - MMR_LAMBDA) * redundancy
-                debugTrace?.mmrIterations?.add(
-                    KeywordSelectionDebug(
-                        iteration = selected.size,
-                        candidate = word,
-                        relevance = relevance,
-                        redundancy = redundancy,
-                        score = score,
-                    ),
-                )
-                logDebug("MMR iter=${selected.size} word='$word' rel=$relevance red=$redundancy score=$score")
+                if (debugTrace != null) {
+                    debugTrace.mmrIterations.add(
+                        KeywordSelectionDebug(
+                            iteration = selected.size,
+                            candidate = word,
+                            relevance = relevance,
+                            redundancy = redundancy,
+                            score = score,
+                        ),
+                    )
+                }
+                logDebug { "MMR iter=${selected.size} word='$word' rel=$relevance red=$redundancy score=$score" }
                 if (score > bestScore) {
                     bestScore = score
-                    bestKey = word
+                    bestIndex = index
                     bestRelevance = relevance
                 }
             }
 
-            val keyword = bestKey ?: break
+            if (bestIndex < 0) break
+            val keyword = candidateKeywords[bestIndex]
             val kw = KeywordWithWeight(keyword, cosineToScore(bestRelevance))
             selected.add(kw)
             debugTrace?.selectedKeywords?.add(kw)
-            remaining.remove(keyword)
-            logDebug("MMR pick='$keyword' score=$bestScore rel=$bestRelevance remaining=${remaining.size}")
+            selectedFlags[bestIndex] = true
+            for (index in 0 until candidateCount) {
+                if (!selectedFlags[index]) {
+                    val similarity = similarityMatrix[bestIndex][index]
+                    if (selected.size == 1 || similarity > maxRedundancy[index]) {
+                        maxRedundancy[index] = similarity
+                    }
+                }
+            }
+            logDebug { "MMR pick='$keyword' score=$bestScore rel=$bestRelevance remaining=${candidateCount - selected.size}" }
         }
 
         return selected
@@ -316,9 +357,17 @@ object NLPService {
     private suspend fun encodeTextOrNull(text: String): FloatArray? {
         val normalized = text.trim().take(MAX_EMBEDDING_TEXT_LENGTH)
         if (normalized.isBlank()) return null
+        val cached = synchronized(embeddingCache) { embeddingCache[normalized] }
+        if (cached != null) {
+            logDebug { "encodeText cache hit len=${normalized.length} dim=${cached.size} text='${normalized.take(80)}'" }
+            return cached
+        }
         return try {
             val embedding = SentenceEmbeddingManager.encode(normalized)
-            logDebug("encodeText len=${normalized.length} dim=${embedding?.size} text='${normalized.take(80)}'")
+            if (embedding != null) {
+                synchronized(embeddingCache) { embeddingCache[normalized] = embedding }
+            }
+            logDebug { "encodeText len=${normalized.length} dim=${embedding?.size} text='${normalized.take(80)}'" }
             embedding
         } catch (e: Exception) {
             Log.e(TAG, "encodeText failed len=${normalized.length} text='${normalized.take(80)}'", e)
@@ -326,30 +375,23 @@ object NLPService {
         }
     }
 
+    // 端侧模型输出已做 L2 归一化（SentenceEmbeddingManager.init normalizeEmbeddings=true），余弦相似度退化为点积。
     private fun cosineSimilarity(
         first: FloatArray,
         second: FloatArray,
     ): Double {
         var dot = 0.0
-        var magFirst = 0.0
-        var magSecond = 0.0
         val size = min(first.size, second.size)
         for (i in 0 until size) {
-            val v1 = first[i].toDouble()
-            val v2 = second[i].toDouble()
-            dot += v1 * v2
-            magFirst += v1 * v1
-            magSecond += v2 * v2
+            dot += first[i].toDouble() * second[i].toDouble()
         }
-        val denominator = sqrt(magFirst) * sqrt(magSecond)
-        if (denominator == 0.0) return 0.0
-        return dot / denominator
+        return dot.coerceIn(-1.0, 1.0)
     }
 
     private fun cosineToScore(value: Double): Double = ((value + 1.0) / 2.0).coerceIn(0.0, 1.0)
 
-    private fun logDebug(message: String) {
-        Log.d(TAG, message)
+    private inline fun logDebug(message: () -> String) {
+        if (DEBUG_LOGS) Log.d(TAG, message())
     }
 
     /**
@@ -369,11 +411,14 @@ object NLPService {
         try {
             val matches = mutableListOf<Pair<String, Double>>()
             val segmentedContext = buildSegmentedContext(text)
-            logDebug("checkBlockedPhrases phrases=${blockedPhrases.size} segments=${segmentedContext.segments.size}")
+            logDebug { "checkBlockedPhrases phrases=${blockedPhrases.size} segments=${segmentedContext.segments.size}" }
 
             for (phrase in blockedPhrases) {
                 val result = calculatePhraseMatchScoreForContext(phrase, segmentedContext)
-                logDebug("blockedPhrase='$phrase' similarity=${result.bestScore} threshold=$threshold shouldBlock=${result.bestScore >= threshold} detail=$result")
+                logDebug {
+                    "blockedPhrase='$phrase' similarity=${result.bestScore} threshold=$threshold " +
+                        "shouldBlock=${result.bestScore >= threshold} detail=$result"
+                }
                 if (result.bestScore >= threshold) {
                     matches.add(Pair(phrase, result.bestScore))
                 }

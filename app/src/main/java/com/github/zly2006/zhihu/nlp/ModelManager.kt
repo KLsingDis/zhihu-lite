@@ -37,6 +37,7 @@ import java.security.MessageDigest
 
 object ModelManager {
     private const val TAG = "ModelManager"
+    private const val VERIFICATION_INTERVAL_MS = 24L * 60 * 60 * 1000
     private val client = HttpClient(Android)
 
     data class RemoteFile(
@@ -63,19 +64,33 @@ object ModelManager {
 
         for (file in files) {
             val destFile = File(modelDir, file.localFileName)
+            val storedEtag = metadataPrefs.getString(storedMetadataKey(modelId, file.localFileName, "etag"), null)
+            val storedSize = metadataPrefs.getLong(storedMetadataKey(modelId, file.localFileName, "size"), -1L)
+            val storedSha256 = metadataPrefs.getString(storedMetadataKey(modelId, file.localFileName, "sha256"), null)
+            val storedVerifiedAt = metadataPrefs.getLong(storedMetadataKey(modelId, file.localFileName, "verified_at"), 0L)
+            val now = System.currentTimeMillis()
+            val localSize = if (destFile.exists()) destFile.length() else -1L
+
+            // 24 小时内已校验且大小未变的模型直接复用，跳过启动时的远程 HEAD 与整文件 SHA256。
+            val withinVerificationWindow = destFile.exists() &&
+                storedSha256 != null &&
+                storedSize > 0 &&
+                localSize == storedSize &&
+                now - storedVerifiedAt in 0 until VERIFICATION_INTERVAL_MS
+            if (withinVerificationWindow) {
+                Log.d(TAG, "File ${file.localFileName} is verified recently, skipping remote check.")
+                result[file.localFileName] = destFile
+                continue
+            }
 
             try {
                 val head = client.head(file.url)
                 val remoteEtag = head.etag()
-                val storedEtag = metadataPrefs.getString(storedMetadataKey(modelId, file.localFileName, "etag"), null)
                 val remoteSize = head.contentLength() ?: 0L
-                val storedSize = metadataPrefs.getLong(storedMetadataKey(modelId, file.localFileName, "size"), -1L)
-                val storedSha256 = metadataPrefs.getString(storedMetadataKey(modelId, file.localFileName, "sha256"), null)
 
                 // Verify local file integrity: check size and SHA256
                 val needsRedownload =
                     if (destFile.exists()) {
-                        val localSize = destFile.length()
                         val sizeMatches = localSize == storedSize && localSize == remoteSize
 
                         if (!sizeMatches) {
@@ -104,6 +119,9 @@ object ModelManager {
 
                 if (!needsRedownload) {
                     Log.d(TAG, "File ${file.localFileName} is up to date and verified.")
+                    metadataPrefs.edit()
+                        .putLong(storedMetadataKey(modelId, file.localFileName, "verified_at"), now)
+                        .apply()
                     result[file.localFileName] = destFile
                 } else {
                     Log.d(TAG, "File ${file.localFileName} needs download (local ETag=$storedEtag, remote=$remoteEtag).")
@@ -167,11 +185,12 @@ object ModelManager {
 
                     // Verify downloaded file size
                     val expectedSize = fileSizes[file.url] ?: 0L
-                    if (expectedSize > 0 && tempFile.length() != expectedSize) {
+                    val actualSize = tempFile.length()
+                    if (expectedSize > 0 && actualSize != expectedSize) {
                         tempFile.delete()
                         throw IllegalStateException(
                             "Downloaded file size mismatch for ${file.localFileName}: " +
-                                "expected=$expectedSize, actual=${tempFile.length()}",
+                                "expected=$expectedSize, actual=$actualSize",
                         )
                     }
 
@@ -185,11 +204,15 @@ object ModelManager {
                                 putString(storedMetadataKey(modelId, file.localFileName, "etag"), etag)
                             }
                             putLong(storedMetadataKey(modelId, file.localFileName, "size"), tempFile.length())
+                            putLong(storedMetadataKey(modelId, file.localFileName, "verified_at"), System.currentTimeMillis())
                         }.apply()
                 }
 
             if (destFile.exists()) destFile.delete()
-            tempFile.renameTo(destFile)
+            if (!tempFile.renameTo(destFile)) {
+                tempFile.delete()
+                throw IllegalStateException("Failed to move downloaded file ${tempFile.name} to ${destFile.name}")
+            }
             result[file.localFileName] = destFile
         }
 
@@ -215,6 +238,14 @@ object ModelManager {
                 bytesRead = fis.read(buffer)
             }
         }
-        return digest.digest().joinToString("") { "%02x".format(it) }
+        val bytes = digest.digest()
+        val hexChars = "0123456789abcdef"
+        val builder = StringBuilder(bytes.size * 2)
+        for (byte in bytes) {
+            val value = byte.toInt() and 0xFF
+            builder.append(hexChars[value ushr 4])
+            builder.append(hexChars[value and 0x0F])
+        }
+        return builder.toString()
     }
 }
