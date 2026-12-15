@@ -123,6 +123,8 @@ fun buildZhidaSummaryRequest(
 
 fun serializeZhidaSummaryRequest(request: ZhidaSummaryRequest): String = zhidaJson.encodeToString(request)
 
+fun isZhidaDoneMarker(data: String): Boolean = data.trim() in zhidaDoneMarkers
+
 fun parseZhidaSsePayload(data: String, fallbackEvent: String? = null): ZhidaSummarySsePayload? {
     val payload = data.trim()
     if (payload.isBlank() || payload in zhidaDoneMarkers) {
@@ -130,7 +132,9 @@ fun parseZhidaSsePayload(data: String, fallbackEvent: String? = null): ZhidaSumm
     }
     val element = runCatching { zhidaJson.parseToJsonElement(payload) }.getOrNull()
     if (element is JsonObject) {
-        val looksLikeEnvelope = "event" in element || "data" in element
+        val hasEventField = element["event"] is JsonPrimitive && element["event"] !is JsonNull
+        val looksLikeEnvelope = hasEventField ||
+            ("data" in element && element.keys.all { it == "event" || it == "data" })
         if (looksLikeEnvelope) {
             val envelope = runCatching {
                 zhidaJson.decodeFromJsonElement<ZhidaSummarySseEnvelope>(element)
@@ -178,14 +182,27 @@ fun decodeZhidaStreamErrorMessage(data: JsonElement): String? {
     }.getOrNull()
 }
 
-fun mergeSummaryChunk(current: String, chunk: String): String {
-    if (chunk.isBlank()) return current
-    if (current.isBlank()) return chunk
-    return when {
-        chunk.startsWith(current) -> chunk
-        current.endsWith(chunk) -> current
-        else -> current + chunk
+/**
+ * 总结流式文本的累积器。
+ *
+ * `delta=true` 的 chunk 一律按顺序追加，不再用「后缀相同就去重」的启发式：
+ * 那会把 `"哈哈" + "哈"`、重复标点等合法内容吞掉。非 delta 的完整快照才走 [replace]。
+ */
+class SummaryTextAccumulator {
+    private val builder = StringBuilder()
+
+    fun appendChunk(chunk: String) {
+        if (chunk.isNotEmpty()) builder.append(chunk)
     }
+
+    fun replace(text: String) {
+        builder.clear()
+        builder.append(text)
+    }
+
+    fun isBlank(): Boolean = builder.isBlank()
+
+    fun snapshot(): String = builder.toString()
 }
 
 private fun normalizeZhidaDataElement(data: JsonElement): JsonElement? {

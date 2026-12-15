@@ -57,44 +57,31 @@ import com.github.zly2006.zhihu.platform.UserMessageSink
 import com.github.zly2006.zhihu.platform.isAigcVoteSupported
 import com.github.zly2006.zhihu.util.ArticleExportComment
 import com.github.zly2006.zhihu.util.Log
-import com.github.zly2006.zhihu.util.ZhidaSummarySsePayload
 import com.github.zly2006.zhihu.util.ZhihuFetchSignature
 import com.github.zly2006.zhihu.util.applySegmentInfosToHtml
 import com.github.zly2006.zhihu.util.buildArticleExportCommentsHtml
 import com.github.zly2006.zhihu.util.buildArticleExportFileName
-import com.github.zly2006.zhihu.util.buildZhidaSummaryRequest
-import com.github.zly2006.zhihu.util.decodeZhidaAnswerData
-import com.github.zly2006.zhihu.util.decodeZhidaStreamErrorMessage
 import com.github.zly2006.zhihu.util.formatFullDateTime
 import com.github.zly2006.zhihu.util.jsonObject
-import com.github.zly2006.zhihu.util.mergeSummaryChunk
-import com.github.zly2006.zhihu.util.parseZhidaSsePayload
 import com.github.zly2006.zhihu.util.prepareArticleExportComment
-import com.github.zly2006.zhihu.util.serializeZhidaSummaryRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.request.accept
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.bodyAsChannel
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
-import io.ktor.utils.io.readLine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -170,12 +157,18 @@ class ArticleViewModel(
         set(value) {
             endorsements = value.map { text -> DataHolder.AnswerEndorsementDisplay(text = text) }
         }
-    var aiSummaryText by mutableStateOf("")
-        private set
-    var aiSummaryError by mutableStateOf<String?>(null)
-        private set
-    var aiSummaryLoading by mutableStateOf(false)
-        private set
+    private val aiSummaryController = ArticleAiSummaryController(
+        scope = viewModelScope,
+        article = article,
+        httpClient = httpClient,
+        titleProvider = { title },
+    )
+    val aiSummaryText: String
+        get() = aiSummaryController.text
+    val aiSummaryError: String?
+        get() = aiSummaryController.error
+    val aiSummaryLoading: Boolean
+        get() = aiSummaryController.loading
     var aigcVoteAvailable by mutableStateOf(false)
         private set
     var aigcVoteLoading by mutableStateOf(false)
@@ -213,7 +206,6 @@ class ArticleViewModel(
     private var aigcMaxScrollRatio by mutableFloatStateOf(0f)
     private var aigcReadSyncStarted = false
     private val openedAtEpochSeconds = Clock.System.now().epochSeconds
-    private var aiSummaryJob: Job? = null
     private var exportSourceContent: DataHolder.Content? = null
 
     init {
@@ -500,124 +492,13 @@ class ArticleViewModel(
         }
     }
 
-    fun requestAiSummary(environment: ZhihuApiEnvironment) {
-        if (httpClient == null) {
-            aiSummaryError = "未初始化网络客户端"
-            return
-        }
-        aiSummaryJob?.cancel()
-        aiSummaryJob = viewModelScope.launch {
-            aiSummaryLoading = true
-            aiSummaryError = null
-            aiSummaryText = ""
-            try {
-                val contentType = when (article.type) {
-                    ArticleType.Answer -> "answer"
-                    ArticleType.Article -> "article"
-                }
-                val request = buildZhidaSummaryRequest(
-                    contentId = article.id,
-                    contentType = contentType,
-                    title = title.ifBlank { "知乎内容" },
-                )
-                val response = environment.post("https://www.zhihu.com/ai_ingress/stream/completion") {
-                    accept(ContentType.Text.EventStream)
-                    contentType(ContentType.Application.Json)
-                    setBody(serializeZhidaSummaryRequest(request))
-                }
-                if (!response.status.isSuccess()) {
-                    val errorBody = response.bodyAsText()
-                    val status = response.status.value
-                    val message = parseSummaryErrorMessage(errorBody)
-                    throw IllegalStateException(message ?: "总结请求失败（HTTP $status）")
-                }
-
-                val channel = response.bodyAsChannel()
-                var seenAnswerEvent = false
-                var streamEnded = false
-                var frameEvent: String? = null
-                val frameDataLines = mutableListOf<String>()
-
-                fun handlePayload(payload: ZhidaSummarySsePayload) {
-                    when (payload.event.lowercase()) {
-                        "answer" -> {
-                            val answer = decodeZhidaAnswerData(payload.data) ?: return
-                            if (answer.summary.isBlank()) return
-                            seenAnswerEvent = true
-                            aiSummaryText = if (answer.delta) {
-                                mergeSummaryChunk(aiSummaryText, answer.summary)
-                            } else {
-                                answer.summary
-                            }
-                        }
-                        "error" -> {
-                            val message = decodeZhidaStreamErrorMessage(payload.data) ?: "总结失败"
-                            throw IllegalStateException(message)
-                        }
-                        "end" -> streamEnded = true
-                        else -> Unit
-                    }
-                }
-
-                fun flushFrame() {
-                    if (frameDataLines.isEmpty()) return
-                    val joinedData = frameDataLines.joinToString("\n")
-                    frameDataLines.clear()
-                    val payload = parseZhidaSsePayload(joinedData, frameEvent) ?: return
-                    handlePayload(payload)
-                }
-
-                while (!streamEnded) {
-                    val line = channel.readLine() ?: break
-                    when {
-                        line.startsWith("event:") -> {
-                            frameEvent = line.substringAfter("event:").trim()
-                        }
-                        line.startsWith("data:") -> {
-                            frameDataLines += line.substringAfter("data:")
-                        }
-                        line.isBlank() -> {
-                            flushFrame()
-                            frameEvent = null
-                        }
-                        line.startsWith(":") -> Unit
-                        else -> Unit
-                    }
-                }
-
-                if (!streamEnded) {
-                    flushFrame()
-                }
-
-                if (!seenAnswerEvent || aiSummaryText.isBlank()) {
-                    aiSummaryError = "未返回可显示的总结内容"
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("ArticleViewModel", "Failed to summarize article", e)
-                aiSummaryError = e.message ?: "总结失败"
-            } finally {
-                aiSummaryLoading = false
-            }
-        }
+    fun requestAiSummary(environment: ZhihuApiEnvironment, force: Boolean = false) {
+        aiSummaryController.request(environment, force)
     }
 
-    fun cancelAiSummary() {
-        aiSummaryJob?.cancel()
-        aiSummaryJob = null
-        aiSummaryLoading = false
+    fun stopAiSummary() {
+        aiSummaryController.stop()
     }
-
-    private fun parseSummaryErrorMessage(responseBody: String): String? = runCatching {
-        val json = ZhihuJson.json.parseToJsonElement(responseBody).jsonObject
-        json["error"]
-            ?.jsonObject
-            ?.get("message")
-            ?.jsonPrimitive
-            ?.contentOrNull
-            ?: json["message"]?.jsonPrimitive?.contentOrNull
-    }.getOrNull()
 
     private val collectionOrder = mutableListOf<String>()
 

@@ -81,10 +81,52 @@ class ZhidaSummaryTest {
     }
 
     @Test
-    fun mergesSummaryChunksWithoutDuplicatingOverlaps() {
-        assertEquals("hello", mergeSummaryChunk("", "hello"))
-        assertEquals("hello world", mergeSummaryChunk("hello", "hello world"))
-        assertEquals("hello", mergeSummaryChunk("hello", "lo"))
-        assertEquals("hello world", mergeSummaryChunk("hello ", "world"))
+    fun accumulatorAppendsRepeatedSuffixChunksWithoutDroppingCharacters() {
+        val accumulator = SummaryTextAccumulator()
+        accumulator.appendChunk("hello")
+        assertEquals("hello", accumulator.snapshot())
+
+        val repeated = SummaryTextAccumulator()
+        repeated.appendChunk("哈")
+        repeated.appendChunk("哈")
+        repeated.appendChunk("哈")
+        assertEquals("哈哈哈", repeated.snapshot())
+
+        repeated.appendChunk("！！")
+        repeated.appendChunk("！")
+        assertEquals("哈哈哈！！！", repeated.snapshot())
+    }
+
+    @Test
+    fun accumulatorReplacesOnNonDeltaSnapshot() {
+        val accumulator = SummaryTextAccumulator()
+        accumulator.appendChunk("旧内容")
+        accumulator.replace("完整总结")
+        assertEquals("完整总结", accumulator.snapshot())
+        assertEquals(false, accumulator.isBlank())
+    }
+
+    @Test
+    fun parsesDataFieldEnvelopeWithoutTreatingNestedDataAsEnvelope() {
+        val envelope = parseZhidaSsePayload(
+            """{"data":{"summary":"你好","delta":true}}""",
+            fallbackEvent = "answer",
+        )
+        assertEquals("answer", envelope?.event)
+        assertEquals("你好", decodeZhidaAnswerData(envelope!!.data)?.summary)
+
+        val plain = parseZhidaSsePayload(
+            """{"summary":"问答","data":{"nested":true}}""",
+            fallbackEvent = "answer",
+        )
+        assertEquals("answer", plain?.event)
+        assertEquals("问答", decodeZhidaAnswerData(plain!!.data)?.summary)
+
+        val nullEvent = parseZhidaSsePayload(
+            """{"event":null,"summary":"保留正文"}""",
+            fallbackEvent = "answer",
+        )
+        assertEquals("answer", nullEvent?.event)
+        assertEquals("保留正文", decodeZhidaAnswerData(nullEvent!!.data)?.summary)
     }
 }

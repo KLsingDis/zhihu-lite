@@ -1017,7 +1017,7 @@ fun ArticleScreen(
         onDismissRequest = { showActionsMenu = false },
         onSummaryRequest = {
             showSummaryDialog = true
-            viewModel.requestAiSummary(environment)
+            viewModel.requestAiSummary(environment, force = false)
         },
         onAigcFlagRequest = {
             showAigcFlagSheet = true
@@ -1042,10 +1042,12 @@ fun ArticleScreen(
         errorMessage = viewModel.aiSummaryError,
         onDismissRequest = {
             showSummaryDialog = false
-            viewModel.cancelAiSummary()
+        },
+        onStopRequest = {
+            viewModel.stopAiSummary()
         },
         onRetryRequest = {
-            viewModel.requestAiSummary(environment)
+            viewModel.requestAiSummary(environment, force = true)
         },
     )
 

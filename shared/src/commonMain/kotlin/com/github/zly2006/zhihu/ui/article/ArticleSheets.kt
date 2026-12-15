@@ -50,6 +50,7 @@ internal fun ArticleSummarySheet(
     loading: Boolean,
     errorMessage: String?,
     onDismissRequest: () -> Unit,
+    onStopRequest: () -> Unit,
     onRetryRequest: () -> Unit,
 ) {
     if (!showDialog) return
@@ -62,12 +63,16 @@ internal fun ArticleSummarySheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
-                .verticalScroll(scrollState),
+                .padding(16.dp),
         ) {
             Text("总结本文", style = AppTheme.type.titleLarge)
             Spacer(modifier = Modifier.height(12.dp))
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(scrollState),
+            ) {
                 if (loading && summaryText.isBlank()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -93,7 +98,9 @@ internal fun ArticleSummarySheet(
             ) {
                 AppTextButton(onClick = onDismissRequest) { Text("关闭") }
                 Spacer(modifier = Modifier.width(8.dp))
-                if (!loading) {
+                if (loading) {
+                    AppTextButton(onClick = onStopRequest) { Text("停止生成") }
+                } else {
                     AppTextButton(onClick = onRetryRequest) { Text("重新总结") }
                 }
             }
