@@ -647,7 +647,7 @@ fun HomeScreen(
                             userMessages.showShortMessage("已复制调试数据")
                         },
                         preferenceName = "copyAll",
-                        bottomAvoidance = readingPlayerOverlayPadding,
+                        bottomAvoidance = innerPadding.calculateBottomPadding() + readingPlayerOverlayPadding,
                     ) {
                         Icon(AppIcons.CopyAll, contentDescription = "复制")
                     }

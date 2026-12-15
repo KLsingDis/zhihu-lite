@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.platform.exportTestTagsForUiAutomation
@@ -230,6 +231,8 @@ fun CompactReadingPlayerButton(
     state: ReadingPlayerState,
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
+    startAvoidance: Dp = 0.dp,
+    bottomAvoidance: Dp = 0.dp,
 ) {
     if (!state.hasSession) return
     val progress = "${state.currentIndex + 1}/${state.queue.size}"
@@ -240,6 +243,8 @@ fun CompactReadingPlayerButton(
                 contentDescription = "展开朗读播放器，当前进度 $progress"
             },
         preferenceName = "readingPlayerCompact",
+        bottomAvoidance = bottomAvoidance,
+        startAvoidance = startAvoidance,
         initiallyOnLeft = true,
         onClick = onExpand,
     ) {

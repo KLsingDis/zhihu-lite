@@ -342,6 +342,7 @@ fun AppFilledTonalIconButton(
 fun AppFloatingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     shape: Shape = AppTokens.shapes.large,
     containerColor: Color = AppTheme.colors.primaryContainer,
     contentColor: Color = contentColorFor(containerColor),
@@ -355,6 +356,7 @@ fun AppFloatingActionButton(
     Surface(
         onClick = onClick,
         modifier = modifier.size(56.dp),
+        enabled = enabled,
         shape = shape,
         color = containerColor,
         contentColor = contentColor,

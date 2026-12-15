@@ -1036,18 +1036,19 @@ fun ZhihuMain(
                 }
             }
 
+            val overlayBottomAvoidance = bottomPadding + if (
+                !useNavigationRail && !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
+            ) {
+                AppNavigationBarHeight
+            } else {
+                0.dp
+            }
             AnimatedVisibility(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(
                         start = navigationRailWidth + if (showListDetail && showDetailPane) listPaneWidth + listDetailDividerWidth else 0.dp,
-                        bottom = bottomPadding + 16.dp + if (
-                            !useNavigationRail && !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
-                        ) {
-                            AppNavigationBarHeight
-                        } else {
-                            0.dp
-                        },
+                        bottom = overlayBottomAvoidance + 16.dp,
                     ).fillMaxWidth(),
                 visible = isReadingPlayerExpanded,
                 enter = fadeIn(tween(AppTokens.motion.base)) + scaleIn(tween(AppTokens.motion.base), initialScale = AppTokens.scale.menuEnter),
@@ -1079,13 +1080,7 @@ fun ZhihuMain(
                     .padding(
                         start = navigationRailWidth + 16.dp,
                         end = 16.dp,
-                        bottom = bottomPadding + 16.dp + if (
-                            !useNavigationRail && !showDetailPane && showMainNavigation && showMainNavigationBar && (!autoHideBottomBar || isBottomBarVisible)
-                        ) {
-                            AppNavigationBarHeight
-                        } else {
-                            0.dp
-                        },
+                        bottom = overlayBottomAvoidance + 16.dp,
                     ).fillMaxWidth(),
             )
 
@@ -1094,9 +1089,11 @@ fun ZhihuMain(
                 enter = fadeIn(tween(AppTokens.motion.base)),
                 exit = fadeOut(tween(AppTokens.motion.fast)),
             ) {
-                Box(modifier = Modifier.fillMaxSize().padding(start = navigationRailWidth)) {
+                Box(modifier = Modifier.fillMaxSize()) {
                     CompactReadingPlayerButton(
                         state = readingPlayerState,
+                        startAvoidance = navigationRailWidth,
+                        bottomAvoidance = overlayBottomAvoidance,
                         onExpand = { isReadingPlayerExpandedByUser = true },
                     )
                 }

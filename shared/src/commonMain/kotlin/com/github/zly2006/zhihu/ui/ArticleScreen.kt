@@ -986,10 +986,16 @@ fun ArticleScreen(
                     fabClickCount = 0
                 }
             }
+            val fallbackBottomBarHeight =
+                52.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
+            val bottomBarHeight = with(density) { bottomBarState.heightPx.toDp() }
+                .takeIf { it > 0.dp } ?: fallbackBottomBarHeight
             DraggableRefreshButton(
                 modifier = Modifier.graphicsLayer { alpha = skipButtonAlpha },
                 onClick = { fabClickCount++ },
                 preferenceName = "buttonSkipAnswer",
+                bottomAvoidance = bottomBarHeight + readingPlayerOverlayPadding,
+                interactive = showSkipButton,
             ) {
                 if (answerNavigationState.navigatingToNextAnswer) {
                     AppCircularProgressIndicator(modifier = Modifier.size(30.dp))

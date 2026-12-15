@@ -367,6 +367,7 @@ fun CollectionBrowseScreen(
                         DraggableRefreshButton(
                             modifier = Modifier.testTag(COLLECTION_BROWSE_RANDOM_REFRESH_BUTTON_TAG),
                             preferenceName = "collectionRandomRefresh",
+                            bottomAvoidance = combinedPadding.calculateBottomPadding(),
                             onClick = {
                                 randomSeed = Random.nextInt()
                             },
