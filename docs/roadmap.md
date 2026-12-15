@@ -262,6 +262,16 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 操作坑：删除 tag 会把已发布 Release 打回 draft（`untagged-*`），重建 tag 后需重新 `--draft=false`；`gh release upload` 的 `file#text` 语法只设 label，资产名仍取文件名，必须先把本地文件命名为 `qingyue-lite.apk` 再上传。
 - `1.0.0` / `0.32.2` 仍是 draft，未动。
 
+**1.2.0 正式发布（2026-12-15 22:30）**：在代码审阅修复、分支收口与 Stitch UI 优化完成后，把 `KLsingDis/zhihu-lite` 的 1.2.0 由 draft 转为已发布；资产前缀按用户裁决由 `qingyue-` 改为 `zhihu-`。
+
+- 资产与本地签名包逐字节一致：
+  - `zhihu-lite.apk`，4,246,787 B，`sha256:6529f52e…c44ff`（`com.klsing.zhihu.lite`）
+  - `zhihu-full.apk`，44,427,156 B，`sha256:cc018f75…60158`（`com.klsing.zhihu`，`arm64-v8a`）
+  - contentType 均为 `application/vnd.android.package-archive`；两包 `versionName=1.2.0`、`versionCode=10200`、无 `DEBUGGABLE`，签名证书 SHA-256 `7baa8f10…428fab` 与 1.1.0 一致。
+- tag `1.2.0` 指向构建提交 `39674befefa1c894f599948ebed6bda20d0e9ddc`（包内 `GIT_HASH=39674be`）；Gitee `origin/master` 与本记录所在提交同步。
+- 发版坑：`gh` 默认仓库取自 `upstream`（`zly2006/zhihu-plus-plus`），操作 `KLsingDis/zhihu-lite` 必须显式 `--repo KLsingDis/zhihu-lite`；GitHub 发版仓 `master` 不会随 Gitee 自动同步，打 tag 前需先把构建提交推到 GitHub `master`。
+- `1.1.0` / `1.0.0` / `0.32.2` 目前均为 draft，未动。
+
 已知缺口（当时记录不修，后经用户裁决=修、已另立提交修复）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。定因、六处修复、JVM 取证与基线对照见 `docs/motion-e13-plan.md` §八；真机回归清单仍待设备许可。
 
 macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧验证留待 mac 设备（见阻塞项）。
