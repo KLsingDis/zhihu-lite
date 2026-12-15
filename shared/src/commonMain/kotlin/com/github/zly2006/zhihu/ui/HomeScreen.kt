@@ -409,7 +409,7 @@ fun HomeScreen(
 
                 val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                 FeedTopBar(
-                    title = "这也",
+                    title = "知乎lite",
                     modifier = Modifier.testTag(HOME_TOP_ACTIONS_TAG),
                     topInset = statusBarTop,
                 ) {

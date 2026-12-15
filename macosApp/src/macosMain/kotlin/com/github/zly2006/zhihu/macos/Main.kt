@@ -62,7 +62,7 @@ fun main() {
             ?.let { iconPath -> NSImage(contentsOfFile = iconPath) }
             ?.let(application::setApplicationIconImage)
         Window(
-            title = "这也",
+            title = "知乎lite",
         ) {
             applicationDelegate.window = window
             window.delegate = applicationDelegate

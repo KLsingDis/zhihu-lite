@@ -67,7 +67,7 @@ internal val privacyPolicySections: List<PrivacyPolicySection> = listOf(
     PrivacyPolicySection(
         title = "这份政策管什么",
         paragraphs = listOf(
-            "「这也」是基于 Zhihu++ 二次开发的开源第三方知乎客户端（AGPL-3.0-only），不是知乎官方产品。",
+            "「知乎lite」是基于 Zhihu++ 二次开发的开源第三方知乎客户端（AGPL-3.0-only），不是知乎官方产品。",
             "本应用没有运营方服务器，没有账号体系，不收集你的个人数据用于统计、广告或画像。" +
                 "本页与仓库根目录的 PRIVACY.md 内容一致。",
         ),

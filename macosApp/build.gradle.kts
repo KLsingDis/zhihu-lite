@@ -71,7 +71,7 @@ val sharedMacosResources =
 
 listOf("Debug", "Release").forEach { buildType ->
     val buildTypeDirectory = buildType.lowercase()
-    val appDirectory = layout.buildDirectory.dir("bin/macosArm64/${buildTypeDirectory}App/这也.app")
+    val appDirectory = layout.buildDirectory.dir("bin/macosArm64/${buildTypeDirectory}App/知乎lite.app")
 
     val syncApp =
         tasks.register<Sync>("sync${buildType}MacosApp") {

@@ -52,7 +52,7 @@ object OpenInBrowser {
                         contentType(ContentType.Application.Json)
                         setBody(
                             buildJsonObject {
-                                put("title", "这也: 要在浏览器中打开的内容")
+                                put("title", "知乎lite: 要在浏览器中打开的内容")
                                 put("description", "com.github.zly2006.zhplus.openinbrowser")
                                 put("is_public", false)
                             },

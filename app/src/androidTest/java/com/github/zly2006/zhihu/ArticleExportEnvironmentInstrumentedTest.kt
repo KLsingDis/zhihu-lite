@@ -120,7 +120,7 @@ class ArticleExportEnvironmentInstrumentedTest {
             File(
                 File(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                    "这也",
+                    "知乎lite",
                 ),
                 displayName,
             ).exists()
@@ -133,7 +133,7 @@ class ArticleExportEnvironmentInstrumentedTest {
             File(
                 File(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                    "这也",
+                    "知乎lite",
                 ),
                 displayName,
             ).length()
@@ -150,7 +150,7 @@ class ArticleExportEnvironmentInstrumentedTest {
             File(
                 File(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                    "这也",
+                    "知乎lite",
                 ),
                 displayName,
             ).delete()
