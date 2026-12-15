@@ -106,7 +106,10 @@ fun ShareDialogContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(enabled = false) { /* 阻止点击穿透 */ },
-                    shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                    shape = RoundedCornerShape(
+                        topStart = AppTokens.radius.xl,
+                        topEnd = AppTokens.radius.xl,
+                    ),
                     color = AppTheme.colors.surface,
                 ) {
                     Column(

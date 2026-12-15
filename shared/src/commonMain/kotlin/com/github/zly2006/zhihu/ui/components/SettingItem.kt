@@ -257,8 +257,8 @@ fun SettingItemGroup(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(AppTokens.shapes.large),
-            shape = AppTokens.shapes.large,
+                .clip(AppTokens.shapes.extraLarge),
+            shape = AppTokens.shapes.extraLarge,
             color = Color.Transparent,
         ) {
             GroupedBody()

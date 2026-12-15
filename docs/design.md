@@ -173,7 +173,7 @@
 
 ### 信息流尺寸（AppFeedMetrics）
 
-已落地（E14-a 杂志式单列）：avatarSize 24dp（署名头像）、avatarGap 8、rowPaddingH 20 / V 16、cardPadding 14、thumbnailSize 96dp / 圆角 12、hairline 1dp 全宽（dividerInset 删除）、eyebrowGap 4 / titleGap 8 / metaGap 6 / metaGapTop 12、iconButtonSize 40dp。高度上限 280dp，想法图卡豁免；豁免时容器与摘要行都不挂纵向 weight（主轴无界时 weight(fill=false) 会被测量策略压到 0 高，见 `FeedCard.kt` 注释）。规格明细见 `docs/ui-e14-plan.md` §五、§八。
+`FeedCard.kt` 当前结构：可选来源标签 → 标题通栏（17sp SemiBold）→ 24dp 头像 + Medium 作者行 + 元数据 + 更多菜单 → 15sp 摘要 + 96dp 缩略图。标题、作者头像行与摘要正文共用同一左对齐基准线：avatarSize 24dp、avatarGap 8、rowPaddingH 20 / V 16、cardPadding 14、thumbnailSize 96dp / 圆角 12、hairline 1dp（左右对称内缩 `rowPaddingH`）、eyebrowGap 4 / titleGap 8 / metaGap 6 / metaGapTop 12、iconButtonSize 40dp。高度上限 280dp，想法图卡豁免；豁免时容器与摘要行都不挂纵向 weight（主轴无界时 weight(fill=false) 会被测量策略压到 0 高，见 `FeedCard.kt` 注释）。
 
 ## 七、组件
 
@@ -208,7 +208,7 @@
 | --- | --- |
 | 底栏高度 | `AppNavigationBarHeight` = 80dp（不含系统手势区），必须有文字 |
 | 信息流顶栏 | 64dp，标题 `headlineSmall` + Bold，左右 20dp |
-| 信息流卡片 | 圆角 20dp，标题通栏在最上，头像行退到标题下方，分线从行边距起 |
+| 信息流卡片 | 圆角 20dp，标题通栏在最上，头像与作者行、摘要正文共左对齐基准线，分隔线左右对称内缩 |
 | 设置页图标块 | 36dp 圆角方块，分组容器 20dp，开关行整行可点 |
 | 开关滑块 | 开启时画对勾，关闭态不画图标 |
 

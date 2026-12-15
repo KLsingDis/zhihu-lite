@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
@@ -98,10 +99,10 @@ import com.github.zly2006.zhihu.viewmodel.QUALITY_FILTER_MODE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.viewmodel.filter.AigcSettings
 
 /**
- * 信息流卡片容器（E14-a 杂志式单列）。
+ * 信息流卡片容器（Stitch 审阅后杂志式单列）。
  *
- * 内容排列：来源标签（可选）→ 标题通栏 → 头像 + 作者/摘要两列。
- * 标题永远在最上，作者信息退到头像行，长标题不会被头像列挤窄。
+ * 内容排列：来源标签（可选）→ 标题通栏 → 头像 + 作者行 + 更多菜单 → 摘要/缩略图/想法图。
+ * 标题、作者头像行与摘要正文共用同一左对齐基准线；分隔线左右对称内缩，
  * 容器材质由 `feedCardStyle` 决定：分割线或卡片。
  *
  * 修改这个组件时要同步复核 `showFeedThumbnail` 和 `feedCardStyle` 对各信息流入口的影响。
@@ -138,12 +139,8 @@ fun FeedCard(
                 .build()
         }
     }
-    val showFeedThumbnail = remember {
-        settings.getBoolean("showFeedThumbnail", true)
-    }
-    val feedCardStyle = remember {
-        settings.getString("feedCardStyle", "divider")
-    }
+    val showFeedThumbnail = settings.getBoolean("showFeedThumbnail", true)
+    val feedCardStyle = settings.getString("feedCardStyle", "divider")
     val pinImages = (item.feed?.target as? Feed.PinTarget)
         ?.content
         ?.filterIsInstance<DataHolder.Pin.ContentImage>()
@@ -192,30 +189,36 @@ fun FeedCard(
                 .fillMaxWidth()
                 .semantics { selected = isSelected }
                 .then(if (isSelected) Modifier.background(selectedContainerColor) else Modifier)
-                .then(maxHeightModifier)
-                .graphicsLayer {
-                    scaleX = cardPressScale
-                    scaleY = cardPressScale
-                }.clickable(
-                    interactionSource = cardInteractionSource,
-                    indication = androidx.compose.foundation.LocalIndication.current,
-                ) { performClick(item) },
+                .then(maxHeightModifier),
         ) {
-            FeedTimeline(
-                item = item,
-                metrics = metrics,
-                horizontalPadding = horizontalPadding,
-                verticalPadding = metrics.rowPaddingV,
-                showFeedThumbnail = showFeedThumbnail,
-                thumbnailModel = thumbnailModel,
-                pinImages = pinImages,
-                showMenu = showMenu,
-                onShowMenuChange = { showMenu = it },
-                menuItems = menuItems,
-                showSourceLabel = showSourceLabel,
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RectangleShape)
+                    .graphicsLayer {
+                        scaleX = cardPressScale
+                        scaleY = cardPressScale
+                    }.clickable(
+                        interactionSource = cardInteractionSource,
+                        indication = androidx.compose.foundation.LocalIndication.current,
+                    ) { performClick(item) },
+            ) {
+                FeedTimeline(
+                    item = item,
+                    metrics = metrics,
+                    horizontalPadding = horizontalPadding,
+                    verticalPadding = metrics.rowPaddingV,
+                    showFeedThumbnail = showFeedThumbnail,
+                    thumbnailModel = thumbnailModel,
+                    pinImages = pinImages,
+                    showMenu = showMenu,
+                    onShowMenuChange = { showMenu = it },
+                    menuItems = menuItems,
+                    showSourceLabel = showSourceLabel,
+                )
+            }
             HorizontalDivider(
-                modifier = Modifier.padding(start = horizontalPadding),
+                modifier = Modifier.padding(horizontal = horizontalPadding),
                 thickness = metrics.hairline,
                 color = AppTheme.colors.outlineVariant,
             )
@@ -273,8 +276,8 @@ private fun FeedTimeline(
     showSourceLabel: Boolean,
 ) {
     val settings = rememberSettingsStore()
-    val fontSizePercent = remember { settings.getInt(PREF_FONT_SIZE, 100) }
-    val lineHeightPercent = remember { settings.getInt(PREF_LINE_HEIGHT, 160) }
+    val fontSizePercent = settings.getInt(PREF_FONT_SIZE, 100)
+    val lineHeightPercent = settings.getInt(PREF_LINE_HEIGHT, 160)
     val sourceLabel = item.feed?.sourceLabel.takeUnless { item.isFiltered }
     val visiblePinImages = pinImages.takeIf { showFeedThumbnail && !item.isFiltered }.orEmpty()
     val thumbnail = thumbnailModel?.takeIf { showFeedThumbnail && !item.isFiltered }
@@ -323,47 +326,56 @@ private fun FeedTimeline(
                         showSourceLabel -> 2.dp
                         else -> verticalPadding
                     },
-                    bottom = verticalPadding,
                 ),
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             FeedAuthorAvatar(item, metrics, sharedAvatarKey)
-            Column(modifier = Modifier.weight(1f)) {
-                FeedAuthorLine(
-                    item = item,
-                    metrics = metrics,
-                    nameStyle = authorNameStyle(),
-                    showMenu = showMenu,
-                    onShowMenuChange = onShowMenuChange,
-                    showAigcBadge = settings.getBoolean(AigcSettings.ENABLED_KEY, false),
-                    menuItems = menuItems,
+            FeedAuthorLine(
+                item = item,
+                metrics = metrics,
+                nameStyle = authorNameStyle(),
+                showMenu = showMenu,
+                onShowMenuChange = onShowMenuChange,
+                showAigcBadge = settings.getBoolean(AigcSettings.ENABLED_KEY, false),
+                menuItems = menuItems,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = horizontalPadding,
+                    end = horizontalPadding,
+                    top = 2.dp,
+                    bottom = verticalPadding,
+                ),
+        ) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = parseEmphasizedHtmlTextWithTheme(item.summary ?: ""),
+                    style = bodyStyle,
+                    color = AppTokens.bodyTextColor(),
+                    maxLines = if (thumbnail != null) 3 else 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = parseEmphasizedHtmlTextWithTheme(item.summary ?: ""),
-                        style = bodyStyle,
-                        color = AppTokens.bodyTextColor(),
-                        maxLines = if (thumbnail != null) 3 else 4,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
+                if (thumbnail != null) {
+                    Spacer(modifier = Modifier.width(metrics.avatarGap))
+                    AsyncImage(
+                        model = thumbnail,
+                        contentDescription = "内容缩略图",
+                        modifier = Modifier
+                            .size(metrics.thumbnailSize)
+                            .clip(RoundedCornerShape(metrics.thumbnailCorner)),
+                        contentScale = ContentScale.Crop,
                     )
-                    if (thumbnail != null) {
-                        Spacer(modifier = Modifier.width(metrics.avatarGap))
-                        AsyncImage(
-                            model = thumbnail,
-                            contentDescription = "Thumbnail",
-                            modifier = Modifier
-                                .size(metrics.thumbnailSize)
-                                .clip(RoundedCornerShape(metrics.thumbnailCorner)),
-                            contentScale = ContentScale.Crop,
-                        )
-                    }
                 }
-                PinFeedImages(
-                    images = visiblePinImages,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
             }
+            PinFeedImages(
+                images = visiblePinImages,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
     }
 }
@@ -371,7 +383,7 @@ private fun FeedTimeline(
 @Composable
 private fun authorNameStyle(): TextStyle = AppTheme.type.bodyMedium.copy(
     fontSize = 15.sp,
-    fontWeight = FontWeight.Bold,
+    fontWeight = FontWeight.Medium,
 )
 
 @Composable
@@ -400,7 +412,7 @@ private fun FeedAuthorAvatar(
         if (avatarSrc != null && authorName != null) {
             AsyncImage(
                 model = avatarSrc,
-                contentDescription = "Avatar",
+                contentDescription = "${authorName}的头像",
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(CircleShape),
@@ -439,9 +451,10 @@ private fun FeedAuthorLine(
     onShowMenuChange: (Boolean) -> Unit,
     showAigcBadge: Boolean,
     menuItems: @Composable ColumnScope.(dismissMenu: () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
