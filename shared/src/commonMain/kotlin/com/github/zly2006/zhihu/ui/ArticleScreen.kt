@@ -53,7 +53,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -119,15 +118,12 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.VerticalReadingProgressBar
 import com.github.zly2006.zhihu.ui.components.rememberContentBlocker
 import com.github.zly2006.zhihu.ui.primitives.Text
-import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
 import com.github.zly2006.zhihu.util.smoothGradient
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
 import com.github.zly2006.zhihu.viewmodel.addReadHistory
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
@@ -207,7 +203,6 @@ fun ArticleScreen(
     var showCollectionDialog by remember { mutableStateOf(false) }
     var showActionsMenu by remember { mutableStateOf(false) }
     var showSummaryDialog by remember { mutableStateOf(false) }
-    var showAigcFlagSheet by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     var showVoters by rememberSaveable(article.type, article.id) { mutableStateOf(false) }
     val nearTopThresholdPx = with(density) { ARTICLE_NEAR_TOP_THRESHOLD_DP.dp.toPx() }
@@ -324,13 +319,6 @@ fun ArticleScreen(
         )
     }
 
-    LaunchedEffect(scrollState) {
-        snapshotFlow { scrollState.value }.collectLatest { currentScroll ->
-            viewModel.updateAigcReadProgress(currentScroll, effectiveScrollMaxValue)
-            viewModel.syncAigcReadEventIfEligible(environment)
-        }
-    }
-
     val articleBringIntoViewSpec = rememberBottomBarAvoidingBringIntoViewSpec(
         bottomBarState.obscuredHeightPx + readingPlayerOverlayPaddingPx,
     )
@@ -338,23 +326,6 @@ fun ArticleScreen(
         answerNavigationState.prepareArticle()
         viewModel.loadArticle(environment)
         viewModel.loadCollections(environment)
-        viewModel.loadAigcFlagStatus(environment)
-    }
-
-    LaunchedEffect(article.type, article.id, viewModel.content) {
-        if (viewModel.content.isNotBlank()) {
-            viewModel.updateAigcReadProgress(scrollState.value, latestEffectiveScrollMaxValue)
-            delay(15_000)
-            viewModel.updateAigcReadProgress(scrollState.value, latestEffectiveScrollMaxValue)
-            viewModel.syncAigcReadEventIfEligible(environment)
-        }
-    }
-    LaunchedEffect(scrollState, viewModel.content) {
-        snapshotFlow { effectiveScrollMaxValue }.collectLatest { maxValue ->
-            if (viewModel.content.isNotBlank()) {
-                viewModel.updateAigcReadProgress(scrollState.value, maxValue)
-            }
-        }
     }
 
     @Composable
@@ -602,16 +573,6 @@ fun ArticleScreen(
                                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
-                                        // 平台侧人工/投票得出的 AIGC 标记，与下面的端侧推测是两回事，分开呈现。
-                                        if (viewModel.aigcSupportVoterCount > 0) {
-                                            Text(
-                                                text = "有 ${formatCompactCount(viewModel.aigcSupportVoterCount)} 人认为此" +
-                                                    (if (article.type == ArticleType.Answer) "回答" else "文章") +
-                                                    "包含AIGC内容",
-                                                style = AppTheme.type.bodySmall.copy(fontSize = 13.sp),
-                                                color = AppTheme.colors.error,
-                                            )
-                                        }
                                         ArticleAigcAssessment(viewModel, settings)
                                         if (article.type == ArticleType.Article && viewModel.topics.isNotEmpty()) {
                                             FlowRow(
@@ -759,10 +720,6 @@ fun ArticleScreen(
             showSummaryDialog = true
             viewModel.requestAiSummary(environment, force = false)
         },
-        onAigcFlagRequest = {
-            showAigcFlagSheet = true
-            viewModel.loadAigcFlagStatus(environment)
-        },
         onExportRequest = { showExportDialog = true },
         onSetImmersiveDoubleTap = {
             showActionsMenu = false
@@ -785,8 +742,6 @@ fun ArticleScreen(
         commentsUseSupportingPane = commentsUseSupportingPane,
         showSummaryDialog = showSummaryDialog,
         onDismissSummary = { showSummaryDialog = false },
-        showAigcFlagSheet = showAigcFlagSheet,
-        onDismissAigcFlag = { showAigcFlagSheet = false },
         showBlockAuthorDialog = showBlockAuthorDialog,
         onDismissBlockAuthor = { showBlockAuthorDialog = false },
         showCollectionDialog = showCollectionDialog,

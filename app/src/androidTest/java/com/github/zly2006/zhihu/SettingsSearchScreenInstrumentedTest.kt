@@ -105,13 +105,13 @@ class SettingsSearchScreenInstrumentedTest {
 
         composeRule
             .onNodeWithTag(SETTINGS_SEARCH_INPUT_TAG)
-            .performTextInput("GitHub Token")
+            .performTextInput("防沉迷提醒")
         composeRule
-            .onNodeWithTag("settingsSearch.result.system.githubToken")
+            .onNodeWithTag("settingsSearch.result.system.reminder")
             .assertIsDisplayed()
             .performClick()
         assertEquals(
-            listOf(Account.SystemAndUpdateSettings(setting = "githubToken")),
+            listOf(Account.SystemAndUpdateSettings(setting = "continuousUsageReminderIntervalMinutes")),
             navigator.destinations,
         )
 
@@ -131,7 +131,7 @@ class SettingsSearchScreenInstrumentedTest {
 
         assertEquals(
             listOf(
-                Account.SystemAndUpdateSettings(setting = "githubToken"),
+                Account.SystemAndUpdateSettings(setting = "continuousUsageReminderIntervalMinutes"),
                 Notification.NotificationSettings(setting = "systemNotifications"),
             ),
             navigator.destinations,

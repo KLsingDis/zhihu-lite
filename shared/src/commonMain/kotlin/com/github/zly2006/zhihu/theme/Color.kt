@@ -49,3 +49,8 @@ val AppLike = Color(0xFFF91880)
 val BodyTextLight = Color(0xFF2E3138)
 val BodyTextDark = Color(0xFFD7DCE6)
 val BodyTextOled = Color(0xFFDCE1EB)
+
+// 帖子操作行亮色专用色组（1.2.2 已发布视觉，深色走主题角色）。
+val ArticleActionPageBackgroundLight = Color(0xFFF5F7FA)
+val ArticleActionPillBackgroundLight = Color(0xFFE0EDFF)
+val ArticleActionContentLight = Color(0xFF154066)

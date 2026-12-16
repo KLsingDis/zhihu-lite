@@ -59,7 +59,7 @@ fun ColorSchemeScreen() {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             AppTopAppBar(
-                title = { Text("Color Scheme") },
+                title = { Text("配色预览") },
                 navigationIcon = {
                     AppIconButton(onClick = navigator.onNavigateBack) {
                         Icon(AppIcons.ArrowBack, contentDescription = "返回")

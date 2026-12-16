@@ -32,7 +32,7 @@ import com.github.zly2006.zhihu.ui.TtsState
 import com.github.zly2006.zhihu.updater.SemanticVersion
 import com.github.zly2006.zhihu.updater.extractGithubReleaseNotes
 import com.github.zly2006.zhihu.updater.fetchLatestZhihuRelease
-import com.github.zly2006.zhihu.updater.fetchNightlyZhihuRelease
+import com.github.zly2006.zhihu.updater.parseSha256Digest
 import com.mikepenz.aboutlibraries.Libs
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -59,8 +59,6 @@ actual fun rememberSystemUpdateChecker(): SystemUpdateChecker {
             override suspend fun check() {
                 checkNativeUpdate(
                     accountStore = accountStore,
-                    githubToken = settings.getStringOrNull("githubToken")?.takeIf { it.isNotBlank() },
-                    checkNightly = settings.getBoolean("checkNightlyUpdates", false),
                     skippedVersion = settings.getStringOrNull(PREF_SKIPPED_VERSION),
                 )
             }
@@ -86,14 +84,22 @@ actual fun rememberSystemUpdateDownloader(): SystemUpdateDownloader {
     val openExternalUrl = rememberExternalUrlOpener()
     return remember(openExternalUrl) {
         object : SystemUpdateDownloader {
-            override suspend fun download(url: String) {
+            override suspend fun download(
+                url: String,
+                sha256: String?,
+            ) {
                 try {
                     require(url.isNotBlank()) { "下载链接为空" }
                     openExternalUrl(url)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    nativeSystemUpdateState.value = SystemUpdateState.Error(error.message ?: "无法打开浏览器")
+                    val state = nativeSystemUpdateState.value
+                    if (state is SystemUpdateState.UpdateAvailable) {
+                        nativeSystemUpdateState.value = state.copy(downloadError = error.message ?: "无法打开浏览器")
+                    } else {
+                        nativeSystemUpdateState.value = SystemUpdateState.Error(error.message ?: "无法打开浏览器")
+                    }
                 }
             }
         }
@@ -121,51 +127,26 @@ actual val isApkUpdateInstallSupported: Boolean = false
 
 private suspend fun checkNativeUpdate(
     accountStore: ZhihuAccountStore,
-    githubToken: String?,
-    checkNightly: Boolean,
     skippedVersion: String?,
 ) {
     try {
         nativeSystemUpdateState.value = SystemUpdateState.Checking
         val currentVersion = SemanticVersion.fromString(nativeAppVersionName)
-        var latestResponse = fetchLatestZhihuRelease(accountStore.client.httpClient(), githubToken)
-        var latestVersion = latestResponse.tagName.takeIf { it.isNotBlank() }?.let(SemanticVersion::fromString)
-        var isNightly = false
-        var releaseNotes = latestResponse.body?.let(::extractGithubReleaseNotes)
+        val latestResponse = fetchLatestZhihuRelease(accountStore.client.httpClient())
+        val latestVersion = latestResponse.tagName.takeIf { it.isNotBlank() }?.let(SemanticVersion::fromString)
+        val releaseNotes = latestResponse.body?.let(::extractGithubReleaseNotes)
 
-        if (checkNightly) {
-            try {
-                val nightlyResponse = fetchNightlyZhihuRelease(accountStore.client.httpClient(), githubToken)
-                if (nightlyResponse.tagName == "nightly") {
-                    latestResponse = nightlyResponse
-                    latestVersion = SemanticVersion(
-                        allComponents = listOf(999, 0, 0),
-                        preRelease = "nightly",
-                        build = "",
-                    )
-                    isNightly = true
-                    releaseNotes = nightlyResponse.body?.let(::extractGithubReleaseNotes)
-                }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                // Stable release metadata remains usable when the optional nightly lookup fails.
-            }
-        }
-
-        val version = latestVersion
-        if (version != null && version > currentVersion) {
-            val versionString = version.toString()
+        if (latestVersion != null && latestVersion > currentVersion) {
+            val versionString = latestVersion.toString()
             if (skippedVersion != versionString) {
                 nativeSystemUpdateState.value = SystemUpdateState.UpdateAvailable(
                     version = versionString,
-                    isNightly = isNightly,
                     releaseNotes = releaseNotes,
                     downloadUrl = latestResponse.htmlUrl ?: latestResponse.assets
                         .firstOrNull()
                         ?.browserDownloadUrl
                         .orEmpty(),
-                    cnDownloadUrl = latestResponse.assets.firstOrNull()?.cnDownloadUrl,
+                    sha256 = latestResponse.assets.firstOrNull()?.digest?.let(::parseSha256Digest),
                 )
             } else {
                 nativeSystemUpdateState.value = SystemUpdateState.Latest

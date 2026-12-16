@@ -85,41 +85,30 @@ internal val privacyPolicySections: List<PrivacyPolicySection> = listOf(
         paragraphs = listOf(
             "· 知乎登录凭据（Cookie）与已保存账号：用于免重复登录与多账号切换。",
             "· 浏览历史、阅读进度与打开记录：用于本地历史与推荐排序。",
-            "· 屏蔽规则、「不感兴趣」记录、推荐偏好、AIGC 判定设置：用于内容过滤与排序。",
+            "· 屏蔽规则、「不感兴趣」记录、推荐偏好、端侧 AIGC 判定设置：用于内容过滤与排序。",
             "· 界面设置（明暗、字号、动效等）：用于恢复你的偏好。",
             "· 你主动导出的备份文件：保存在你选择的位置。",
-            "以上数据都在应用私有存储里，不会离开设备，除非你主动导出、分享或开启 AIGC 标记。" +
+            "以上数据都在应用私有存储里，不会离开设备，除非你主动导出或分享。" +
                 "卸载应用或在系统设置中「清除数据」会删除全部本地数据，已导出的文件需要你自行删除。",
         ),
     ),
     PrivacyPolicySection(
         title = "联网请求去向",
         paragraphs = listOf(
-            "所有请求由你的设备直接发出，不经过本项目的中转服务器：",
+            "所有请求由你的设备直接发出，不经过本项目自建的中转服务器：",
             "1. 知乎官方接口（*.zhihu.com）：读取内容，以及你触发的登录、点赞、收藏、评论等写操作。" +
                 "登录凭据只发给知乎，其处理规则适用知乎自身的隐私政策。",
             "2. 图片与媒体 CDN：加载正文图片、头像、视频封面。",
-            "3. GitHub API（api.github.com/repos/KLsingDis/zhihu-lite）：「检查更新」读取 Release 信息。" +
-                "若你在设置里填了 GitHub Token，它只保存在本机且只用于该请求。",
-            "4. NLP 模型下载（仅完整版，且需你在「屏蔽管理 → NLP 智能屏蔽」点「加载模型」）：" +
+            "3. GitHub API 与更新镜像：api.github.com/repos/KLsingDis/zhihu-lite 用于「检查更新」读取 Release 信息；" +
+                "主地址失败时会改走 gh-proxy.com 代理同一公开地址。两者只请求公开版本信息，不发送账号、Cookie 或浏览内容；" +
+                "代理节点会看到你的 IP 与请求 URL。",
+            "4. 更新安装包下载（仅 Android 应用内下载）：依次尝试 ghfast.top、gh-proxy.com、gh-proxy.org 等 GitHub 加速镜像，" +
+                "失败后回退 GitHub 官方地址。只下载公开的 APK 文件，不携带账号信息；镜像节点会看到你的 IP 与请求 URL。" +
+                "安装包会按 GitHub Release 提供的 SHA-256 摘要校验，安装时再由 Android 校验应用签名。",
+            "5. NLP 模型下载（仅完整版，且需你在「屏蔽管理 → NLP 智能屏蔽」点「加载模型」）：" +
                 "从 huggingface.co 下载 text2vec-base-chinese 的 ONNX 模型与 tokenizer 文件；" +
                 "只有模型文件的下载请求，不会上传你的内容或账号信息。",
-            "5. AIGC 标记服务（默认关闭）：只在你自己开启后使用，见下一节。",
-        ),
-    ),
-    PrivacyPolicySection(
-        title = "可选的 AIGC 标记（默认关闭）",
-        paragraphs = listOf(
-            "在「设置 → 系统与更新 → 启用 AIGC 标记」中开启后，当你查看内容的标记状态、主动标记某篇内容、" +
-                "或为已读内容累计标记积分时，本应用会把下列数据发送到 aigc-vote.ai.fintechedu.cn：",
-            "· 内容 ID、内容类型、标题、正文 HTML、内容更新时间。",
-            "· 作者标识的哈希值（不发送作者明文 ID）。",
-            "· 你的知乎公开身份：用户 ID、昵称、主页 token、头像 URL。",
-            "· 阅读证据（打开时间、前台停留时长、最大滚动比例）与匿名客户端 ID。",
-            "「设置 → 推荐过滤 → AIGC 内容识别」里的端侧打分只在本机按文本特征计算，不联网、不上传任何数据。" +
-                "上传的数据只用于汇总标记结果与计算积分，不用于广告或向你推荐内容；" +
-                "关闭该开关后相关请求会全部停止，也不会补发此前未发送的记录。" +
-                "该服务由第三方运营，已提交记录的删除需向该服务方提出。",
+            "端侧 AIGC 内容识别只在本机按文本特征计算，不联网、不上传任何数据。",
         ),
     ),
     PrivacyPolicySection(
@@ -208,7 +197,7 @@ fun PrivacyPolicyScreen() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "生效日期：2026-12-06 · 适用版本：1.0.0 及以后",
+                text = "生效日期：2026-12-16 · 适用版本：1.2.3 及以后",
                 style = AppTheme.type.bodySmall,
                 color = AppTheme.colors.onSurfaceVariant,
             )

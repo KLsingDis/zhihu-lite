@@ -185,6 +185,8 @@
 
 业务页面只用语义组件：`AppScaffold`、`AppTopAppBar` / `AppLargeTopAppBar`、`FeedTopBar`、`AppMainNavigationBar`、`AppButton` / `AppIconButton` / `AppFloatingActionButton`、`AppSwitch` / `AppCheckbox` / `AppRadioButton` / `AppSlider` / `AppSegmentedChoice`、`AppCard`、`AppTextField`、`AppPrimaryTabRow`、`AppAlertDialog` / `AppDropdownMenu`、`MyModalBottomSheet`、`SettingItem*`、`FeedCard`、`AppSkeleton`、`AppErrorState`、`AppOfflineBanner`。
 
+`AppButton` / `AppFilledTonalButton` / `AppOutlinedButton` / `AppTextButton` 共用 `ButtonSurface`：字阶统一 `labelLarge` 且水平居中，`Surface` 向内容传播最小约束，因此 `fillMaxWidth()` 或 `weight()` 的全宽按钮文字居中，窄按钮仍按内容包裹。按钮最小高度 40dp，调用方不再在按钮文本上加 `padding` 垫高。
+
 迁移缝 = 现有 App* 包装层：包装内部换自建实现，业务页只换 import。分期见 §十二。设置类 2~4 项互斥单选一律 `AppSegmentedChoice`；下拉框只留给选项动态或 5 项以上场景。
 
 ### 图标

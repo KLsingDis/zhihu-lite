@@ -49,8 +49,6 @@ internal fun ArticleScreenOverlays(
     commentsUseSupportingPane: Boolean,
     showSummaryDialog: Boolean,
     onDismissSummary: () -> Unit,
-    showAigcFlagSheet: Boolean,
-    onDismissAigcFlag: () -> Unit,
     showBlockAuthorDialog: Boolean,
     onDismissBlockAuthor: () -> Unit,
     showCollectionDialog: Boolean,
@@ -74,13 +72,6 @@ internal fun ArticleScreenOverlays(
         onRetryRequest = {
             viewModel.requestAiSummary(environment, force = true)
         },
-    )
-
-    AigcFlagSheet(
-        showDialog = showAigcFlagSheet,
-        viewModel = viewModel,
-        onDismissRequest = onDismissAigcFlag,
-        onSubmitRequest = { viewModel.submitAigcFlag(environment) },
     )
 
     if (showBlockAuthorDialog) {

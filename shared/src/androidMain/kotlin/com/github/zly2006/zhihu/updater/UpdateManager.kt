@@ -25,23 +25,26 @@ import androidx.core.net.toUri
 import com.github.zly2006.zhihu.account.androidZhihuAccountStore
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.platform.isLiteVariant
-import com.github.zly2006.zhihu.updater.GithubAsset
 import com.github.zly2006.zhihu.updater.GithubRelease
-import com.github.zly2006.zhihu.updater.SemanticVersion
 import com.github.zly2006.zhihu.updater.UpdateManager.UpdateState.Downloading
 import com.github.zly2006.zhihu.updater.extractGithubReleaseNotes
 import com.github.zly2006.zhihu.updater.fetchLatestZhihuRelease
-import com.github.zly2006.zhihu.updater.fetchNightlyZhihuRelease
-import io.ktor.client.call.body
-import io.ktor.client.request.get
+import com.github.zly2006.zhihu.updater.githubReleaseDownloadCandidates
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.net.URI
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
 
 object UpdateManager {
     private const val AUTO_CHECK_INTERVAL_MILLIS = 3 * 60 * 60 * 1000L
+    private const val CONNECT_TIMEOUT_MILLIS = 10_000
+    private const val READ_TIMEOUT_MILLIS = 30_000
+    private const val PROGRESS_STEP = 0.01f
+    private const val PROGRESS_INTERVAL_MILLIS = 200L
 
     /**
      * 自动检查更新要跳过的版本
@@ -58,14 +61,16 @@ object UpdateManager {
 
         data class UpdateAvailable(
             val version: SemanticVersion,
-            val isNightly: Boolean = false,
             val releaseNotes: String?,
             val downloadUrl: String,
-            val cnDownloadUrl: String?,
+            val sha256: String? = null,
+            val downloadError: String? = null,
             val opensExternally: Boolean = false,
         ) : UpdateState()
 
-        object Downloading : UpdateState()
+        data class Downloading(
+            val progress: Float? = null,
+        ) : UpdateState()
 
         data class Downloaded(
             val file: File,
@@ -77,8 +82,6 @@ object UpdateManager {
     }
 
     val updateState = MutableStateFlow<UpdateState>(UpdateState.NoUpdate)
-
-    private fun getGitHubToken(context: Context): String? = androidSettingsStore(context).getStringOrNull("githubToken")?.takeIf { it.isNotBlank() }
 
     private fun Context.versionName(): String = runCatching {
         packageManager.getPackageInfo(packageName, 0).versionName
@@ -101,14 +104,14 @@ object UpdateManager {
 
     suspend fun getLatestVersion(context: Context): GithubRelease {
         val client = androidZhihuAccountStore(context).client.httpClient()
-        return fetchLatestZhihuRelease(client, getGitHubToken(context))
+        return fetchLatestZhihuRelease(client)
     }
 
     /**
      * 自动检查更新（在应用启动时调用）
      */
     suspend fun autoCheckForUpdate(context: Context): Boolean {
-        if (!shouldPerformAutoCheck(context) && getGitHubToken(context) == null) return false
+        if (!shouldPerformAutoCheck(context)) return false
         Log.i("UpdateManager", "Performing auto update check")
 
         try {
@@ -118,30 +121,24 @@ object UpdateManager {
             val currentVersion = SemanticVersion.fromString(context.versionName())
             val skippedVersion = androidSettingsStore(context).getStringOrNull(PREF_SKIPPED_VERSION)
 
-            var latestVersion: SemanticVersion?
-
-            // 检查正式版本
             val latestResponse = getLatestVersion(context)
             Log.i("UpdateManager", "Latest version response: $latestResponse")
-            latestVersion = latestResponse.tagName.takeIf { it.isNotBlank() }?.let { SemanticVersion.fromString(it) }
+            val latestVersion = latestResponse.tagName.takeIf { it.isNotBlank() }?.let { SemanticVersion.fromString(it) }
             val latestDownloadInfo = latestResponse.extractAndroidDownloadInfo(isLiteVariant)
 
             if (latestVersion != null && latestVersion > currentVersion) {
                 val versionString = latestVersion.toString()
-                // 检查是否是被跳过的版本
                 if (skippedVersion != versionString) {
                     updateState.value = UpdateState.UpdateAvailable(
-                        latestVersion,
-                        false,
-                        latestResponse.body?.let(::extractGithubReleaseNotes),
-                        latestDownloadInfo.browserDownloadUrl,
-                        latestDownloadInfo.cnDownloadUrl,
-                        latestDownloadInfo.opensExternally,
+                        version = latestVersion,
+                        releaseNotes = latestResponse.body?.let(::extractGithubReleaseNotes),
+                        downloadUrl = latestDownloadInfo.browserDownloadUrl,
+                        sha256 = latestDownloadInfo.sha256,
+                        opensExternally = latestDownloadInfo.opensExternally,
                     )
-                    return true // 有可用更新且未被跳过
-                } else {
-                    updateState.value = UpdateState.Latest
+                    return true
                 }
+                updateState.value = UpdateState.Latest
             } else {
                 updateState.value = UpdateState.Latest
             }
@@ -158,50 +155,19 @@ object UpdateManager {
             updateState.value = UpdateState.Checking
             androidSettingsStore(context).putLong(PREF_LAST_UPDATE_CHECK, System.currentTimeMillis())
 
-            val client = androidZhihuAccountStore(context).client.httpClient()
             val currentVersion = SemanticVersion.fromString(context.versionName())
-            val checkNightly = androidSettingsStore(context).getBoolean("checkNightlyUpdates", false)
-
-            var latestVersion: SemanticVersion?
-            var isNightly = false
-            var releaseNotes: String?
-
-            // 检查正式版本
             val latestResponse = getLatestVersion(context)
-            latestVersion = latestResponse.tagName.takeIf { it.isNotBlank() }?.let { SemanticVersion.fromString(it) }
-            releaseNotes = latestResponse.body?.let(::extractGithubReleaseNotes)
-            var downloadInfo = latestResponse.extractAndroidDownloadInfo(isLiteVariant)
-
-            // 如果启用了nightly检查，也检查nightly版本
-            if (checkNightly) {
-                try {
-                    val nightlyResponse = fetchNightlyZhihuRelease(client, getGitHubToken(context))
-
-                    // 如果nightly版本比正式版本新，则使用nightly版本
-                    if (nightlyResponse.tagName == "nightly") {
-                        latestVersion = SemanticVersion(
-                            allComponents = listOf(999, 0, 0),
-                            preRelease = "nightly",
-                            build = "",
-                        )
-                        isNightly = true
-                        releaseNotes = nightlyResponse.body?.let(::extractGithubReleaseNotes)
-                        downloadInfo = nightlyResponse.extractAndroidDownloadInfo(isLiteVariant)
-                    }
-                } catch (e: Exception) {
-                    // nightly版本检查失败时，继续使用正式版本
-                    Log.e("UpdateManager", "Failed to check nightly release", e)
-                }
-            }
+            val latestVersion = latestResponse.tagName.takeIf { it.isNotBlank() }?.let { SemanticVersion.fromString(it) }
+            val releaseNotes = latestResponse.body?.let(::extractGithubReleaseNotes)
+            val downloadInfo = latestResponse.extractAndroidDownloadInfo(isLiteVariant)
 
             if (latestVersion != null && latestVersion > currentVersion) {
                 updateState.value = UpdateState.UpdateAvailable(
-                    latestVersion,
-                    isNightly,
-                    releaseNotes,
-                    downloadInfo.browserDownloadUrl,
-                    downloadInfo.cnDownloadUrl,
-                    downloadInfo.opensExternally,
+                    version = latestVersion,
+                    releaseNotes = releaseNotes,
+                    downloadUrl = downloadInfo.browserDownloadUrl,
+                    sha256 = downloadInfo.sha256,
+                    opensExternally = downloadInfo.opensExternally,
                 )
             } else {
                 updateState.value = UpdateState.Latest
@@ -211,7 +177,11 @@ object UpdateManager {
         }
     }
 
-    suspend fun downloadUpdate(context: Context, downloadUrl: String) {
+    suspend fun downloadUpdate(
+        context: Context,
+        downloadUrl: String,
+        sha256: String?,
+    ) {
         val state = updateState.value
         if (state !is UpdateState.UpdateAvailable) return
         try {
@@ -221,20 +191,100 @@ object UpdateManager {
                 )
                 return
             }
-            updateState.value = Downloading
+            updateState.value = Downloading(null)
 
             val file = withContext(Dispatchers.IO) {
                 val apkFile = File(context.cacheDir, "update.apk")
-                URI(downloadUrl)
-                    .toURL()
-                    .openConnection()
-                    .getInputStream()
-                    .use { input -> apkFile.outputStream().use { output -> input.copyTo(output) } }
-                apkFile
+                val result = downloadWithMirrorFallback(githubReleaseDownloadCandidates(downloadUrl)) { candidate ->
+                    downloadApkCandidate(candidate, apkFile, sha256) { progress ->
+                        updateState.value = Downloading(progress)
+                    }
+                }
+                result.getOrThrow()
             }
             updateState.value = UpdateState.Downloaded(file)
+        } catch (e: CancellationException) {
+            updateState.value = state
+            throw e
         } catch (e: Exception) {
-            updateState.value = UpdateState.Error(e.message ?: "Unknown error")
+            Log.e("UpdateManager", "Failed to download update", e)
+            updateState.value = state.copy(downloadError = "更新下载失败，请检查网络后重试")
+        }
+    }
+
+    private fun downloadApkCandidate(
+        url: String,
+        target: File,
+        expectedSha256: String?,
+        onProgress: (Float?) -> Unit,
+    ): File {
+        val temp = File(target.parentFile, "${target.name}.part")
+        if (temp.exists()) temp.delete()
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = CONNECT_TIMEOUT_MILLIS
+            readTimeout = READ_TIMEOUT_MILLIS
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Zhihu-lite-Android")
+        }
+        try {
+            val code = connection.responseCode
+            if (code !in 200..299) error("HTTP $code")
+            val totalBytes = connection.contentLengthLong.takeIf { it > 0L }
+            val digest = MessageDigest.getInstance("SHA-256")
+            val header = ByteArray(4)
+            var headerFilled = 0
+            var downloaded = 0L
+            var lastProgress = -1f
+            var lastReportAt = 0L
+            connection.inputStream.use { input ->
+                temp.outputStream().use { output ->
+                    val buffer = ByteArray(16 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        if (headerFilled < header.size) {
+                            val copyCount = minOf(count, header.size - headerFilled)
+                            buffer.copyInto(header, headerFilled, 0, copyCount)
+                            headerFilled += copyCount
+                        }
+                        output.write(buffer, 0, count)
+                        digest.update(buffer, 0, count)
+                        downloaded += count
+                        val progress = totalBytes?.let { (downloaded.toFloat() / it).coerceIn(0f, 1f) }
+                        val now = System.currentTimeMillis()
+                        if (progress == null) {
+                            if (now - lastReportAt >= PROGRESS_INTERVAL_MILLIS) {
+                                lastReportAt = now
+                                onProgress(null)
+                            }
+                        } else if (lastProgress < 0f || progress - lastProgress >= PROGRESS_STEP || now - lastReportAt >= PROGRESS_INTERVAL_MILLIS) {
+                            lastProgress = progress
+                            lastReportAt = now
+                            onProgress(progress)
+                        }
+                    }
+                }
+            }
+            if (downloaded == 0L || headerFilled < header.size || !apkZipHeaderMatches(header)) {
+                error("下载内容不是有效的 APK")
+            }
+            if (!expectedSha256.isNullOrBlank()) {
+                val actualSha256 = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+                if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
+                    error("安装包校验失败")
+                }
+            }
+            if (target.exists()) target.delete()
+            if (!temp.renameTo(target)) {
+                temp.copyTo(target, overwrite = true)
+                temp.delete()
+            }
+            return target
+        } catch (e: Exception) {
+            temp.delete()
+            throw e
+        } finally {
+            connection.disconnect()
         }
     }
 

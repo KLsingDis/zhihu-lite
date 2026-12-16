@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.github.zly2006.zhihu.data.AIGC_MARKING_ENABLED_PREFERENCE_KEY
 import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.NavDestination
@@ -165,7 +164,9 @@ private fun notificationEntry(
 private val settingsSearchEntries = buildList {
     add(appearanceEntry("appearance.nightMode", "主题模式", "切换浅色、深色或跟随系统。", "nightMode", listOf("夜间模式", "深色模式", "暗色模式", "浅色模式", "跟随系统")))
     add(appearanceEntry("appearance.darkSurfaceStyle", "暗色表面基底", "切换炭灰层次或纯黑 OLED 基底。", DARK_SURFACE_STYLE_PREFERENCE_KEY, listOf("炭灰", "纯黑", "OLED", "暗色", "深色")))
-    add(appearanceEntry("appearance.dynamicColor", "使用 Material You 动态取色", "Android 12+ 根据系统壁纸取色。", "dynamicColor", listOf("动态颜色", "壁纸取色", "主题色")))
+    if (platformName == "Android") {
+        add(appearanceEntry("appearance.dynamicColor", "使用 Material You 动态取色", "Android 12+ 根据系统壁纸取色。", "dynamicColor", listOf("动态颜色", "壁纸取色", "主题色")))
+    }
     add(appearanceEntry("appearance.forceSingleColumn", "强制单栏", "关闭时按窗口宽度自动切换列表 / 详情双栏；打开后大屏也始终单栏。", FORCE_SINGLE_COLUMN_KEY, listOf("单栏", "双栏", "分栏", "平板", "横屏")))
     add(appearanceEntry("appearance.commentStyle", "评论区样式", "切换默认或简洁评论输入栏样式。", COMMENT_STYLE_PREFERENCE_KEY, listOf("评论", "简洁", "输入框", "发送按钮")))
     add(appearanceEntry("appearance.fontScale", "字号与行高", "调整正文阅读字号和行距。", "fontScale", listOf("字体大小", "内容字体", "正文字号", "行距")))
@@ -205,9 +206,6 @@ private val settingsSearchEntries = buildList {
     add(appearanceEntry("appearance.shareAction", "分享操作", "设置分享按钮默认复制、分享或询问。", "shareAction", listOf("复制链接", "分享链接", "分享按钮")))
     add(appearanceEntry("appearance.showSearchHotSearch", "搜索界面显示热搜", "控制搜索页空查询时是否展示热搜。", "showSearchHotSearch", listOf("热搜")))
     add(appearanceEntry("appearance.showSearchHistory", "记录并显示搜索历史", "控制搜索历史记录和展示。", "showSearchHistory", listOf("搜索记录", "历史记录", "清除搜索历史")))
-    add(appearanceEntry("appearance.customNavHost", "使用自定义导航", "切换实验性的导航实现。", "use_custom_nav_host"))
-    add(appearanceEntry("appearance.predictiveBack", "启用预测性返回", "控制 Android 预测性返回动画。", "enable_predictive_back", listOf("返回手势")))
-
     add(recommendEntry("recommend.recommendationMode", "推荐算法", "选择 Web、Android、本地或混合推荐。", "recommendationMode", listOf("推荐来源", "Web 推荐", "Android 推荐", "本地推荐", "混合推荐")))
     add(recommendEntry("recommend.loginForRecommendation", "推荐内容时登录", "获取推荐内容时是否带登录凭证。", "loginForRecommendation"))
     add(recommendEntry("recommend.qualityFilterMode", "质量屏蔽", "选择不屏蔽、显示屏蔽规则或直接隐藏低质量内容。", QUALITY_FILTER_MODE_PREFERENCE_KEY, listOf("低质量", "屏蔽规则", "隐藏")))
@@ -268,10 +266,9 @@ private val settingsSearchEntries = buildList {
         ),
     )
 
-    add(systemEntry("system.githubToken", "GitHub Token", "配置更新检查时使用的 GitHub API 令牌。", "githubToken", listOf("限速", "更新检查", "令牌")))
-    add(systemEntry("system.checkNightlyUpdates", "检查 Nightly 版本更新", "检查每日构建版本。", "checkNightlyUpdates", listOf("每日构建")))
-    add(systemEntry("system.aigcMarking", "启用 AIGC 标记", "开启后可查看其他用户对内容是否疑似 AIGC 的标记。", AIGC_MARKING_ENABLED_PREFERENCE_KEY, listOf("AI", "AIGC")))
-    add(systemEntry("system.reminder", "防沉迷提醒", "设置连续使用提醒的间隔。", CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY, listOf("连续使用", "休息提醒")))
+    if (platformName == "Android") {
+        add(systemEntry("system.reminder", "防沉迷提醒", "设置连续使用提醒的间隔。", CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY, listOf("连续使用", "休息提醒")))
+    }
     if (platformName == "macOS") {
         add(
             systemEntry(
@@ -296,7 +293,7 @@ private val settingsSearchEntries = buildList {
             section = "开发者",
             description = "调试、签名、Cookie 和实验入口。",
             destination = Account.DeveloperSettings,
-            keywords = listOf("Cookie", "调试", "签名请求", "验证登录", "刷新Token"),
+            keywords = listOf("Cookie", "调试", "签名请求", "验证登录", "刷新 Token"),
         ),
     )
     add(
@@ -306,7 +303,7 @@ private val settingsSearchEntries = buildList {
             section = "关于",
             description = "数据保存在哪里、联网请求发往何处。",
             destination = Account.PrivacyPolicy,
-            keywords = listOf("隐私", "政策", "数据", "权限", "AIGC 上传"),
+            keywords = listOf("隐私", "政策", "数据", "权限"),
         ),
     )
     add(

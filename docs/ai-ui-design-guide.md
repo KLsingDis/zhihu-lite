@@ -87,8 +87,7 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 | `shareActionMode` | 分享操作 | 分享按钮默认行为 | `ask` / `copy` / `share` |
 | `showSearchHotSearch` | 搜索界面显示热搜 | 空搜索页内容 | 搜索页空查询状态读取 |
 | `showSearchHistory` | 搜索历史 | 是否记录和展示新搜索 | 关闭后不再记录新的搜索 |
-| `use_custom_nav_host` | 自定义导航 | 持久化的技术性导航开关 | 当前主要在设置页读写；实现效果前先 `rg` 运行时读取点 |
-| `enable_predictive_back` | 预测性返回 | 持久化的 Android 14+ 返回动画开关 | 当前主要在设置页读写；实现效果前先 `rg` 运行时读取点 |
+
 
 ### 评论发布
 
@@ -134,9 +133,7 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 
 | key/store | 入口 | 主要影响 | 注意 |
 | --- | --- | --- | --- |
-| `githubToken` | GitHub Token | 更新检查 API 限速 | 不要打印或提交真实 token |
-| `checkNightlyUpdates` | Nightly 更新 | 是否检查每日构建 | Android updater 和 Desktop runtime 都读 |
-| `continuousUsageReminderIntervalMinutes` | 防沉迷提醒 | 连续使用提醒间隔 | 0 表示关闭 |
+| `continuousUsageReminderIntervalMinutes` | 防沉迷提醒（仅 Android） | 连续使用提醒间隔 | 0 表示关闭 |
 | `developer` | 开发者模式 | 账号页显示开发者选项 | 账号页点击版本 5 次开启 |
 | `enableScrollEndHaptic` | 开发者选项: 滚动到底震动 | 滚动边界反馈行为开关 | 改前查具体 overScroll 使用点 |
 | `showDebugOverlay` | 开发者选项: 调试悬浮窗 | 调试 Feed 详情显示 | 如果 `rg` 只命中设置页，先补运行时读取点 |
@@ -144,6 +141,8 @@ URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、
 | NotificationSettingsStore | 通知设置 | 系统通知、应用内显示、自动已读、未读红点 | 不走普通 `SettingsStore` key 命名 |
 
 E9 删除遥测后，`allowTelemetry` 与账号页的「遥测统计」入口一并移除，旧偏好键不再被任何代码读取；登录页也不再需要跳转该设置。
+
+1.2.3 下线 `githubToken`、`checkNightlyUpdates`、`use_custom_nav_host`、`enable_predictive_back`、`enableAigcMarking`、远程 AIGC 标记与崩溃上报，旧键在主题首次加载时由 `purgeRemovedPreferences` 清除。更新检查改走 GitHub API + `gh-proxy.com` 回退，Android 安装包下载镜像优先并校验 SHA-256。动态取色、触感反馈、防沉迷仅 Android 显示。
 
 ## 已删除的实验开关
 

@@ -30,13 +30,15 @@ sealed interface SystemUpdateState {
 
     data class UpdateAvailable(
         val version: String,
-        val isNightly: Boolean,
         val releaseNotes: String?,
         val downloadUrl: String,
-        val cnDownloadUrl: String?,
+        val sha256: String? = null,
+        val downloadError: String? = null,
     ) : SystemUpdateState
 
-    data object Downloading : SystemUpdateState
+    data class Downloading(
+        val progress: Float? = null,
+    ) : SystemUpdateState
 
     data object Downloaded : SystemUpdateState
 
@@ -57,11 +59,24 @@ interface SystemUpdateVersionSkipper {
 }
 
 interface SystemUpdateDownloader {
-    suspend fun download(url: String)
+    suspend fun download(
+        url: String,
+        sha256: String?,
+    )
 }
 
 interface DownloadedSystemUpdateInstaller {
     suspend fun install()
+}
+
+fun friendlyUpdateErrorMessage(rawMessage: String?): String {
+    val raw = rawMessage.orEmpty()
+    return when {
+        raw.contains("404") -> "暂无可用更新信息，请稍后再试"
+        raw.contains("timeout", ignoreCase = true) -> "检查更新超时，请检查网络连接"
+        raw.contains("403") -> "更新服务暂时不可用，请稍后重试"
+        else -> "暂时无法获取更新信息，请检查网络后重试"
+    }
 }
 
 @Composable

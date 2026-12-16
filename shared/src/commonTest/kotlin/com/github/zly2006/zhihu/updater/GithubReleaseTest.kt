@@ -18,6 +18,8 @@
 package com.github.zly2006.zhihu.updater
 
 import com.github.zly2006.zhihu.data.ZhihuJson
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -34,7 +36,7 @@ class GithubReleaseTest {
         )) {
             val info = GithubRelease(body = body).extractAndroidDownloadInfo(true)
             assertEquals("https://pan.quark.cn/s/abc123", info.browserDownloadUrl)
-            assertNull(info.cnDownloadUrl)
+            assertNull(info.sha256)
             assertTrue(info.opensExternally)
         }
     }
@@ -47,12 +49,24 @@ class GithubReleaseTest {
     }
 
     @Test
-    fun apkKeepsPriorityAndVariantSelection() {
-        val lite = GithubAsset("app-lite.apk", "application/vnd.android.package-archive", "https://example.com/lite.apk", "https://example.com/mirror")
+    fun apkKeepsPriorityVariantSelectionAndDigest() {
+        val digest = "sha256:" + "a".repeat(64)
+        val lite = GithubAsset(
+            "app-lite.apk",
+            "application/vnd.android.package-archive",
+            "https://example.com/lite.apk",
+            digest,
+        )
         val full = lite.copy(name = "app-full.apk", browserDownloadUrl = "https://example.com/full.apk")
         val release = GithubRelease(body = "https://pan.quark.cn/s/abc123", assets = listOf(full, lite))
-        assertEquals(AndroidReleaseDownloadInfo(lite.browserDownloadUrl, lite.cnDownloadUrl), release.extractAndroidDownloadInfo(true))
-        assertEquals(AndroidReleaseDownloadInfo(full.browserDownloadUrl, full.cnDownloadUrl), release.extractAndroidDownloadInfo(false))
+        assertEquals(
+            AndroidReleaseDownloadInfo(lite.browserDownloadUrl, "a".repeat(64)),
+            release.extractAndroidDownloadInfo(true),
+        )
+        assertEquals(
+            AndroidReleaseDownloadInfo(full.browserDownloadUrl, "a".repeat(64)),
+            release.extractAndroidDownloadInfo(false),
+        )
     }
 
     @Test
@@ -67,7 +81,7 @@ class GithubReleaseTest {
                   "name": "release-notes.txt",
                   "content_type": "text/plain",
                   "browser_download_url": "https://github.com/example/release-notes.txt",
-                  "cn_download_url": "https://example.cn/release-notes.txt"
+                  "digest": "sha256:${"b".repeat(64)}"
                 }
               ]
             }
@@ -79,7 +93,8 @@ class GithubReleaseTest {
         assertEquals("release-notes.txt", release.assets.single().name)
         assertEquals("text/plain", release.assets.single().contentType)
         assertEquals("https://github.com/example/release-notes.txt", release.assets.single().browserDownloadUrl)
-        assertEquals("https://example.cn/release-notes.txt", release.assets.single().cnDownloadUrl)
+        assertEquals("b".repeat(64), parseSha256Digest(release.assets.single().digest))
+        assertNull(parseSha256Digest("bad"))
     }
 
     @Test
@@ -97,5 +112,62 @@ class GithubReleaseTest {
         )
 
         assertEquals("* Added shared updater logic\n* Fixed something", notes)
+    }
+
+    @Test
+    fun downloadCandidatesUseMirrorsBeforeOfficialAndKeepNonGithubUrls() {
+        val official = "https://github.com/KLsingDis/zhihu-lite/releases/download/1.2.3/zhihu-lite.apk"
+        val candidates = githubReleaseDownloadCandidates(official)
+        assertEquals(GITHUB_RELEASE_DOWNLOAD_MIRRORS.map { it + official } + official, candidates)
+        assertEquals(listOf(official), githubReleaseDownloadCandidates(official).takeLast(1))
+        assertEquals(listOf("https://pan.quark.cn/s/abc"), githubReleaseDownloadCandidates("https://pan.quark.cn/s/abc"))
+    }
+
+    @Test
+    fun fetchFallsBackWhenFirstCandidateFailsOrReturnsEmptyTag(): Unit = runBlocking {
+        val calls = mutableListOf<String>()
+        val release = fetchFirstValidRelease(listOf("primary", "mirror")) { url ->
+            calls.add(url)
+            if (url == "primary") throw IllegalStateException("403")
+            GithubRelease(tagName = "1.2.3")
+        }
+        assertEquals("1.2.3", release.tagName)
+        assertEquals(listOf("primary", "mirror"), calls)
+
+        val emptyThenValid = fetchFirstValidRelease(listOf("empty", "valid")) { url ->
+            GithubRelease(tagName = if (url == "empty") "" else "1.2.3")
+        }
+        assertEquals("1.2.3", emptyThenValid.tagName)
+        assertFailsWith<CancellationException> {
+            fetchFirstValidRelease(listOf("a", "b")) { throw CancellationException("cancelled") }
+        }
+    }
+
+    @Test
+    fun mirrorFallbackHonorsOrderAndStopsOnFirstSuccess(): Unit = runBlocking {
+        val calls = mutableListOf<String>()
+        val result = downloadWithMirrorFallback(listOf("mirror-a", "mirror-b", "official")) { candidate ->
+            calls.add(candidate)
+            when (candidate) {
+                "mirror-a" -> error("bad html")
+                "mirror-b" -> "ok"
+                else -> error("should not be called")
+            }
+        }
+        assertEquals("ok", result.getOrThrow())
+        assertEquals(listOf("mirror-a", "mirror-b"), calls)
+
+        val failed = downloadWithMirrorFallback(listOf("a", "b")) { candidate -> error("fail-$candidate") }
+        assertTrue(failed.isFailure)
+        assertFailsWith<CancellationException> {
+            downloadWithMirrorFallback(listOf("a", "b")) { throw CancellationException("stop") }
+        }
+    }
+
+    @Test
+    fun apkHeaderValidationRejectsHtmlAndAcceptsZip() {
+        assertTrue(apkZipHeaderMatches("PK\u0003\u0004".encodeToByteArray()))
+        assertTrue(!apkZipHeaderMatches("<html>".encodeToByteArray()))
+        assertTrue(!apkZipHeaderMatches("PK".encodeToByteArray()))
     }
 }

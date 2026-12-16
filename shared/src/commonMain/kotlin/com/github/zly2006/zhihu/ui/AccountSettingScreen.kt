@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -99,6 +98,7 @@ import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.subscreens.SystemUpdateState
+import com.github.zly2006.zhihu.ui.subscreens.friendlyUpdateErrorMessage
 import com.github.zly2006.zhihu.ui.subscreens.rememberSystemUpdateState
 import com.github.zly2006.zhihu.util.Log
 import kotlinx.coroutines.CancellationException
@@ -288,9 +288,7 @@ fun AccountSettingScreen(
                     modifier = Modifier
                         .height(42.dp)
                         .testTag(ACCOUNT_SETTINGS_SEARCH_TAG),
-                    shape = RoundedCornerShape(
-                        24.dp,
-                    ),
+                    shape = AppTokens.pill,
                     color = AppTheme.colors.surfaceVariant,
                     onClick = {
                         navigator.onNavigate(Account.SettingsSearch)
@@ -333,7 +331,7 @@ fun AccountSettingScreen(
 
                 SettingItem(
                     title = { Text("外观与阅读体验") },
-                    description = { Text("主题颜色、字体大小等") },
+                    description = { Text("主题、阅读、导航与交互") },
                     icon = { Icon(AppIcons.Palette, null) },
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_APPEARANCE_TAG),
@@ -362,7 +360,7 @@ fun AccountSettingScreen(
 
                 SettingItem(
                     title = { Text("系统与更新") },
-                    description = { Text("GitHub、更新设置等") },
+                    description = { Text("更新与提醒") },
                     icon = { Icon(AppIcons.Settings, null) },
                     rowKind = SettingRowKind.Navigation,
                     modifier = Modifier.testTag(ACCOUNT_SETTINGS_SYSTEM_TAG),
@@ -386,19 +384,13 @@ fun AccountSettingScreen(
 
             val updateState by systemUpdateState.collectAsState()
             LaunchedEffect(updateState) {
-                if (updateState is SystemUpdateState.UpdateAvailable) {
-                    val state = updateState as SystemUpdateState.UpdateAvailable
-                    val versionType = if (state.isNightly) "Nightly版本" else "正式版本"
-                    userMessages.showShortMessage("发现新$versionType ${state.version}")
+                val state = updateState
+                if (state is SystemUpdateState.UpdateAvailable && state.downloadError == null) {
+                    userMessages.showShortMessage("发现新版本 ${state.version}")
                 }
                 if (updateState is SystemUpdateState.Error) {
                     val rawMessage = (updateState as SystemUpdateState.Error).message
-                    val friendlyMessage = when {
-                        rawMessage.contains("404") -> "暂无可用更新信息，请稍后再试"
-                        rawMessage.contains("timeout", ignoreCase = true) -> "检查更新超时，请检查网络连接"
-                        else -> "暂时无法获取更新信息，请前往「系统与更新」重试"
-                    }
-                    userMessages.showLongMessage(friendlyMessage)
+                    userMessages.showLongMessage(friendlyUpdateErrorMessage(rawMessage))
                 }
             }
 

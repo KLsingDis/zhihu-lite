@@ -529,7 +529,7 @@ fun HomeScreen(
 
                             AnnouncementCard(
                                 visible = availableUpdate != null && dismissedUpdateVersion != availableUpdate.version,
-                                title = "发现新版本：${availableUpdate?.version}${if (availableUpdate?.isNightly == true) " (Nightly)" else ""}",
+                                title = "发现新版本 ${availableUpdate?.version}",
                                 leadingIcon = { Icon(AppIcons.ArrowCircleUp, contentDescription = null) },
                                 accept = { Text("查看更新") },
                                 onAccept = {

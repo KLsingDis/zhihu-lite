@@ -88,6 +88,7 @@ object ThemeManager {
      * 已经显式 [load] 过的平台不会被覆盖，测试里预置的快照也不会被磁盘内容顶掉。
      */
     fun loadOnce(settings: SettingsStore) {
+        purgeRemovedPreferences(settings)
         if (loaded) return
         load(readThemeSnapshot(settings))
     }
@@ -114,6 +115,23 @@ object ThemeManager {
     fun setDarkSurfaceStyle(style: DarkSurfaceStyle) {
         darkSurfaceStyle.value = style
     }
+}
+
+/** 1.2.3 下线功能遗留的偏好键，启动时一次性清除（含旧 GitHub Token 与 AIGC 上传配置）。 */
+private val REMOVED_PREFERENCE_KEYS = listOf(
+    "githubToken",
+    "enableAigcMarking",
+    "aigcVoteClientId",
+    "aigcVoteServerUrl",
+    "checkNightlyUpdates",
+    "use_custom_nav_host",
+    "enable_predictive_back",
+    "allowCrashReport",
+    "crashReportInstallId",
+)
+
+internal fun purgeRemovedPreferences(settings: SettingsStore) {
+    REMOVED_PREFERENCE_KEYS.forEach(settings::remove)
 }
 
 /**

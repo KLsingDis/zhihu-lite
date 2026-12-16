@@ -60,6 +60,7 @@ fun Surface(
     border: BorderStroke? = null,
     shadowElevation: Dp = 0.dp,
     tonalElevation: Dp = 0.dp,
+    propagateMinConstraints: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
@@ -67,7 +68,10 @@ fun Surface(
         LocalInkShape provides shape,
         LocalInkContainer provides color,
     ) {
-        Box(modifier.surfaceBase(shape, color, border, shadowElevation)) {
+        Box(
+            modifier = modifier.surfaceBase(shape, color, border, shadowElevation),
+            propagateMinConstraints = propagateMinConstraints,
+        ) {
             content()
         }
     }
@@ -86,6 +90,7 @@ fun Surface(
     shadowElevation: Dp = 0.dp,
     tonalElevation: Dp = 0.dp,
     interactionSource: MutableInteractionSource? = null,
+    propagateMinConstraints: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
@@ -105,6 +110,7 @@ fun Surface(
                     enabled = enabled,
                     onClick = onClick,
                 ),
+            propagateMinConstraints = propagateMinConstraints,
         ) {
             content()
         }

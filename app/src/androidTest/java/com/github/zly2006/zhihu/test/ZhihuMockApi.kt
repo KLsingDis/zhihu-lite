@@ -138,7 +138,7 @@ object ZhihuMockApi {
                       "name": "zhihu-lite.apk",
                       "content_type": "application/vnd.android.package-archive",
                       "browser_download_url": "https://example.invalid/zhihu-lite.apk",
-                      "cn_download_url": "https://example.invalid/zhihu-lite-cn.apk"
+                      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
                     }
                   ]
                 }

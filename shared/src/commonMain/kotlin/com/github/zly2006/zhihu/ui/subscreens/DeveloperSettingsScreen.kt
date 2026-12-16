@@ -178,11 +178,11 @@ fun DeveloperSettingsScreen() {
                         }
                         userMessages.showShortMessage("刷新成功")
                     }
-                }) { Text("刷新Token") }
+                }) { Text("刷新 Token") }
 
-                AppButton(onClick = { showCookieDialog = true }) { Text("手动设置Cookie") }
+                AppButton(onClick = { showCookieDialog = true }) { Text("手动设置 Cookie") }
 
-                AppButton(onClick = { showSignedRequestDialog = true }) { Text("签名请求") }
+                AppButton(onClick = { showSignedRequestDialog = true }) { Text("签名 GET 请求") }
 
                 if (isSentenceSimilaritySupported) {
                     AppButton(
@@ -198,7 +198,7 @@ fun DeveloperSettingsScreen() {
                     onClick = {
                         navigator.onNavigate(Account.DeveloperSettings.ColorScheme)
                     },
-                ) { Text("Color Scheme") }
+                ) { Text("配色预览") }
             }
 
             // TTS引擎信息显示
@@ -295,7 +295,7 @@ fun DeveloperSettingsScreen() {
                 cookieInputText = ""
                 showCookieText = false
             },
-            title = { Text("手动设置Cookie") },
+            title = { Text("手动设置 Cookie") },
             text = {
                 Column {
                     Text(
@@ -386,7 +386,7 @@ fun DeveloperSettingsScreen() {
                 responseText = ""
                 isLoading = false
             },
-            title = { Text("签名GET请求") },
+            title = { Text("签名 GET 请求") },
             text = {
                 Column {
                     Text(

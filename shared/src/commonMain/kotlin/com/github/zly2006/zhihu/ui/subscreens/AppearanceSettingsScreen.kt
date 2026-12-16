@@ -62,6 +62,7 @@ import com.github.zly2006.zhihu.navigation.MyCollections
 import com.github.zly2006.zhihu.navigation.OnlineHistory
 import com.github.zly2006.zhihu.navigation.TopLevelDestination
 import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
+import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.AppTheme
@@ -225,7 +226,7 @@ internal fun bottomBarItemOrderFromPreference(
 /**
  * 外观与阅读体验设置页。
  *
- * 这里集中管理主题、字号/行高、信息流样式、文章页行为、底部导航栏、分享、搜索和技术性导航开关。页面支持通过 [setting]
+ * 这里集中管理主题、字号/行高、信息流样式、文章页行为、底部导航栏、分享、搜索等选项。页面支持通过 [setting]
  * 跳入指定设置项并高亮滚动到位，因此新增设置时应提供稳定的 `settingKey`，必要时也补充 test tag。
  *
  * 底部导航栏相关设置会影响 [com.github.zly2006.zhihu.ui.ZhihuMain] 的主壳状态；页面退出时必须通过 [onExit]
@@ -328,7 +329,6 @@ fun AppearanceSettingsScreen(
             ) {
                 SettingItem(
                     title = { Text("主题模式") },
-                    description = { Text("设置应用的显示主题。") },
                     settingKey = "nightMode",
                     highlightedKey = settingKey,
                     bringIntoViewRequester = requesterFor("nightMode"),
@@ -359,7 +359,7 @@ fun AppearanceSettingsScreen(
                 if (currentThemeMode != ThemeMode.LIGHT) {
                     SettingItem(
                         title = { Text("暗色表面基底") },
-                        description = { Text("默认使用 M3E 炭灰层次；可切换纯黑 OLED 省电基底。") },
+                        description = { Text("默认炭灰层次；可切换纯黑 OLED 省电基底。") },
                         settingKey = DARK_SURFACE_STYLE_PREFERENCE_KEY,
                         highlightedKey = settingKey,
                         bringIntoViewRequester = requesterFor(DARK_SURFACE_STYLE_PREFERENCE_KEY),
@@ -379,19 +379,21 @@ fun AppearanceSettingsScreen(
                     )
                 }
 
-                SettingItemWithSwitch(
-                    title = { Text("使用 Material You 动态取色") },
-                    description = { Text("默认使用应用自带的 X 蓝色板。开启后跟随系统壁纸自动取色（Android 12+ 可用）。") },
-                    checked = useDynamicColor,
-                    onCheckedChange = {
-                        ThemeManager.setUseDynamicColor(it)
-                        settings.putBoolean("useDynamicColor", it)
-                        userMessages.showShortMessage("已${if (it) "启用" else "禁用"}动态取色")
-                    },
-                    settingKey = "dynamicColor",
-                    highlightedKey = settingKey,
-                    bringIntoViewRequester = requesterFor("dynamicColor"),
-                )
+                if (platformName == "Android") {
+                    SettingItemWithSwitch(
+                        title = { Text("使用 Material You 动态取色") },
+                        description = { Text("默认使用内置品牌蓝色板；开启后跟随系统壁纸取色（Android 12+）。") },
+                        checked = useDynamicColor,
+                        onCheckedChange = {
+                            ThemeManager.setUseDynamicColor(it)
+                            settings.putBoolean("useDynamicColor", it)
+                            userMessages.showShortMessage("已${if (it) "启用" else "禁用"}动态取色")
+                        },
+                        settingKey = "dynamicColor",
+                        highlightedKey = settingKey,
+                        bringIntoViewRequester = requesterFor("dynamicColor"),
+                    )
+                }
 
                 val commentStyle = remember {
                     mutableStateOf(settings.getString(COMMENT_STYLE_PREFERENCE_KEY, COMMENT_STYLE_DEFAULT))
@@ -978,7 +980,7 @@ fun AppearanceSettingsScreen(
                 val shareActionOptions = listOf(
                     "ask" to "询问",
                     "copy" to "复制链接",
-                    "share" to "Android分享",
+                    "share" to "系统分享",
                 )
                 SettingItem(
                     title = { Text("分享操作") },
@@ -1020,20 +1022,22 @@ fun AppearanceSettingsScreen(
                     },
                 )
 
-                val hapticFeedbackEnabled = remember { mutableStateOf(settings.getBoolean("hapticFeedbackEnabled", true)) }
-                SettingItemWithSwitch(
-                    title = { Text("触感反馈") },
-                    description = { Text("下拉到位、双击刷新、开关切换等操作时轻微振动。跟随系统「触摸振动」设置，系统关闭时此处无效。") },
-                    checked = hapticFeedbackEnabled.value,
-                    onCheckedChange = {
-                        hapticFeedbackEnabled.value = it
-                        settings.putBoolean("hapticFeedbackEnabled", it)
-                        ThemeManager.setHapticEnabled(it)
-                    },
-                    settingKey = "hapticFeedback",
-                    highlightedKey = settingKey,
-                    bringIntoViewRequester = requesterFor("hapticFeedback"),
-                )
+                if (platformName == "Android") {
+                    val hapticFeedbackEnabled = remember { mutableStateOf(settings.getBoolean("hapticFeedbackEnabled", true)) }
+                    SettingItemWithSwitch(
+                        title = { Text("触感反馈") },
+                        description = { Text("下拉到位、双击刷新、开关切换时轻微振动；受系统「触摸振动」设置约束。") },
+                        checked = hapticFeedbackEnabled.value,
+                        onCheckedChange = {
+                            hapticFeedbackEnabled.value = it
+                            settings.putBoolean("hapticFeedbackEnabled", it)
+                            ThemeManager.setHapticEnabled(it)
+                        },
+                        settingKey = "hapticFeedback",
+                        highlightedKey = settingKey,
+                        bringIntoViewRequester = requesterFor("hapticFeedback"),
+                    )
+                }
             }
 
             // ── 搜索 ────────────────────────────────────────────────────────────
@@ -1065,40 +1069,6 @@ fun AppearanceSettingsScreen(
                     settingKey = "showSearchHistory",
                     highlightedKey = settingKey,
                     bringIntoViewRequester = requesterFor("showSearchHistory"),
-                )
-            }
-
-            // ── 导航 ────────────────────────────────────────────────────────────
-            SettingItemGroup(
-                title = "技术性导航设置",
-            ) {
-                val useCustomNavHost = remember { mutableStateOf(settings.getBoolean("use_custom_nav_host", true)) }
-                SettingItemWithSwitch(
-                    title = { Text("使用自定义导航") },
-                    description = { Text("使用自定义导航替代系统默认的导航组件，可能部分提升国产手机上的操作手感，请视情况开启。") },
-                    checked = useCustomNavHost.value,
-                    onCheckedChange = {
-                        useCustomNavHost.value = it
-                        settings.putBoolean("use_custom_nav_host", it)
-                        userMessages.showShortMessage("需要重启应用生效")
-                    },
-                    settingKey = "use_custom_nav_host",
-                    highlightedKey = settingKey,
-                    bringIntoViewRequester = requesterFor("use_custom_nav_host"),
-                )
-
-                val enablePredictiveBack = remember { mutableStateOf(settings.getBoolean("enable_predictive_back", true)) }
-                SettingItemWithSwitch(
-                    title = { Text("启用预测性返回") },
-                    description = { Text("开启 Android 14+ 的预测性返回手势动画。") },
-                    checked = enablePredictiveBack.value,
-                    onCheckedChange = {
-                        enablePredictiveBack.value = it
-                        settings.putBoolean("enable_predictive_back", it)
-                    },
-                    settingKey = "enable_predictive_back",
-                    highlightedKey = settingKey,
-                    bringIntoViewRequester = requesterFor("enable_predictive_back"),
                 )
             }
         }

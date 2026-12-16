@@ -51,7 +51,6 @@ actual fun rememberReduceMotionEnabled(): Boolean = UIAccessibilityIsReduceMotio
 
 actual val platformName: String = "iOS"
 
-actual val isAigcVoteSupported: Boolean = false
 
 @Composable
 @OptIn(ExperimentalForeignApi::class)

@@ -47,15 +47,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.github.zly2006.zhihu.data.AIGC_MARKING_ENABLED_PREFERENCE_KEY
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
@@ -69,6 +65,8 @@ import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenuBox
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
 import com.github.zly2006.zhihu.ui.components.AppLargeTopAppBar
+import com.github.zly2006.zhihu.ui.components.AppLinearProgressIndicator
+import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppTextButton
@@ -79,24 +77,21 @@ import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.ArrowOutward
-import com.github.zly2006.zhihu.ui.icons.Visibility
-import com.github.zly2006.zhihu.ui.icons.VisibilityOff
 import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.ContinuousUsageReminderPolicy
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 internal const val CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY = "continuousUsageReminderIntervalMinutes"
 internal const val MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY = "macosQuitOnWindowClose"
-const val SYSTEM_SETTINGS_AIGC_MARKING_TAG = "system_settings_aigc_marking"
 
 /**
- * 系统、更新和外部服务设置页。
+ * 系统、更新与提醒设置页。
  *
- * 页面展示更新横幅、下载/安装/跳过版本操作、GitHub Token、Nightly 和防沉迷提醒。
- * 更新相关状态与动作由细粒度平台能力提供，防沉迷间隔写入 [CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY]，
- * 改动时要同时考虑 Android 更新管理器和 Desktop 运行时。
+ * 页面展示更新横幅、下载进度/安装/跳过版本操作和防沉迷提醒；更新相关状态与动作由细粒度平台能力提供，
+ * 防沉迷间隔写入 [CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY]，改动时要同时考虑 Android 更新管理器和 Desktop 运行时。
  */
 @Composable
 fun SystemAndUpdateSettingsScreen(
@@ -153,13 +148,11 @@ fun SystemAndUpdateSettingsScreen(
                 updateState is SystemUpdateState.Downloading ||
                 updateState is SystemUpdateState.Downloaded
 
-            var updateVersion: String by remember { mutableStateOf("") }
-            var releaseNotes: String? by remember { mutableStateOf(null) }
+            var availableUpdate: SystemUpdateState.UpdateAvailable? by remember { mutableStateOf(null) }
             LaunchedEffect(updateState) {
                 val state = updateState
                 if (state is SystemUpdateState.UpdateAvailable) {
-                    updateVersion = state.version
-                    releaseNotes = state.releaseNotes
+                    availableUpdate = state
                 }
             }
 
@@ -174,18 +167,13 @@ fun SystemAndUpdateSettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp),
                 ) {
                     Column(modifier = Modifier.padding(16.dp, 12.dp)) {
-                        if (updateVersion.isNotEmpty()) {
-                            Text(
-                                text = "新版本：\n$updateVersion",
-                                style = AppTheme.type.titleLarge,
-                            )
-                        } else {
-                            Text(
-                                text = "检测到新版本",
-                                style = AppTheme.type.titleLarge,
-                            )
-                        }
+                        val version = availableUpdate?.version.orEmpty()
+                        Text(
+                            text = if (version.isNotEmpty()) "发现新版本 $version" else "发现新版本",
+                            style = AppTheme.type.titleLarge,
+                        )
 
+                        val releaseNotes = availableUpdate?.releaseNotes
                         if (releaseNotes != null) {
                             Spacer(modifier = Modifier.height(16.dp))
                             Surface(
@@ -205,8 +193,8 @@ fun SystemAndUpdateSettingsScreen(
                                             buildAnnotatedString {
                                                 val prRegex = Regex("https://github.com/KLsingDis/zhihu-lite/pull/(\\d+)")
                                                 var lastIndex = 0
-                                                prRegex.findAll(releaseNotes!!).forEach { matchResult ->
-                                                    append(releaseNotes!!.substring(lastIndex, matchResult.range.first))
+                                                prRegex.findAll(releaseNotes).forEach { matchResult ->
+                                                    append(releaseNotes.substring(lastIndex, matchResult.range.first))
                                                     val prNumber = matchResult.groupValues[1]
                                                     withLink(LinkAnnotation.Url("https://github.com/KLsingDis/zhihu-lite/pull/$prNumber")) {
                                                         withStyle(
@@ -219,7 +207,7 @@ fun SystemAndUpdateSettingsScreen(
                                                     }
                                                     lastIndex = matchResult.range.last + 1
                                                 }
-                                                append(releaseNotes!!.substring(lastIndex))
+                                                append(releaseNotes.substring(lastIndex))
                                             },
                                             style = AppTheme.type.bodyMedium,
                                             color = AppTheme.colors.onSurfaceVariant,
@@ -241,33 +229,32 @@ fun SystemAndUpdateSettingsScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
-                        val cnDownloadUrl = (updateState as? SystemUpdateState.UpdateAvailable)?.cnDownloadUrl
-                        if (!cnDownloadUrl.isNullOrBlank()) {
-                            AppButton(
-                                onClick = {
-                                    runCatching {
-                                        openExternalUrl(cnDownloadUrl)
-                                    }.onFailure {
-                                        setSystemUpdateError(it.message ?: "无法打开浏览器")
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text("使用国内网盘加速下载", Modifier.padding(0.dp, 4.dp))
-                            }
-                            Text(
-                                "使用国内网盘下载，不需要梯，网络稳定。您也可以选择使用GitHub下载。",
-                                style = AppTheme.type.bodyMedium,
-                            )
+                        val downloadError = availableUpdate?.downloadError
+                        if (!downloadError.isNullOrBlank()) {
                             Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = downloadError,
+                                style = AppTheme.type.bodyMedium,
+                                color = AppTheme.colors.error,
+                            )
                         }
 
+                        val downloadingState = updateState as? SystemUpdateState.Downloading
+                        if (downloadingState != null) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            val progress = downloadingState.progress
+                            AppLinearProgressIndicator(
+                                modifier = Modifier.fillMaxWidth(),
+                                progress = progress?.let { { it } },
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            com.github.zly2006.zhihu.ui.components.AppOutlinedButton(
+                            AppOutlinedButton(
                                 onClick = {
                                     val state = updateState
                                     if (state is SystemUpdateState.UpdateAvailable) {
@@ -275,27 +262,41 @@ fun SystemAndUpdateSettingsScreen(
                                     }
                                 },
                                 modifier = Modifier.weight(1f),
-                                enabled = updateState !is SystemUpdateState.Downloaded || isApkUpdateInstallSupported,
+                                enabled = updateState !is SystemUpdateState.Downloading &&
+                                    updateState !is SystemUpdateState.Downloaded,
                             ) {
-                                Text("跳过此版本", Modifier.padding(0.dp, 4.dp))
+                                Text("跳过此版本")
                             }
 
                             AppButton(
                                 onClick = {
                                     coroutineScope.launch {
                                         when (val state = updateState) {
-                                            is SystemUpdateState.UpdateAvailable -> downloadUpdate.download(state.downloadUrl)
+                                            is SystemUpdateState.UpdateAvailable -> downloadUpdate.download(
+                                                state.downloadUrl,
+                                                state.sha256,
+                                            )
                                             is SystemUpdateState.Downloaded -> installDownloadedUpdate.install()
                                             else -> {}
                                         }
                                     }
                                 },
                                 modifier = Modifier.weight(1f),
+                                enabled = updateState !is SystemUpdateState.Downloading,
                             ) {
+                                val progress = (updateState as? SystemUpdateState.Downloading)?.progress
                                 Text(
                                     when (updateState) {
-                                        is SystemUpdateState.UpdateAvailable -> "下载更新"
-                                        is SystemUpdateState.Downloading -> "下载中..."
+                                        is SystemUpdateState.UpdateAvailable -> if (availableUpdate?.downloadError != null) {
+                                            "重新下载"
+                                        } else {
+                                            "下载更新"
+                                        }
+                                        is SystemUpdateState.Downloading -> if (progress != null) {
+                                            "下载中 ${(progress * 100).roundToInt()}%"
+                                        } else {
+                                            "下载中..."
+                                        }
                                         is SystemUpdateState.Downloaded -> if (isApkUpdateInstallSupported) {
                                             "安装更新"
                                         } else {
@@ -303,54 +304,24 @@ fun SystemAndUpdateSettingsScreen(
                                         }
                                         else -> "下载更新"
                                     },
-                                    Modifier.padding(0.dp, 4.dp),
                                 )
                             }
                         }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "将自动尝试加速镜像，失败后回退 GitHub 官方源。",
+                            style = AppTheme.type.bodySmall,
+                            color = AppTheme.colors.onSurfaceVariant,
+                        )
                     }
                 }
             }
 
-            // GitHub Token。
-            var githubToken by remember { mutableStateOf(settings.getString("githubToken", "")) }
-            var showGithubToken by remember { mutableStateOf(false) }
-
-            SettingItemGroup {
-                SettingItem(
-                    title = { Text("GitHub Token") },
-                    description = {
-                        Text(
-                            "用于访问 GitHub API 时解除限速，提高更新检查的稳定性。留空则使用匿名访问，检查更新可能会失败。",
-                        )
-                    },
-                    settingKey = "githubToken",
-                    highlightedKey = highlightedSetting,
-                    bottomAction = {
-                        AppOutlinedTextField(
-                            value = githubToken,
-                            onValueChange = {
-                                githubToken = it
-                                settings.putString("githubToken", it)
-                            },
-                            visualTransformation = if (showGithubToken) VisualTransformation.None else PasswordVisualTransformation(),
-                            trailingIcon = {
-                                AppIconButton(onClick = { showGithubToken = !showGithubToken }) {
-                                    Icon(
-                                        imageVector = if (showGithubToken) AppIcons.Visibility else AppIcons.VisibilityOff,
-                                        contentDescription = null,
-                                    )
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                            singleLine = true,
-                        )
-                    },
-                )
-
-                if (platformName == "macOS") {
-                    var quitOnWindowClose by remember {
-                        mutableStateOf(settings.getBoolean(MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY, false))
-                    }
+            if (platformName == "macOS") {
+                var quitOnWindowClose by remember {
+                    mutableStateOf(settings.getBoolean(MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY, false))
+                }
+                SettingItemGroup {
                     SettingItemWithSwitch(
                         title = { Text("关闭窗口时退出应用") },
                         description = { Text("关闭最后一个窗口时同时退出 macOS 应用；默认关闭") },
@@ -363,41 +334,6 @@ fun SystemAndUpdateSettingsScreen(
                         highlightedKey = highlightedSetting,
                     )
                 }
-
-                var checkNightlyUpdates by remember { mutableStateOf(settings.getBoolean("checkNightlyUpdates", false)) }
-                SettingItemWithSwitch(
-                    title = { Text("检查 Nightly 版本更新") },
-                    description = { Text("检查每日构建版本 (可能不稳定)") },
-                    checked = checkNightlyUpdates,
-                    onCheckedChange = {
-                        checkNightlyUpdates = it
-                        settings.putBoolean("checkNightlyUpdates", it)
-                    },
-                    settingKey = "checkNightlyUpdates",
-                    highlightedKey = highlightedSetting,
-                )
-
-                var aigcMarkingEnabled by remember {
-                    mutableStateOf(settings.getBoolean(AIGC_MARKING_ENABLED_PREFERENCE_KEY, false))
-                }
-                SettingItemWithSwitch(
-                    modifier = Modifier.testTag(SYSTEM_SETTINGS_AIGC_MARKING_TAG),
-                    title = { Text("启用 AIGC 标记") },
-                    description = {
-                        Text(
-                            "如果启用，会把正在浏览内容的标题、正文 HTML、更新时间、作者标识哈希，" +
-                                "以及你的知乎公开身份和匿名客户端 ID 发送到第三方 AIGC 标记汇总服务（aigc-vote.ai.fintechedu.cn），" +
-                                "用于汇总标记结果与计算积分。默认关闭，关闭时不会发送。详见「关于 → 隐私政策」。",
-                        )
-                    },
-                    checked = aigcMarkingEnabled,
-                    onCheckedChange = {
-                        aigcMarkingEnabled = it
-                        settings.putBoolean(AIGC_MARKING_ENABLED_PREFERENCE_KEY, it)
-                    },
-                    settingKey = AIGC_MARKING_ENABLED_PREFERENCE_KEY,
-                    highlightedKey = highlightedSetting,
-                )
             }
 
             AnimatedVisibility(
@@ -405,100 +341,112 @@ fun SystemAndUpdateSettingsScreen(
                 enter = fadeIn(AppTokens.effectsSpec()) + expandVertically(AppTokens.spatialSpec()),
                 exit = fadeOut(AppTokens.effectsSpec()) + shrinkVertically(AppTokens.spatialSpec()),
             ) {
-                AppButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            when (updateState) {
-                                is SystemUpdateState.NoUpdate, is SystemUpdateState.Error -> {
-                                    checkForUpdate.check()
-                                    if (updateStateFlow.value is SystemUpdateState.UpdateAvailable) {
-                                        scrollState.animateScrollTo(0)
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    AppButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                when (updateState) {
+                                    is SystemUpdateState.NoUpdate,
+                                    is SystemUpdateState.Error,
+                                    is SystemUpdateState.Latest,
+                                    -> {
+                                        checkForUpdate.check()
+                                        if (updateStateFlow.value is SystemUpdateState.UpdateAvailable) {
+                                            scrollState.animateScrollTo(0)
+                                        }
                                     }
+                                    else -> { /* NOOP */ }
                                 }
-                                SystemUpdateState.Latest -> {
-                                    resetSystemUpdateState()
-                                }
-                                else -> { /* NOOP */ }
                             }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().padding(16.dp, 0.dp, 16.dp, 16.dp),
-                ) {
-                    Text(
-                        when (updateState) {
-                            is SystemUpdateState.NoUpdate -> "检查更新"
-                            is SystemUpdateState.Checking -> "检查中..."
-                            is SystemUpdateState.Latest -> "已经是最新版本"
-                            is SystemUpdateState.Error -> "检查更新失败，点击重试"
-                            else -> ""
                         },
-                        Modifier.padding(0.dp, 4.dp),
-                    )
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                        enabled = updateState !is SystemUpdateState.Checking,
+                    ) {
+                        Text(
+                            when (updateState) {
+                                is SystemUpdateState.NoUpdate -> "检查更新"
+                                is SystemUpdateState.Checking -> "检查中..."
+                                is SystemUpdateState.Latest -> "已是最新版本 · 点击重新检查"
+                                is SystemUpdateState.Error -> "检查更新失败，点击重试"
+                                else -> "检查更新"
+                            },
+                        )
+                    }
+                    (updateState as? SystemUpdateState.Error)?.let { error ->
+                        Text(
+                            text = friendlyUpdateErrorMessage(error.message),
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 0.dp),
+                            style = AppTheme.type.bodyMedium,
+                            color = AppTheme.colors.error,
+                        )
+                    }
                 }
             }
 
-            var reminderExpanded by remember { mutableStateOf(false) }
-            var reminderIntervalMinutes by remember {
-                mutableIntStateOf(
-                    ContinuousUsageReminderPolicy.normalizeIntervalMinutes(
-                        settings.getInt(
-                            CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY,
-                            0,
+            if (platformName == "Android") {
+                var reminderExpanded by remember { mutableStateOf(false) }
+                var reminderIntervalMinutes by remember {
+                    mutableIntStateOf(
+                        ContinuousUsageReminderPolicy.normalizeIntervalMinutes(
+                            settings.getInt(
+                                CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY,
+                                0,
+                            ),
                         ),
-                    ),
+                    )
+                }
+                val reminderOptions = listOf(
+                    0 to "关闭",
+                    15 to "每 15 分钟",
+                    30 to "每 30 分钟",
+                    60 to "每 1 小时",
                 )
-            }
-            val reminderOptions = listOf(
-                0 to "关闭",
-                15 to "每 15 分钟",
-                30 to "每 30 分钟",
-                60 to "每 1 小时",
-            )
 
-            SettingItemGroup(
-                title = "防沉迷",
-            ) {
-                SettingItem(
-                    title = { Text("防沉迷提醒") },
-                    description = { Text("你已经连续浏览知乎 N 小时 M 分钟了，休息一下吧。退出后 5 分钟内重开仍视为连续使用。") },
-                    settingKey = CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY,
-                    highlightedKey = highlightedSetting,
-                    endAction = {
-                        AppExposedDropdownMenuBox(
-                            expanded = reminderExpanded,
-                            onExpandedChange = { reminderExpanded = it },
-                        ) {
-                            AppOutlinedTextField(
-                                value = reminderOptions
-                                    .find { it.first == reminderIntervalMinutes }
-                                    ?.second ?: "关闭",
-                                onValueChange = {},
-                                readOnly = true,
-                                trailingIcon = {
-                                    AppDropdownChevron(expanded = reminderExpanded)
-                                },
-                                modifier = Modifier
-                                    .menuAnchor()
-                                    .width(160.dp),
-                            )
-                            AppExposedDropdownMenu(
+                SettingItemGroup(
+                    title = "防沉迷",
+                ) {
+                    SettingItem(
+                        title = { Text("防沉迷提醒") },
+                        description = { Text("连续浏览达到间隔时提醒休息；退出后 5 分钟内重开仍视为连续使用。") },
+                        settingKey = CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY,
+                        highlightedKey = highlightedSetting,
+                        endAction = {
+                            AppExposedDropdownMenuBox(
                                 expanded = reminderExpanded,
-                                onDismissRequest = { reminderExpanded = false },
+                                onExpandedChange = { reminderExpanded = it },
                             ) {
-                                reminderOptions.forEach { (minutes, label) ->
-                                    AppDropdownMenuItem(
-                                        text = { Text(label) },
-                                        onClick = {
-                                            reminderIntervalMinutes = minutes
-                                            settings.putInt(CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY, minutes)
-                                            reminderExpanded = false
-                                        },
-                                    )
+                                AppOutlinedTextField(
+                                    value = reminderOptions
+                                        .find { it.first == reminderIntervalMinutes }
+                                        ?.second ?: "关闭",
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    trailingIcon = {
+                                        AppDropdownChevron(expanded = reminderExpanded)
+                                    },
+                                    modifier = Modifier
+                                        .menuAnchor()
+                                        .width(160.dp),
+                                )
+                                AppExposedDropdownMenu(
+                                    expanded = reminderExpanded,
+                                    onDismissRequest = { reminderExpanded = false },
+                                ) {
+                                    reminderOptions.forEach { (minutes, label) ->
+                                        AppDropdownMenuItem(
+                                            text = { Text(label) },
+                                            onClick = {
+                                                reminderIntervalMinutes = minutes
+                                                settings.putInt(CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY, minutes)
+                                                reminderExpanded = false
+                                            },
+                                        )
+                                    }
                                 }
                             }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }
         }
     }

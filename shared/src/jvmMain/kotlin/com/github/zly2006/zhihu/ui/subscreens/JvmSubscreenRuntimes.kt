@@ -26,7 +26,7 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.updater.SemanticVersion
 import com.github.zly2006.zhihu.updater.extractGithubReleaseNotes
 import com.github.zly2006.zhihu.updater.fetchLatestZhihuRelease
-import com.github.zly2006.zhihu.updater.fetchNightlyZhihuRelease
+import com.github.zly2006.zhihu.updater.parseSha256Digest
 import com.mikepenz.aboutlibraries.Libs
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,8 +48,6 @@ actual fun rememberSystemUpdateChecker(): SystemUpdateChecker {
             override suspend fun check() {
                 checkDesktopUpdate(
                     client = accountStore.client.httpClient(),
-                    githubToken = settings.getStringOrNull("githubToken")?.takeIf { it.isNotBlank() },
-                    checkNightly = settings.getBoolean("checkNightlyUpdates", false),
                     skippedVersion = settings.getStringOrNull(PREF_SKIPPED_VERSION),
                     state = desktopSystemUpdateState,
                 )
@@ -74,14 +72,22 @@ actual fun rememberSystemUpdateVersionSkipper(): SystemUpdateVersionSkipper {
 @Composable
 actual fun rememberSystemUpdateDownloader(): SystemUpdateDownloader = remember {
     object : SystemUpdateDownloader {
-        override suspend fun download(url: String) {
+        override suspend fun download(
+            url: String,
+            sha256: String?,
+        ) {
             runCatching {
                 if (url.isBlank()) {
                     error("下载链接为空")
                 }
                 openDesktopExternalUrl(url)
             }.onFailure {
-                desktopSystemUpdateState.value = SystemUpdateState.Error(it.message ?: "无法打开浏览器")
+                val state = desktopSystemUpdateState.value
+                if (state is SystemUpdateState.UpdateAvailable) {
+                    desktopSystemUpdateState.value = state.copy(downloadError = "无法打开浏览器")
+                } else {
+                    desktopSystemUpdateState.value = SystemUpdateState.Error(it.message ?: "无法打开浏览器")
+                }
             }
         }
     }
@@ -110,49 +116,30 @@ private const val PREF_SKIPPED_VERSION = "skippedVersion"
 
 private suspend fun checkDesktopUpdate(
     client: HttpClient,
-    githubToken: String?,
-    checkNightly: Boolean,
     skippedVersion: String?,
     state: MutableStateFlow<SystemUpdateState>,
 ) {
     try {
         state.value = SystemUpdateState.Checking
         val currentVersion = SemanticVersion.fromString(desktopVersionName())
-        var latestResponse = fetchLatestZhihuRelease(client, githubToken)
-        var latestVersion = latestResponse.tagName.takeIf { it.isNotBlank() }?.let { SemanticVersion.fromString(it) }
-        var isNightly = false
-        var releaseNotes = latestResponse.body?.let(::extractGithubReleaseNotes)
+        val latestResponse = fetchLatestZhihuRelease(client)
+        val latestVersion = latestResponse.tagName.takeIf { it.isNotBlank() }?.let { SemanticVersion.fromString(it) }
+        val releaseNotes = latestResponse.body?.let(::extractGithubReleaseNotes)
 
-        if (checkNightly) {
-            runCatching {
-                fetchNightlyZhihuRelease(client, githubToken)
-            }.onSuccess { nightlyResponse ->
-                if (nightlyResponse.tagName == "nightly") {
-                    latestResponse = nightlyResponse
-                    latestVersion = SemanticVersion(
-                        allComponents = listOf(999, 0, 0),
-                        preRelease = "nightly",
-                        build = "",
-                    )
-                    isNightly = true
-                    releaseNotes = nightlyResponse.body?.let(::extractGithubReleaseNotes)
-                }
-            }
-        }
-
-        val version = latestVersion
-        if (version != null && version > currentVersion) {
-            val versionString = version.toString()
+        if (latestVersion != null && latestVersion > currentVersion) {
+            val versionString = latestVersion.toString()
             if (skippedVersion != versionString) {
                 state.value = SystemUpdateState.UpdateAvailable(
                     version = versionString,
-                    isNightly = isNightly,
                     releaseNotes = releaseNotes,
                     downloadUrl = latestResponse.htmlUrl ?: latestResponse.assets
                         .firstOrNull()
                         ?.browserDownloadUrl
                         .orEmpty(),
-                    cnDownloadUrl = latestResponse.assets.firstOrNull()?.cnDownloadUrl,
+                    sha256 = latestResponse.assets
+                        .firstOrNull()
+                        ?.digest
+                        ?.let(::parseSha256Digest),
                 )
             } else {
                 state.value = SystemUpdateState.Latest

@@ -54,10 +54,6 @@ import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 
 // 移动端帖子操作行：四个独立胶囊按钮，全部图标走 24×24 画板。
-private val ActionBarPageBackground = Color(0xFFF5F7FA)
-private val ActionBarPillBackground = Color(0xFFE0EDFF)
-private val ActionBarContentColor = Color(0xFF154066)
-
 private val ActionPillHeight = 34.dp
 private val ActionIconSize = 24.dp
 private val ActionPillHorizontalPadding = 12.dp
@@ -93,12 +89,13 @@ internal fun articleActionPalette(): ArticleActionPalette = if (ThemeManager.isD
         activeContent = AppTheme.colors.onPrimary,
     )
 } else {
+    val colors = AppTokens.articleActionLight
     ArticleActionPalette(
-        background = ActionBarPageBackground,
-        pill = ActionBarPillBackground,
-        content = ActionBarContentColor,
-        activePill = ActionBarContentColor,
-        activeContent = ActionBarPillBackground,
+        background = colors.pageBackground,
+        pill = colors.pillBackground,
+        content = colors.content,
+        activePill = colors.content,
+        activeContent = colors.pillBackground,
     )
 }
 

@@ -123,7 +123,10 @@ actual fun rememberSystemUpdateDownloader(): SystemUpdateDownloader {
     val context = LocalContext.current
     return remember(context) {
         object : SystemUpdateDownloader {
-            override suspend fun download(url: String) = UpdateManager.downloadUpdate(context, url)
+            override suspend fun download(
+                url: String,
+                sha256: String?,
+            ) = UpdateManager.downloadUpdate(context, url, sha256)
         }
     }
 }
@@ -159,12 +162,12 @@ private fun UpdateState.toSystemUpdateState(): SystemUpdateState = when (this) {
     UpdateState.Latest -> SystemUpdateState.Latest
     is UpdateState.UpdateAvailable -> SystemUpdateState.UpdateAvailable(
         version = version.toString(),
-        isNightly = isNightly,
         releaseNotes = releaseNotes,
         downloadUrl = downloadUrl,
-        cnDownloadUrl = cnDownloadUrl,
+        sha256 = sha256,
+        downloadError = downloadError,
     )
-    UpdateState.Downloading -> SystemUpdateState.Downloading
+    is UpdateState.Downloading -> SystemUpdateState.Downloading(progress)
     is UpdateState.Downloaded -> SystemUpdateState.Downloaded
     is UpdateState.Error -> SystemUpdateState.Error(message)
 }

@@ -179,6 +179,13 @@ data class AppFormMetrics(
  * 用 staticCompositionLocalOf：spec 调用点极多，动态 local 会让每个读取点都订阅失效。
  * 主题外默认 false（保留动效）。
  */
+@Immutable
+data class AppArticleActionColors(
+    val pageBackground: Color,
+    val pillBackground: Color,
+    val content: Color,
+)
+
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /** 二级预览正文高对比文字色（亮 #2E3138 / 暗 #D7DCE6 / OLED #DCE1EB）。 */
@@ -193,6 +200,13 @@ object AppTokens {
 
     /** 语义色：成功、危险、收藏、喜欢等状态固定色。 */
     val semantic: AppSemanticColors = AppSemanticColors()
+
+    /** 帖子操作行亮色色组；深色由 ArticleActionPalette 走主题角色。 */
+    val articleActionLight: AppArticleActionColors = AppArticleActionColors(
+        pageBackground = ArticleActionPageBackgroundLight,
+        pillBackground = ArticleActionPillBackgroundLight,
+        content = ArticleActionContentLight,
+    )
 
     /** 信息流条目尺寸（署名头像、行距、缩略图、眉题/标题/署名间距等）。 */
     val feed: AppFeedMetrics = AppFeedMetrics()

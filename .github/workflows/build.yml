@@ -1,11 +1,6 @@
 name: Nightly Builds
 
 on:
-  push:
-    branches:
-      - master
-    tags:
-      - '*'
   workflow_dispatch:
 
 permissions:
@@ -14,13 +9,13 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/my-build-action.yml
-    if: startsWith(github.ref, 'refs/heads')
+    if: github.repository == 'zly2006/zhihu-plus-plus' && startsWith(github.ref, 'refs/heads')
     with:
       name: 'Nightly Builds'
     secrets: inherit
   build_minified_release:
     uses: ./.github/workflows/my-build-action.yml
-    if: startsWith(github.ref, 'refs/heads/')
+    if: github.repository == 'zly2006/zhihu-plus-plus' && startsWith(github.ref, 'refs/heads/')
     with:
       name: 'Minified Builds'
       minify: true
@@ -28,7 +23,7 @@ jobs:
     secrets: inherit
   release:
     uses: ./.github/workflows/my-build-action.yml
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    if: github.repository == 'zly2006/zhihu-plus-plus' && github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/')
     with:
       name: 'Release'
       release: true

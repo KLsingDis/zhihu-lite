@@ -70,7 +70,6 @@ import com.github.zly2006.zhihu.ui.icons.ContentCopy
 import com.github.zly2006.zhihu.ui.icons.DesktopWindows
 import com.github.zly2006.zhihu.ui.icons.Edit
 import com.github.zly2006.zhihu.ui.icons.FilterCenterFocus
-import com.github.zly2006.zhihu.ui.icons.Flag
 import com.github.zly2006.zhihu.ui.icons.GetApp
 import com.github.zly2006.zhihu.ui.icons.Share
 import com.github.zly2006.zhihu.ui.icons.ThumbUp
@@ -99,7 +98,6 @@ fun ArticleActionsMenu(
     showMenu: Boolean,
     onDismissRequest: () -> Unit,
     onSummaryRequest: () -> Unit,
-    onAigcFlagRequest: () -> Unit,
     onExportRequest: () -> Unit,
     onSetImmersiveDoubleTap: () -> Unit = {},
     onBlockContent: ((ContentBlockTarget) -> Unit)? = null,
@@ -403,16 +401,6 @@ fun ArticleActionsMenu(
             onClick = {
                 onDismissRequest()
                 onSummaryRequest()
-            },
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-        MenuActionButton(
-            icon = AppIcons.Flag,
-            text = "标记疑似 AIGC",
-            onClick = {
-                onDismissRequest()
-                onAigcFlagRequest()
             },
         )
 

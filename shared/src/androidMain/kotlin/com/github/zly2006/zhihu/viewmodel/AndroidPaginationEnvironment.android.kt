@@ -29,7 +29,6 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
@@ -42,9 +41,7 @@ import com.github.zly2006.zhihu.account.accountHttpClientEngineForTesting
 import com.github.zly2006.zhihu.account.androidZhihuAccountStore
 import com.github.zly2006.zhihu.account.requestRiskControlPrompt
 import com.github.zly2006.zhihu.account.toRiskControlPrompt
-import com.github.zly2006.zhihu.data.AIGC_MARKING_ENABLED_PREFERENCE_KEY
 import com.github.zly2006.zhihu.data.AccountData
-import com.github.zly2006.zhihu.data.AigcVoteVoter
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.data.Feed
 import com.github.zly2006.zhihu.data.FeedDisplayItem
@@ -112,7 +109,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
-import java.util.UUID
 import com.github.zly2006.zhihu.navigation.Article as ArticleDestination
 import com.github.zly2006.zhihu.util.buildArticleExportHtml as buildAndroidArticleExportHtml
 import io.ktor.http.ContentType as KtorContentType
@@ -120,10 +116,6 @@ import io.ktor.http.ContentType as KtorContentType
 interface AndroidContextPaginationEnvironment : PaginationEnvironment {
     val context: Context
 }
-
-private const val AIGC_VOTE_CLIENT_ID_KEY = "aigcVoteClientId"
-internal const val AIGC_VOTE_SERVER_URL_KEY = "aigcVoteServerUrl"
-private const val DEFAULT_ANDROID_AIGC_VOTE_SERVER_URL = "https://aigc-vote.ai.fintechedu.cn"
 
 open class SharedAndroidPaginationEnvironment(
     override val context: Context,
@@ -138,13 +130,6 @@ open class SharedAndroidPaginationEnvironment(
     private val historyStorage by lazy { LocalHistoryStore.forFile(context.filesDir.resolve("history.json").absolutePath) }
     private val settingsStore by lazy { androidSettingsStore(context) }
     private val userMessageSink by lazy { androidUserMessageSink(context) }
-    private val aigcVoteClient = lazy {
-        HttpClient {
-            install(ContentNegotiation) {
-                json(json)
-            }
-        }
-    }
 
     // 游客也走账号客户端：退出登录时保留的 d_c0 需要参与 x-zse-96 签名，
     // 否则知乎会把公开接口判成 anticrawl（403），首页和搜索直接不可用。
@@ -174,40 +159,8 @@ open class SharedAndroidPaginationEnvironment(
     override fun httpClient(profile: ZhihuRequestProfile): HttpClient = accountClient?.httpClient(profile) ?: if (profile == ZhihuRequestProfile.Mobile) guestMobileClient.value else guestWebClient.value
 
     override fun close() {
-        if (aigcVoteClient.isInitialized()) aigcVoteClient.value.close()
-    }
-
-    override fun isAigcVoteEnabled(): Boolean =
-        settingsStore.getBoolean(AIGC_MARKING_ENABLED_PREFERENCE_KEY, false)
-
-    override fun aigcVoteHttpClient(): HttpClient = aigcVoteClient.value
-
-    override fun aigcVoteBaseUrl(): String = aigcVoteServerUrl()
-
-    override fun aigcVoteClientId(): String = aigcVoteClientIdValue()
-
-    override fun aigcVoteVoter(): AigcVoteVoter? =
-        AccountData.data.self?.let { self ->
-            AigcVoteVoter(
-                id = self.id,
-                name = self.name,
-                urlToken = self.urlToken,
-                avatarUrl = self.avatarUrl,
-            )
-        }
-
-    private fun aigcVoteServerUrl(): String =
-        settingsStore
-            .getString(AIGC_VOTE_SERVER_URL_KEY, DEFAULT_ANDROID_AIGC_VOTE_SERVER_URL)
-            .ifBlank { DEFAULT_ANDROID_AIGC_VOTE_SERVER_URL }
-
-    private fun aigcVoteClientIdValue(): String {
-        settingsStore.getStringOrNull(AIGC_VOTE_CLIENT_ID_KEY)?.takeIf { it.isNotBlank() }?.let {
-            return it
-        }
-        val id = UUID.randomUUID().toString()
-        settingsStore.putString(AIGC_VOTE_CLIENT_ID_KEY, id)
-        return id
+        if (guestWebClient.isInitialized()) guestWebClient.value.close()
+        if (guestMobileClient.isInitialized()) guestMobileClient.value.close()
     }
 
     override suspend fun handleFetchFailure(
@@ -727,9 +680,7 @@ class SharedAndroidNotificationEnvironment(
 @Composable
 actual fun rememberPaginationEnvironment(allowGuestAccess: Boolean): PaginationEnvironment {
     val context = LocalContext.current
-    val environment = remember(context, allowGuestAccess) { SharedAndroidPaginationEnvironment(context, allowGuestAccess) }
-    DisposableEffect(environment) { onDispose { environment.close() } }
-    return environment
+    return remember(context, allowGuestAccess) { SharedAndroidPaginationEnvironment(context, allowGuestAccess) }
 }
 
 private fun Context.canSafelyShowDialog(): Boolean {
