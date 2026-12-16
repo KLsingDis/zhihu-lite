@@ -272,6 +272,16 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 发版坑：`gh` 默认仓库取自 `upstream`（`zly2006/zhihu-plus-plus`），操作 `KLsingDis/zhihu-lite` 必须显式 `--repo KLsingDis/zhihu-lite`；GitHub 发版仓 `master` 不会随 Gitee 自动同步，打 tag 前需先把构建提交推到 GitHub `master`。
 - `1.1.0` / `1.0.0` / `0.32.2` 目前均为 draft，未动。
 
+**1.2.1 正式发布（2026-12-16）**：发布底栏配色/图标高度统一、已关注作者隐藏拉黑按钮、应用显示名更名「知乎lite」的补丁版。
+
+- 资产与本地签名包逐字节一致（两包均为 `versionName=1.2.1` / `versionCode=10201`、`application-label=知乎lite`、无 `DEBUGGABLE`，签名证书 SHA-256 仍为 `7baa8f10…428fab`）：
+  - `zhihu-lite.apk`，4,246,787 B，`sha256:02286e91…0b0aac`（`com.klsing.zhihu.lite`）
+  - `zhihu-full.apk`，44,427,156 B，`sha256:e15b67dc…ecac0`（`com.klsing.zhihu`，`arm64-v8a`）
+  - contentType 均为 `application/vnd.android.package-archive`。
+- tag `1.2.1` 指向构建提交 `fe49992c88f3fbecc1583f0c999eebc91e0b1217`（包内 `GIT_HASH=fe49992`）；Gitee `origin/master`、GitHub `master` 与本记录所在提交同步；匿名 `releases/latest` 实测返回 `1.2.1`。
+- 模拟器冒烟：`zhihu-lite.apk` 覆盖安装到 `pixel36` 成功，版本显示 `10201 / 1.2.1`。
+- 状态复核：`1.2.0` 在 12-15 发布后现已回退为 draft（原因未查明），`latest` 目前为 `1.2.1`；`1.1.0` / `1.0.0` / `0.32.2` 仍为 draft。
+
 已知缺口（当时记录不修，后经用户裁决=修、已另立提交修复）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。定因、六处修复、JVM 取证与基线对照见 `docs/motion-e13-plan.md` §八；真机回归清单仍待设备许可。
 
 macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧验证留待 mac 设备（见阻塞项）。
