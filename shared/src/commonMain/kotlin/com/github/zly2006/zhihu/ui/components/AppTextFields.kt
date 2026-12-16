@@ -199,6 +199,8 @@ private fun StyledTextFieldContainer(
             shape = fieldShape,
             color = containerColor.copy(alpha = if (enabled) 1f else 0.5f),
             border = BorderStroke(if (focused || isError) 1.5.dp else 0.5.dp, borderColor),
+            // 让内容盒继承 48dp 最小高度，输入文字在盒内垂直居中而不是顶对齐后再在底部留白。
+            propagateMinConstraints = true,
         ) {
             Box(
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),

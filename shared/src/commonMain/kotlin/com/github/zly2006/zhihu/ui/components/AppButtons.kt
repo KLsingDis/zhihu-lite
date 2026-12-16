@@ -397,20 +397,25 @@ fun AppExtendedFloatingActionButton(
         contentColor = contentColor,
         shadowElevation = shadowElevation,
         interactionSource = source,
+        // 最小高度由 Surface 的 defaultMinSize 提供，必须传给内容 Row，否则内容按自身高度
+        // 顶对齐在 56dp 胶囊里（写回答/写想法页右侧的预览、图片、草稿按钮）。
+        propagateMinConstraints = true,
     ) {
-        // animateContentSize 必须挂内容 Row：挂 Surface modifier 会把内层 shadow 的绘制裁进
-        // 动画边界，6dp 浮起阴影整体消失且尺寸收敛后也不恢复（E14-c shadowProbe 隔离实证：
-        // 裸 Surface 四边阴影完整，+animateContentSize 零阴影）。外层尺寸随 Row 动画逐帧包裹。
-        Row(
-            modifier = Modifier
-                .animateContentSize(AppTokens.fastSpatialSpec())
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            icon()
-            if (expanded) {
-                text()
+        ProvideTextStyle(AppTheme.type.labelLarge.copy(textAlign = TextAlign.Center)) {
+            // animateContentSize 必须挂内容 Row：挂 Surface modifier 会把内层 shadow 的绘制裁进
+            // 动画边界，6dp 浮起阴影整体消失且尺寸收敛后也不恢复（E14-c shadowProbe 隔离实证：
+            // 裸 Surface 四边阴影完整，+animateContentSize 零阴影）。外层尺寸随 Row 动画逐帧包裹。
+            Row(
+                modifier = Modifier
+                    .animateContentSize(AppTokens.fastSpatialSpec())
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            ) {
+                icon()
+                if (expanded) {
+                    text()
+                }
             }
         }
     }
