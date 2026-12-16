@@ -291,6 +291,17 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - tag `1.2.2` 指向构建提交 `69d082314527f40167e3fc08245698901c0f45f0`（包内 `GIT_HASH=69d0823`）；Gitee `origin/master` 与 GitHub `master` 同步。
 - 模拟器冒烟：`zhihu-lite.apk` 覆盖安装到 `pixel36` 成功，版本显示 `10202 / 1.2.2`。
 
+**1.2.3 正式发布（2026-12-16）**：全局审阅收尾——按钮文字居中与设置页一致性、删除失效入口与远程 AIGC 标记、更新检查/下载镜像回退与进度/校验。方案与审阅记录见 `docs/global-review-1.2.3-plan.md`。
+
+- 资产与本地签名包逐字节一致（两包均为 `versionName=1.2.3` / `versionCode=10203`、`application-label=知乎lite`、无 `DEBUGGABLE`，签名证书 SHA-256 仍为 `7baa8f10…428fab`）：
+  - `zhihu-lite.apk`，4,228,484 B，`sha256:4a3dd920…1941a0`（`com.klsing.zhihu.lite`）
+  - `zhihu-full.apk`，44,408,565 B，`sha256:1739315c…852132`（`com.klsing.zhihu`，`arm64-v8a`）
+  - contentType 均为 `application/vnd.android.package-archive`。
+- tag `1.2.3` 指向构建提交 `9b88243c564fabcc4de0854db117be47c39eff64`（包内 `GIT_HASH=9b88243`）；Gitee `origin/master` 与 GitHub `master` 同步。
+- 匿名 `releases/latest` 与 `gh-proxy.com` 镜像 API 均返回 `1.2.3`；`ghfast.top` 镜像下载 `zhihu-lite.apk` 的 SHA-256 与 Release 摘要、本地签名包一致。
+- 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`（含新增镜像/摘要/偏好清理单测）、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs` 全绿；临时 JVM 居中用例验证按钮与登录页文字居中后已删除。
+- 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）；macOS/iOS 原生目标本机无法编译，删除 expect/actual 后以静态检索复核。
+
 已知缺口（当时记录不修，后经用户裁决=修、已另立提交修复）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。定因、六处修复、JVM 取证与基线对照见 `docs/motion-e13-plan.md` §八；真机回归清单仍待设备许可。
 
 macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧验证留待 mac 设备（见阻塞项）。
