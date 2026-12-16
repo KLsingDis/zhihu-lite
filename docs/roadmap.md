@@ -302,6 +302,17 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`（含新增镜像/摘要/偏好清理单测）、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs` 全绿；临时 JVM 居中用例验证按钮与登录页文字居中后已删除。
 - 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）；本版本后续按用户裁决移除 macOS / iOS 目标与相关代码、文档，保留 Android 与桌面 JVM。
 
+**1.2.4 正式发布（2026-12-16）**：移除 macOS / iOS 平台代码与文档，修复写回答 / 写想法页右侧扩展悬浮按钮与输入框内容顶端对齐。
+
+- 资产与本地签名包逐字节一致（两包均为 `versionName=1.2.4` / `versionCode=10204`、`application-label=知乎lite`、无 `DEBUGGABLE`，签名证书 SHA-256 仍为 `7baa8f10…428fab`）：
+  - `zhihu-lite.apk`，4,228,480 B，`sha256:501c068f…264896`（`com.klsing.zhihu.lite`）
+  - `zhihu-full.apk`，44,408,561 B，`sha256:e4bc944a…b11344`（`com.klsing.zhihu`，`arm64-v8a`）
+  - contentType 均为 `application/vnd.android.package-archive`。
+- tag `1.2.4` 指向构建提交 `c2acffb5cc939fe06a2a79142ddbe9b8138cfa6e`（包内 `GIT_HASH=c2acffb5`）；Gitee `origin/master` 与 GitHub `master` 同步。
+- 匿名 `releases/latest` 与 `gh-proxy.com` 镜像 API 均返回 `1.2.4`。
+- 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs` 全绿；临时 JVM 布局用例验证扩展 FAB 与底栏按钮居中后已删除。
+- 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）。
+
 已知缺口（当时记录不修，后经用户裁决=修、已另立提交修复）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。定因、六处修复、JVM 取证与基线对照见 `docs/motion-e13-plan.md` §八；真机回归清单仍待设备许可。
 
 ### 登录与未登录态改造（`handoff/2026-12-05-login-redesign`）的完成记录
