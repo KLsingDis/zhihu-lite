@@ -148,7 +148,7 @@
 | Snackbar | spatial 从底部滑入，可撤销 |
 | 骨架呼吸 | tween 900ms 反向无限，透明度 0.06→0.12 |
 
-**减少动效**：系统开启「移除动画 / 减少动态效果」时（Android 读 `ANIMATOR_DURATION_SCALE==0` 实时跟随；macOS 读辅助功能开关；JVM 桌面恒关），`AppTokens.spatialSpec()` / `fastSpatialSpec()` 与 InkIndication alpha 过渡集中退化为 `snap()`，effects 过渡保留。信号由主题根读取一次、经 `LocalReduceMotion` 注入。边界：显式 `tween` 的空间动画与第三方库内置动效不在集中退化范围内。
+**减少动效**：系统开启「移除动画 / 减少动态效果」时（Android 读 `ANIMATOR_DURATION_SCALE==0` 实时跟随；JVM 桌面恒关），`AppTokens.spatialSpec()` / `fastSpatialSpec()` 与 InkIndication alpha 过渡集中退化为 `snap()`，effects 过渡保留。信号由主题根读取一次、经 `LocalReduceMotion` 注入。边界：显式 `tween` 的空间动画与第三方库内置动效不在集中退化范围内。
 
 ## 六、间距与排版
 
@@ -165,7 +165,7 @@
 | 大标题 | 26sp / Bold | 页标题（现状保留） |
 | 分组标题 / 说明 | 13sp / SemiBold / Normal | 设置页 |
 
-字重上限 **600**（E10 裁决：中文 700 在桌面/macOS 合成加粗糊笔画）。系统字体，零打包成本。长文本必须给上限并省略；截断只允许发生在摘要行数，不允许切掉元数据行。字号/行高偏好（PREF_FONT_SIZE/PREF_LINE_HEIGHT）只缩放内容层，眉题与元数据行不随缩放。类型词每卡只出现一次（眉题蓝）；署名行 details 为纯计数（E14-a 用户裁决）。
+字重上限 **600**（E10 裁决：中文 700 在桌面 JVM 合成加粗糊笔画）。系统字体，零打包成本。长文本必须给上限并省略；截断只允许发生在摘要行数，不允许切掉元数据行。字号/行高偏好（PREF_FONT_SIZE/PREF_LINE_HEIGHT）只缩放内容层，眉题与元数据行不随缩放。类型词每卡只出现一次（眉题蓝）；署名行 details 为纯计数（E14-a 用户裁决）。
 
 ### Expressive 双层字阶（E10，不动）
 
@@ -263,7 +263,7 @@
 | E14-0 语言基座 | 种子色板 + InkIndication + L1 基元 + import 门禁 + 本文重写 | **已提交（亮暗色板 + 去涟漪反馈签核通过）** |
 | E14-a feed 身份 | FeedCard 杂志式单列重写、眉题类型推导、AppFeedMetrics 新值 | 已提交（门禁与性能 A/B 绿；11 场景截图核对通过；眉题唯一类型词裁决落地） |
 | E14-b 导航与刷新 | 底栏/rail/顶栏/Scaffold 自建、双击刷新、删 feed 球 ×5 | 代码已落地（双击状态机单测 8 例、锚点迁移、白名单收缩）；眉线截图签核通过（2026-12-04），真机验收通过（2026-12-04：眉线选中态、双击刷新回顶+拉新） |
-| E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 代码已落地（15 控件自建 + 23 文件迁移 + app 2 处补漏；5 缺陷像素实证闭环、键盘走查 9/9、衬环裁决落地 §三）；矩阵截图签核通过（2026-12-04），真机走查通过（2026-12-04：账号页 / 外观页控件），full/macOS 阻塞记 roadmap |
+| E14-c 控件与设置页 | T2 控件全自建、SettingItem 内部换新 | 代码已落地（15 控件自建 + 23 文件迁移 + app 2 处补漏；5 缺陷像素实证闭环、键盘走查 9/9、衬环裁决落地 §三）；矩阵截图签核通过（2026-12-04），真机走查通过（2026-12-04：账号页 / 外观页控件），full 阻塞记 roadmap |
 | E14-d 弹层与反馈 | Dialog/菜单/sheet/snackbar/DatePicker/下拉 indicator；sheet internal API 欠债清偿 | 已提交（d1 触觉门控与接线、d2 弹层外观自建、d3 sheet 重建与 internal API 清偿；24dp 顶角 + `surfaceContainerHigh` 亮暗两图签核通过 2026-12-04；真机触觉四象限与 sheet 拖拽/嵌套滚动回归阻塞待设备） |
 | E14-e 图标与品牌 | Phosphor Bold 重生成、品牌图标换用户定稿原画 | 已提交（品牌图标：原画不改不重绘、monochrome 删除、launcher 真机掩膜观感签核通过 2026-12-04；Phosphor Bold：105 属性全组重生成，18/20/24dp 亮暗四图签核通过 2026-12-05，无图标需回退 Regular） |
 | E14-f 收口 | 业务页 M3 直连扫尾、白名单定稿、文档收口、5 秒盲测 | f1–f4b 已提交：token 门面与 4 基元换 import、badge/下拉刷新/顶栏/下拉锚点/sheet/列表行自建、平台面与测试面迁移、白名单 119→32 定稿、文档收口；真机走查与盲测仍受设备/素材阻塞 |

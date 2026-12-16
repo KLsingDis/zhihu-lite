@@ -97,7 +97,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.github.zly2006.zhihu.platform.PlatformPredictiveBackHandler
 import com.github.zly2006.zhihu.platform.exportTestTagsForUiAutomation
-import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Surface
@@ -221,28 +220,16 @@ fun MyModalBottomSheet(
 
     if (usePlatformWindow) {
         val dialogContent: @Composable () -> Unit = { SheetContent() }
-        if (platformName == "macOS") {
-            MacosModalBottomSheetDialog(
-                properties = properties,
-                contentColor = contentColor,
-                onDismissRequest = {
-                    scope.launch { m3SheetState.hide() }.invokeOnCompletion { onDismissRequest() }
-                },
-                predictiveBackProgress = predictiveBackProgress,
-                content = dialogContent,
-            )
-        } else {
-            ModalBottomSheetDialog(
-                properties = properties.toPlatform(),
-                contentColor = contentColor,
-                onDismissRequest = {
-                    // 修复返回键需要按两次才关闭的问题。
-                    scope.launch { m3SheetState.hide() }.invokeOnCompletion { onDismissRequest() }
-                },
-                predictiveBackProgress = predictiveBackProgress,
-                content = dialogContent,
-            )
-        }
+        ModalBottomSheetDialog(
+            properties = properties.toPlatform(),
+            contentColor = contentColor,
+            onDismissRequest = {
+                // 修复返回键需要按两次才关闭的问题。
+                scope.launch { m3SheetState.hide() }.invokeOnCompletion { onDismissRequest() }
+            },
+            predictiveBackProgress = predictiveBackProgress,
+            content = dialogContent,
+        )
     } else {
         PlatformPredictiveBackHandler(
             enabled = properties.shouldDismissOnBackPress && m3SheetState.targetValue != Hidden,
@@ -260,16 +247,6 @@ fun MyModalBottomSheet(
         LaunchedEffect(m3SheetState) { m3SheetState.show() }
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal expect fun MacosModalBottomSheetDialog(
-    onDismissRequest: () -> Unit,
-    contentColor: Color,
-    properties: AppModalBottomSheetProperties,
-    predictiveBackProgress: Animatable<Float, AnimationVector1D>,
-    content: @Composable () -> Unit,
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

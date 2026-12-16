@@ -55,8 +55,6 @@ dependencies {
     val osArch = System.getProperty("os.arch").lowercase()
     val fxClassifier =
         when {
-            osName.contains("mac") && (osArch == "aarch64" || osArch == "arm64") -> "mac-aarch64"
-            osName.contains("mac") -> "mac"
             osName.contains("win") -> "win"
             osName.contains("linux") && (osArch == "aarch64" || osArch == "arm64") -> "linux-aarch64"
             else -> "linux"
@@ -73,16 +71,12 @@ fun currentDesktopNativeExcludes(): List<String> {
     val isArm64 = osArch == "aarch64" || osArch == "arm64"
     val sqliteTarget =
         when {
-            osName.contains("mac") && isArm64 -> "osx_arm64"
-            osName.contains("mac") -> "osx_x64"
             osName.contains("win") -> "windows_x64"
             osName.contains("linux") && isArm64 -> "linux_arm64"
             else -> "linux_x64"
         }
     val skikoTarget =
         when {
-            osName.contains("mac") && isArm64 -> "macos-arm64"
-            osName.contains("mac") -> "macos-x64"
             osName.contains("win") -> "windows-x64"
             osName.contains("linux") && isArm64 -> "linux-arm64"
             else -> "linux-x64"
@@ -91,16 +85,12 @@ fun currentDesktopNativeExcludes(): List<String> {
         listOf(
             "natives/linux_arm64/**",
             "natives/linux_x64/**",
-            "natives/osx_arm64/**",
-            "natives/osx_x64/**",
             "natives/windows_x64/**",
         )
     val skikoNatives =
         listOf(
             "libskiko-linux-arm64.so",
             "libskiko-linux-x64.so",
-            "libskiko-macos-arm64.dylib",
-            "libskiko-macos-x64.dylib",
             "skiko-windows-x64.dll",
         )
 
@@ -126,7 +116,7 @@ compose.desktop {
 
         nativeDistributions {
             // 对外发布的安装形式：Windows 用 MSI，Linux 用 AppImage（由 CI 用 appimagetool
-            // 把 jpackage 的 app-image 目录封装成单文件）。macOS 走 macosApp 的 Kotlin/Native 构建。
+            // 把 jpackage 的 app-image 目录封装成单文件）。
             targetFormats(TargetFormat.AppImage, TargetFormat.Msi)
             packageName = "知乎lite"
             packageVersion = desktopPackageVersion

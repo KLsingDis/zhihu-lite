@@ -64,17 +64,6 @@ kotlin {
         }
     }
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64(),
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "SharedLocalDb"
-            isStatic = true
-        }
-    }
-    macosArm64()
-
     sourceSets {
         commonMain.dependencies {
             api("androidx.room:room-runtime:2.8.4")
@@ -87,14 +76,10 @@ kotlin {
         jvmMain.dependencies {
             implementation("androidx.sqlite:sqlite-bundled:2.6.2")
         }
-        nativeMain.dependencies {
-            implementation("androidx.sqlite:sqlite-bundled:2.6.2")
-        }
     }
 }
 
 dependencies {
     add("kspAndroid", "androidx.room:room-compiler:2.8.4")
     add("kspJvm", "androidx.room:room-compiler:2.8.4")
-    add("kspMacosArm64", "androidx.room:room-compiler:2.8.4")
 }

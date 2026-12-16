@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -55,11 +55,6 @@ jobs:
         id: desktop_suffix
         shell: bash
         run: |
-          if [[ "$RUNNER_OS" == "macOS" ]]; then
-            echo "suffix=macos-arm64" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
           arch="$(uname -m)"
           case "$arch" in
             x86_64|amd64) arch="x64" ;;
@@ -73,7 +68,6 @@ jobs:
           echo "suffix=$os-$arch" >> "$GITHUB_OUTPUT"
 
       - name: Build desktop distribution
-        if: runner.os != 'macOS'
         shell: bash
         run: ./gradlew ${{ inputs.args }} :desktopApp:packageReleaseDistributionForCurrentOS
 
@@ -146,39 +140,11 @@ jobs:
           rm -rf "$RUNNER_TEMP/squashfs-root"
 
       - name: Upload desktop package
-        if: runner.os != 'macOS'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.name }}-desktop-${{ steps.desktop_suffix.outputs.suffix }}
           path: desktopApp/build/upload/*
           if-no-files-found: error
-
-      - name: Build and package macOS Kotlin/Native app
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          ./gradlew -Dorg.gradle.jvmargs="-Xmx5120m -Dfile.encoding=UTF-8" ${{ inputs.args }} :macosApp:packageReleaseMacosApp :macosUiDebug:verifyMacosReleaseIsolation
-
-          app_bundle="macosApp/build/bin/macosArm64/releaseApp/这也.app"
-          app_executable="$app_bundle/Contents/MacOS/ZhihuPlusPlus"
-          app_archive="desktopApp/build/upload/qingyue-desktop-${{ steps.desktop_suffix.outputs.suffix }}.app.zip"
-          extracted_dir="$RUNNER_TEMP/zhihu-native-release"
-
-          test -d "$app_bundle"
-          /usr/bin/file "$app_executable" | grep -q 'Mach-O 64-bit executable arm64'
-          /usr/bin/codesign --verify --deep --strict "$app_bundle"
-
-          mkdir -p desktopApp/build/upload
-          /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app_bundle" "$app_archive"
-          /usr/bin/ditto -x -k "$app_archive" "$extracted_dir"
-          /usr/bin/codesign --verify --deep --strict "$extracted_dir/这也.app"
-
-      - name: Upload macOS Kotlin/Native app
-        if: runner.os == 'macOS'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ inputs.name }}-desktop-${{ steps.desktop_suffix.outputs.suffix }}
-          path: desktopApp/build/upload/qingyue-desktop-${{ steps.desktop_suffix.outputs.suffix }}.app.zip
 
   build:
     name: Build Android App
@@ -414,7 +380,6 @@ jobs:
             app/build/upload/qingyue-full.apk
             app/build/upload/qingyue-desktop-*.AppImage
             app/build/upload/qingyue-desktop-*.msi
-            app/build/upload/qingyue-desktop-*.app.zip
           fail_on_unmatched_files: true
           prerelease: true
       - name: Generate release notes
@@ -456,6 +421,5 @@ jobs:
             app/build/upload/qingyue-full.apk
             app/build/upload/qingyue-desktop-*.AppImage
             app/build/upload/qingyue-desktop-*.msi
-            app/build/upload/qingyue-desktop-*.app.zip
           fail_on_unmatched_files: true
           prerelease: false

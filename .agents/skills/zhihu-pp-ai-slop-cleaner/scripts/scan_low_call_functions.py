@@ -25,8 +25,6 @@ DEFAULT_SOURCE_ROOTS = (
     "shared/src/commonMain/kotlin",
     "shared/src/androidMain/kotlin",
     "shared/src/jvmMain/kotlin",
-    "shared/src/iosMain/kotlin",
-    "shared/src/nativeMain/kotlin",
     "desktopApp/src/main/kotlin",
     "app/src/test/java",
     "app/src/test/kotlin",

@@ -83,7 +83,7 @@ object ThemeManager {
     }
 
     /**
-     * 各平台入口不一定都会显式加载主题（桌面和 macOS 此前就漏了，
+     * 各平台入口不一定都会显式加载主题（桌面此前就漏了，
      * 用户改完主题重启后一直用默认值）。主题第一次组合时兜底读取一次持久化设置；
      * 已经显式 [load] 过的平台不会被覆盖，测试里预置的快照也不会被磁盘内容顶掉。
      */
@@ -128,6 +128,7 @@ private val REMOVED_PREFERENCE_KEYS = listOf(
     "enable_predictive_back",
     "allowCrashReport",
     "crashReportInstallId",
+    "macosQuitOnWindowClose",
 )
 
 internal fun purgeRemovedPreferences(settings: SettingsStore) {

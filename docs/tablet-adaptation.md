@@ -102,7 +102,7 @@
 5. **评论 supporting pane**：≥1200dp 默认展开 360dp，栏头折叠按钮，偏好写设置。✅ 已完成（第三栏用 `CommentScreenComponent` 的 `SupportingPane` 呈现，子评论在栏内切换；折叠写 `commentSupportingPaneExpanded`，正文评论按钮可重新展开；「栏打开时禁用翻页」的联动随翻页组删除一并移除）
 6. **折叠屏避让**：`HingeInfo` 遮挡区当间距。✅ 已完成（`currentOccludingHingeWidth()` 作为分栏线最小宽度，列表计算、拖拽与浮层偏移共用同一宽度；无铰链时仍是 16dp）
 7. **设置迁移**：旧双栏 key → 「强制单栏」key（Q14 映射），设置页文案同步改。✅ 已完成（`readForceSingleColumn()` 首次读取时迁移并删除旧 key；开关改为「强制单栏」，默认关闭即自动分栏；设置搜索同步）
-8. **杂项**：`CaptureActivity` 删 portrait 锁；桌面 `Window` 默认 1280×800。✅ 已完成（扫码页横屏交给系统；JVM 桌面首启 1280×800。macOS 原生窗口默认尺寸需 Mac 环境核对，未在本机改动）
+8. **杂项**：`CaptureActivity` 删 portrait 锁；桌面 `Window` 默认 1280×800。✅ 已完成（扫码页横屏交给系统；JVM 桌面首启 1280×800）
 9. **输入设备最小集**（Q6）：Esc 返回、可点元素 hover 态、右键 = 长按菜单；不做方向键遍历 / Space 翻页 / Ctrl+滚轮缩放。✅ 已完成（Esc 沿用 Compose Multiplatform 桌面 BackHandler：`BackNavigationEventInput` 把 Esc KeyDown 映射为返回，未改代码；新增 `Modifier.secondaryClickAsLongPress` 只接管鼠标次键，接入评论图片、设置页版本号、图片查看器三处（悬浮翻页按钮曾是其第四处消费者，已随翻页组删除）；其余可点元素用 M3 默认 indication）
 10. **测试**：`AdaptiveListDetailTest` 扩 600/839/840/1200 与高度 Compact 边界；18 张截图人工核对后删除用例。✅ 已完成（断点边界落在 `AppWindowSizeClassTest`：599/600、839/840、1199/1200、479/480 与铰链/限宽常量；截图核对记录见下）
 

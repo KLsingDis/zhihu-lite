@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavBackStackEntry
 import com.github.zly2006.zhihu.viewmodel.sharedArticleAnswerSwitchState
 
-// 主壳页面栈的统一转场（E11-4）。此前 Android / Desktop / macOS 三个 adapter 各持一份
+// 主壳页面栈的统一转场（E11-4）。此前 Android / Desktop 两个 adapter 各持一份
 // 逐字相同的 `tween(300)` 副本，动效曲线也绕开了设计系统；这里收敛为唯一实现，
 // 曲线一律传入 `AppTokens.spatialSpec` / `AppTokens.effectsSpec`。
 

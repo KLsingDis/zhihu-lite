@@ -25,6 +25,6 @@ import com.github.zly2006.zhihu.navigation.NavDestination
  *
  * 详情页 `loadArticle` 走同一个 `ContentDetailCache`，会 join 这里发起的 in-flight 请求，
  * 把「列表摘要 → 完整正文」的替换提前到页面转场期间，减少进入正文后的高度重排。
- * 平台没有提供实现时（桌面 / macOS / 测试宿主）保持 null，行为与之前完全一致。
+ * 平台没有提供实现时（桌面 / 测试宿主）保持 null，行为与之前完全一致。
  */
 val LocalContentDetailPrefetcher = staticCompositionLocalOf<((NavDestination) -> Unit)?> { null }

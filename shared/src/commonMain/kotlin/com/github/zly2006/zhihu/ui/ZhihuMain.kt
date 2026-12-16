@@ -242,7 +242,7 @@ fun ZhihuMain(
     val pageScaleSpec = AppTokens.spatialSpec<Float>()
     val pageFadeSpec = AppTokens.effectsSpec<Float>()
     val navBarSlideSpec = AppTokens.fastSpatialSpec<IntOffset>()
-    // 宽屏且当前在主 tab 时用 rail 替代底栏；平台禁用主导航（macOS 自绘窗口）时也不显示。
+    // 宽屏且当前在主 tab 时用 rail 替代底栏；平台禁用主导航时也不显示。
     val useNavigationRail = windowSizeClass.useNavigationRail && showMainNavigationBar && showMainNavigation
     // rail 占掉左侧固定宽度，列表/详情的内容宽度必须从这里扣掉，否则分栏比例和拖拽会算到 rail 上。
     val navigationRailWidth = if (useNavigationRail) NAVIGATION_RAIL_WIDTH else 0.dp

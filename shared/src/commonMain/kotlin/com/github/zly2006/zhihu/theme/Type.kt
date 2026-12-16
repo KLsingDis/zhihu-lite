@@ -36,9 +36,9 @@ private val Baseline = Typography()
  * - display* / headline* / titleLarge / body*：Regular(400) → Medium(500)
  * - titleMedium / titleSmall / label*：Medium(500) → Bold(700)
  *
- * 700 一档在中文环境按 SemiBold(600) 落地：macOS PingFang SC 没有原生 Bold 字面，
- * 桌面 JVM 走系统字体同样缺 700，落到 700 会触发合成加粗、汉字笔画糊连；600 已足够拉开
- * 与 baseline 500 的层级（同 `docs/design.md` 卡片标题 17sp SemiBold 的既有口径）。
+ * 700 一档在中文环境按 SemiBold(600) 落地：桌面 JVM 系统字体常缺 700，落到 700 会触发
+ * 合成加粗、汉字笔画糊连；600 已足够拉开与 baseline 500 的层级
+ * （同 `docs/design.md` 卡片标题 17sp SemiBold 的既有口径）。
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 val Typography = Typography(

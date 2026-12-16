@@ -24,7 +24,7 @@
   - `githubToken`：运行时确实被更新器读取，但普通用户填令牌门槛高、明文落盘且需要隐私政策解释；改为镜像 API 回退 + 403 重试，删除 UI/读取，并在启动时清除遗留值。
   - `checkNightlyUpdates` 与 Nightly 流程：`gh release list --repo KLsingDis/zhihu-lite` 当前无 `nightly` release，且 fork 的 GitHub Actions 全部失败；按产品决定下线。
   - 远程 AIGC 标记：上游服务 `aigc-vote.ai.fintechedu.cn` 实测 HTTP 502，默认关闭，核心行为是把正文 HTML 与知乎公开身份上传第三方；删除客户端能力并保留端侧 AIGC 识别（F5）。
-- Android-only 设置在桌面/macOS 也显示：动态取色（`platformDynamicColorScheme` 在 JVM 恒返回 null）、触感反馈（桌面无触觉）、防沉迷提醒（仅 `MainActivity` 启动 `ContinuousUsageReminderManager`）。
+- Android-only 设置在桌面也显示：动态取色（`platformDynamicColorScheme` 在 JVM 恒返回 null）、触感反馈（桌面无触觉）、防沉迷提醒（仅 `MainActivity` 启动 `ContinuousUsageReminderManager`）。
 - 镜像实测（本机 2026-12-16）：
   - `https://ghfast.top/`、`https://gh-proxy.com/`、`https://gh-proxy.org/` 对 1.2.2 APK 均返回 200 并完整下载 4,246,787 B；`ghfast.top` 的 API 返回 403，只能做下载镜像。
   - `https://gh-proxy.com/https://api.github.com/repos/KLsingDis/zhihu-lite/releases/latest` 返回 200 且 7033 B JSON，可作为 API 回退。
@@ -61,7 +61,7 @@
    - 启动时一次性清除遗留偏好键：`githubToken`、`enableAigcMarking`、`aigcVoteClientId`、`aigcVoteServerUrl`、`checkNightlyUpdates`、`use_custom_nav_host`、`enable_predictive_back`、`allowCrashReport`、`crashReportInstallId`（放在 `ThemeManager.loadOnce` 调用链，覆盖 Android 显式 load 的情况）。
 2. **删除远程 AIGC 标记与死崩溃上报**
    - 删除 `data/AigcVoteModels.kt`、`util/CrashReporting.kt`、`androidMain/.../util/CrashReporter.kt`。
-   - 删除 `PlatformCapabilities.isAigcVoteSupported` expect/actual（Android/JVM/macOS/iOS）与 `AigcVoteEnvironment` 接口、`PaginationEnvironment` 继承项及 Android 实现中的客户端/设备 ID/URL/`close()` 逻辑。
+   - 删除 `PlatformCapabilities.isAigcVoteSupported` expect/actual（Android/JVM）与 `AigcVoteEnvironment` 接口、`PaginationEnvironment` 继承项及 Android 实现中的客户端/设备 ID/URL/`close()` 逻辑。
    - 删除 `ArticleViewModel` 中 AIGC 投票相关全部状态与方法：`updateAigcReadProgress`、`isAigcFlagEvidenceReady`、`loadAigcFlagStatus`、`syncAigcReadEventIfEligible`、`submitAigcFlag`、`currentAigcReadEvidence`、`aigcSupportVoterCount`、`zhihuaiAigcSupportVoterCount` 等；删除 `ArticleScreen` 滚动采集/加载 effect、`606-608` 展示、`ArticleActionsMenu` 菜单项、`ArticleScreenOverlays`/`ArticleSheets` 的 `AigcFlagSheet`。
    - 删除系统与更新页「启用 AIGC 标记」开关与设置搜索条目、隐私搜索关键词「AIGC 上传」；保留端侧 AIGC 识别（`AigcScorer`/`AigcBadge`/推荐过滤 AIGC 页）。
    - `PRIVACY.md` 与 `PrivacyPolicyScreen.kt` 同步改写：删除 AIGC 上传节与 GitHub Token 描述，新增镜像节点披露（见下）；生效日期/适用版本更新为 `2026-12-16` / `1.2.3 及以后`。
@@ -132,5 +132,5 @@
 
 - 不改动端侧 AIGC 识别（F5）与推荐过滤算法。
 - 不恢复聊天/社区/遥测等上游已删能力。
-- 不做 macOS/iOS 本机无法编译目标的真机验证（按仓库惯例记为阻塞）。
+- macOS / iOS 目标已按后续用户裁决移除（不再支持，相关代码与文档已删除）。
 - 不操作实体手机；设备级冒烟仅用模拟器可用时执行，否则记为未执行。

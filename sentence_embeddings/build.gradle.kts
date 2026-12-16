@@ -108,9 +108,8 @@ tasks.register<Exec>("buildRustLib") {
             ).joinToString(" && ")
         )
     } else {
-        // Unix/macOS: use shell commands
+        // Unix: use shell commands
         val jniLibsPath = jniLibsDir.absolutePath
-        environment("DEVELOPER_DIR", "/Library/Developer/CommandLineTools")
         val buildCommands = androidTargets.entries.joinToString("\n") { (rustTarget, androidAbi) ->
             listOf(
                 "echo \"Building for $androidAbi...\"",

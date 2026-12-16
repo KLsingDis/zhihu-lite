@@ -300,11 +300,9 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - tag `1.2.3` 指向构建提交 `9b88243c564fabcc4de0854db117be47c39eff64`（包内 `GIT_HASH=9b88243`）；Gitee `origin/master` 与 GitHub `master` 同步。
 - 匿名 `releases/latest` 与 `gh-proxy.com` 镜像 API 均返回 `1.2.3`；`ghfast.top` 镜像下载 `zhihu-lite.apk` 的 SHA-256 与 Release 摘要、本地签名包一致。
 - 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`（含新增镜像/摘要/偏好清理单测）、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs` 全绿；临时 JVM 居中用例验证按钮与登录页文字居中后已删除。
-- 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）；macOS/iOS 原生目标本机无法编译，删除 expect/actual 后以静态检索复核。
+- 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）；本版本后续按用户裁决移除 macOS / iOS 目标与相关代码、文档，保留 Android 与桌面 JVM。
 
 已知缺口（当时记录不修，后经用户裁决=修、已另立提交修复）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。定因、六处修复、JVM 取证与基线对照见 `docs/motion-e13-plan.md` §八；真机回归清单仍待设备许可。
-
-macOS / iOS 目标本机（Windows）无法编译运行，E12/E13 的 macOS 侧验证留待 mac 设备（见阻塞项）。
 
 ### 登录与未登录态改造（`handoff/2026-12-05-login-redesign`）的完成记录
 
@@ -427,7 +425,6 @@ M3 已落地的语义：
 | Macrobenchmark 未跑（设备已具备，API 29+ 满足） | Android 侧冷启动/帧率仍只有 JVM 数字 | 跑 `docs/perf-baseline.md` 第六节命令并落数据 |
 | 知乎官方底栏切换形态未取证（游客登录墙，用户不在无法登录） | 竞品对标表该格永久缺口（Q14=B 裁决接受） | 无（不再阻塞，docs 标未取证） |
 | ~~窄屏内容 push/pop 无空间转场（gate bug，上游 #754 引入）~~ 已修：六处修复 + JVM 四场景密采样取证与基线对照（`docs/motion-e13-plan.md` §八） | 剩余缺口：返回栈 / 听读 / 评论 pane / deeplink 真机回归未跑 | 取得设备许可后在真机逐项执行并留证据 |
-| macOS 工具链本机（Windows）不可用 | E12/E13 的 macOS 侧编译与验收未做 | 在 mac 设备上跑门禁与验收 |
 | E14-a 共享元素头像挂键移底部署名行（真机回归项，JVM 截图只能证静态） | 头像 crossfade 观感与降级预案（头像不挂键只留标题 crossfade）未真机判定 | 取得设备许可后真机走卡片→文章转场并留证据 |
 | ~~品牌图标 launcher 真机掩膜 / 安全区观感~~ 已解除：真机签核通过（2026-12-04，抽屉 Z 区裁切放大，squircle 掩膜下主体收在安全圆内、耳/尾/星点无裁切） | 剩余缺口：圆形掩膜 / 主题图标兜底形态本机未复现（monochrome 已删） | 非阻塞；如有其他掩膜形态设备补观感 |
 | ~~真机当前未连接~~ 已解除：56ab4991 已连接（2026-12-04），API 36 / HyperOS V816，SEGMENT_*/TOGGLE_* 原生生效无需回退；b/c 逐期真机随验完成 | 已解除（2026-12-12）：触觉四象限与发版前装机冒烟均在 final 构建完成 | 无需再补 |

@@ -79,8 +79,6 @@ actual val platformName: String = "Android"
 
 actual val isJvm: Boolean = false
 
-actual val isNative: Boolean = false
-
 actual val isArticleHtmlExportSupported: Boolean = true
 
 actual val isArticleImageExportSupported: Boolean = true

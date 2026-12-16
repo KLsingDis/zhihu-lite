@@ -27,8 +27,6 @@ expect val platformName: String
 
 expect val isJvm: Boolean
 
-expect val isNative: Boolean
-
 expect val isLiteVariant: Boolean
 
 expect val isBlocklistNlpSupported: Boolean

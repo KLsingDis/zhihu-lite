@@ -4,10 +4,6 @@
 
 ## 经验总结
 
-### Compose Desktop 资源运行链路
-
-当 macOS 直接运行的可执行文件报 Compose 资源缺失，而资源文件已存在于共享资源目录时，必须先核对资源生成、依赖资源聚合、运行目录和 Gradle `run` 任务的 staging 链路。不得把已有资源替换为无关图标或删除调用来掩盖打包问题；只有确认资源不应属于该目标时，才能调整 UI 依赖。例子：共享页面读取应用图标失败时，应检查可执行文件旁是否存在期望的资源目录以及运行任务是否复制了依赖模块资源，而不是把图标直接改成通用符号。
-
 ### Online notification 数据面
 
 线上 online notification 必须通过真实后台数据库写入接口或已验证的管理操作完成；不得把 seed/default 数据、启动初始化代码或本地源码改动当作线上数据库写入。未取得具备写权限的真实执行面时，应明确报告阻塞，不得声称已完成。
@@ -130,14 +126,6 @@ KMP 迁移后的回归不能只看 common 层调用链，还必须检查平台�
 把现有桌面端迁移到新的原生运行时前，必须先确认 UI 复用契约；当目标要求与既有桌面端完全一致并继续使用同一 UI 入口时，原生平台只能替换窗口宿主和平台能力实现，不能另写一套原生控件页面或复制业务模型。即使用户允许不受当前框架限制，也不能把它解释成允许分叉 UI；应先证明同一棵 UI 能在新后端运行，必要时改造渲染后端或 source set 边界。例子：已有公共 UI 入口同时承载首页、详情和设置时，新平台应直接挂载这个入口，并只为不支持的平台能力提供明确降级，而不是先造一个外观相似的侧栏和页面占位。
 
 用户指出平台迁移方向错误后，纠错必须立即恢复一个可编译的唯一入口，不能只删除错误分支，却把仍引用已删除类型的启动文件留在工作树里。应先把平台宿主收缩到调用共享 UI，再沿真实编译错误补齐依赖和平台实现；任何阶段性提交或交付都不能同时存在两套 UI，或只有一套已经断裂的 UI。例子：撤销一套错误的原生页面后，应在同一次修正中让原生窗口直接挂载公共主界面，而不是留下等待以后再改的悬空导航引用。
-
-平台原生 chrome 与共享 UI 之间也必须保持声明式 UI 边界。不会重复出现的 label、图标、选中态和 action 应在同一个不可变 UI 元素声明中直接表达，不能先把 action 注册进一个长期存活的可变 state/controller，再由字符串标识或无参方法间接转发；这种回调槽会让展示与行为分散、生命周期不清，并掩盖重复导航或过期闭包。AppKit target/action 只应作为原生控件内部的事件适配，最终直接调用当前声明项携带的 action。例子：侧栏行应同时声明标题、系统图标、是否选中和点击动作，toolbar 按钮也应直接携带自己的动作；不能让窗口状态保存 `openSomething`、`navigateToSomething` 一类可变函数，再由原生层猜测标识并调用。
-
-macOS 原生侧栏不能用视觉效果容器加手工坐标按钮模仿。承载分组导航时应使用 AppKit 的 source-list 语义组件（如 `NSOutlineView` 配合原生 selection、group row 和 cell view），让系统负责选中高亮、键盘导航、行高、缩进和外观适配；声明层只提供分组与行模型。例子：内容、资料、账号等分组应成为 outline 的 group rows，导航项成为带系统图标的 child rows，而不是用 textured button、固定 y 坐标和手工开关状态拼出相似布局。
-
-macOS 原生侧栏存在时，必须在包含 Snackbar、Bottom Sheet 等所有 Compose overlay 的共同父布局上施加内容区 inset；只给页面根节点传 padding 会让根节点外发射的 overlay 仍按全窗口测量，从而覆盖侧栏。
-
-修复 Apple Silicon 上的 Gradle JDK 时，必须同时核对 IDE 配置引用、实际路径和 Java 二进制架构，不能只修改 IDE 中显示的 JDK 名称，也不能看到版本号正确就假定架构正确。项目使用 `#GRADLE_LOCAL_JAVA_HOME` 时，应检查 `.gradle/config.properties` 的真实 `java.home`；引用命名 JDK 时，还要确认对应 Android Studio 的 `jdk.table.xml` 存在该条目。例子：M 系列 Mac 上一个版本较新的 Intel JDK 会让 Kotlin/Native 把 host 识别成 `macos_x64`；把项目改成一个未注册的 arm64 JDK 名称又会产生“Undefined jdk.table.xml entry”，正确做法是选定已存在的 arm64 JDK 路径、停止旧 daemon，再读回 Gradle JVM 与 host 架构。
 
 ### Issue 内容可信度与实施流程（最高优先级）
 
@@ -413,8 +401,6 @@ adb shell monkey -p com.github.zly2006.zhplus.lite -c android.intent.category.LA
 
 ### UI 自动化与复检
 
-macOS Kotlin/Native 的动态 UI 验证必须使用 `$background-ui-debug`。它直接驱动 debug-only 离屏 Compose 语义树，不创建、显示、激活或切换窗口；严禁使用 `open`、`osascript`、AppleScript、System Events、桌面截图、全局键鼠和屏幕坐标。正式应用和 release 二进制不得包含调试协议。
-
 验证时由主 agent 持续执行以下闭环：
 
 1. 启动后台调试器前确认正式应用没有运行，先读取 `state` 和 `dump`。
@@ -464,16 +450,6 @@ python3 .agents/skills/ui-review-memory/memory_store.py update-status \
 - 每次修改完代码后必须进行review，不能直接提交，必须等待我的反馈和批准后才能合并到主分支。
 
 ## Pull Requests
-
-### 平台相关默认设置
-
-平台差异应落在设置的默认值和平台能力层，而不是在展示组件里硬编码覆盖用户设置。macOS 的原生 toolbar 必须消费与设置页相同的选项状态；如果 macOS 允许更多入口，应让设置默认值按平台自适应，并继续尊重用户保存的选择。不能为了让某些入口默认出现，直接在 toolbar 层固定全量目的地，否则会造成 UI 与设置状态分叉。
-
-### 平台特有组件的通用边界
-
-抽取 macOS 原生 toolbar、侧栏、Liquid Glass 宿主或其他平台特有组件时，组件本身只负责渲染通用模型、选中态和回调，不得把某个产品的目的地名称、分组、图标映射、默认选择或业务规则写死在组件内部。平台差异和产品差异都应由调用侧投影成通用模型；以后增加入口、调整排序、替换动作或接入另一处业务时，只改调用，不改组件本身。例子：侧栏组件接收带标题、图标、分组和稳定标识的导航项列表，调用侧决定哪些项目出现；不能让侧栏内部再维护一份产品目的地到中文标题的映射。这个边界同样适用于 Android、iOS、Windows 等平台专有控件，不能只在 macOS 上遵守。
-
-Compose/Skia 的根 content view 已经由渲染宿主持有，原生侧栏接入时不能为了制造分栏而替换这个根视图或把它塞进新的 split view；这样会在 AppKit 调整 frame 时丢失渲染层的 content scale 并触发运行时崩溃。需要叠加原生 chrome 时，应保留 Compose 根视图对象，只把可独立管理的原生视图作为子视图挂载，并让生命周期、回调和销毁路径对称。
 
 当我要求你发 PR 的时候，PR 的title必须以feat: /fix: /refactor: 开头，标题和内容必须用中文写。
 提交PR前，先更新master与远程同步或领先，并确保当前分支基于master，而不包括其他feature branch的内容。

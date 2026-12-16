@@ -86,7 +86,7 @@ private val DarkOledColorScheme: ColorScheme = SeedDarkColorScheme.copy(
 fun ZhihuTheme(
     content: @Composable () -> Unit,
 ) {
-    // 兜底加载：Android 在 MainActivity 里已经显式 load 过，桌面 / macOS / 扫码等入口
+    // 兜底加载：Android 在 MainActivity 里已经显式 load 过，桌面 / 扫码等入口
     // 可能没有，不读一次就会丢掉用户保存的主题，重启后回落默认值。
     val settings = rememberSettingsStore()
     remember(settings) { ThemeManager.loadOnce(settings) }

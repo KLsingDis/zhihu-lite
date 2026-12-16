@@ -2,7 +2,7 @@
 
 > 状态：执行中。环境恢复（B0）进行中，后续每批完成后更新本文的“执行记录”。
 >
-> 范围：Android 真机为主，Windows 桌面 JVM、Rust 模块、浏览器扩展为补充；macOS / 真实平板 / 折叠屏标阻塞。
+> 范围：Android 真机为主，Windows 桌面 JVM、Rust 模块、浏览器扩展为补充；真实平板 / 折叠屏标阻塞。
 >
 > 关联：`docs/roadmap.md`、`docs/engineering.md`、`docs/design.md`、`docs/tablet-adaptation.md`、`docs/motion-e13-plan.md`。
 
@@ -60,14 +60,13 @@
 - Android 真机：主执行面。
 - Android API 36 模拟器：CI mock instrument 分片；本机未装 emulator。
 - Windows 桌面 JVM：键鼠、Esc、右键、hover、窗口缩放。
-- macOS：本机不可用，阻塞。
 - 变体：lite（主）、full（冒烟）、debug（开发）、release（发布 / 覆盖安装）、benchmark。
 
 ### 3.2 模块
 
 - `app`、`shared`、`shared-local-db`、`desktopApp`、`benchmark`
 - `sentence_embeddings`（full 变体冒烟）
-- `rs-zse-sign`、`rs-hf-tokenizer`、`aigc-vote-server`（`cargo test` + 接口契约冒烟）
+- `rs-zse-sign`、`rs-hf-tokenizer`（`cargo test`）
 - `misc/chrome-open-on-pc`（配合“在电脑打开”）
 
 ### 3.3 功能面
@@ -80,7 +79,7 @@
 
 ### 3.5 非目标
 
-macOS / iOS 实机、真实平板 / 折叠屏、Android 13 以下真机、full 变体 NLP 深度验证、未授权的账号内容发布。
+真实平板 / 折叠屏、Android 13 以下真机、full 变体 NLP 深度验证、未授权的账号内容发布。
 
 ## 四、测试分层
 

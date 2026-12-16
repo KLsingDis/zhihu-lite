@@ -60,8 +60,6 @@ rootProject.name = "Zhihu"
 include(":app")
 include(":benchmark")
 include(":desktopApp")
-include(":macosApp")
-include(":macosUiDebug")
 include(":sentence_embeddings")
 include(":shared")
 include(":shared-local-db")

@@ -127,19 +127,6 @@ kotlin {
         }
     }
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64(),
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
-        }
-    }
-    macosArm64()
-
-    applyDefaultHierarchyTemplate()
-
     sourceSets {
         val androidFull =
             create("androidFull") {
@@ -228,8 +215,6 @@ kotlin {
         val osArch = System.getProperty("os.arch").lowercase()
         val fxClassifier =
             when {
-                osName.contains("mac") && (osArch == "aarch64" || osArch == "arm64") -> "mac-aarch64"
-                osName.contains("mac") -> "mac"
                 osName.contains("win") -> "win"
                 osName.contains("linux") && (osArch == "aarch64" || osArch == "arm64") -> "linux-aarch64"
                 else -> "linux"
@@ -253,11 +238,6 @@ kotlin {
             //   Platform 在 javafx-graphics 中，Scene 也在 javafx-graphics 中
             // 使用 compileOnly 避免将 JavaFX 传递给依赖 shared 的其他模块
             javafxModules.forEach { compileOnly("org.openjfx:$it:21.0.2:$fxClassifier") }
-        }
-        macosMain.dependencies {
-            implementation("io.ktor:ktor-client-darwin:3.5.0")
-            // 与 jvmMain 对称：coil 网络引擎（走上面的 darwin 引擎），否则 macOS 网络图无法加载。
-            implementation("io.coil-kt.coil3:coil-network-ktor3:3.5.0")
         }
         jvmTest.dependencies {
             implementation("org.jetbrains.compose.ui:ui-test:1.11.1")

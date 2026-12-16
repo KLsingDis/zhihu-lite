@@ -22,9 +22,9 @@ import coil3.PlatformContext
 import coil3.request.crossfade
 
 /**
- * 三端统一的图片加载器基线：crossfade 渐入，避免列表缩略图与 markdown 配图从占位到真图硬切。
+ * 多端统一的图片加载器基线：crossfade 渐入，避免列表缩略图与 markdown 配图从占位到真图硬切。
  *
- * Android 入口在此基线上叠加内存/磁盘缓存参数（见 MainActivity）；桌面 / macOS 入口
+ * Android 入口在此基线上叠加内存/磁盘缓存参数（见 MainActivity）；桌面入口
  * 以 `PlatformContext.INSTANCE` 调本函数并注册 `SingletonImageLoader`。
  * 网络引擎由各平台 source set 提供（coil-network-ktor3 系列），commonMain 不绑定引擎。
  */

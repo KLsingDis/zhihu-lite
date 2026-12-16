@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const whitelistPath = join(root, "tools", "m3_import_whitelist.txt");
-const scanRoots = ["shared/src", "app/src", "desktopApp/src", "macosApp/src"];
+const scanRoots = ["shared/src", "app/src", "desktopApp/src"];
 const M3_IMPORT = /^import androidx\.compose\.material3\./m;
 
 async function* walk(dir) {

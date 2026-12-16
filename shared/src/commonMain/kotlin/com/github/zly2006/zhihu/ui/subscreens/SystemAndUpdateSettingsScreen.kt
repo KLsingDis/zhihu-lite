@@ -73,7 +73,6 @@ import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AppTopBarDefaults
 import com.github.zly2006.zhihu.ui.components.SettingItem
 import com.github.zly2006.zhihu.ui.components.SettingItemGroup
-import com.github.zly2006.zhihu.ui.components.SettingItemWithSwitch
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.ArrowBack
 import com.github.zly2006.zhihu.ui.icons.ArrowOutward
@@ -85,7 +84,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 internal const val CONTINUOUS_USAGE_REMINDER_INTERVAL_MINUTES_KEY = "continuousUsageReminderIntervalMinutes"
-internal const val MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY = "macosQuitOnWindowClose"
 
 /**
  * 系统、更新与提醒设置页。
@@ -314,25 +312,6 @@ fun SystemAndUpdateSettingsScreen(
                             color = AppTheme.colors.onSurfaceVariant,
                         )
                     }
-                }
-            }
-
-            if (platformName == "macOS") {
-                var quitOnWindowClose by remember {
-                    mutableStateOf(settings.getBoolean(MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY, false))
-                }
-                SettingItemGroup {
-                    SettingItemWithSwitch(
-                        title = { Text("关闭窗口时退出应用") },
-                        description = { Text("关闭最后一个窗口时同时退出 macOS 应用；默认关闭") },
-                        checked = quitOnWindowClose,
-                        onCheckedChange = {
-                            quitOnWindowClose = it
-                            settings.putBoolean(MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY, it)
-                        },
-                        settingKey = MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY,
-                        highlightedKey = highlightedSetting,
-                    )
                 }
             }
 

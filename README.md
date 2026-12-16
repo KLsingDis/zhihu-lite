@@ -14,7 +14,7 @@
 | Lite | 体积更小。 |
 | Full | 包含上游的端侧智能内容过滤（基于本地 AI 模型），体积更大。 |
 
-Android 直接安装 APK。桌面端（Windows、Linux）与 macOS 版本由 CI 构建，是否随版本提供安装包以 Releases 页面为准。
+Android 直接安装 APK。桌面端（Windows、Linux）由 CI 构建，是否随版本提供安装包以 Releases 页面为准。
 
 ## 截图
 
@@ -63,7 +63,6 @@ Android 直接安装 APK。桌面端（Windows、Linux）与 macOS 版本由 CI 
 ```bash
 ./gradlew assembleLiteDebug                                   # Android 调试包（lite）
 ./gradlew :desktopApp:packageReleaseDistributionForCurrentOS # 当前系统的桌面安装包
-./gradlew :macosApp:packageReleaseMacosApp                    # macOS 应用，需在 macOS 上执行
 ```
 
 `full` 变体额外依赖端侧句向量能力，构建前需要 Android NDK 29、Rust 工具链与 `cargo-ndk`：

@@ -74,7 +74,7 @@
 
 1. 建立错误文案映射层：异常类型 → 中文标题 + 中文原因，集中在公共模块，供各页面复用。
 2. 用户可见的错误只输出映射后的中文；英文原文仅进日志与「详情」。
-3. 平台消息通道补全：桌面端与 iOS 端当前只有 `println`，需提供可见的 Snackbar/Toast 载体。
+3. 平台消息通道补全：桌面端当前只有 `println`，需提供可见的 Snackbar/Toast 载体。
 4. 本次不引入多语言（values-en 等），非目标。
 
 验收：全量页面走查，UI 上无英文异常文本；`${e.message}` 展示点全部改为映射调用。
@@ -176,7 +176,7 @@
 
 ### 动效与反馈的现状数据（改造依据）
 
-- 转场参数在四个宿主重复维护：`ZhihuMain.kt:546-549`、`:724-735`、`app/.../ZhihuMainAndroidContent.kt:69-84`、`macosMain/.../MacosZhihuMain.kt:232-247`、`jvmMain/.../DesktopZhihuMain.kt:223-238`，全部硬编码 300ms。
+- 转场参数在多个宿主重复维护：`ZhihuMain.kt:546-549`、`:724-735`、`app/.../ZhihuMainAndroidContent.kt:69-84`、`jvmMain/.../DesktopZhihuMain.kt:223-238`，全部硬编码 300ms。
 - 全库 `tween(`/`spring(` 约 68 处，时长散落硬编码（180/220/240/280/300/420/900），`AppTokens.kt` 里没有任何 duration/easing token。
 - `indication = null` 约 13 处（`AppTabs.kt:115,151,214,247`、`AppButtons.kt:286,375,514,560,838`、`AppControls.kt:175,251` 等），导致点击涟漪在三套 UiStyle 下表现不一致。
 - `UserMessageSink` 调用约 202 处、分布 45 个文件；另有约 25 处裸 `Toast.makeText` 绕过通道（full 变体 NLP 页 21 处、`VideoPlayerActivity.kt` 4 处）。
@@ -189,7 +189,7 @@
 0. 先建统一动效 token（`AppTokens.kt` 新增 `MotionTokens`：`fast=120ms` / `normal=200ms` / `emphasized=300ms`，三条 easing + 两条 spring），并把四个宿主的转场抽成共享 `AppNavTransitions`。
 
 1. 页面转场：沿用 `ZhihuMain.kt:724-735` 的 300ms 横向滑动，补齐 `MainTabs` 内部 tab 切换的淡入淡出，避免闪白。
-2. 卡片→详情共享元素：`SharedTransitionLayout` + Navigation Compose 支持，把标题与封面从卡片过渡到详情页；仅 Android 与桌面启用，iOS 保留默认转场。
+2. 卡片→详情共享元素：`SharedTransitionLayout` + Navigation Compose 支持，把标题与封面从卡片过渡到详情页；Android 与桌面启用。
 3. 列表增删：`Modifier.animateItem()` 用于信息流插入/移除（屏蔽生效时的移除要有过渡，不能突然跳）。
 4. 底部弹层：`MyModalBottomSheet` 统一 250ms 进出场曲线。
 5. 按压反馈：`AppButton` 系列统一 `animateFloatAsState` 缩放（0.97）+ 涟漪，时长 120ms。
@@ -286,7 +286,7 @@
 - 公开分发调用知乎非公开接口，存在被平台投诉或下架的风险。
 - AIGC 规则法准确率有限，必须有样本评估与可回退开关。
 - 上游更新频繁：推荐/过滤改造集中在新增模块；UI 改造集中在共享组件以降低冲突面（`duo3` 与 Liquid Glass 分支已分别随 E9、E1 删除）。
-- 共享元素转场在 Navigation Compose 2.9 + Compose 1.11 上属新 API，需在 Android 与桌面分别验证，iOS 直接回退默认转场。
+- 共享元素转场在 Navigation Compose 2.9 + Compose 1.11 上属新 API，需在 Android 与桌面分别验证。
 - 顶栏收敛会触及首页自绘顶栏，是本次 UI 改造冲突面最大的单点。
 - 分页末尾若服务端以 404 表示「没有更多」，`raiseForStatus()` 会把它当异常抛出并显示「内容不存在」错误态；此时列表已有内容，需要把首页错误态限制在首屏（`items.isEmpty()`）或把末尾 404 视为 `isEnd`。M1 已用 `emptyContent` 只在空列表渲染来兜住第一层，分页中的 404 仍待观察真实响应。
 

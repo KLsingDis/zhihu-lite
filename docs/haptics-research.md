@@ -7,7 +7,7 @@
 ## 一、结论速览
 
 1. **零新依赖可做**：commonMain `LocalHapticFeedback` 在 Android 原生有效——13 种语义类型、老 API 自动回退、免 VIBRATE 权限、自动跟随系统「触摸振动」开关。
-2. **桌面 JVM 与 macOS 在 CMP 1.12.2 均为 no-op**（二进制级证据）。macOS 触觉不做：用户无支持打算与计划（2026-12-04 裁决）。
+2. **桌面 JVM 在 CMP 1.12.2 为 no-op**（二进制级证据）。
 3. **现状缺口**：全 app 仅 3 处长按震动；PRD U4.1「主要按钮与卡片点击触觉 + 设置可关」、U4.2「成功轻触觉」均未兑现。
 4. **推荐架构**：主题根一次性门控（ThemeManager 状态模式 + `CompositionLocalProvider`），新增偏好键默认开；业务消费点零散接入，存量 3 处自动被门控覆盖。
 5. **选点原则**：低频确认类（阈值跨越、刷新确认、提交结果、菜单打开）优先；高频按压类克制；tab 切换 / 滚动 / 翻页不加。
@@ -59,13 +59,6 @@
 
 `ui-desktop-1.12.2.jar` 内 `androidx/compose/ui/platform/DefaultHapticFeedback.class`（Compiled from `DefaultHapticFeedback.skiko.kt`）javap 反编译：单例 object，`performHapticFeedback` 方法体仅一条 `return`。桌面无震动，调用无害。
 
-### macOS：no-op（证据）；触觉不做
-
-- macosMain 共享 skiko 层；jb-main `compose/ui/ui/src/macosMain/.../platform/` 仅 TextInput/Clipboard/UriHandler 三文件，无 haptic 实现；本地 `ui-macosArm64Main-1.12.2.klib` 全字符串扫描无 `NSHapticFeedbackManager` / `performFeedback` 引用。
-- 裁决（2026-12-04）：用户没有支持 macOS 触觉的打算和计划，自接方案删除。macOS 端调用保持 no-op，无害。
-
-### iOS：非本项目目标平台，不评估。
-
 ## 四、设计原则（Android 官方 haptics 指南 + 本项目约束）
 
 1. **clear > rich > buzzy**：离散事件用短促 crisp tick，不用长震/嗡嗡震。
@@ -100,7 +93,7 @@
 - **设置项**：外观设置「交互」组（AppearanceSettingsScreen.kt L908），`SettingItemWithSwitch` 模式照抄 L885-894；description 写明跟随系统开关。
 - **状态持有**：照 ThemeManager 模式（ThemeManager.kt L31-82）——`ThemeSnapshot` 加 `hapticEnabled: Boolean = true` 字段（带默认值，兼容现有截图 harness 的 `ThemeManager.load(ThemeSnapshot(...))` 调用）+ `mutableStateOf` + setter；设置页同时写 `settings.putBoolean` 与 `ThemeManager.setHapticEnabled`，主题根即时重组生效。
 - **注入点**：Theme.kt L74 主题根，与 LocalReduceMotion 并排：先捕获平台默认 `val platform = LocalHapticFeedback.current`，再 `CompositionLocalProvider(LocalHapticFeedback provides gated, LocalReduceMotion provides reduceMotion)`；gated 在开关关闭时 no-op、开启时委托 platform。**全部消费点（含存量 3 处 LongPress）自动被门控**，业务代码无需各自读设置。
-- **三端行为**：commonMain 门控三端一致生效；Android 实际震动，桌面/macOS no-op（macOS 触觉已裁决不做）。
+- **双端行为**：commonMain 门控在 Android / 桌面一致生效；Android 实际震动，桌面 no-op。
 - 图片查看器的 NoopHapticFeedback 在门控内层，保持原样。
 
 ## 七、真机验证法
@@ -114,8 +107,8 @@
 
 | 路线 | 内容 | 成本 | 裁决倾向 |
 | --- | --- | --- | --- |
-| **推荐：零依赖** | commonMain LocalHapticFeedback + 主题根门控 + 设置键 + 候选点接线 | 估 10-15 文件；无新依赖、无权限变更；桌面/macOS 自动 no-op | 采纳 |
-| A：multihaptic 库 | xfqwdsj/multihaptic（MIT），跨平台统一 haptics | 新依赖 + 三端 actual 维护 + 与 CMP 内置映射重叠；收益仅桌面震动 | 否决：桌面震动需求弱，macOS 无支持计划 |
+| **推荐：零依赖** | commonMain LocalHapticFeedback + 主题根门控 + 设置键 + 候选点接线 | 估 10-15 文件；无新依赖、无权限变更；桌面自动 no-op | 采纳 |
+| A：multihaptic 库 | xfqwdsj/multihaptic（MIT），跨平台统一 haptics | 新依赖 + 多端 actual 维护 + 与 CMP 内置映射重叠；收益仅桌面震动 | 否决：桌面震动需求弱 |
 | B：Android premium | VibrationEffect.Composition PRIMITIVE_CLICK/TICK/THUD（API 31+，`areAllPrimitivesSupported` 探测） | 需 VIBRATE 权限 + 绕过系统触摸振动开关（门控全责自负）+ 设备碎片化 | 一期不做；动作导向常量已够，未来追求质感再单独立项 |
 
 ## 九、裁决记录（2026-12-04，用户定稿）
@@ -123,14 +116,12 @@
 1. **采纳子集**：P0 全（#1/2/5/8）+ P1（#6/7/9）+ 存量 3 处保留 + P2 仅主按钮按压（#10）。PRD U4.1「所有主要按钮与卡片」收敛为「主按钮」，卡片整体按压不加。
 2. **落地期**：并入 E14-d（弹层与反馈期，PRD U4 同批落地）。#1/#2 锚点在 b 期组件，b 期只做结构迁移，d 期统一接线。
 3. **默认值**：默认开；系统触摸振动开关是第一层门，系统关 = 不振。
-4. **macOS 触觉**：不做。用户没有支持 macOS 触觉的打算和计划，自接方案删除。
-5. **reduce-motion 联动**：独立（减少动效 ≠ 减少触觉；调研建议，用户未否决）。
+4. **reduce-motion 联动**：独立（减少动效 ≠ 减少触觉；调研建议，用户未否决）。
 
 ## 十、证据索引
 
 - 本地 `ui-desktop-1.12.2.jar` javap：skiko `DefaultHapticFeedback` no-op；`HapticFeedbackType$Companion` 恰好 13 类型。
 - 本地 `androidx.compose.ui:ui-android:1.12.1` ui.aar（CMP 1.12.2 实际解析工件）：`DefaultHapticFeedback.class` 含 Confirm/Reject/Segment*/Toggle*/GestureThresholdActivate getter 与 `androidx/core/view/ViewCompat` 引用。
-- 本地 `ui-macosArm64Main-1.12.2.klib` 字符串扫描：仅 commonMain hapticfeedback 接口包，无 NSHaptic 引用。
 - 本地 `material3-desktop-1.10.0-alpha05.jar`：15 个 pulltorefresh 类无 Haptic 引用。
 - jb-main `compose/ui/ui/src/androidMain/.../HapticFeedback.android.kt`：13 类型 → HapticFeedbackConstantsCompat 映射全文。
 - jb-main `compose/ui/ui/src/commonMain/.../CompositionLocals.kt`：`LocalHapticFeedback = staticCompositionLocalWithComputedDefaultOf { LocalOwner.currentValue.hapticFeedBack }`。

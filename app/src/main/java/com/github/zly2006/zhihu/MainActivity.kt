@@ -487,7 +487,6 @@ class MainActivity : ComponentActivity() {
     @Suppress("unused")
     companion object {
         private const val KEY_LAST_LAUNCH_TIMESTAMP = "last_main_launch_timestamp"
-        const val IOS = "5_2.0"
         const val ANDROID = "4_2.0"
         const val WEB = "3_2.0"
         const val ZSE93 = ZHIHU_WEB_ZSE93
