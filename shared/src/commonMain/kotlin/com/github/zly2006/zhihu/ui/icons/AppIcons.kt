@@ -111,6 +111,7 @@ internal val appIconBuilders: List<Pair<String, () -> ImageVector>> = listOf(
     "Tag" to { AppIcons.Tag },
     "ThumbUp" to { AppIcons.ThumbUp },
     "ThumbUpFill" to { AppIcons.ThumbUpFill },
+    "Triangle" to { AppIcons.Triangle },
     "Visibility" to { AppIcons.Visibility },
     "VisibilityOff" to { AppIcons.VisibilityOff },
     "VolumeOff" to { AppIcons.VolumeOff },

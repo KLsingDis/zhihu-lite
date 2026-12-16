@@ -106,6 +106,7 @@ import com.github.zly2006.zhihu.ui.article.ArticleScreenOverlays
 import com.github.zly2006.zhihu.ui.article.ArticleSkipAnswerButton
 import com.github.zly2006.zhihu.ui.article.ArticleVideoAttachmentContent
 import com.github.zly2006.zhihu.ui.article.DoubleTapFeedbackBurst
+import com.github.zly2006.zhihu.ui.article.articleActionPalette
 import com.github.zly2006.zhihu.ui.article.articleBodyDoubleTap
 import com.github.zly2006.zhihu.ui.article.computeArticleNearTopProgress
 import com.github.zly2006.zhihu.ui.article.rememberArticleAnswerNavigationState
@@ -159,6 +160,7 @@ fun ArticleScreen(
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
     val settings = rememberSettingsStore()
+    val actionPalette = articleActionPalette()
     val isTitleAutoHide by rememberObservedSetting(settings, "titleAutoHide") { getBoolean("titleAutoHide", false) }
     val autoHideArticleBottomBar by rememberObservedSetting(settings, "autoHideArticleBottomBar") {
         getBoolean("autoHideArticleBottomBar", false)
@@ -375,6 +377,7 @@ fun ArticleScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .nestedScroll(nearTopSnapConnection),
+            containerColor = actionPalette.background,
             topBar = if (isImmersiveMode) {
                 {}
             } else {
@@ -412,9 +415,8 @@ fun ArticleScreen(
                                             1f
                                         }
                                     }
-                                    // 正文滚到底栏时会被这条实心底完全遮住。底栏没有底色时，
-                                    // 胶囊之间与下方会透出正文，看起来像图标浮在文字上。
-                                    .background(AppTheme.colors.surfaceContainer)
+                                    // 底栏不再画通栏色块，仅让页面底色延续到内容下方，视觉上只剩四个独立胶囊。
+                                    .background(actionPalette.background)
                                     .onSizeChanged { bottomBarState.heightPx = it.height.toFloat() },
                             ) {
                                 ArticleBottomActionBar(
@@ -449,6 +451,7 @@ fun ArticleScreen(
                                     },
                                     onCommentClick = { openComments() },
                                     onMoreClick = { showActionsMenu = true },
+                                    palette = actionPalette,
                                 )
                             }
                         }
@@ -661,7 +664,7 @@ fun ArticleScreen(
                     )
                     // 状态栏渐变遮罩：无条件绘制，压住正文滚到顶时与状态栏图标的硬叠加。
                     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-                    val surfaceColor = AppTheme.colors.surfaceContainer
+                    val surfaceColor = actionPalette.background
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

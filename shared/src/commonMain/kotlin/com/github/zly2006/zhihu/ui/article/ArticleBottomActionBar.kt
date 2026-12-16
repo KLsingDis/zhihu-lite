@@ -17,62 +17,90 @@
 
 package com.github.zly2006.zhihu.ui.article
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.github.zly2006.zhihu.data.VoteUpState
 import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
-import com.github.zly2006.zhihu.ui.components.AppButton
-import com.github.zly2006.zhihu.ui.components.AppButtonDefaults
-import com.github.zly2006.zhihu.ui.components.AppIconButton
-import com.github.zly2006.zhihu.ui.components.AppIconButtonDefaults
+import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.ui.icons.AppIcons
 import com.github.zly2006.zhihu.ui.icons.Bookmark
 import com.github.zly2006.zhihu.ui.icons.BookmarkFill
 import com.github.zly2006.zhihu.ui.icons.Comment
 import com.github.zly2006.zhihu.ui.icons.MoreVert
+import com.github.zly2006.zhihu.ui.icons.Triangle
 import com.github.zly2006.zhihu.ui.primitives.Icon
+import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
-import org.jetbrains.compose.resources.painterResource
-import zhihu.shared.generated.resources.Res
-import zhihu.shared.generated.resources.ic_vote_down_24dp
-import zhihu.shared.generated.resources.ic_vote_up_24dp
 
-// 底栏图标与「收藏」字形高度 19.5dp 对齐：
-// Bookmark 24dp 视口内字形高 208/256 → 19.5dp；其余图标按各自字形比例换算尺寸，
-// 投票箭头（24dp 视口内字形高 10.12dp）在 drawable 内等比放大 1.927 倍。
-private val BookmarkIconSize = 24.dp
-private val BookmarkFillIconSize = 25.dp
-private val CommentIconSize = 23.1.dp
-private val MoreVertIconSize = 29.7.dp
+// 移动端帖子操作行：四个独立胶囊按钮，全部图标走 24×24 画板。
+private val ActionBarPageBackground = Color(0xFFF5F7FA)
+private val ActionBarPillBackground = Color(0xFFE0EDFF)
+private val ActionBarContentColor = Color(0xFF154066)
 
-@Composable
-internal fun articleBottomBarNeutralButtonColors() = AppButtonDefaults.buttonColors(
-    containerColor = AppTheme.colors.primaryContainer,
-    contentColor = AppTheme.colors.onPrimaryContainer,
+private val ActionPillHeight = 34.dp
+private val ActionIconSize = 24.dp
+private val ActionPillHorizontalPadding = 12.dp
+private val ActionContentGap = 4.dp
+
+// 各图标在 24dp 画板内的字形视觉略偏（以 256 viewport 量得）：
+// Bookmark / BookmarkFill 字形中心 y=132（偏低 4 units），Triangle 中心 y=124（偏高 4 units），
+// 换算成 24dp 画板为 0.375dp，用布局偏移抵消；旋转后的向下三角中心翻到下方，偏移方向相反。
+// 以下数值按 2x 渲染像素中心实测微调，确保四个图标与数字的视觉中心落在同一水平线（行中心）。
+private val BookmarkVisualOffsetY = (-0.125).dp
+private val TriangleUpVisualOffsetY = 0.375.dp
+private val TriangleDownVisualOffsetY = (-0.125).dp
+private val CommentVisualOffsetY = (-0.25).dp
+private val MoreVertVisualOffsetY = 0.25.dp
+private val ActionCountVisualOffsetY = (-0.75).dp
+
+@Immutable
+internal data class ArticleActionPalette(
+    val background: Color,
+    val pill: Color,
+    val content: Color,
+    val activePill: Color,
+    val activeContent: Color,
 )
 
 @Composable
-internal fun articleBottomBarActiveButtonColors() = AppButtonDefaults.buttonColors(
-    containerColor = AppTheme.colors.primary,
-    contentColor = AppTheme.colors.onPrimary,
-)
+internal fun articleActionPalette(): ArticleActionPalette = if (ThemeManager.isDarkTheme()) {
+    ArticleActionPalette(
+        background = AppTheme.colors.background,
+        pill = AppTheme.colors.primaryContainer,
+        content = AppTheme.colors.onPrimaryContainer,
+        activePill = AppTheme.colors.primary,
+        activeContent = AppTheme.colors.onPrimary,
+    )
+} else {
+    ArticleActionPalette(
+        background = ActionBarPageBackground,
+        pill = ActionBarPillBackground,
+        content = ActionBarContentColor,
+        activePill = ActionBarContentColor,
+        activeContent = ActionBarPillBackground,
+    )
+}
 
 @Composable
 internal fun ArticleBottomActionBar(
@@ -85,147 +113,183 @@ internal fun ArticleBottomActionBar(
     onBookmarkClick: () -> Unit,
     onCommentClick: () -> Unit,
     onMoreClick: () -> Unit,
+    palette: ArticleActionPalette = articleActionPalette(),
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .padding(top = 8.dp)
-            .padding(bottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding() + 8.dp)
-            .height(36.dp),
+            .padding(bottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding() + 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        VoteActionPill(
+            voteUpState = voteUpState,
+            voteUpCount = voteUpCount,
+            onVoteUpClick = onVoteUpClick,
+            onVoteDownClick = onVoteDownClick,
+            palette = palette,
+        )
+        ActionPill(
+            onClick = onBookmarkClick,
+            palette = palette,
+            active = isFavorited,
+        ) {
+            Icon(
+                if (isFavorited) AppIcons.BookmarkFill else AppIcons.Bookmark,
+                contentDescription = "收藏",
+                modifier = Modifier
+                    .size(ActionIconSize)
+                    .offset(y = BookmarkVisualOffsetY),
+            )
+        }
+        ActionPill(
+            onClick = onCommentClick,
+            palette = palette,
+        ) {
+            Icon(
+                AppIcons.Comment,
+                contentDescription = "评论",
+                modifier = Modifier
+                    .size(ActionIconSize)
+                    .offset(y = CommentVisualOffsetY),
+            )
+            ActionCountText(commentCount)
+        }
+        ActionPill(
+            onClick = onMoreClick,
+            palette = palette,
+        ) {
+            Icon(
+                AppIcons.MoreVert,
+                contentDescription = "更多选项",
+                modifier = Modifier
+                    .size(ActionIconSize)
+                    .offset(y = MoreVertVisualOffsetY),
+            )
+        }
+    }
+}
+
+@Composable
+private fun VoteActionPill(
+    voteUpState: VoteUpState,
+    voteUpCount: Int?,
+    onVoteUpClick: () -> Unit,
+    onVoteDownClick: () -> Unit,
+    palette: ArticleActionPalette,
+) {
+    val active = voteUpState != VoteUpState.Neutral
+    val containerColor = if (active) palette.activePill else palette.pill
+    val contentColor = if (active) palette.activeContent else palette.content
+    Surface(
+        modifier = Modifier.height(ActionPillHeight),
+        shape = AppTokens.pill,
+        color = containerColor,
+        contentColor = contentColor,
     ) {
         Row(
-            modifier = Modifier
-                .clip(AppTokens.pill)
-                .background(
-                    color = if (voteUpState == VoteUpState.Neutral) {
-                        AppTheme.colors.primaryContainer
-                    } else {
-                        AppTheme.colors.primary
-                    },
-                ),
-            horizontalArrangement = Arrangement.Start,
+            modifier = Modifier.fillMaxHeight(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            when (voteUpState) {
-                VoteUpState.Neutral -> {
-                    AppButton(
-                        onClick = onVoteUpClick,
-                        colors = articleBottomBarNeutralButtonColors(),
-                        shape = RectangleShape,
-                        contentPadding = PaddingValues(horizontal = 0.dp),
-                    ) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
-                        Spacer(modifier = Modifier.width(4.dp))
-                        ArticleCountText(voteUpCount)
-                        // 与已赞同态保持同样的尾部留白，切换状态时图标和数字不横向跳动。
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-                    AppButton(
-                        onClick = onVoteDownClick,
-                        colors = articleBottomBarNeutralButtonColors(),
-                        shape = RectangleShape,
-                        modifier = Modifier.height(AppButtonDefaults.MinHeight).width(AppButtonDefaults.MinHeight),
-                        contentPadding = PaddingValues(horizontal = 0.dp),
-                    ) {
-                        Icon(painterResource(Res.drawable.ic_vote_down_24dp), "反对")
-                    }
-                }
-
-                VoteUpState.Up -> {
-                    AppButton(
-                        onClick = onVoteUpClick,
-                        colors = articleBottomBarActiveButtonColors(),
-                        shape = RectangleShape,
-                        contentPadding = PaddingValues(horizontal = 0.dp),
-                    ) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
-                        Spacer(modifier = Modifier.width(4.dp))
-                        ArticleCountText(voteUpCount)
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-                }
-
-                VoteUpState.Down -> {
-                    AppButton(
-                        onClick = onVoteDownClick,
-                        colors = articleBottomBarActiveButtonColors(),
-                        shape = RectangleShape,
-                        modifier = Modifier.height(AppButtonDefaults.MinHeight),
-                        contentPadding = PaddingValues(horizontal = 0.dp),
-                    ) {
-                        Icon(painterResource(Res.drawable.ic_vote_down_24dp), "反对")
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("反对")
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
+            Surface(
+                onClick = onVoteUpClick,
+                modifier = Modifier.fillMaxHeight(),
+                shape = AppTokens.pill,
+                color = Color.Transparent,
+                contentColor = contentColor,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .padding(start = ActionPillHorizontalPadding),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(ActionContentGap),
+                ) {
+                    Icon(
+                        AppIcons.Triangle,
+                        contentDescription = "赞同",
+                        modifier = Modifier
+                            .size(ActionIconSize)
+                            .offset(y = TriangleUpVisualOffsetY),
+                    )
+                    ActionCountText(voteUpCount)
                 }
             }
-        }
-        Row(horizontalArrangement = Arrangement.End) {
-            AppIconButton(
-                onClick = onBookmarkClick,
-                colors = AppIconButtonDefaults.iconButtonColors(
-                    containerColor = if (isFavorited) {
-                        AppTokens.semantic.bookmark
-                    } else {
-                        AppTheme.colors.primaryContainer
-                    },
-                    contentColor = if (isFavorited) {
-                        AppTokens.semantic.onBookmark
-                    } else {
-                        AppTheme.colors.onPrimaryContainer
-                    },
-                ),
+            Surface(
+                onClick = onVoteDownClick,
+                modifier = Modifier.fillMaxHeight(),
+                shape = AppTokens.pill,
+                color = Color.Transparent,
+                contentColor = contentColor,
             ) {
-                Icon(
-                    if (isFavorited) AppIcons.BookmarkFill else AppIcons.Bookmark,
-                    contentDescription = "收藏",
-                    modifier = Modifier.size(if (isFavorited) BookmarkFillIconSize else BookmarkIconSize),
-                )
-            }
-            AppButton(
-                onClick = onCommentClick,
-                contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
-                colors = articleBottomBarNeutralButtonColors(),
-            ) {
-                Icon(
-                    AppIcons.Comment,
-                    contentDescription = "评论",
-                    modifier = Modifier.size(CommentIconSize),
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                ArticleCountText(commentCount)
-            }
-
-            AppIconButton(
-                onClick = onMoreClick,
-                colors = AppIconButtonDefaults.iconButtonColors(
-                    containerColor = AppTheme.colors.primaryContainer,
-                    contentColor = AppTheme.colors.onPrimaryContainer,
-                ),
-            ) {
-                Icon(
-                    AppIcons.MoreVert,
-                    contentDescription = "更多选项",
-                    modifier = Modifier.size(MoreVertIconSize),
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .padding(start = ActionContentGap, end = ActionPillHorizontalPadding),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        AppIcons.Triangle,
+                        contentDescription = "反对",
+                        modifier = Modifier
+                            .size(ActionIconSize)
+                            .offset(y = TriangleDownVisualOffsetY)
+                            .graphicsLayer { rotationZ = 180f },
+                    )
+                }
             }
         }
     }
 }
 
+@Composable
+private fun ActionPill(
+    onClick: () -> Unit,
+    palette: ArticleActionPalette,
+    active: Boolean = false,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.height(ActionPillHeight),
+        shape = AppTokens.pill,
+        color = if (active) palette.activePill else palette.pill,
+        contentColor = if (active) palette.activeContent else palette.content,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(horizontal = ActionPillHorizontalPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ActionContentGap),
+            content = content,
+        )
+    }
+}
+
 /**
- * 赞同 / 评论计数标签：null 时画固定宽度骨架，已知时显示数字。
- * 不能用 0 顶替未知值，否则首帧先出现「0」再跳成实际值（E12-5）。
+ * 赞同 / 评论计数标签：使用与 24dp 图标画板同高的 24sp 行盒，与图标共用垂直中线。
+ * null 时画固定宽度骨架，已知时显示数字；不能用 0 顶替未知值，否则首帧先出现「0」再跳成实际值（E12-5）。
  */
 @Composable
-private fun ArticleCountText(count: Int?) {
-    if (count == null) {
-        ArticleCountPlaceholder()
-    } else {
-        Text(text = count.toString())
+private fun ActionCountText(count: Int?) {
+    Box(
+        modifier = Modifier.height(ActionIconSize),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (count == null) {
+            ArticleCountPlaceholder()
+        } else {
+            Text(
+                text = count.toString(),
+                modifier = Modifier.offset(y = ActionCountVisualOffsetY),
+                fontSize = 15.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
     }
 }

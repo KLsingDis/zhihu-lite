@@ -336,3 +336,40 @@ val AppIcons.Reply: ImageVector by lazy {
             }
         }.build()
 }
+
+val AppIcons.Triangle: ImageVector by lazy {
+    ImageVector
+        .Builder(
+            name = "AppIcons.Triangle",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 256f,
+            viewportHeight = 256f,
+        ).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(240.26f, 186.1f)
+                lineTo(152.81f, 34.23f)
+                lineTo(152.81f, 34.23f)
+                curveTo(147.66f, 25.42f, 138.21f, 20f, 128f, 20f)
+                curveTo(117.79f, 20f, 108.34f, 25.42f, 103.19f, 34.23f)
+                lineTo(15.74f, 186.1f)
+                curveTo(10.74f, 194.66f, 10.74f, 205.25f, 15.74f, 213.81f)
+                curveTo(20.84f, 222.67f, 30.32f, 228.1f, 40.55f, 228f)
+                lineTo(215.45f, 228f)
+                curveTo(225.67f, 228.09f, 235.14f, 222.67f, 240.24f, 213.81f)
+                curveTo(245.25f, 205.25f, 245.26f, 194.66f, 240.26f, 186.1f)
+                close()
+                moveTo(219.46f, 201.8f)
+                curveTo(218.63f, 203.21f, 217.1f, 204.06f, 215.46f, 204f)
+                lineTo(40.55f, 204f)
+                curveTo(38.91f, 204.06f, 37.38f, 203.21f, 36.55f, 201.8f)
+                curveTo(35.85f, 200.66f, 35.85f, 199.21f, 36.55f, 198.07f)
+                lineTo(124f, 46.2f)
+                curveTo(124.87f, 44.84f, 126.38f, 44.01f, 128f, 44.01f)
+                curveTo(129.62f, 44.01f, 131.13f, 44.84f, 132f, 46.2f)
+                lineTo(219.45f, 198.07f)
+                curveTo(220.16f, 199.21f, 220.16f, 200.65f, 219.46f, 201.8f)
+                close()
+            }
+        }.build()
+}

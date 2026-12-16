@@ -73,6 +73,11 @@
       "category": "navigation"
     },
     {
+      "material": "Triangle",
+      "phosphor": "triangle",
+      "category": "navigation"
+    },
+    {
       "material": "Add",
       "phosphor": "plus",
       "category": "editAction"
