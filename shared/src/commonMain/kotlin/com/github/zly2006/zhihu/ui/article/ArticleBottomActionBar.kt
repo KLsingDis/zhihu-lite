@@ -17,6 +17,7 @@
 
 package com.github.zly2006.zhihu.ui.article
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -24,12 +25,13 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -53,22 +55,13 @@ import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 
-// 移动端帖子操作行：四个独立胶囊按钮，全部图标走 24×24 画板。
-private val ActionPillHeight = 38.dp
-private val ActionIconSize = 24.dp
+// 移动端帖子操作行：左侧赞同/反对组合胶囊，右侧收藏、评论、更多成组排列。
+// 采用 4dp 网格对齐的 40dp 高度与 20dp 图标，避免亚像素偏移导致的边缘发虚。
+private val ActionPillHeight = 40.dp
+private val ActionIconSize = 20.dp
 private val ActionPillHorizontalPadding = 12.dp
-private val ActionContentGap = 4.dp
-
-// 各图标在 24dp 画板内的字形视觉略偏（以 256 viewport 量得）：
-// Bookmark / BookmarkFill 字形中心 y=132（偏低 4 units），Triangle 中心 y=124（偏高 4 units），
-// 换算成 24dp 画板为 0.375dp，用布局偏移抵消；旋转后的向下三角中心翻到下方，偏移方向相反。
-// 以下数值按 2x 渲染像素中心实测微调，确保四个图标与数字的视觉中心落在同一水平线（行中心）。
-private val BookmarkVisualOffsetY = (-0.125).dp
-private val TriangleUpVisualOffsetY = 0.375.dp
-private val TriangleDownVisualOffsetY = (-0.125).dp
-private val CommentVisualOffsetY = (-0.25).dp
-private val MoreVertVisualOffsetY = 0.25.dp
-private val ActionCountVisualOffsetY = (-0.75).dp
+private val ActionContentGap = 6.dp
+private val ActionGroupGap = 8.dp
 
 @Immutable
 internal data class ArticleActionPalette(
@@ -128,43 +121,42 @@ internal fun ArticleBottomActionBar(
             onVoteDownClick = onVoteDownClick,
             palette = palette,
         )
-        ActionPill(
-            onClick = onBookmarkClick,
-            palette = palette,
-            active = isFavorited,
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ActionGroupGap),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                if (isFavorited) AppIcons.BookmarkFill else AppIcons.Bookmark,
-                contentDescription = "收藏",
-                modifier = Modifier
-                    .size(ActionIconSize)
-                    .offset(y = BookmarkVisualOffsetY),
-            )
-        }
-        ActionPill(
-            onClick = onCommentClick,
-            palette = palette,
-        ) {
-            Icon(
-                AppIcons.Comment,
-                contentDescription = "评论",
-                modifier = Modifier
-                    .size(ActionIconSize)
-                    .offset(y = CommentVisualOffsetY),
-            )
-            ActionCountText(commentCount)
-        }
-        ActionPill(
-            onClick = onMoreClick,
-            palette = palette,
-        ) {
-            Icon(
-                AppIcons.MoreVert,
-                contentDescription = "更多选项",
-                modifier = Modifier
-                    .size(ActionIconSize)
-                    .offset(y = MoreVertVisualOffsetY),
-            )
+            IconActionPill(
+                onClick = onBookmarkClick,
+                palette = palette,
+                active = isFavorited,
+            ) {
+                Icon(
+                    if (isFavorited) AppIcons.BookmarkFill else AppIcons.Bookmark,
+                    contentDescription = "收藏",
+                    modifier = Modifier.size(ActionIconSize),
+                )
+            }
+            ActionPill(
+                onClick = onCommentClick,
+                palette = palette,
+            ) {
+                Icon(
+                    AppIcons.Comment,
+                    contentDescription = "评论",
+                    modifier = Modifier.size(ActionIconSize),
+                )
+                ActionCountText(commentCount)
+            }
+            IconActionPill(
+                onClick = onMoreClick,
+                palette = palette,
+            ) {
+                Icon(
+                    AppIcons.MoreVert,
+                    contentDescription = "更多选项",
+                    modifier = Modifier.size(ActionIconSize),
+                )
+            }
         }
     }
 }
@@ -177,68 +169,97 @@ private fun VoteActionPill(
     onVoteDownClick: () -> Unit,
     palette: ArticleActionPalette,
 ) {
-    val active = voteUpState != VoteUpState.Neutral
-    val containerColor = if (active) palette.activePill else palette.pill
-    val contentColor = if (active) palette.activeContent else palette.content
+    val isUp = voteUpState == VoteUpState.Up
+    val isDown = voteUpState == VoteUpState.Down
     Surface(
         modifier = Modifier.height(ActionPillHeight),
         shape = AppTokens.pill,
-        color = containerColor,
-        contentColor = contentColor,
+        color = palette.pill,
+        contentColor = palette.content,
     ) {
         Row(
             modifier = Modifier.fillMaxHeight(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val upContentColor = if (voteUpState == VoteUpState.Down) contentColor.copy(alpha = 0.45f) else contentColor
-            val downContentColor = if (voteUpState == VoteUpState.Up) contentColor.copy(alpha = 0.45f) else contentColor
             Surface(
                 onClick = onVoteUpClick,
                 modifier = Modifier.fillMaxHeight(),
                 shape = AppTokens.pill,
-                color = Color.Transparent,
-                contentColor = upContentColor,
+                color = if (isUp) palette.activePill else Color.Transparent,
+                contentColor = if (isUp) palette.activeContent else palette.content,
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .padding(start = ActionPillHorizontalPadding),
+                        .padding(start = ActionPillHorizontalPadding, end = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(ActionContentGap),
                 ) {
                     Icon(
                         AppIcons.Triangle,
                         contentDescription = "赞同",
-                        modifier = Modifier
-                            .size(ActionIconSize)
-                            .offset(y = TriangleUpVisualOffsetY),
+                        modifier = Modifier.size(ActionIconSize),
                     )
                     ActionCountText(voteUpCount)
                 }
             }
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(16.dp)
+                    .background(
+                        if (voteUpState == VoteUpState.Neutral) {
+                            palette.content.copy(alpha = 0.16f)
+                        } else {
+                            Color.Transparent
+                        },
+                    ),
+            )
             Surface(
                 onClick = onVoteDownClick,
                 modifier = Modifier.fillMaxHeight(),
                 shape = AppTokens.pill,
-                color = Color.Transparent,
-                contentColor = downContentColor,
+                color = if (isDown) palette.activePill else Color.Transparent,
+                contentColor = if (isDown) palette.activeContent else palette.content,
             ) {
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .padding(start = ActionContentGap, end = ActionPillHorizontalPadding),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         AppIcons.Triangle,
                         contentDescription = "反对",
                         modifier = Modifier
                             .size(ActionIconSize)
-                            .offset(y = TriangleDownVisualOffsetY)
                             .graphicsLayer { rotationZ = 180f },
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun IconActionPill(
+    onClick: () -> Unit,
+    palette: ArticleActionPalette,
+    active: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.size(ActionPillHeight),
+        shape = AppTokens.pill,
+        color = if (active) palette.activePill else palette.pill,
+        contentColor = if (active) palette.activeContent else palette.content,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
         }
     }
 }
@@ -269,7 +290,7 @@ private fun ActionPill(
 }
 
 /**
- * 赞同 / 评论计数标签：使用与 24dp 图标画板同高的 24sp 行盒，与图标共用垂直中线。
+ * 赞同 / 评论计数标签：使用与 20dp 图标画板同高的 20sp 行盒，与图标共用垂直中线。
  * null 时画固定宽度骨架，已知时显示数字；不能用 0 顶替未知值，否则首帧先出现「0」再跳成实际值（E12-5）。
  */
 @Composable
@@ -283,9 +304,8 @@ private fun ActionCountText(count: Int?) {
         } else {
             Text(
                 text = count.toString(),
-                modifier = Modifier.offset(y = ActionCountVisualOffsetY),
-                fontSize = 15.sp,
-                lineHeight = 24.sp,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )

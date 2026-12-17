@@ -88,14 +88,14 @@ internal fun ArticleSkipAnswerButton(
         }
     }
     val fallbackBottomBarHeight =
-        52.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
+        58.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
     val bottomBarHeight = with(density) { bottomBarState.heightPx.toDp() }
         .takeIf { it > 0.dp } ?: fallbackBottomBarHeight
     DraggableRefreshButton(
         modifier = Modifier.graphicsLayer { alpha = skipButtonAlpha },
         onClick = { fabClickCount++ },
         preferenceName = "buttonSkipAnswer",
-        bottomAvoidance = bottomBarHeight + readingPlayerOverlayPadding,
+        bottomAvoidance = bottomBarHeight + 8.dp + readingPlayerOverlayPadding,
         interactive = showSkipButton,
     ) {
         if (answerNavigationState.navigatingToNextAnswer) {
