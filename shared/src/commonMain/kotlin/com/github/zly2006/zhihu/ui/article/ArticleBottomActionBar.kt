@@ -54,7 +54,7 @@ import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 
 // 移动端帖子操作行：四个独立胶囊按钮，全部图标走 24×24 画板。
-private val ActionPillHeight = 34.dp
+private val ActionPillHeight = 38.dp
 private val ActionIconSize = 24.dp
 private val ActionPillHorizontalPadding = 12.dp
 private val ActionContentGap = 4.dp
@@ -190,12 +190,14 @@ private fun VoteActionPill(
             modifier = Modifier.fillMaxHeight(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val upContentColor = if (voteUpState == VoteUpState.Down) contentColor.copy(alpha = 0.45f) else contentColor
+            val downContentColor = if (voteUpState == VoteUpState.Up) contentColor.copy(alpha = 0.45f) else contentColor
             Surface(
                 onClick = onVoteUpClick,
                 modifier = Modifier.fillMaxHeight(),
                 shape = AppTokens.pill,
                 color = Color.Transparent,
-                contentColor = contentColor,
+                contentColor = upContentColor,
             ) {
                 Row(
                     modifier = Modifier
@@ -219,7 +221,7 @@ private fun VoteActionPill(
                 modifier = Modifier.fillMaxHeight(),
                 shape = AppTokens.pill,
                 color = Color.Transparent,
-                contentColor = contentColor,
+                contentColor = downContentColor,
             ) {
                 Row(
                     modifier = Modifier

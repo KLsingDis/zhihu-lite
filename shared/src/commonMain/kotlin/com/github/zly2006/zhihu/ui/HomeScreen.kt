@@ -56,6 +56,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -434,6 +435,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .size(40.dp)
                             .testTag(HOME_NOTIFICATION_BUTTON_TAG)
+                            .clip(AppTokens.pill)
                             .clickable(role = Role.Button) {
                                 navigator.onNavigate(Notification)
                             },

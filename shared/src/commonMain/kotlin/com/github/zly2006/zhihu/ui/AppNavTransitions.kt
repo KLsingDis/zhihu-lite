@@ -59,11 +59,14 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.navPopExit(
 
 /**
  * 文章 / 回答页的进场转场：按 [sharedArticleAnswerSwitchState] 的滑动方向取同向滑入，
- * 保证切回答时新页面从手势来的方向进入。默认方向（列表 / deeplink 打开）与页面级前进同构。
+ * 保证切回答时新页面从手势来的方向进入。
+ * 当处于共享元素作用域（[useSharedTransition] 为 true）且为默认打开方向时，
+ * 仅做淡入，避免整页水平滑动与标题/头像的 `sharedBounds` 互相拉扯导致跳位。
  */
 fun AnimatedContentTransitionScope<NavBackStackEntry>.articleSwitchEnter(
     slide: FiniteAnimationSpec<IntOffset>,
     fade: FiniteAnimationSpec<Float>,
+    useSharedTransition: Boolean = false,
 ): EnterTransition = when (sharedArticleAnswerSwitchState.answerTransitionDirection) {
     ArticleAnswerTransitionDirection.VERTICAL_NEXT ->
         slideInVertically(slide) { it } + fadeIn(fade)
@@ -74,7 +77,7 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.articleSwitchEnter(
     ArticleAnswerTransitionDirection.HORIZONTAL_PREVIOUS ->
         slideInHorizontally(slide) { -it } + fadeIn(fade)
     ArticleAnswerTransitionDirection.DEFAULT ->
-        slideInHorizontally(slide) { it } + fadeIn(fade)
+        if (useSharedTransition) fadeIn(fade) else slideInHorizontally(slide) { it } + fadeIn(fade)
 }
 
 /**

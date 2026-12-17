@@ -17,7 +17,6 @@
 
 package com.github.zly2006.zhihu.ui.article
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -144,9 +143,9 @@ fun ArticleActionsMenu(
         onClick: () -> Unit,
     ) {
         Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(enabled = enabled) { onClick() },
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
             shape = AppTokens.shapes.medium,
             color = if (enabled) backgroundColor else backgroundColor.copy(alpha = 0.5f),
         ) {

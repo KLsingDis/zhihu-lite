@@ -835,13 +835,17 @@ fun ZhihuMain(
                                             }
                                             composable<Article>(
                                                 typeMap = mapOf(typeOf<ArticleType>() to ArticleTypeNavType),
-                                                enterTransition = { articleSwitchEnter(pageSlideSpec, pageFadeSpec) },
+                                                enterTransition = {
+                                                    articleSwitchEnter(
+                                                        pageSlideSpec,
+                                                        pageFadeSpec,
+                                                        useSharedTransition = true,
+                                                    )
+                                                },
                                                 exitTransition = { articleSwitchExit(pageSlideSpec, pageFadeSpec) },
-                                                // navigation-compose 缺 popExitTransition 时回退 entry 级 exitTransition：
-                                                // articleSwitchExit 的 DEFAULT 只淡出，会吞掉页面级 pop 右滑出
-                                                // （JVM 取证：pop 中途帧全程无空间位移）。显式补回 navPopExit；
-                                                // exitTransition 保留给回答切换的方向性退场。
-                                                popExitTransition = { navPopExit(pageSlideSpec, pageFadeSpec) },
+                                                // 主列表栈与文章页共享标题/头像元素：返回列表时只做淡出，
+                                                // 由 SharedTransitionLayout 主导标题/头像回落，避免整页右滑拉扯标题跳位。
+                                                popExitTransition = { fadeOut(pageFadeSpec) },
                                             ) { navEntry ->
                                                 val article: Article = navEntry.toRoute()
                                                 // 宽屏分栏时由 effect 转交详情栈，不创建会抢先消费一次性交接数据的临时页面；

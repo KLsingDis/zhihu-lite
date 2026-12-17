@@ -240,6 +240,7 @@ fun FeedCard(
             shape = AppTokens.shapes.extraLarge,
             color = if (isSelected) selectedContainerColor else AppTheme.colors.surfaceContainerLow,
             border = BorderStroke(metrics.hairline, AppTheme.colors.outlineVariant),
+            interactionSource = cardInteractionSource,
         ) {
             FeedTimeline(
                 item = item,
@@ -526,6 +527,7 @@ private fun FeedTitle(
         color = AppTheme.colors.onSurface,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
+            .fillMaxWidth()
             .padding(bottom = 4.dp)
             .sharedFeedElement(sharedKey, crossFade = true),
     )

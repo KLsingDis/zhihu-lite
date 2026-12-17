@@ -18,7 +18,6 @@
 package com.github.zly2006.zhihu.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -503,10 +502,11 @@ fun DailyStoryCard(
     onClick: () -> Unit,
 ) {
     com.github.zly2006.zhihu.ui.components.AppCard(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable(enabled = !loading, onClick = onClick),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        enabled = !loading,
         shape = RoundedCornerShape(AppTokens.radius.md),
         colors = AppCardDefaults.cardColors(
             containerColor = AppTheme.colors.surface,

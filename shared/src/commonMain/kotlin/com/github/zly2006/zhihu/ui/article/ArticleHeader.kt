@@ -225,6 +225,10 @@ internal fun ArticleDocumentHeader(
             },
     ) {
         // 1. 标题槽：首帧即用路由预填标题，并挂接卡片->详情 sharedBounds。
+        // 仅在正文仍处于顶部（!isScrolledPastZero）时保留共享元素键；已向下滚动离开顶部后，
+        // 大标题已渐隐或滚出视口，返回时退化为普通淡出，避免大标题从屏幕外突然跳回卡片。
+        val activeSharedTitleKey = articleSharedTitleKey(article).takeUnless { isScrolledPastZero }
+        val activeSharedAvatarKey = articleSharedAvatarKey(article).takeUnless { isScrolledPastZero }
         val titleText = viewModel.title.ifBlank { article.title.takeUnless { it == "loading..." }.orEmpty() }
         if (titleText.isNotBlank()) {
             Text(
@@ -249,7 +253,7 @@ internal fun ArticleDocumentHeader(
                         } else {
                             it
                         }
-                    }.sharedFeedElement(articleSharedTitleKey(article), crossFade = true),
+                    }.sharedFeedElement(activeSharedTitleKey, crossFade = true),
             )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -284,7 +288,7 @@ internal fun ArticleDocumentHeader(
                     contentDescription = "作者头像",
                     modifier = Modifier
                         .size(40.dp)
-                        .sharedFeedElement(articleSharedAvatarKey(article))
+                        .sharedFeedElement(activeSharedAvatarKey)
                         .clip(CircleShape),
                     contentScale = ContentScale.Crop,
                 )
