@@ -59,7 +59,6 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "Zhihu"
 include(":app")
 include(":benchmark")
-include(":desktopApp")
 include(":sentence_embeddings")
 include(":shared")
 include(":shared-local-db")

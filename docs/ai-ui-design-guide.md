@@ -7,9 +7,8 @@
 1. `shared/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/NavDestination.kt`
 2. `shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/ZhihuMain.kt`
 3. Android: `app/src/main/java/com/github/zly2006/zhihu/MainActivity.kt` 和 `app/src/main/java/com/github/zly2006/zhihu/ui/ZhihuMainAndroidState.kt`
-4. Desktop: `shared/src/jvmMain/kotlin/com/github/zly2006/zhihu/ui/DesktopZhihuMain.kt`
-5. 设置页: `shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/*SettingsScreen.kt`
-6. 复用组件: `shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/SettingItem.kt`、`FeedCard.kt`、`DraggableRefreshButton.kt`
+4. 设置页: `shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/*SettingsScreen.kt`
+5. 复用组件: `shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/components/SettingItem.kt`、`FeedCard.kt`、`DraggableRefreshButton.kt`
 
 UI 改动不要只看目标页面。至少用 `rg "<preferenceKey>" shared app` 查设置项的读取点，用 `rg "<NavDestinationName>" shared app` 查导航入口和测试。
 
@@ -21,13 +20,13 @@ UI 改动不要只看目标页面。至少用 `rg "<preferenceKey>" shared app` 
 
 底栏显示只在 `MainTabs` route 上出现，判断点是 `isTopLevelDest(navEntry)`。内容页、设置页、搜索页、通知页等已注册独立目的地会离开主壳，依赖返回栈回退。
 
-Android 导航由 `MainActivity.navigate()` 承接，负责历史记录、剪贴板/外链跳转、视频特殊处理、内容打开来源埋点。Desktop 在 `DesktopZhihuMain.navigate()` 中实现同一语义。跨平台 UI 内部应优先用 `LocalNavigator.current.onNavigate(...)`，不要直接持有 Activity 或平台 NavController。
+Android 导航由 `MainActivity.navigate()` 承接，负责历史记录、剪贴板/外链跳转、视频特殊处理、内容打开来源埋点。共享 UI 内部应优先用 `LocalNavigator.current.onNavigate(...)`，不要直接持有 Activity 或平台 NavController。
 
 URL 解析集中在 `resolveContent()`。支持知乎问题、回答、文章、用户、视频、想法、搜索、`link.zhihu.com?target=` 和 `zhihu://` scheme。新增 deep link 必须同时考虑 Android intent、剪贴板解析和桌面打开路径。
 
 ## 主界面结构
 
-`ZhihuMain` 是共同 UI 外壳。它读取 `ZhihuMainPreferenceState`，生成底栏项、主 pager 页、自动隐藏状态和 `NavHost` route。Android 与 Desktop 分别用平台 adapter 注入文章页、NLP 管理页、视频打开和转场。
+`ZhihuMain` 是共享 UI 外壳。它读取 `ZhihuMainPreferenceState`，生成底栏项、主 pager 页、自动隐藏状态和 `NavHost` route。Android 平台 adapter 注入文章页、NLP 管理页、视频打开和转场。
 
 底栏项顺序固定为: 主页、关注、热榜、日报、历史、账号。实际显示由 `bottom_bar_items` 决定，并经过 `normalizeBottomBarSelection()` 兜底；账号入口固定在底栏（`duo3_home_account` 实验开关已随 E9 删除）。
 
@@ -150,7 +149,7 @@ E9 品牌简化删除了 `duo3_all` 批量开关与 `duo3_home_account`、`duo3_
 
 ## 新增 UI 的检查清单
 
-1. 新 route: 先在 `NavDestination.kt` 定义 typed destination，再在 `ZhihuMain` 注册 route；涉及平台能力时同步补 Android/Desktop adapter。
+1. 新 route: 先在 `NavDestination.kt` 定义 typed destination，再在 `ZhihuMain` 注册 route；涉及平台能力时同步补 Android adapter。
 2. 新主 tab: 同时改 `TopLevelDestination`、`MainTabPage`、底栏 `allBottomBarItems`、设置页的 `topLevelDestinationsInOrder`、默认选择和测试。
 3. 新设置项: 记录 preference key、默认值、读取点、是否实时生效、是否需要重启、对应 test tag 和从账号页跳转高亮的 `settingKey`。
 4. 新按钮: 优先复用 `ui/components/` 的语义组件（`AppButton` / `AppIconButton` 等）与 `ui/icons/` 的图标注册表，四态（default/pressed/disabled/error）齐备；不在业务页面直接 import Material 3，需要新外观就先加 L2 语义组件。补稳定 test tag，描述点击后影响的状态或导航目标。

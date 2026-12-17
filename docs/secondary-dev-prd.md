@@ -1,6 +1,6 @@
 # 这也 二次开发 PRD（v2）
 
-> 状态：需求范围已定稿；当前实现进度以 `docs/roadmap.md` 与 `docs/gap-closure-plan-1.2.4.md` 为准（本文保留原始需求与历史阶段记录）
+> 状态：需求范围已定稿；当前实现进度以 `docs/roadmap.md` 与 `docs/gap-closure-plan-1.2.4.md` 为准（本文保留原始需求与历史阶段记录）。2026-12-17 起产品范围收敛为 Android 与 Android 平板适配，Windows / Linux 桌面版本已移除。
 > 基线：zly2006/zhihu-plus-plus `7554ed31`（master，0.32.1 / 752）
 > 许可证：AGPL-3.0（仅 v3）
 
@@ -176,7 +176,7 @@
 
 ### 动效与反馈的现状数据（改造依据）
 
-- 转场参数在多个宿主重复维护：`ZhihuMain.kt:546-549`、`:724-735`、`app/.../ZhihuMainAndroidContent.kt:69-84`、`jvmMain/.../DesktopZhihuMain.kt:223-238`，全部硬编码 300ms。
+- 转场参数在多个宿主重复维护：`ZhihuMain.kt:546-549`、`:724-735`、`app/.../ZhihuMainAndroidContent.kt:69-84`、`jvmMain/.../DesktopZhihuMain.kt:223-238`（桌面版已移除），全部硬编码 300ms。
 - 全库 `tween(`/`spring(` 约 68 处，时长散落硬编码（180/220/240/280/300/420/900），`AppTokens.kt` 里没有任何 duration/easing token。
 - `indication = null` 约 13 处（`AppTabs.kt:115,151,214,247`、`AppButtons.kt:286,375,514,560,838`、`AppControls.kt:175,251` 等），导致点击涟漪在三套 UiStyle 下表现不一致。
 - `UserMessageSink` 调用约 202 处、分布 45 个文件；另有约 25 处裸 `Toast.makeText` 绕过通道（full 变体 NLP 页 21 处、`VideoPlayerActivity.kt` 4 处）。

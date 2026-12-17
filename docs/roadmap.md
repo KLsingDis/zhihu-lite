@@ -2,7 +2,7 @@
 
 两条轨道并行记账：**外观与性能轨道（E）**是当前主线，**功能轨道（M）**来自 `docs/secondary-dev-prd.md`；E5 之后进入 M7 大屏适配，M3 顺延。
 
-**当前状态：`1.2.4` 已于 2026-12-16 正式发布；后续增量与缺口补全按 `docs/gap-closure-plan-1.2.4.md`、`docs/gap-closure-execution-plan.md` 推进（1.0.0 历史范围与裁决见 `docs/release-1.0-plan.md`）。**
+**当前状态：Android 客户端（含 Android 平板 / 折叠屏适配）；Windows / Linux 桌面版已于 2026-12-17 移除，JVM target 仅作共享层单测宿主。后续增量与缺口补全按 `docs/gap-closure-plan-1.2.4.md`、`docs/gap-closure-execution-plan.md` 推进（1.0.0 历史范围与裁决见 `docs/release-1.0-plan.md`）。**
 
 每完成一项就更新本页状态；某项被阻塞必须写清缺什么。
 
@@ -334,6 +334,13 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - G16 文档状态对齐：PRD 改为范围定稿并指向当前进度；roadmap 顶部状态与阻塞项更新；test-plan 标明历史执行记录；AGENTS 修正设备许可与源码同步说明。
 - 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`（672 tests / 0 failed）、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs`（31 files / 0 stale）全绿；full 另跑 `:app:compileFullDebugKotlin` 与 `:app:compileFullReleaseKotlin` 通过。
 - 未做（保持缺口）：G2 离线横幅全列表、G4 AIGC 样本、G5 full 模型导入/镜像、G8 targetSdk 36、G12 签名迁移、G17–G23 设备验证等。
+
+**移除 Windows / Linux 桌面版（2026-12-17）**：产品范围收敛为 Android 与 Android 平板 / 折叠屏适配，不再开发桌面版本。
+
+- 删除 `desktopApp/` 模块并从 `settings.gradle.kts` 移除；删除桌面入口与专属 UI：`DesktopZhihuMain.kt`、`DesktopWebviewComp.kt`、`DesktopWebviewSession.kt`；移除桌面消息总线/通用消息宿主扩展及对应测试，JVM 登录宿主不再提供 WebView 登录与风控页面。
+- 移除 `shared` JVM 依赖中的 JavaFX 模块与 classifier 配置；`shared` 的 JVM target 仅保留作为共享层单元测试宿主（`jvmTest` 门禁与 Compose 测试继续运行），不产出安装包。
+- 清理 CI：`.github/workflows/my-build-action.yml` 移除 desktop 构建/下载/发布资产步骤，`pr.yml` 移除 desktop-jar job；`tools/check_m3_imports.mjs` 移除 `desktopApp/src` 扫描根；README、AGENTS、CLAUDE、AI UI 指南、测试计划、平板适配文档与缺口方案同步 Android-only 口径。
+- 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin`、`node tools/check_m3_imports.mjs` 全绿；full 变体不受影响，后续发版按既有 `assembleFullRelease` 独立调用执行。
 
 已知缺口（当时记录不修，后经用户裁决=修、已另立提交修复）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。定因、六处修复、JVM 取证与基线对照见 `docs/motion-e13-plan.md` §八；真机回归清单仍待设备许可。
 

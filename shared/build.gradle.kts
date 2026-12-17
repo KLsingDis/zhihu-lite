@@ -209,18 +209,6 @@ kotlin {
                 implementation("org.jsoup:jsoup:1.22.2")
             }
         }
-        // JavaFX POM 使用 ${javafx.platform} classifier，Gradle 不会自动解析，
-        // 需要显式指定平台 classifier 以获取含实际类的 jar（裸 jar 只含空 MANIFEST）。
-        val osName = System.getProperty("os.name").lowercase()
-        val osArch = System.getProperty("os.arch").lowercase()
-        val fxClassifier =
-            when {
-                osName.contains("win") -> "win"
-                osName.contains("linux") && (osArch == "aarch64" || osArch == "arm64") -> "linux-aarch64"
-                else -> "linux"
-            }
-        val javafxModules = listOf("javafx-base", "javafx-graphics", "javafx-controls", "javafx-web", "javafx-swing")
-
         jvmMain.dependencies {
             implementation("org.jetbrains.compose.ui:ui-backhandler-desktop:1.11.1")
             implementation("androidx.navigationevent:navigationevent:1.0.1")
@@ -230,14 +218,6 @@ kotlin {
             implementation("com.google.zxing:core:3.5.4")
             implementation("io.ktor:ktor-client-cio:3.5.0")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
-            // JavaFX WebView 用于桌面端内嵌风控验证页面。
-            // JavaFX 模块依赖关系：
-            //   javafx-web → javafx-controls → javafx-graphics → javafx-base
-            //              → javafx-media → javafx-graphics
-            //   javafx-swing → javafx-graphics
-            //   Platform 在 javafx-graphics 中，Scene 也在 javafx-graphics 中
-            // 使用 compileOnly 避免将 JavaFX 传递给依赖 shared 的其他模块
-            javafxModules.forEach { compileOnly("org.openjfx:$it:21.0.2:$fxClassifier") }
         }
         jvmTest.dependencies {
             implementation("org.jetbrains.compose.ui:ui-test:1.11.1")

@@ -14,7 +14,7 @@
 | Lite | 体积更小。 |
 | Full | 包含上游的端侧智能内容过滤（基于本地 AI 模型），体积更大。 |
 
-Android 直接安装 APK。桌面端（Windows、Linux）由 CI 构建，是否随版本提供安装包以 Releases 页面为准。
+本项目仅面向 Android（含 Android 平板 / 折叠屏适配），不再提供桌面版。Android 直接安装 APK。
 
 ## 截图
 
@@ -42,7 +42,7 @@ Android 直接安装 APK。桌面端（Windows、Linux）由 CI 构建，是否�
 - 信息流改为单列时间线，首页、关注、热榜共用统一顶栏，加载时显示骨架屏。
 - 界面采用自建「这也」设计语言与品牌蓝种子色板；外观设置提供主题、阅读、导航与交互选项。
 - 新增内容级屏蔽：可屏蔽单条内容、按类型隐藏、标记「不感兴趣」，并能在设置里查看和恢复。
-- 平板、折叠屏与桌面宽屏下使用侧边导航与双栏布局。
+- Android 平板、折叠屏下使用侧边导航与双栏布局。
 - 网络与解析错误改为中文提示，并区分离线、无内容等状态。
 - 删除了上游的匿名遥测、社区入口、公告与徽章、翻页手势、远程 AIGC 标记和多种界面风格，正文不再使用 WebView 渲染。
 - 更新检查与下载支持镜像回退；移除 GitHub Token 与 Nightly 开关，下载安装包带进度与 SHA-256 校验。
@@ -62,7 +62,6 @@ Android 直接安装 APK。桌面端（Windows、Linux）由 CI 构建，是否�
 
 ```bash
 ./gradlew assembleLiteDebug                                   # Android 调试包（lite）
-./gradlew :desktopApp:packageReleaseDistributionForCurrentOS # 当前系统的桌面安装包
 ```
 
 `full` 变体额外依赖端侧句向量能力，构建前需要 Android NDK 29、Rust 工具链与 `cargo-ndk`：

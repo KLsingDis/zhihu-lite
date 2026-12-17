@@ -75,10 +75,6 @@
 
 另一个坑：shared 的 full/lite source set 靠 `gradle.startParameter.taskNames` 前缀正则（`assemble|bundle|install|test|connected|compile` + `Full|Lite`）接线到 `androidMain`。直接调用不匹配前缀的任务（如 `:benchmark:minifyLiteBenchmarkWithR8`）会让 `androidMain` 不接任何 variant source set，`:shared:compileAndroidMain` 报 8 个 expect 缺 actual。这不是配置错误，是调用方式问题：验证 benchmark 模块一律走 `:benchmark:assembleLiteBenchmark`。
 
-### Desktop release jar 运行验证
-
-打包桌面单体 jar 时，不能只验证任务成功、文件大小和 manifest。ProGuard 会改变运行时可达性，尤其会删除 `ServiceLoader` 发现的 provider 类、Room/KSP 生成实现，或改名 JNI 需要按原签名查找的 native 方法，导致启动后才报错。例子：桌面 release jar 必须实际执行 `java -jar` 到数据库和网络初始化路径，并为服务 provider、反射生成类、native 方法添加 keep 规则；否则一个看起来更小的 jar 可能只是被错误裁剪了。
-
 ### 文章导出图片分辨率
 
 处理截图导出体积时，先判断尺寸来源，不能只在最终图片上套总像素上限。网页或 Compose 这类逻辑布局导出，应先选定合理的输出 DPI/缩放倍率，再把 CSS/DP 尺寸转换成像素；否则高密度设备会直接生成 3x/4x 物理像素图，后面再猜一个像素上限只是补救。例子：长图导出应该按固定输出 DPI 渲染同一份逻辑页面宽度，而不是让页面宽度跟随设备物理像素后再硬压缩。
@@ -107,7 +103,7 @@ KMP 迁移后的回归不能只看 common 层调用链，还必须检查平台�
 
 当任务明确要求 subagent 负责实现或发 PR 时，主 agent 只能做调度、资源协调和最终验收，不能因为自己已经掌握上下文就越权直接提交 PR。例子：多个 issue worktree 并行处理时，主 agent 应负责分派互不冲突的工作、协调 AVD 使用和检查结果；具体分支提交、推送和 PR 创建应交给负责该 issue 的 subagent 完成，否则会破坏用户要求的并行工作边界。
 
-拆分 KMP 重构任务时，必须以一个完整能力或契约为边界，不能按 Android、Desktop、Native 平台分别分配。只要 common 的声明、调用方和各平台 actual/environment 实现需要同步变化，就必须由同一个 subagent 负责全部平台并提交一个可独立编译的原子变更；其他 subagent 可以只读审计，但不能各自提交半套契约。例子：把登录动作从 UI requester 迁入 environment 时，应由一个负责人同时删除 common 契约、修改 common 调用点并更新所有平台实现，不能让每个平台各删自己的 actual 后留下单独 checkout 就无法编译的提交。
+拆分共享层重构任务时，必须以一个完整能力或契约为边界，不能按平台源码集分别分配。只要 common 的声明、调用方和各平台 actual/environment 实现需要同步变化，就必须由同一个 subagent 负责全部受影响源码集并提交一个可独立编译的原子变更；其他 subagent 可以只读审计，但不能各自提交半套契约。例子：把登录动作从 UI requester 迁入 environment 时，应由一个负责人同时删除 common 契约、修改 common 调用点并更新 Android 与 JVM 测试宿主实现，不能各自删 actual 后留下单独 checkout 就无法编译的提交。
 
 ### KMP 桌面 UI 一致性
 

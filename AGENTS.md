@@ -2,7 +2,7 @@
 
 知乎lite（upstream: zly2006/zhihu-plus-plus，AGPL-3.0）的二次开发工程入口。任何人或 agent 接手前先读完这一页，再按“开工前必读”跳到对应文档。
 
-Kotlin Multiplatform + Compose Multiplatform，同一套 UI 跑 Android / 桌面 JVM（Windows、Linux）。
+Kotlin Multiplatform + Compose Multiplatform，产品面向 Android（含 Android 平板 / 折叠屏适配）。JVM target 仅保留为共享层单元测试宿主，不再提供 Windows / Linux 桌面版本。
 
 ## 文档索引
 
@@ -45,7 +45,7 @@ Kotlin Multiplatform + Compose Multiplatform，同一套 UI 跑 Android / 桌面
 ./gradlew :shared:jvmTest
 ```
 
-- 改动 full 变体源码时另跑 `./gradlew :app:compileFullDebugKotlin`（与 lite 任务分开调用）；发版前另跑 `:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs`。
+- 改动 full 变体源码时另跑 `./gradlew :app:compileFullDebugKotlin`（与 lite 任务分开调用）；发版前另跑 `:app:compileLiteDebugAndroidTestKotlin`、`node tools/check_m3_imports.mjs`。
 - 视觉改动额外要求：用临时 JVM 截图用例渲染真实页面组件，人工核对后**删除用例与截图**，不留在提交里。
 - 纯展示层（主题、配色、布局、组件外观）**不写单测**；核心逻辑（解析、状态机、数据变换）必须有单测。
 - 未经用户明确许可不得操作设备；设备级验证（断网、真实错误响应、120Hz 掉帧、动效终点）缺执行面时只能标为阻塞项并写进 `docs/roadmap.md`，不得用“构建通过”冒充设备验证。

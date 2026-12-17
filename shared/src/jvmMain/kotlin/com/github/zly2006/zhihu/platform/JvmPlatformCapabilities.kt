@@ -30,8 +30,6 @@ import com.github.zly2006.zhihu.desktop.desktopZhihuDataDir
 import com.github.zly2006.zhihu.desktop.openDesktopExternalUrl
 import com.github.zly2006.zhihu.desktop.saveImageToDownloads
 import com.github.zly2006.zhihu.util.toUserFacingError
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.launch
 import kotlinx.io.files.Path
 
@@ -229,46 +227,18 @@ actual fun rememberPlainTextClipboard(): PlainTextClipboard =
         }
     }
 
-internal data class DesktopUserMessage(
-    val message: String,
-    val duration: UserMessageDuration,
-)
-
-/**
- * 桌面端应用内提示总线：sink 发射，DesktopZhihuMain 的 AppMessageHost 消费。
- * 用 unbounded Channel 保留订阅前的消息，避免首帧操作提示丢失；测试可直接构造独立实例。
- */
-internal class DesktopUserMessageBus {
-    private val channel = Channel<DesktopUserMessage>(Channel.UNLIMITED)
-    val events: ReceiveChannel<DesktopUserMessage> get() = channel
-
-    fun emit(message: String, duration: UserMessageDuration = UserMessageDuration.Short) {
-        channel.trySend(DesktopUserMessage(message, duration))
-    }
-}
-
-internal val desktopUserMessageBus = DesktopUserMessageBus()
-
-internal fun desktopUserMessageSink(bus: DesktopUserMessageBus = desktopUserMessageBus): UserMessageSink =
+@Composable
+actual fun rememberUserMessageSink(): UserMessageSink = remember {
     object : UserMessageSink {
         override fun showShortMessage(message: String) {
             println(message)
-            bus.emit(message, UserMessageDuration.Short)
         }
 
         override fun showLongMessage(message: String) {
             println(message)
-            bus.emit(message, UserMessageDuration.Long)
-        }
-
-        override fun showMessage(message: String, duration: UserMessageDuration) {
-            println(message)
-            bus.emit(message, duration)
         }
     }
-
-@Composable
-actual fun rememberUserMessageSink(): UserMessageSink = remember { desktopUserMessageSink() }
+}
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable

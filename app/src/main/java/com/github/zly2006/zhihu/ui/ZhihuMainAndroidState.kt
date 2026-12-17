@@ -45,7 +45,7 @@ import com.github.zly2006.zhihu.ui.subscreens.resolveValidStartDestinationKey
  * 读取 Android SharedPreferences 中会影响主壳的设置快照。
  *
  * 这些设置决定底部栏项目、启动页和自动隐藏行为。设置页退出后会重新读取这份快照，
- * 因此新增主壳设置时要同步这里和 Desktop 的读取逻辑。
+ * 因此新增主壳设置时要同步这里。
  */
 @Composable
 fun rememberAndroidZhihuMainPreferenceState(): ZhihuMainPreferenceState {

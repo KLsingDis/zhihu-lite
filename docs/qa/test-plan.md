@@ -2,7 +2,7 @@
 
 > 状态：历史执行记录（最近一轮为 2026-12-12 1.1.0 final 构建）；当前缺口清单与补全优先级见 `docs/gap-closure-plan-1.2.4.md`，后续批次执行时继续更新本文“执行记录”。
 >
-> 范围：Android 真机为主，Windows 桌面 JVM、Rust 模块、浏览器扩展为补充；真实平板 / 折叠屏标阻塞。
+> 范围：Android 真机为主，Rust 模块、浏览器扩展为补充；真实平板 / 折叠屏标阻塞。Windows / Linux 桌面版本已移除，JVM target 仅作共享层单测宿主。
 >
 > 关联：`docs/roadmap.md`、`docs/engineering.md`、`docs/design.md`、`docs/tablet-adaptation.md`、`docs/motion-e13-plan.md`。
 
@@ -59,12 +59,11 @@
 
 - Android 真机：主执行面。
 - Android API 36 模拟器：CI mock instrument 分片；本机未装 emulator。
-- Windows 桌面 JVM：键鼠、Esc、右键、hover、窗口缩放。
 - 变体：lite（主）、full（冒烟）、debug（开发）、release（发布 / 覆盖安装）、benchmark。
 
 ### 3.2 模块
 
-- `app`、`shared`、`shared-local-db`、`desktopApp`、`benchmark`
+- `app`、`shared`、`shared-local-db`、`benchmark`
 - `sentence_embeddings`（full 变体冒烟）
 - `rs-zse-sign`、`rs-hf-tokenizer`（`cargo test`）
 - `misc/chrome-open-on-pc`（配合“在电脑打开”）
@@ -85,7 +84,7 @@
 
 | 层 | 内容 | 入口 | 证据 |
 | --- | --- | --- | --- |
-| L0 构建与静态 | `assembleLiteDebug`、4 个 shared ktlint source set、`jvmTest`、`compileLiteDebugAndroidTestKotlin`、desktop 编译 | Gradle | 终端输出、测试报告 |
+| L0 构建与静态 | `assembleLiteDebug`、4 个 shared ktlint source set、`jvmTest`、`compileLiteDebugAndroidTestKotlin` | Gradle | 终端输出、测试报告 |
 | L1 单元 / JVM | 现有 79 + 32 个测试；缺陷回归测试；`ImageComposeScene` 渲染核对 | `:shared:jvmTest` | JUnit XML、临时截图（核对后删） |
 | L2 mock instrument | 21 个 androidTest 类，定向跑；全量交给 CI 分片 | `connectedLiteDebugAndroidTest` / `am instrument` | 测试报告、失败堆栈 |
 | L3 真实数据 instrument | `zhpp_data_mode=real`，先恢复 `account.json` | `am instrument -e zhpp_data_mode real` | 报告 + 账号备份记录 |
