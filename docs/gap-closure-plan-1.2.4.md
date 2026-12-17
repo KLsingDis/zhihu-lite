@@ -144,3 +144,16 @@
 3. **桌面安装包**：是否将 Windows/Linux 桌面包纳入 Release，还是明确只提供 Android APK + 桌面源码。
 4. **AIGC 样本**：是否由我们抽样生成候选、你复核标注 ≥50 条的 3 类标签。
 5. **G7 不感兴趣**：详情页操作是否必须联动返回列表，还是接受仅写记录与提示。
+
+## 五、执行进展（2026-12-17）
+
+本轮按 `docs/gap-closure-execution-plan.md` 完成本机可执行批次；详细命令与证据见该文件「执行记录」。
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| G1 错误文案统一 | 已补（本机验证） | `UserReadableException` + `toUserFacingMessage()`；用户提示不再拼原始 `.message`；源码扫描回归测试 + 反向验证；full 独立编译通过 |
+| G3 桌面端可见反馈 | 已补（本机验证） | 通用 `AppMessageHostState/AppMessageHost` + 桌面消息总线；`DesktopZhihuMain` 顶部居中显示；总线/状态机单测 + 临时渲染核对通过；移除 `terminal-notifier` 依赖 |
+| G6 推荐偏好备份 | 类型权重已补；负反馈待裁决 | v5 `contentTypeWeights` 显式导出/校验/恢复，旧备份不覆盖；`NotInterestedRecord` 暂不随备份迁移（明确不导出，后续单独裁决） |
+| G16 文档状态对齐 | 已完成 | PRD / roadmap / test-plan / AGENTS 当前状态修正，历史段落保留并标注 |
+| G2 离线横幅全列表 | 待下一轮 | 需逐页处理缓存/错误策略，本轮未动 |
+| G4 / G5 / G7 / G8–G15 / G17–G23 | 仍待办或阻塞 | 依赖用户拍板、设备、样本或外部操作，保持原优先级与阻塞说明 |

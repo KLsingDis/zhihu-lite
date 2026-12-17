@@ -1,6 +1,6 @@
 # 全局测试方案（2026-12）
 
-> 状态：执行中。环境恢复（B0）进行中，后续每批完成后更新本文的“执行记录”。
+> 状态：历史执行记录（最近一轮为 2026-12-12 1.1.0 final 构建）；当前缺口清单与补全优先级见 `docs/gap-closure-plan-1.2.4.md`，后续批次执行时继续更新本文“执行记录”。
 >
 > 范围：Android 真机为主，Windows 桌面 JVM、Rust 模块、浏览器扩展为补充；真实平板 / 折叠屏标阻塞。
 >
@@ -44,7 +44,7 @@
 | JDK | 构建工具链 17；测试 launcher 21，位于 `E:\toolchains\jdk-21.0.13.1+2` |
 | Android SDK | `platforms;android-37.0`、`build-tools;37.0.0`；SDK root 为 `C:\android-sdk-pelvicfloor` junction，实体在 `E:\toolchains\android-sdk-pelvicfloor` |
 | adb | 37.0.0 |
-| 辅助 | Python 3.12，`av` 19.0.2，OpenCV 4.11；无 ffmpeg / scrcpy / 本机 emulator；无 Rust 工具链 |
+| 辅助 | Python 3.12，`av` 19.0.2，OpenCV 4.11；无 ffmpeg / scrcpy / 本机 emulator；Rust 工具链可用（2026-12-16 复核，full 变体已构建） |
 
 ### 2.3 账号与数据安全
 

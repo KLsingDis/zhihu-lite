@@ -2,7 +2,7 @@
 
 两条轨道并行记账：**外观与性能轨道（E）**是当前主线，**功能轨道（M）**来自 `docs/secondary-dev-prd.md`；E5 之后进入 M7 大屏适配，M3 顺延。
 
-**当前交付目标：严格按 PRD 全量交付 `1.0.0`，期间不发中间 Release。范围、阶段、出口标准与默认裁决见 `docs/release-1.0-plan.md`。**
+**当前状态：`1.2.4` 已于 2026-12-16 正式发布；后续增量与缺口补全按 `docs/gap-closure-plan-1.2.4.md`、`docs/gap-closure-execution-plan.md` 推进（1.0.0 历史范围与裁决见 `docs/release-1.0-plan.md`）。**
 
 每完成一项就更新本页状态；某项被阻塞必须写清缺什么。
 
@@ -315,6 +315,15 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs` 全绿；临时 JVM 布局用例验证扩展 FAB 与底栏按钮居中后已删除。
 - 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）。
 
+**1.2.4 后缺口补全（2026-12-17，本机可执行批次）**：方案、独立对抗性审阅与执行记录见 `docs/gap-closure-execution-plan.md`，缺口总表见 `docs/gap-closure-plan-1.2.4.md`。
+
+- G1 错误文案统一：新增 `UserReadableException` 标记与 `Throwable.toUserFacingMessage()`；shared 生产源码与 full/main 的用户可见短提示不再拼接原始 `.message`，应用自有中文异常保留原中文，外部异常走 `toUserFacingError()` 中文映射；新增源码扫描回归测试（注入违规先失败后恢复）与映射单测。
+- G3 桌面反馈：新增通用 `AppMessageHostState` / `AppMessageHost` 与桌面 `DesktopUserMessageBus`；`DesktopZhihuMain` 顶部居中渲染，和底部撤销提示分槽；移除 macOS `terminal-notifier` 依赖；新增总线与状态机单测，临时 JVM 渲染用例验证后已删除。
+- G6 推荐偏好备份：`BlocklistBackup` v5 增加 `contentTypeWeights`（默认权重也导出，旧版缺字段不覆盖，非法值拒绝）；导入/导出三处调用接入 `SettingsStore`；`NotInterestedRecord` 明确暂不随备份迁移、待后续裁决。
+- G16 文档状态对齐：PRD 改为范围定稿并指向当前进度；roadmap 顶部状态与阻塞项更新；test-plan 标明历史执行记录；AGENTS 修正设备许可与源码同步说明。
+- 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`（672 tests / 0 failed）、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs`（31 files / 0 stale）全绿；full 另跑 `:app:compileFullDebugKotlin` 与 `:app:compileFullReleaseKotlin` 通过。
+- 未做（保持缺口）：G2 离线横幅全列表、G4 AIGC 样本、G5 full 模型导入/镜像、G8 targetSdk 36、G12 签名迁移、G17–G23 设备验证等。
+
 已知缺口（当时记录不修，后经用户裁决=修、已另立提交修复）：窄屏内容 push/pop 走 secondary pane 硬换出、无空间转场（上游 `80ba0a71` #754 引入的 gate 缺窄屏守卫）。定因、六处修复、JVM 取证与基线对照见 `docs/motion-e13-plan.md` §八；真机回归清单仍待设备许可。
 
 ### 登录与未登录态改造（`handoff/2026-12-05-login-redesign`）的完成记录
@@ -412,7 +421,7 @@ M3 已落地的语义：
 - 门禁五连全绿：`assembleLiteDebug`、`:app:assembleLiteDebugAndroidTest`、4 组 ktlint、`:shared:jvmTest`、`node tools/check_m3_imports.mjs`。
 - 版本 `1.1.0 / 10100`；`liteRelease` APK 用 debug keystore 经环境变量签名，证书 SHA-256 与 1.0.0 一致（`7baa8f10…428fab`），可覆盖安装。
 - launcher 图标拆包复核：`res/BW.xml` adaptive-icon（背景 `#ff53c5f7`，前景 `res/V6.xml` inset 6dp → `res/Wn.png`），APK 内像素哈希与仓库 `f574fa72` 原画一致，无 monochrome。
-- 发版说明见 `docs/release-notes-1.1.0.md`。GitHub Release `1.1.0` 于 2026-12-12 20:07 由 draft 转为**已正式发布**（tag `1.1.0` → `4fb72922`，匿名 `releases/latest` 200）；final 重建包与发布操作见下一节。本次只发 `qingyue-lite.apk`，full 变体仍受本机无 Rust 工具链阻塞。
+- 发版说明见 `docs/release-notes-1.1.0.md`。GitHub Release `1.1.0` 于 2026-12-12 20:07 由 draft 转为**已正式发布**（tag `1.1.0` → `4fb72922`，匿名 `releases/latest` 200）；final 重建包与发布操作见下一节。本次只发 `qingyue-lite.apk`，full 变体当时受本机无 Rust 工具链阻塞（历史记录，2026-12-16 已解除）。
 - 真机走查、触觉四象限、sheet 拖拽与 top overscroll 在 2026-12-12 的 final 构建上完成；「检查更新」应用内已能匿名判定「已经是最新版本」，但「发现新版本 → 下载 → 安装」因系统拒绝降级仍未验，见阻塞项。
 
 ### 2026-12-12 1.1.0 final 构建真机验收（报告：`docs/qa/1.1.0-device/REPORT.md`）
@@ -441,7 +450,7 @@ M3 已落地的语义：
 | E14-a 共享元素头像挂键移底部署名行（真机回归项，JVM 截图只能证静态） | 头像 crossfade 观感与降级预案（头像不挂键只留标题 crossfade）未真机判定 | 取得设备许可后真机走卡片→文章转场并留证据 |
 | ~~品牌图标 launcher 真机掩膜 / 安全区观感~~ 已解除：真机签核通过（2026-12-04，抽屉 Z 区裁切放大，squircle 掩膜下主体收在安全圆内、耳/尾/星点无裁切） | 剩余缺口：圆形掩膜 / 主题图标兜底形态本机未复现（monochrome 已删） | 非阻塞；如有其他掩膜形态设备补观感 |
 | ~~真机当前未连接~~ 已解除：56ab4991 已连接（2026-12-04），API 36 / HyperOS V816，SEGMENT_*/TOGGLE_* 原生生效无需回退；b/c 逐期真机随验完成 | 已解除（2026-12-12）：触觉四象限与发版前装机冒烟均在 final 构建完成 | 无需再补 |
-| full 变体本机不可编译（既有环境阻塞，2026-12-04 核实本机无 cargo/rustup，`:sentence_embeddings:buildRustLib` 必败） | E14-c 的 `app/src/full/.../NLPKeywordManagementScreen.kt` 修复（CardDefaults→AppCardDefaults，与 lite 侧已编译验证的 QRCodeScanActivity 完全同模式）未经 full 编译验证；lite 门禁不受影响 | 在有 Rust 工具链的机器上跑 `:app:compileFullDebugKotlin`（须与 lite 任务分开 Gradle 调用，shared/build.gradle.kts guard） |
+| ~~full 变体无法本机构建~~ 已解除（2026-12-16：Rust 工具链可用，`assembleFullRelease` 与 full 编译成功） | 当前不再阻塞；full 修改仍须独立跑 `:app:compileFullDebugKotlin` / `:app:compileFullReleaseKotlin`（与 lite 任务分开 Gradle 调用） | 无需再补；后续按门禁执行 |
 | ~~更新通道 404~~ 已解除（2026-12-12）：根因是 `KLsingDis/zhihu-lite` 的三个 Release 全是 draft、无 tag、匿名 `releases/latest` 404；1.1.0 正式发布后匿名 API 返回 200，应用内「检查更新」由 404 snackbar 变为「已经是最新版本」 | 剩余：`1.0.0` / `0.32.2` 仍为 draft（不影响 latest） | 「发现新版本 → 下载 → 安装」仍需旧包复测，见下一行 |
 | 登录改造游客态已知限制 | ~~全新安装无 `d_c0`~~ 已解决：`ZhihuGuestDeviceBootstrap` 用 `GET /signin` + `POST /udid` 补建设备身份；剩余为服务端 `unhuman` 人机验证与高频请求风控升级，客户端无法绕过 | 等待服务端策略放宽；验证码需引导到网页版完成 |
 | 1.1.0 设备走查（2026-12-12 final 构建，见 `docs/qa/1.1.0-device/REPORT.md`） | 已通过：覆盖安装与数据保留、E7 12 张（页面集 A）、输入栏 inset + sheet、评论三态与断网恢复、触觉 2×2、滚动/刷新/双击点赞帧数据（无 >33ms 长帧）、launcher 掩膜、顶部下拉切上一条、系统复原。仍缺：评论加载中态、120fps 录屏（本机 `screenrecord` 无 `--fps`）；「上一条」id 精确往返不作为通过条件 | 后续用限速代理或换录屏工具补测 |

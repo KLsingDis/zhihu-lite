@@ -1,6 +1,6 @@
 # 这也 二次开发 PRD（v2）
 
-> 状态：已定稿范围，待实现
+> 状态：需求范围已定稿；当前实现进度以 `docs/roadmap.md` 与 `docs/gap-closure-plan-1.2.4.md` 为准（本文保留原始需求与历史阶段记录）
 > 基线：zly2006/zhihu-plus-plus `7554ed31`（master，0.32.1 / 752）
 > 许可证：AGPL-3.0（仅 v3）
 
@@ -234,6 +234,8 @@
 每个里程碑结束必须执行：`./gradlew assembleLiteDebug` → `./gradlew ktlintFormat` → 代码 review → 等待批准后提交。
 
 ### M1 进度
+
+> 以下为 2026-12-03 阶段记录，保留历史上下文；后续实现与验证状态以 `docs/roadmap.md` 和发布记录为准。
 
 已完成（待提交）：
 

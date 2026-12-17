@@ -45,9 +45,10 @@ Kotlin Multiplatform + Compose Multiplatform，同一套 UI 跑 Android / 桌面
 ./gradlew :shared:jvmTest
 ```
 
+- 改动 full 变体源码时另跑 `./gradlew :app:compileFullDebugKotlin`（与 lite 任务分开调用）；发版前另跑 `:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs`。
 - 视觉改动额外要求：用临时 JVM 截图用例渲染真实页面组件，人工核对后**删除用例与截图**，不留在提交里。
 - 纯展示层（主题、配色、布局、组件外观）**不写单测**；核心逻辑（解析、状态机、数据变换）必须有单测。
-- 本机与远端都没有可用 Android 设备/AVD，设备级验证（断网、真实错误响应、120Hz 掉帧、动效终点）只能标为阻塞项并写进 `docs/roadmap.md`，不得用“构建通过”冒充设备验证。
+- 未经用户明确许可不得操作设备；设备级验证（断网、真实错误响应、120Hz 掉帧、动效终点）缺执行面时只能标为阻塞项并写进 `docs/roadmap.md`，不得用“构建通过”冒充设备验证。
 
 ## 代码落地规则
 
@@ -62,7 +63,7 @@ Kotlin Multiplatform + Compose Multiplatform，同一套 UI 跑 Android / 桌面
 
 - 提交信息用中文，类型按**相对基线的产品变化**判定：新增用户可见选项/入口 = `feat`，既有承诺行为回归 = `fix`。
 - 一个提交只做一件事；跨模块但不可拆的原子变更允许合并，说明里写清为什么不可拆。
-- `origin` 是私有 Gitee 仓库，`upstream` 是原作者 GitHub。对外发布只走 GitHub Release，代码与发布物不同渠道；发版仓库为自建 `KLsingDis/zhihu-lite`（仅放 Release 产物与更新通道），应用内「检查更新」指向它。
+- `origin` 是私有 Gitee 仓库，`upstream` 是原作者 GitHub；源码同时同步到发版仓库 `KLsingDis/zhihu-lite` 的 `master`，安装包只走 GitHub Release，应用内「检查更新」指向它。
 - 提交前跑完门禁；推送前确认远端和目标分支。
 
 ## 执行面边界
