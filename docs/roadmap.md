@@ -315,6 +315,17 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs` 全绿；临时 JVM 布局用例验证扩展 FAB 与底栏按钮居中后已删除。
 - 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）。
 
+**1.2.5 正式发布（2026-12-17）**：补全错误提示与桌面反馈、扩展推荐权重备份，并优化文章转场与卡片交互细节。
+
+- 资产与本地签名包逐字节一致（两包均为 `versionName=1.2.5` / `versionCode=10205`、`application-label=知乎lite`、无 `DEBUGGABLE`，签名证书 SHA-256 仍为 `7baa8f10…428fab`）：
+  - `zhihu-lite.apk`，4,228,468 B，`sha256:ec96787d…d3fd40`（`com.klsing.zhihu.lite`）
+  - `zhihu-full.apk`，44,424,929 B，`sha256:6211d61b…96d94`（`com.klsing.zhihu`，`arm64-v8a`）
+  - contentType 均为 `application/vnd.android.package-archive`。
+- tag `1.2.5` 指向构建提交 `3892750d`（包内 `GIT_HASH=3892750d`）；Gitee `origin/master` 与 GitHub `master` 同步。
+- 匿名 `releases/latest` 与 `gh-proxy.com` 镜像 API 均返回 `1.2.5`。
+- 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`（672 tests / 0 failed）、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs`（31 files / 0 stale）全绿；full release 另由 `assembleFullRelease` 完整构建并通过验签。
+- 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）。
+
 **1.2.4 后缺口补全（2026-12-17，本机可执行批次）**：方案、独立对抗性审阅与执行记录见 `docs/gap-closure-execution-plan.md`，缺口总表见 `docs/gap-closure-plan-1.2.4.md`。
 
 - G1 错误文案统一：新增 `UserReadableException` 标记与 `Throwable.toUserFacingMessage()`；shared 生产源码与 full/main 的用户可见短提示不再拼接原始 `.message`，应用自有中文异常保留原中文，外部异常走 `toUserFacingError()` 中文映射；新增源码扫描回归测试（注入违规先失败后恢复）与映射单测。
