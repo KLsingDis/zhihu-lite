@@ -315,6 +315,17 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs` 全绿；临时 JVM 布局用例验证扩展 FAB 与底栏按钮居中后已删除。
 - 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）。
 
+**1.2.6 正式发布（2026-12-17）**：修复回答页点赞着色覆盖反对按钮、优化底部操作栏与悬浮按钮间距，并移除 Windows / Linux 桌面版本，产品范围收敛为 Android（含 Android 平板 / 折叠屏适配）。
+
+- 资产与本地签名包逐字节一致（两包均为 `versionName=1.2.6` / `versionCode=10206`、`application-label=知乎lite`、无 `DEBUGGABLE`，签名证书 SHA-256 仍为 `7baa8f10…428fab`）：
+  - `zhihu-lite.apk`，4,228,484 B，`sha256:cd51b872…2ccdef`（`com.klsing.zhihu.lite`）
+  - `zhihu-full.apk`，44,408,565 B，`sha256:0732d22a…078c83`（`com.klsing.zhihu`，`arm64-v8a`）
+  - contentType 均为 `application/vnd.android.package-archive`。
+- tag `1.2.6` 指向构建提交 `69ac6789`（包内 `GIT_HASH=69ac678`）；Gitee `origin/master` 与 GitHub `master` 同步。
+- GitHub Release `1.2.6` 已发布（非 draft / 非 prerelease）；匿名下载 `zhihu-lite.apk` 的 SHA-256 与本地签名包一致。匿名 REST API 当时因共享出口 IP 限流返回 403，以公开 Release 页面与匿名资产下载为准。
+- 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`（668 tests / 0 failed）、`:app:compileLiteDebugAndroidTestKotlin`、`:app:compileFullDebugKotlin`、`node tools/check_m3_imports.mjs`（31 files / 0 stale）全绿；`assembleLiteRelease` 与 `assembleFullRelease` 分别构建并通过 `aapt2` / `apksigner` 校验。
+- 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）。
+
 **1.2.5 正式发布（2026-12-17）**：补全错误提示与桌面反馈、扩展推荐权重备份，并优化文章转场与卡片交互细节。
 
 - 资产与本地签名包逐字节一致（两包均为 `versionName=1.2.5` / `versionCode=10205`、`application-label=知乎lite`、无 `DEBUGGABLE`，签名证书 SHA-256 仍为 `7baa8f10…428fab`）：
