@@ -17,6 +17,7 @@
 
 package com.github.zly2006.zhihu.util
 
+import com.github.zly2006.zhihu.editor.UnknownImageFormatException
 import com.github.zly2006.zhihu.viewmodel.EmptyResponseException
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
@@ -126,5 +127,37 @@ class UserFacingErrorTest {
         assertEquals(UserFacingErrorKind.Unknown, error.kind)
         assertEquals("加载失败", error.title)
         assertTrue(error.message.none { it.code in 'a'.code..'z'.code })
+    }
+
+    @Test
+    fun userReadableChineseExceptionKeepsChineseMessage() {
+        val error = UnknownImageFormatException("无法识别图片格式").toUserFacingError()
+
+        assertEquals("无法识别图片格式", error.toSingleLine())
+        assertEquals("无法识别图片格式", error.message)
+    }
+
+    @Test
+    fun userReadableExceptionWithEnglishMessageDoesNotLeakEnglish() {
+        val error = UnknownImageFormatException("Connection refused").toUserFacingError()
+
+        assertEquals(UserFacingErrorKind.NoNetwork, error.kind)
+        assertFalse(error.toSingleLine().contains("Connection refused"))
+    }
+
+    @Test
+    fun chineseIllegalStateMessageIsPreserved() {
+        val error = IllegalStateException("无权删除").toUserFacingError()
+
+        assertEquals("无权删除", error.toSingleLine())
+        assertEquals("无权删除", error.message)
+    }
+
+    @Test
+    fun toUserFacingMessageIsSingleLineChinese() {
+        val text = IllegalStateException("socket closed").toUserFacingMessage()
+
+        assertTrue(text.isNotBlank())
+        assertTrue(text.none { it.code in 'a'.code..'z'.code })
     }
 }

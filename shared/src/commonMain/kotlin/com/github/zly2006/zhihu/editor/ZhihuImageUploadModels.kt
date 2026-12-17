@@ -17,6 +17,8 @@
 
 package com.github.zly2006.zhihu.editor
 
+import com.github.zly2006.zhihu.util.UserReadableException
+
 data class UploadedZhihuImage(
     val url: String,
     val originalUrl: String,
@@ -30,7 +32,8 @@ data class UploadedZhihuImage(
 
 class UnknownImageFormatException(
     message: String = "无法识别图片格式，已取消上传",
-) : IllegalArgumentException(message)
+) : IllegalArgumentException(message),
+    UserReadableException
 
 internal enum class ZhihuImageUploadSource(
     val apiValue: String,

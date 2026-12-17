@@ -44,6 +44,7 @@ import androidx.media.app.NotificationCompat.MediaStyle
 import com.fleeksoft.ksoup.Ksoup
 import com.github.zly2006.zhihu.data.decodeZhihuCommentData
 import com.github.zly2006.zhihu.util.Log
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.SharedAndroidPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.getOrFetchContentDetail
 import kotlinx.coroutines.CancellationException
@@ -499,14 +500,14 @@ class ContentReadingService : Service() {
         Toast
             .makeText(
                 applicationContext,
-                "已跳过无法朗读的内容：${error.message ?: "未知错误"}",
+                "已跳过无法朗读的内容：${error.toUserFacingError().message}",
                 Toast.LENGTH_SHORT,
             ).show()
         if (currentIndex < queue.lastIndex) {
             currentIndex++
             engineRecoveryAttempts = 0
             synthesisRecoveryAttempts = 0
-            errorMessage = error.message
+            errorMessage = error.toUserFacingError().message
             loadCurrentItem(includeTransition = false)
         } else {
             stopSession()

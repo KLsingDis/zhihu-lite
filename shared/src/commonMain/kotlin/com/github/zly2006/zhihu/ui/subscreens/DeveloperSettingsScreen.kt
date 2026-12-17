@@ -71,6 +71,7 @@ import com.github.zly2006.zhihu.ui.icons.Visibility
 import com.github.zly2006.zhihu.ui.icons.VisibilityOff
 import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Text
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.launch
@@ -339,7 +340,7 @@ fun DeveloperSettingsScreen() {
                                                 userMessages.showShortMessage("Cookie 验证失败，未更改当前登录状态，请检查 Cookie 是否有效")
                                             }
                                         } catch (e: Exception) {
-                                            userMessages.showShortMessage("验证登录时发生错误：${e.message}")
+                                            userMessages.showShortMessage("验证登录时发生错误：${e.toUserFacingError().message}")
                                         }
                                     }
 
@@ -350,7 +351,7 @@ fun DeveloperSettingsScreen() {
                                     userMessages.showShortMessage("未能解析有效的Cookie数据")
                                 }
                             } catch (e: Exception) {
-                                userMessages.showShortMessage("解析Cookie时发生错误：${e.message}")
+                                userMessages.showShortMessage("解析Cookie时发生错误：${e.toUserFacingError().message}")
                             }
                         } else {
                             userMessages.showShortMessage("请输入Cookie字符串")
@@ -434,8 +435,8 @@ fun DeveloperSettingsScreen() {
                                     responseText = body
                                     userMessages.showShortMessage("响应已复制到剪贴板")
                                 } catch (e: Exception) {
-                                    responseText = "错误: ${e.message}"
-                                    userMessages.showShortMessage("请求失败: ${e.message}")
+                                    responseText = "错误: ${e.toUserFacingError().message}"
+                                    userMessages.showShortMessage("请求失败: ${e.toUserFacingError().message}")
                                 } finally {
                                     isLoading = false
                                 }

@@ -52,6 +52,7 @@ import com.github.zly2006.zhihu.util.buildArticleExportFileName
 import com.github.zly2006.zhihu.util.formatFullDateTime
 import com.github.zly2006.zhihu.util.jsonObject
 import com.github.zly2006.zhihu.util.prepareArticleExportComment
+import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -443,7 +444,7 @@ class ArticleViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e("ArticleViewModel", "Favorite toggle failed", e)
-                userMessages.showShortMessage("收藏操作失败: ${e.message}")
+                userMessages.showShortMessage("收藏操作失败: ${e.toUserFacingError().message}")
                 haptic.performHapticFeedback(HapticFeedbackType.Reject)
             }
         }
@@ -549,7 +550,7 @@ class ArticleViewModel(
         throw e
     } catch (e: Exception) {
         Log.e("ArticleViewModel", "Vote up failed", e)
-        userMessages.showShortMessage("点赞失败: ${e.message}")
+        userMessages.showShortMessage("点赞失败: ${e.toUserFacingError().message}")
         null
     }
 
@@ -576,7 +577,7 @@ class ArticleViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e("ArticleViewModel", "Failed to load answer voters", e)
-                votersError = e.message ?: "加载赞同者失败"
+                votersError = e.toUserFacingError().message
             } finally {
                 votersLoading = false
             }
@@ -640,7 +641,7 @@ class ArticleViewModel(
     ) {
         runCatching { requireExportSourceContent() }.onFailure { error ->
             withContext(Dispatchers.Main) {
-                userMessages.showShortMessage(error.message ?: "内容未加载完成")
+                userMessages.showShortMessage(error.toUserFacingError().message)
                 onComplete(false)
             }
             return
@@ -682,7 +683,7 @@ class ArticleViewModel(
         } catch (e: Exception) {
             Log.e("ArticleViewModel", "HTML export failed", e)
             withContext(Dispatchers.Main) {
-                userMessages.showShortMessage("HTML 导出失败: ${e.message}")
+                userMessages.showShortMessage("HTML 导出失败: ${e.toUserFacingError().message}")
                 onComplete(false)
             }
         }
@@ -698,7 +699,7 @@ class ArticleViewModel(
     ) {
         runCatching { requireExportSourceContent() }.onFailure { error ->
             withContext(Dispatchers.Main) {
-                userMessages.showShortMessage(error.message ?: "内容未加载完成")
+                userMessages.showShortMessage(error.toUserFacingError().message)
                 onComplete(false)
             }
             return
@@ -748,7 +749,7 @@ class ArticleViewModel(
             Log.e("ArticleViewModel", "Image export failed", e)
             val errorPrefix = if (includeComments) "带评论图片导出失败" else "图片导出失败"
             withContext(Dispatchers.Main) {
-                userMessages.showShortMessage("$errorPrefix: ${e.message}")
+                userMessages.showShortMessage("$errorPrefix: ${e.toUserFacingError().message}")
                 onComplete(false)
             }
         } finally {

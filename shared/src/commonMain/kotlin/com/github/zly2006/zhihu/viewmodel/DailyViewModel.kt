@@ -26,6 +26,7 @@ import com.github.zly2006.zhihu.data.DailyStoriesResponse
 import com.github.zly2006.zhihu.data.fetchDailyStoriesBefore
 import com.github.zly2006.zhihu.data.fetchLatestDailyStories
 import com.github.zly2006.zhihu.util.Log
+import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.HttpClient
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -50,7 +51,7 @@ class DailyViewModel : ViewModel() {
             nextDate = data.date
             error = null
         } catch (e: Exception) {
-            error = "加载失败: ${e.message}"
+            error = "加载失败: ${e.toUserFacingError().message}"
         } finally {
             isLoading = false
         }
@@ -70,7 +71,7 @@ class DailyViewModel : ViewModel() {
             nextDate = data.date
             error = null
         } catch (e: Exception) {
-            error = "加载失败: ${e.message}"
+            error = "加载失败: ${e.toUserFacingError().message}"
         } finally {
             isLoading = false
         }

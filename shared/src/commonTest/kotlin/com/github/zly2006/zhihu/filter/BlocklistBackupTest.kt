@@ -21,6 +21,7 @@ import com.github.zly2006.zhihu.viewmodel.filter.BlocklistBackup
 import com.github.zly2006.zhihu.viewmodel.filter.KeywordBackup
 import com.github.zly2006.zhihu.viewmodel.filter.NlpKeywordBackup
 import com.github.zly2006.zhihu.viewmodel.filter.TopicBackup
+import com.github.zly2006.zhihu.viewmodel.filter.TypeWeightBackup
 import com.github.zly2006.zhihu.viewmodel.filter.UserBackup
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -64,6 +65,13 @@ class BlocklistBackupTest {
                 ),
             ),
             topics = listOf(TopicBackup(topicId = "topic-1", topicName = "主题")),
+            contentTypeWeights = TypeWeightBackup(
+                answer = 1.0,
+                article = 1.0,
+                question = 1.0,
+                video = 0.8,
+                pin = 0.8,
+            ),
         )
 
         val encoded = json.encodeToString(BlocklistBackup.serializer(), backup)
@@ -72,6 +80,7 @@ class BlocklistBackupTest {
 
         assertTrue("keywords" in element)
         assertTrue("questionAuthors" in element)
+        assertTrue("contentTypeWeights" in element)
         assertEquals(backup, decoded)
     }
 

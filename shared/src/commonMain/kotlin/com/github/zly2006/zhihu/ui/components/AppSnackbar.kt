@@ -45,7 +45,11 @@ import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.theme.AppTokens
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * 「这也」提示条宿主（E14-d2 自建，plan §六 T4）。
@@ -116,4 +120,49 @@ fun AppSnackbarHost(
             }
         }
     }
+}
+
+/**
+ * 通用应用内消息宿主状态：不暴露 Material 3 类型给业务页。
+ *
+ * 与 [UndoMessageHostState] 相同的顶替策略：新消息立即取消旧 job 并 dismiss 当前条，
+ * 不会像裸 SnackbarHostState 那样把新提示排在旧提示后面等待。
+ */
+class AppMessageHostState(
+    private val scope: CoroutineScope,
+    private val shortDurationMillis: Long = 4_000L,
+    private val longDurationMillis: Long = 10_000L,
+) {
+    internal val snackbarHostState = SnackbarHostState()
+
+    private var showJob: Job? = null
+
+    fun show(message: String, long: Boolean = false) {
+        showJob?.cancel()
+        showJob = scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            coroutineScope {
+                launch {
+                    delay(if (long) longDurationMillis else shortDurationMillis)
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                }
+                snackbarHostState.showSnackbar(
+                    message = message,
+                    duration = SnackbarDuration.Indefinite,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun AppMessageHost(
+    state: AppMessageHostState?,
+    modifier: Modifier = Modifier,
+) {
+    if (state == null) return
+    AppSnackbarHost(
+        hostState = state.snackbarHostState,
+        modifier = modifier,
+    )
 }

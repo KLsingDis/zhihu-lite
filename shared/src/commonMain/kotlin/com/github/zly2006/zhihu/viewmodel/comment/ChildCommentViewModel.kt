@@ -21,6 +21,7 @@ import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.navigation.CommentHolder
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.util.json
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.CommentItem
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
@@ -97,7 +98,7 @@ class ChildCommentViewModel(
             }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            errorMessage = "评论发送异常: ${e.message}"
+            errorMessage = "评论发送异常: ${e.toUserFacingError().message}"
         }
         return false
     }

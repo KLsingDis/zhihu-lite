@@ -99,6 +99,7 @@ import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.json
 import com.github.zly2006.zhihu.util.raiseForStatus
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import io.ktor.client.request.header
 import io.ktor.client.request.setBody
@@ -276,7 +277,7 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
                 if (error is CancellationException) throw error
                 if (activePinTopicQuery(content, selectedTopics) == query) {
                     topicSuggestions = emptyList()
-                    topicSuggestionError = error.message ?: error::class.simpleName ?: "未知错误"
+                    topicSuggestionError = error.toUserFacingError().message
                 }
             }
         }
@@ -381,7 +382,7 @@ fun WritePinScreen(destination: WritePin = WritePin()) {
                     userMessages.showShortMessage("图片已添加")
                 }.onFailure { e ->
                     if (e is UnknownImageFormatException) {
-                        userMessages.showShortMessage(e.message ?: "无法识别图片格式，已取消上传")
+                        userMessages.showShortMessage(e.toUserFacingError().message)
                     } else {
                         errorDialogMessage = buildWriteOperationErrorMessage("插入图片失败", e)
                     }

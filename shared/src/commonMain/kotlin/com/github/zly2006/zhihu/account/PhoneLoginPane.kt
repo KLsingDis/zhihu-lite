@@ -55,6 +55,7 @@ import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
 import com.github.zly2006.zhihu.ui.primitives.Text
+import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -117,7 +118,7 @@ fun PhoneLoginPane(onLoginSuccess: (String) -> Unit) {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            errorMessage = error.message ?: "发送验证码失败"
+            errorMessage = error.toUserFacingError().message
         } finally {
             isSendingDigits = false
         }
@@ -135,7 +136,7 @@ fun PhoneLoginPane(onLoginSuccess: (String) -> Unit) {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            errorMessage = error.message ?: "验证图形验证码失败"
+            errorMessage = error.toUserFacingError().message
         } finally {
             isSendingDigits = false
         }
@@ -232,7 +233,7 @@ fun PhoneLoginPane(onLoginSuccess: (String) -> Unit) {
                             } catch (error: CancellationException) {
                                 throw error
                             } catch (error: Exception) {
-                                errorMessage = error.message ?: "刷新图形验证码失败"
+                                errorMessage = error.toUserFacingError().message
                             } finally {
                                 isSendingDigits = false
                             }
@@ -336,7 +337,7 @@ fun PhoneLoginPane(onLoginSuccess: (String) -> Unit) {
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
-                        errorMessage = error.message ?: "登录失败"
+                        errorMessage = error.toUserFacingError().message
                     } finally {
                         isLoggingIn = false
                     }

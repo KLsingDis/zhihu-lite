@@ -171,6 +171,7 @@ import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FONT_SIZE
 import com.github.zly2006.zhihu.ui.subscreens.PREF_LINE_HEIGHT
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.util.twoDigitString
 import com.github.zly2006.zhihu.viewmodel.CommentItem
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
@@ -739,7 +740,7 @@ fun CommentScreen(
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                val message = if (sent) "评论已发送，恢复原账号失败，请联网后重试" else e.message ?: "评论发送失败"
+                val message = if (sent) "评论已发送，恢复原账号失败，请联网后重试" else e.toUserFacingError().message
                 userMessages.showLongMessage(message)
             } finally {
                 if (sent) {
@@ -799,7 +800,7 @@ fun CommentScreen(
                             AppIconButton(
                                 onClick = { replyToComment = null },
                                 modifier = Modifier
-                                    .size(24.dp)
+                                    .size(36.dp)
                                     .testTag(COMMENT_CANCEL_REPLY_TAG),
                             ) {
                                 Icon(
@@ -1616,7 +1617,7 @@ private fun CommentItem(
                     AppIconButton(
                         onClick = { showMoreMenu = true },
                         modifier = Modifier
-                            .size(24.dp)
+                            .size(36.dp)
                             .testTag("comment_more_button_${commentData.id}"),
                     ) {
                         Icon(
@@ -1654,21 +1655,18 @@ private fun CommentItem(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
+                    .heightIn(min = 32.dp)
+                    .clip(AppTokens.pill)
                     .testTag("comment_reply_button_${commentData.id}")
-                    .clickable { onChildCommentClick(comment) },
+                    .clickable { onChildCommentClick(comment) }
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
             ) {
-                Spacer(modifier = Modifier.width(4.dp))
-                Column(
-                    modifier = Modifier.height(24.dp),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        AppIcons.Comment,
-                        contentDescription = "回复",
-                        modifier = Modifier.size(16.dp),
-                        tint = AppTheme.colors.onSurfaceVariant,
-                    )
-                }
+                Icon(
+                    AppIcons.Comment,
+                    contentDescription = "回复",
+                    modifier = Modifier.size(16.dp),
+                    tint = AppTheme.colors.onSurfaceVariant,
+                )
                 Spacer(modifier = Modifier.width(4.dp))
                 if (comment.item.childCommentCount > 0) {
                     Text(
@@ -1677,20 +1675,21 @@ private fun CommentItem(
                         fontSize = 12.sp,
                         color = AppTheme.colors.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(4.dp))
 
             // 点赞
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
+                    .heightIn(min = 32.dp)
+                    .clip(AppTokens.pill)
                     .testTag("comment_like_button_${commentData.id}")
-                    .clickable(enabled = !isLikeLoading) { toggleLike() },
+                    .clickable(enabled = !isLikeLoading) { toggleLike() }
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
             ) {
-                Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     if (isLiked) {
                         AppIcons.ThumbUpFill
@@ -1716,7 +1715,6 @@ private fun CommentItem(
                         AppTheme.colors.onSurfaceVariant
                     },
                 )
-                Spacer(modifier = Modifier.width(4.dp))
             }
         }
     }

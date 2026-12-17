@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.github.zly2006.zhihu.data.Collection
 import com.github.zly2006.zhihu.util.jsonObject
+import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
@@ -92,7 +93,7 @@ class CollectionsViewModel(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            createCollectionError = e.message ?: "创建收藏夹失败"
+            createCollectionError = e.toUserFacingError().message
             false
         } finally {
             isCreatingCollection = false
@@ -131,7 +132,7 @@ class CollectionsViewModel(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            deleteCollectionError = e.message ?: "删除收藏夹失败"
+            deleteCollectionError = e.toUserFacingError().message
             false
         } finally {
             deletingCollectionId = null

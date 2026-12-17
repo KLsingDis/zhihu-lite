@@ -61,6 +61,7 @@ import com.github.zly2006.zhihu.ui.icons.ArrowUpward
 import com.github.zly2006.zhihu.ui.icons.Delete
 import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Text
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.filter.ContentTypeWeights
 import com.github.zly2006.zhihu.viewmodel.filter.RecommendationPreference
 import com.github.zly2006.zhihu.viewmodel.filter.bumpWeight
@@ -133,7 +134,7 @@ fun RecommendationPreferencesScreen() {
                     label = preference.label,
                     delta = delta,
                 )
-            }.onFailure { userMessages.showShortMessage("操作失败: ${it.message}") }
+            }.onFailure { userMessages.showShortMessage("操作失败: ${it.toUserFacingError().message}") }
             reload()
         }
     }
@@ -142,7 +143,7 @@ fun RecommendationPreferencesScreen() {
         scope.launch {
             runCatching {
                 dao.deleteByTarget(preference.targetType, preference.targetId)
-            }.onFailure { userMessages.showShortMessage("删除失败: ${it.message}") }
+            }.onFailure { userMessages.showShortMessage("删除失败: ${it.toUserFacingError().message}") }
             reload()
         }
     }
@@ -343,7 +344,7 @@ fun RecommendationPreferencesScreen() {
                         scope.launch {
                             runCatching { dao.clearAll() }
                                 .onSuccess { userMessages.showShortMessage("已清空推荐偏好") }
-                                .onFailure { userMessages.showShortMessage("清空失败: ${it.message}") }
+                                .onFailure { userMessages.showShortMessage("清空失败: ${it.toUserFacingError().message}") }
                             reload()
                         }
                     },
@@ -368,7 +369,7 @@ fun RecommendationPreferencesScreen() {
                             label = "话题 #$topicId",
                             weight = 1.0,
                         )
-                    }.onFailure { userMessages.showShortMessage("添加失败: ${it.message}") }
+                    }.onFailure { userMessages.showShortMessage("添加失败: ${it.toUserFacingError().message}") }
                     reload()
                 }
             },
@@ -394,7 +395,7 @@ fun RecommendationPreferencesScreen() {
                             label = authorName.ifBlank { "作者 $authorId" },
                             weight = 1.0,
                         )
-                    }.onFailure { userMessages.showShortMessage("添加失败: ${it.message}") }
+                    }.onFailure { userMessages.showShortMessage("添加失败: ${it.toUserFacingError().message}") }
                     reload()
                 }
             },

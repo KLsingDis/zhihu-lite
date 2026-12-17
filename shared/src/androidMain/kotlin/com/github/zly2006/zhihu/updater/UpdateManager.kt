@@ -30,6 +30,7 @@ import com.github.zly2006.zhihu.updater.UpdateManager.UpdateState.Downloading
 import com.github.zly2006.zhihu.updater.extractGithubReleaseNotes
 import com.github.zly2006.zhihu.updater.fetchLatestZhihuRelease
 import com.github.zly2006.zhihu.updater.githubReleaseDownloadCandidates
+import com.github.zly2006.zhihu.util.toUserFacingError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -144,7 +145,7 @@ object UpdateManager {
             }
         } catch (e: Exception) {
             Log.e("UpdateManager", "Error checking for updates", e)
-            updateState.value = UpdateState.Error(e.message ?: "Unknown error")
+            updateState.value = UpdateState.Error(e.toUserFacingError().message)
         }
 
         return false
@@ -173,7 +174,7 @@ object UpdateManager {
                 updateState.value = UpdateState.Latest
             }
         } catch (e: Exception) {
-            updateState.value = UpdateState.Error(e.message ?: "Unknown error")
+            updateState.value = UpdateState.Error(e.toUserFacingError().message)
         }
     }
 

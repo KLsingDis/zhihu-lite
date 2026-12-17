@@ -113,6 +113,7 @@ import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.parseEmphasizedHtmlTextWithTheme
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.feed.SearchContentType
 import com.github.zly2006.zhihu.viewmodel.feed.SearchEntity
@@ -409,7 +410,7 @@ fun SearchScreen(
                                         AppIconButton(
                                             onClick = { searchText = "" },
                                             modifier = Modifier
-                                                .size(32.dp)
+                                                .size(36.dp)
                                                 .testTag("search_clear_button"),
                                         ) {
                                             Icon(
@@ -749,7 +750,7 @@ fun SearchScreen(
                                                     .setTopicFollowing(paginationEnvironment, topic.id, !result.isFollowing)
                                                     .onSuccess { haptic.performHapticFeedback(HapticFeedbackType.Confirm) }
                                                     .onFailure {
-                                                        userMessages.showShortMessage("关注操作失败：${it.message}")
+                                                        userMessages.showShortMessage("关注操作失败：${it.toUserFacingError().message}")
                                                         haptic.performHapticFeedback(HapticFeedbackType.Reject)
                                                     }
                                             }

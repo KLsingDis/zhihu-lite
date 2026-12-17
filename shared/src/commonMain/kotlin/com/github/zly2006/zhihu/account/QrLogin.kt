@@ -47,6 +47,7 @@ import com.github.zly2006.zhihu.theme.AppTheme
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
 import com.github.zly2006.zhihu.ui.primitives.Text
+import com.github.zly2006.zhihu.util.UserReadableException
 import com.github.zly2006.zhihu.util.ZHIHU_WEB_ZSE93
 import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.HttpClient
@@ -121,11 +122,13 @@ data class ZhihuQrScanInfo(
 internal class QrLoginRiskControlException(
     message: String,
     val redirectUrl: String,
-) : IllegalStateException(message)
+) : IllegalStateException(message),
+    UserReadableException
 
 private class QrLoginRequestException(
     message: String,
-) : IllegalStateException(message)
+) : IllegalStateException(message),
+    UserReadableException
 
 private suspend fun HttpResponse.checkQrLoginResponse(): JsonElement? {
     val body = bodyAsText()
@@ -447,16 +450,16 @@ fun SharedQrLoginPane(
             throw e
         } catch (e: QrLoginRiskControlException) {
             sessionCookies = cookies.toMap()
-            riskControlMessage = e.message
+            riskControlMessage = e.toUserFacingError().message
             riskControlUrl = e.redirectUrl
-            statusText = e.message.orEmpty()
+            statusText = e.toUserFacingError().message
             isWorking = false
         } catch (e: SerializationException) {
             statusText = "知乎登录响应格式异常，请重试"
             isWorking = false
         } catch (e: QrLoginRequestException) {
             // 服务端返回的业务提示（通常已是中文）必须原样展示，不能被通用兜底覆盖
-            statusText = e.message ?: "二维码获取失败，请重试"
+            statusText = e.toUserFacingError().message
             isWorking = false
         } catch (e: Exception) {
             // 网络层异常的 message 是英文，直接显示会在登录页露出 "Connection refused" 之类

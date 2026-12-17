@@ -34,8 +34,10 @@ import com.github.zly2006.zhihu.desktop.openDesktopExternalUrl
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.notification.NotificationSettingsStore
 import com.github.zly2006.zhihu.platform.UserMessageSink
+import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.subscreens.desktopVersionName
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.DesktopPaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.filter.desktopContentFilterDatabaseFile
 import com.github.zly2006.zhihu.viewmodel.filter.encodeBlocklistBackup
@@ -103,7 +105,7 @@ private object DesktopArticleSpeechController {
                     }
                 } catch (e: Exception) {
                     currentTtsState = TtsState.Error
-                    userMessages.showMessage("朗读失败：${e.message}")
+                    userMessages.showMessage("朗读失败：${e.toUserFacingError().message}")
                 }
             }
         }
@@ -224,7 +226,8 @@ actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
         databaseFile.parentFile?.mkdirs()
         getContentFilterDatabase(databaseFile)
     }
-    return remember(database) {
+    val settingsStore = rememberSettingsStore()
+    return remember(database, settingsStore) {
         object : BlocklistRuleExporter {
             override suspend fun invoke(): String {
                 val file = File(desktopContentFilterDatabaseFile().parentFile, "zhihupp_blocklist.json")
@@ -235,6 +238,7 @@ actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
                         questionAuthorDao = database.blockedQuestionAuthorDao(),
                         topicDao = database.blockedTopicDao(),
                         recommendationPreferenceDao = database.recommendationPreferenceDao(),
+                        settingsStore = settingsStore,
                     ),
                 )
                 return "已导出到 ${file.absolutePath}"

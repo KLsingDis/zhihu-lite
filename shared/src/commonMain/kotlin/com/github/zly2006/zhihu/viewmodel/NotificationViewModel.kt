@@ -38,6 +38,7 @@ import com.github.zly2006.zhihu.notification.matchNotificationType
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.util.ZhihuMessageBodyEncryptor
 import com.github.zly2006.zhihu.util.jsonObject
+import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -364,7 +365,7 @@ class PrivateMessageViewModel(
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             Log.e("PrivateMessageViewModel", "Failed to send private message", e)
-            errorMessage = e.message ?: "发送失败"
+            errorMessage = e.toUserFacingError().message
             false
         } finally {
             isSending = false

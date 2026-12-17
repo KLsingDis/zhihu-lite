@@ -18,6 +18,7 @@
 package com.github.zly2006.zhihu.account
 
 import com.github.zly2006.zhihu.data.ZhihuJson
+import com.github.zly2006.zhihu.util.UserReadableException
 import com.github.zly2006.zhihu.util.ZhihuMessageBodyEncryptor
 import com.github.zly2006.zhihu.util.hmacSha1Hex
 import io.ktor.client.request.HttpRequestBuilder
@@ -65,7 +66,8 @@ private const val CLOUD_SIGN_VERSION = "2"
 class ZhihuLoginTokenException(
     message: String,
     val retryable: Boolean,
-) : IllegalStateException(message)
+) : IllegalStateException(message),
+    UserReadableException
 
 const val ZHIHU_ANDROID_PHONE_LOGIN_USER_AGENT =
     "com.zhihu.android/Futureve/11.4.0 Mozilla/5.0 (Linux; Android 12; Android SDK built for arm64 " +

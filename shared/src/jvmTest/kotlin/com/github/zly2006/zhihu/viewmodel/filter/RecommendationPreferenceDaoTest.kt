@@ -17,6 +17,7 @@
 
 package com.github.zly2006.zhihu.viewmodel.filter
 
+import com.github.zly2006.zhihu.platform.MapSettingsStore
 import kotlinx.coroutines.test.runTest
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -185,6 +186,84 @@ class RecommendationPreferenceDaoTest {
         assertEquals(1, target.blockedKeywordDao().getAllKeywords().size)
         assertEquals(0, target.recommendationPreferenceDao().count())
         assertTrue(summary.contains("偏好 0"))
+        target.close()
+    }
+
+    @Test
+    fun backupRoundTripRestoresDefaultTypeWeightsOverCustomWeights() = runTest {
+        val source = openDatabase()
+        val sourceSettings = MapSettingsStore()
+        sourceSettings.putContentTypeWeights(ContentTypeWeights.DEFAULT)
+        val json = encodeBlocklistBackup(
+            keywordDao = source.blockedKeywordDao(),
+            userDao = source.blockedUserDao(),
+            questionAuthorDao = source.blockedQuestionAuthorDao(),
+            topicDao = source.blockedTopicDao(),
+            recommendationPreferenceDao = source.recommendationPreferenceDao(),
+            settingsStore = sourceSettings,
+        )
+        source.close()
+
+        val target = openDatabase()
+        val targetSettings = MapSettingsStore()
+        val custom = ContentTypeWeights(answer = 1.5, article = 0.2, question = 0.0, video = 1.4, pin = 0.5)
+        targetSettings.putContentTypeWeights(custom)
+        val summary = importBlocklistBackupFromJsonText(
+            keywordDao = target.blockedKeywordDao(),
+            userDao = target.blockedUserDao(),
+            questionAuthorDao = target.blockedQuestionAuthorDao(),
+            topicDao = target.blockedTopicDao(),
+            text = json,
+            recommendationPreferenceDao = target.recommendationPreferenceDao(),
+            settingsStore = targetSettings,
+        )
+
+        assertEquals(ContentTypeWeights.DEFAULT, targetSettings.toContentTypeWeights())
+        assertTrue(summary.contains("类型权重 已恢复"))
+        target.close()
+    }
+
+    @Test
+    fun oldBackupWithoutTypeWeightsDoesNotOverwriteExistingWeights() = runTest {
+        val target = openDatabase()
+        val targetSettings = MapSettingsStore()
+        val custom = ContentTypeWeights(answer = 1.5, article = 0.2, question = 0.0, video = 1.4, pin = 0.5)
+        targetSettings.putContentTypeWeights(custom)
+
+        val summary = importBlocklistBackupFromJsonText(
+            keywordDao = target.blockedKeywordDao(),
+            userDao = target.blockedUserDao(),
+            questionAuthorDao = target.blockedQuestionAuthorDao(),
+            topicDao = target.blockedTopicDao(),
+            text = """{"version":4,"keywords":[{"keyword":"noise"}]}""",
+            recommendationPreferenceDao = target.recommendationPreferenceDao(),
+            settingsStore = targetSettings,
+        )
+
+        assertEquals(custom, targetSettings.toContentTypeWeights())
+        assertTrue(summary.contains("类型权重 未包含"))
+        target.close()
+    }
+
+    @Test
+    fun invalidTypeWeightsAreRejectedWithoutOverwritingExistingWeights() = runTest {
+        val target = openDatabase()
+        val targetSettings = MapSettingsStore()
+        val custom = ContentTypeWeights(answer = 1.5, article = 0.2, question = 0.0, video = 1.4, pin = 0.5)
+        targetSettings.putContentTypeWeights(custom)
+
+        val summary = importBlocklistBackupFromJsonText(
+            keywordDao = target.blockedKeywordDao(),
+            userDao = target.blockedUserDao(),
+            questionAuthorDao = target.blockedQuestionAuthorDao(),
+            topicDao = target.blockedTopicDao(),
+            text = """{"version":5,"contentTypeWeights":{"answer":9.0,"article":1.0,"question":1.0,"video":0.8,"pin":0.8}}""",
+            recommendationPreferenceDao = target.recommendationPreferenceDao(),
+            settingsStore = targetSettings,
+        )
+
+        assertEquals(custom, targetSettings.toContentTypeWeights())
+        assertTrue(summary.contains("类型权重 无效"))
         target.close()
     }
 

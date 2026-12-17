@@ -92,6 +92,7 @@ import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.json
 import com.github.zly2006.zhihu.util.raiseForStatus
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.fetchContentDetail
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
 import io.ktor.client.request.header
@@ -280,7 +281,7 @@ fun WriteAnswerScreen(
                     userMessages.showShortMessage("图片已插入")
                 }.onFailure { e ->
                     if (e is UnknownImageFormatException) {
-                        userMessages.showShortMessage(e.message ?: "无法识别图片格式，已取消上传")
+                        userMessages.showShortMessage(e.toUserFacingError().message)
                     } else {
                         errorDialogMessage = buildWriteOperationErrorMessage("插入图片失败", e)
                     }

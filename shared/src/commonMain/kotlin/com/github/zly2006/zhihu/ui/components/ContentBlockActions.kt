@@ -32,6 +32,7 @@ import com.github.zly2006.zhihu.ui.icons.VisibilityOff
 import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.Log
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedContent
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedUser
 import com.github.zly2006.zhihu.viewmodel.filter.ContentType
@@ -255,7 +256,7 @@ class ContentBlocker internal constructor(
                 )
             } catch (e: Exception) {
                 Log.e("ContentBlocker", "屏蔽内容失败", e)
-                userMessages.showShortMessage("屏蔽失败: ${e.message}")
+                userMessages.showShortMessage("屏蔽失败: ${e.toUserFacingError().message}")
             }
         }
     }
@@ -291,7 +292,7 @@ class ContentBlocker internal constructor(
                 )
             } catch (e: Exception) {
                 Log.e("ContentBlocker", "屏蔽用户失败", e)
-                userMessages.showShortMessage("屏蔽失败: ${e.message}")
+                userMessages.showShortMessage("屏蔽失败: ${e.toUserFacingError().message}")
             }
         }
     }
@@ -381,7 +382,7 @@ class ContentBlocker internal constructor(
                 userMessages.showShortMessage("已记录，将推荐更多类似内容")
             } catch (e: Exception) {
                 Log.e("ContentBlocker", "记录更多类似失败", e)
-                userMessages.showShortMessage("操作失败: ${e.message}")
+                userMessages.showShortMessage("操作失败: ${e.toUserFacingError().message}")
             }
         }
     }
@@ -406,7 +407,7 @@ class ContentBlocker internal constructor(
                 userMessages.showShortMessage("已记录，将推荐更多该作者的内容")
             } catch (e: Exception) {
                 Log.e("ContentBlocker", "记录更多类似失败", e)
-                userMessages.showShortMessage("操作失败: ${e.message}")
+                userMessages.showShortMessage("操作失败: ${e.toUserFacingError().message}")
             }
         }
     }
@@ -442,7 +443,7 @@ class ContentBlocker internal constructor(
                 )
             } catch (e: Exception) {
                 Log.e("ContentBlocker", "记录不感兴趣失败", e)
-                userMessages.showShortMessage("操作失败: ${e.message}")
+                userMessages.showShortMessage("操作失败: ${e.toUserFacingError().message}")
             }
         }
     }
@@ -463,7 +464,7 @@ class ContentBlocker internal constructor(
                 restores.forEach { it() }
             } catch (e: Exception) {
                 Log.e("ContentBlocker", "撤销屏蔽失败", e)
-                userMessages.showShortMessage("撤销失败: ${e.message}")
+                userMessages.showShortMessage("撤销失败: ${e.toUserFacingError().message}")
             }
         }
     }

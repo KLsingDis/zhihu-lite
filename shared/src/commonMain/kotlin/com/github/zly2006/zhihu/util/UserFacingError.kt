@@ -56,6 +56,15 @@ enum class UserFacingErrorKind {
 }
 
 /**
+ * 应用自有的「message 本身已经是中文用户文案」异常标记。
+ *
+ * 例如图片格式不支持、登录令牌失败等，调用方构造异常时已经写好中文原因；
+ * [toUserFacingError] 会直接沿用这段中文，而不是把它当成未知外部异常兜底掉。
+ * 为了防止把英文原始异常误当用户文案，只有 message 含中文字符时才会采用。
+ */
+interface UserReadableException
+
+/**
  * 一条可以直接显示给用户的错误。
  *
  * [title] 用于错误态的粗体标题，[message] 是一句话解释加下一步动作，
@@ -197,6 +206,18 @@ fun Throwable.toUserFacingError(context: String? = null): UserFacingError {
         )
     }
 
+    // 2.5 应用自有中文异常：message 已是给用户看的文案，直接沿用（只接受含中文的消息，避免泄漏英文原文）
+    val readable = selfAndCauses().firstOrNull { it is UserReadableException }
+    val readableMessage = readable?.message?.trim()?.takeIf { text -> text.any { it.code > 127 } }
+    if (readable != null && readableMessage != null) {
+        return UserFacingError(
+            kind = UserFacingErrorKind.Unknown,
+            title = "",
+            message = readableMessage,
+            detail = readableMessage,
+        )
+    }
+
     // 3. 超时 / 断网：按类名判定，再按消息兜底
     val classes = selfAndCauses().mapNotNull { it::class.simpleName }.toList()
     val messages = selfAndCauses().mapNotNull { it.message }.joinToString("\n").lowercase()
@@ -218,7 +239,20 @@ fun Throwable.toUserFacingError(context: String? = null): UserFacingError {
         )
     }
 
-    // 4. 兜底：至少保证是中文，原始信息进详情
+    // 4. 应用层用 error("中文原因") 抛出的异常：保留中文原因，不吞成泛化兜底
+    val chineseMessage = selfAndCauses()
+        .mapNotNull { it.message?.trim() }
+        .firstOrNull { text -> text.any { it.code > 127 } }
+    if (!chineseMessage.isNullOrBlank()) {
+        return UserFacingError(
+            kind = UserFacingErrorKind.Unknown,
+            title = "",
+            message = chineseMessage,
+            detail = describe(classes) ?: chineseMessage,
+        )
+    }
+
+    // 5. 兜底：至少保证是中文，原始信息进详情
     return UserFacingError(
         kind = UserFacingErrorKind.Unknown,
         title = "加载失败",
@@ -226,6 +260,9 @@ fun Throwable.toUserFacingError(context: String? = null): UserFacingError {
         detail = describe(classes),
     )
 }
+
+/** 用户直接可见的短提示统一入口；不把原始异常文本拼进主文案。 */
+fun Throwable.toUserFacingMessage(): String = toUserFacingError().toSingleLine()
 
 private fun describe(classes: List<String>): String? =
     classes.take(3).takeIf { it.isNotEmpty() }?.joinToString(" <- ")

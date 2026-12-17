@@ -58,6 +58,7 @@ import com.github.zly2006.zhihu.util.OPEN_IN_BROWSER_PLUGIN_VERSION
 import com.github.zly2006.zhihu.util.OpenInBrowser
 import com.github.zly2006.zhihu.util.createEmojiInlineContent
 import com.github.zly2006.zhihu.util.fuckHonorService
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.SharedAndroidNotificationEnvironment
 import com.github.zly2006.zhihu.viewmodel.filter.encodeBlocklistBackup
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
@@ -138,7 +139,7 @@ actual fun rememberArticleSpeechToggler(): ArticleSpeechToggler {
                                 }
                             }
                         } catch (e: Exception) {
-                            userMessages.showMessage("朗读失败：${e.message}")
+                            userMessages.showMessage("朗读失败：${e.toUserFacingError().message}")
                         }
                     }
                 }
@@ -181,7 +182,8 @@ actual fun rememberHomeIsDebuggable(): Boolean {
 actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
     val context = LocalContext.current
     val database = remember(context) { getContentFilterDatabase(context) }
-    return remember(context, database) {
+    val settingsStore = remember(context) { androidSettingsStore(context) }
+    return remember(context, database, settingsStore) {
         object : BlocklistRuleExporter {
             override suspend fun invoke(): String {
                 val file = withContext(Dispatchers.IO) {
@@ -194,6 +196,7 @@ actual fun rememberBlocklistRuleExporter(): BlocklistRuleExporter {
                             questionAuthorDao = database.blockedQuestionAuthorDao(),
                             topicDao = database.blockedTopicDao(),
                             recommendationPreferenceDao = database.recommendationPreferenceDao(),
+                            settingsStore = settingsStore,
                         ),
                     )
                     file

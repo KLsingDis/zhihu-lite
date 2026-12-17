@@ -17,13 +17,15 @@
 
 package com.github.zly2006.zhihu.viewmodel.filter
 
+import com.github.zly2006.zhihu.platform.SettingsStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
 import kotlin.time.Clock
 
 @Serializable
 data class BlocklistBackup(
-    val version: Int = 4,
+    val version: Int = 5,
     val exportTime: Long = Clock.System.now().toEpochMilliseconds(),
     val keywords: List<KeywordBackup> = emptyList(),
     val nlpKeywords: List<NlpKeywordBackup> = emptyList(),
@@ -32,6 +34,7 @@ data class BlocklistBackup(
     val topics: List<TopicBackup> = emptyList(),
     val topicPreferences: List<PreferenceBackup> = emptyList(),
     val authorPreferences: List<PreferenceBackup> = emptyList(),
+    val contentTypeWeights: TypeWeightBackup? = null,
 )
 
 @Serializable
@@ -68,6 +71,40 @@ data class PreferenceBackup(
     val weight: Double = 0.0,
 )
 
+/** 内容类型权重备份；5 个字段必须齐全，避免半截 JSON 静默补默认值覆盖现有设置。 */
+@Serializable
+data class TypeWeightBackup(
+    val answer: Double,
+    val article: Double,
+    val question: Double,
+    val video: Double,
+    val pin: Double,
+)
+
+private fun ContentTypeWeights.toBackup(): TypeWeightBackup = TypeWeightBackup(
+    answer = answer,
+    article = article,
+    question = question,
+    video = video,
+    pin = pin,
+)
+
+private fun TypeWeightBackup.toContentTypeWeightsOrNull(): ContentTypeWeights? {
+    val values = listOf(answer, article, question, video, pin)
+    if (values.any { !it.isFinite() || it < ContentTypeWeights.MIN_WEIGHT || it > ContentTypeWeights.MAX_WEIGHT }) {
+        return null
+    }
+
+    fun Double.rounded(): Double = (this * 100.0).roundToInt() / 100.0
+    return ContentTypeWeights(
+        answer = answer.rounded(),
+        article = article.rounded(),
+        question = question.rounded(),
+        video = video.rounded(),
+        pin = pin.rounded(),
+    )
+}
+
 data class BlocklistStats(
     val keywordCount: Int,
     val userCount: Int,
@@ -86,6 +123,7 @@ suspend fun encodeBlocklistBackup(
     questionAuthorDao: BlockedQuestionAuthorDao,
     topicDao: BlockedTopicDao,
     recommendationPreferenceDao: RecommendationPreferenceDao? = null,
+    settingsStore: SettingsStore? = null,
 ): String {
     val allKeywords = keywordDao.getAllKeywords()
     val users = userDao.getAllUsers()
@@ -109,6 +147,7 @@ suspend fun encodeBlocklistBackup(
         authorPreferences = preferences
             .filter { it.targetType == RecommendationPreference.TARGET_AUTHOR }
             .map { PreferenceBackup(it.targetId, it.label, it.weight) },
+        contentTypeWeights = settingsStore?.toContentTypeWeights()?.toBackup(),
     )
 
     return blocklistBackupJson.encodeToString(BlocklistBackup.serializer(), backup)
@@ -121,6 +160,7 @@ suspend fun importBlocklistBackupFromJsonText(
     topicDao: BlockedTopicDao,
     text: String,
     recommendationPreferenceDao: RecommendationPreferenceDao? = null,
+    settingsStore: SettingsStore? = null,
 ): String {
     val backup = blocklistBackupJson.decodeFromString(BlocklistBackup.serializer(), text)
 
@@ -186,7 +226,19 @@ suspend fun importBlocklistBackupFromJsonText(
             }
     }
 
+    val weightBackup = if (backup.version >= 5) backup.contentTypeWeights else null
+    val restoredWeights = weightBackup?.toContentTypeWeightsOrNull()
+    val weightStatus = when {
+        weightBackup == null -> "未包含"
+        restoredWeights == null -> "无效"
+        settingsStore == null -> "跳过"
+        else -> {
+            settingsStore.putContentTypeWeights(restoredWeights)
+            "已恢复"
+        }
+    }
+
     return "关键词 ${backup.keywords.size} · NLP ${backup.nlpKeywords.size} · 用户 ${backup.users.size} · " +
         "提问者 ${backup.questionAuthors.size} · 主题 ${backup.topics.size} · " +
-        "偏好 ${backup.topicPreferences.size + backup.authorPreferences.size}"
+        "偏好 ${backup.topicPreferences.size + backup.authorPreferences.size} · 类型权重 $weightStatus"
 }

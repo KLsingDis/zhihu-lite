@@ -16,13 +16,21 @@
  */
 
 package com.github.zly2006.zhihu.ui
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -47,9 +55,13 @@ import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.TopLevelDestination
 import com.github.zly2006.zhihu.navigation.Video
+import com.github.zly2006.zhihu.platform.UserMessageDuration
+import com.github.zly2006.zhihu.platform.desktopUserMessageBus
 import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.ui.components.AppMessageHost
+import com.github.zly2006.zhihu.ui.components.AppMessageHostState
 import com.github.zly2006.zhihu.ui.subscreens.BOTTOM_BAR_ITEMS_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.BOTTOM_BAR_ITEM_ORDER_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.COLLECTION_DIRECT_BROWSE_PREFERENCE_KEY
@@ -82,6 +94,15 @@ fun DesktopZhihuMain() {
     val httpClient = remember(accountStore, accountSession) { accountStore.client.httpClient() }
     val coroutineScope = rememberCoroutineScope()
     val userMessages = rememberUserMessageSink()
+    val messageHostState = remember { AppMessageHostState(coroutineScope) }
+    LaunchedEffect(Unit) {
+        for (event in desktopUserMessageBus.events) {
+            messageHostState.show(
+                message = event.message,
+                long = event.duration == UserMessageDuration.Long,
+            )
+        }
+    }
     var mainTabNavigationTarget by remember { mutableStateOf<TopLevelDestination?>(null) }
     var currentMainTabOpenFrom by remember { mutableStateOf<String?>(null) }
 
@@ -197,29 +218,39 @@ fun DesktopZhihuMain() {
         }
     }
 
-    ZhihuMain(
-        navController = navController,
-        mainTabNavigationTarget = mainTabNavigationTarget,
-        navigate = ::navigate,
-        navigateContent = { destination, targetController -> navigate(destination, targetController) },
-        replaceCurrent = { destination, targetController ->
-            navigate(destination, targetController, replace = true)
-        },
-        enableLandscapeListDetail = true,
-        setCurrentMainTabOpenFrom = { currentMainTabOpenFrom = it },
-        consumeMainTabNavigationTarget = { destination ->
-            if (mainTabNavigationTarget == destination) {
-                mainTabNavigationTarget = null
-            }
-        },
-        preferenceState = rememberDesktopZhihuMainPreferenceState(),
-        articleContent = { article: Article, navEntry ->
-            val articleViewModel: ArticleViewModel = viewModel(navEntry) {
-                ArticleViewModel(article, httpClient, userMessages)
-            }
-            ArticleScreen(article, articleViewModel)
-        },
-    )
+    Box(Modifier.fillMaxSize()) {
+        ZhihuMain(
+            navController = navController,
+            mainTabNavigationTarget = mainTabNavigationTarget,
+            navigate = ::navigate,
+            navigateContent = { destination, targetController -> navigate(destination, targetController) },
+            replaceCurrent = { destination, targetController ->
+                navigate(destination, targetController, replace = true)
+            },
+            enableLandscapeListDetail = true,
+            setCurrentMainTabOpenFrom = { currentMainTabOpenFrom = it },
+            consumeMainTabNavigationTarget = { destination ->
+                if (mainTabNavigationTarget == destination) {
+                    mainTabNavigationTarget = null
+                }
+            },
+            preferenceState = rememberDesktopZhihuMainPreferenceState(),
+            articleContent = { article: Article, navEntry ->
+                val articleViewModel: ArticleViewModel = viewModel(navEntry) {
+                    ArticleViewModel(article, httpClient, userMessages)
+                }
+                ArticleScreen(article, articleViewModel)
+            },
+        )
+        // 普通提示条靠顶部居中，与 ZhihuMain 底部居中的 UndoMessageHost 分槽，避免互相遮挡。
+        AppMessageHost(
+            state = messageHostState,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 72.dp, start = 24.dp, end = 24.dp)
+                .fillMaxWidth(),
+        )
+    }
 }
 
 /**

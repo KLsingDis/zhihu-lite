@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import com.github.zly2006.zhihu.util.toUserFacingError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -65,7 +66,7 @@ internal fun rememberFileImporter(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                userMessages.showLongMessage("导入失败：${error.message ?: "读取文件失败"}")
+                userMessages.showLongMessage("导入失败：${error.toUserFacingError().message}")
             }
         }
     }

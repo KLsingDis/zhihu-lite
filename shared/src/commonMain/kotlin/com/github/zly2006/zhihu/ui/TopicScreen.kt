@@ -503,7 +503,7 @@ fun TopicScreen(topic: Topic) {
                                     .setFollowing(environment, following)
                                     .onSuccess { haptic.performHapticFeedback(HapticFeedbackType.Confirm) }
                                     .onFailure {
-                                        messages.showShortMessage("${if (following) "关注" else "取消关注"}失败：${it.message}")
+                                        messages.showShortMessage("${if (following) "关注" else "取消关注"}失败：${it.toUserFacingError().message}")
                                         haptic.performHapticFeedback(HapticFeedbackType.Reject)
                                     }
                             }

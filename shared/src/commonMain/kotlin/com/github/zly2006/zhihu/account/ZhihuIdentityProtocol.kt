@@ -18,6 +18,7 @@
 package com.github.zly2006.zhihu.account
 
 import com.github.zly2006.zhihu.data.ZhihuJson
+import com.github.zly2006.zhihu.util.UserReadableException
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -59,7 +60,8 @@ data class ZhihuIdentityChangeResult(
 class ZhihuIdentityApiException(
     message: String,
     val statusCode: Int,
-) : IllegalStateException(message)
+) : IllegalStateException(message),
+    UserReadableException
 
 internal fun io.ktor.client.request.HttpRequestBuilder.applyIdentityHeaders(session: ZhihuAccountSession) {
     accept(ContentType.Application.Json)

@@ -31,6 +31,7 @@ import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.data.ZhihuPaging
 import com.github.zly2006.zhihu.data.navDestination
 import com.github.zly2006.zhihu.data.toFeedDisplayItemNavDestinationJson
+import com.github.zly2006.zhihu.util.toUserFacingError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -265,7 +266,7 @@ class CollectionContentViewModel(
                     failedCount = exportDialogState?.failedCount ?: 0,
                     currentTitle = exportDialogState?.currentTitle.orEmpty(),
                     isCompleted = true,
-                    resultMessage = e.message ?: "未知错误",
+                    resultMessage = e.toUserFacingError().message,
                 )
                 environment.handleCollectionExportFailure(e)
             }

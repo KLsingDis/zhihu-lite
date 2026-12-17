@@ -27,6 +27,7 @@ import com.github.zly2006.zhihu.updater.SemanticVersion
 import com.github.zly2006.zhihu.updater.extractGithubReleaseNotes
 import com.github.zly2006.zhihu.updater.fetchLatestZhihuRelease
 import com.github.zly2006.zhihu.updater.parseSha256Digest
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.mikepenz.aboutlibraries.Libs
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,7 +87,7 @@ actual fun rememberSystemUpdateDownloader(): SystemUpdateDownloader = remember {
                 if (state is SystemUpdateState.UpdateAvailable) {
                     desktopSystemUpdateState.value = state.copy(downloadError = "无法打开浏览器")
                 } else {
-                    desktopSystemUpdateState.value = SystemUpdateState.Error(it.message ?: "无法打开浏览器")
+                    desktopSystemUpdateState.value = SystemUpdateState.Error(it.toUserFacingError().message)
                 }
             }
         }
@@ -148,7 +149,7 @@ private suspend fun checkDesktopUpdate(
             state.value = SystemUpdateState.Latest
         }
     } catch (e: Exception) {
-        state.value = SystemUpdateState.Error(e.message ?: "Unknown error")
+        state.value = SystemUpdateState.Error(e.toUserFacingError().message)
     }
 }
 

@@ -20,6 +20,7 @@ package com.github.zly2006.zhihu.viewmodel.local
 import com.github.zly2006.zhihu.data.Feed
 import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.navigation.zhihuQuestionFeedsUrl
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -67,7 +68,7 @@ class CrawlingExecutor(
                 dao.updateTask(
                     task.copy(
                         status = CrawlingStatus.Failed,
-                        errorMessage = e.message,
+                        errorMessage = e.toUserFacingError().message,
                     ),
                 )
             }

@@ -112,6 +112,7 @@ import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.util.jsonObject
 import com.github.zly2006.zhihu.util.raiseForStatus
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.ContentBlocklistEnvironment
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.PaginationViewModel
@@ -706,7 +707,7 @@ fun PeopleScreen(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            userMessages.showShortMessage("加载用户信息失败: ${e.message}")
+            userMessages.showShortMessage("加载用户信息失败: ${e.toUserFacingError().message}")
         }
     }
     LaunchedEffect(pagerState.currentPage) {
@@ -723,7 +724,7 @@ fun PeopleScreen(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            userMessages.showShortMessage("加载页面内容失败: ${e.message}")
+            userMessages.showShortMessage("加载页面内容失败: ${e.toUserFacingError().message}")
         }
     }
 
@@ -765,7 +766,7 @@ fun PeopleScreen(
                                             viewModel.toggleFollow(paginationEnvironment)
                                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                         } catch (e: Exception) {
-                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                            userMessages.showShortMessage("操作失败: ${e.toUserFacingError().message}")
                                             haptic.performHapticFeedback(HapticFeedbackType.Reject)
                                         }
                                     }
@@ -779,7 +780,7 @@ fun PeopleScreen(
                                         try {
                                             viewModel.toggleBlock(paginationEnvironment)
                                         } catch (e: Exception) {
-                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                            userMessages.showShortMessage("操作失败: ${e.toUserFacingError().message}")
                                         }
                                     }
                                 }
@@ -793,7 +794,7 @@ fun PeopleScreen(
                                             viewModel.toggleRecommendationBlock(paginationEnvironment)
                                             userMessages.showShortMessage(if (viewModel.isBlockedInRecommendations) "已屏蔽推荐" else "已取消屏蔽推荐")
                                         } catch (e: Exception) {
-                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                            userMessages.showShortMessage("操作失败: ${e.toUserFacingError().message}")
                                         }
                                     }
                                 }
@@ -807,7 +808,7 @@ fun PeopleScreen(
                                             viewModel.toggleQuestionAuthorBlock(paginationEnvironment)
                                             userMessages.showShortMessage(if (viewModel.isBlockedAsQuestionAuthor) "已屏蔽其提问" else "已取消屏蔽其提问")
                                         } catch (e: Exception) {
-                                            userMessages.showShortMessage("操作失败: ${e.message}")
+                                            userMessages.showShortMessage("操作失败: ${e.toUserFacingError().message}")
                                         }
                                     }
                                 }

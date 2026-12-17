@@ -37,6 +37,7 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.platform.androidUserMessageSink
+import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.readRawBytes
@@ -230,7 +231,7 @@ suspend fun saveImageToGallery(
         )
         userMessages.showShortMessage("图片已保存到相册")
     } catch (e: Exception) {
-        userMessages.showShortMessage("保存失败: ${e.message}")
+        userMessages.showShortMessage("保存失败: ${e.toUserFacingError().message}")
     }
 }
 
@@ -259,7 +260,7 @@ suspend fun shareImage(
         }
         context.startActivity(Intent.createChooser(shareIntent, "分享图片"))
     } catch (e: Exception) {
-        userMessages.showShortMessage("分享失败: ${e.message}")
+        userMessages.showShortMessage("分享失败: ${e.toUserFacingError().message}")
     }
 }
 

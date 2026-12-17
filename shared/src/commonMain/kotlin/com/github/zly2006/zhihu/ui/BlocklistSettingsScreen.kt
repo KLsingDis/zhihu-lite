@@ -76,6 +76,7 @@ import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.ui.subscreens.formatBlockedTime
 import com.github.zly2006.zhihu.util.Log
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedContent
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedKeyword
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedQuestionAuthor
@@ -195,7 +196,7 @@ fun BlocklistSettingsScreen(
                 )
             } catch (e: Exception) {
                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                userMessages.showShortMessage("加载数据失败: ${e.message}")
+                userMessages.showShortMessage("加载数据失败: ${e.toUserFacingError().message}")
             }
         }
     }
@@ -335,7 +336,7 @@ fun BlocklistSettingsScreen(
                                 userMessages.showLongMessage(exportRules())
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("导出失败: ${e.message}")
+                                userMessages.showShortMessage("导出失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -371,7 +372,7 @@ fun BlocklistSettingsScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("删除失败: ${e.message}")
+                                userMessages.showShortMessage("删除失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -383,7 +384,7 @@ fun BlocklistSettingsScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("清空失败: ${e.message}")
+                                userMessages.showShortMessage("清空失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -408,7 +409,7 @@ fun BlocklistSettingsScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("删除失败: ${e.message}")
+                                userMessages.showShortMessage("删除失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -420,7 +421,7 @@ fun BlocklistSettingsScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("清空失败: ${e.message}")
+                                userMessages.showShortMessage("清空失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -449,7 +450,7 @@ fun BlocklistSettingsScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("删除失败: ${e.message}")
+                                userMessages.showShortMessage("删除失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -461,7 +462,7 @@ fun BlocklistSettingsScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("清空失败: ${e.message}")
+                                userMessages.showShortMessage("清空失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -485,7 +486,7 @@ fun BlocklistSettingsScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("删除失败: ${e.message}")
+                                userMessages.showShortMessage("删除失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -497,7 +498,7 @@ fun BlocklistSettingsScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("清空失败: ${e.message}")
+                                userMessages.showShortMessage("清空失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -512,7 +513,7 @@ fun BlocklistSettingsScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                                userMessages.showShortMessage("删除失败: ${e.message}")
+                                userMessages.showShortMessage("删除失败: ${e.toUserFacingError().message}")
                             }
                         }
                     },
@@ -541,7 +542,7 @@ fun BlocklistSettingsScreen(
                         showAddKeywordDialog = false
                     } catch (e: Exception) {
                         Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                        userMessages.showShortMessage("添加失败: ${e.message}")
+                        userMessages.showShortMessage("添加失败: ${e.toUserFacingError().message}")
                     }
                 }
             },
@@ -561,7 +562,7 @@ fun BlocklistSettingsScreen(
                         showAddTopicDialog = false
                     } catch (e: Exception) {
                         Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                        userMessages.showShortMessage("添加失败: ${e.message}")
+                        userMessages.showShortMessage("添加失败: ${e.toUserFacingError().message}")
                     }
                 }
             },
@@ -581,7 +582,7 @@ fun BlocklistSettingsScreen(
                         showAddUserDialog = false
                     } catch (e: Exception) {
                         Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                        userMessages.showShortMessage("添加失败: ${e.message}")
+                        userMessages.showShortMessage("添加失败: ${e.toUserFacingError().message}")
                     }
                 }
             },
@@ -604,7 +605,7 @@ fun BlocklistSettingsScreen(
                         showAddQuestionAuthorDialog = false
                     } catch (e: Exception) {
                         Log.e("BlocklistSettingsScreen", "Blocklist settings action failed", e)
-                        userMessages.showShortMessage("添加失败: ${e.message}")
+                        userMessages.showShortMessage("添加失败: ${e.toUserFacingError().message}")
                     }
                 }
             },

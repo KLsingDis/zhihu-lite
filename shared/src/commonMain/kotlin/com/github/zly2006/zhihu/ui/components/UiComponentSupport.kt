@@ -49,6 +49,7 @@ import com.github.zly2006.zhihu.platform.rememberImageSharer
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.Log
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedKeyword
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedQuestionAuthor
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedUser
@@ -144,7 +145,7 @@ fun FeedAuthorBlockConfirmDialog(
                     userMessages.showShortMessage("已屏蔽$targetName：${author.name}")
                 } catch (e: Exception) {
                     Log.e("FeedBlocking", "Failed to block feed author", e)
-                    userMessages.showShortMessage("屏蔽失败: ${e.message}")
+                    userMessages.showShortMessage("屏蔽失败: ${e.toUserFacingError().message}")
                 }
             }
         },
@@ -177,7 +178,7 @@ fun BlockByKeywordsDialog(
                 extractedKeywords = keywordsWithWeight.take(8).map { it.keyword }
             } catch (e: Exception) {
                 Log.e("FeedBlocking", "Failed to extract block keywords", e)
-                userMessages.showShortMessage("提取关键词失败: ${e.message}")
+                userMessages.showShortMessage("提取关键词失败: ${e.toUserFacingError().message}")
             } finally {
                 isLoading = false
             }
@@ -207,7 +208,7 @@ fun BlockByKeywordsDialog(
                     onConfirm()
                 } catch (e: Exception) {
                     Log.e("FeedBlocking", "Failed to add NLP block phrase", e)
-                    userMessages.showShortMessage("添加失败: ${e.message}")
+                    userMessages.showShortMessage("添加失败: ${e.toUserFacingError().message}")
                 } finally {
                     isAdding = false
                 }

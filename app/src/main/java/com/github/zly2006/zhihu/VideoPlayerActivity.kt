@@ -97,6 +97,7 @@ import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.enableEdgeToEdgeCompat
+import com.github.zly2006.zhihu.util.toUserFacingError
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import com.github.zly2006.zhihu.ui.icons.AppIcons
@@ -515,7 +516,7 @@ private fun VideoPlayerView(
                                         Handler(Looper.getMainLooper()).post { Toast.makeText(ctx, "截图已保存", Toast.LENGTH_SHORT).show() }
                                     }
                                 } catch (e: Exception) {
-                                    Handler(Looper.getMainLooper()).post { Toast.makeText(ctx, "截图失败: ${e.message}", Toast.LENGTH_SHORT).show() }
+                                    Handler(Looper.getMainLooper()).post { Toast.makeText(ctx, "截图失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show() }
                                 }
                             }.start()
                         }, modifier = Modifier.size(36.dp)) {

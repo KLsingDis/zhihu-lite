@@ -28,6 +28,7 @@ import com.github.zly2006.zhihu.data.FeedDisplayItem
 import com.github.zly2006.zhihu.data.flattenFeeds
 import com.github.zly2006.zhihu.data.toDisplayItem
 import com.github.zly2006.zhihu.platform.UserMessageSink
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.FeedDisplayEnvironment
 import com.github.zly2006.zhihu.viewmodel.HomeFeedFilterResult
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
@@ -257,7 +258,7 @@ abstract class BaseFeedViewModel : PaginationViewModel<Feed>(typeOf<Feed>()) {
                 userMessages.showShortMessage("已屏蔽主题「$topicName」")
                 removeFeedItemsByBlockedTopic(this@BaseFeedViewModel, topicId)
             } catch (e: Exception) {
-                userMessages.showShortMessage("屏蔽失败: ${e.message}")
+                userMessages.showShortMessage("屏蔽失败: ${e.toUserFacingError().message}")
             }
         }
     }

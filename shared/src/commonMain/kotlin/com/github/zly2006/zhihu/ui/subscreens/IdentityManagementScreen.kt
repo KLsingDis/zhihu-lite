@@ -80,6 +80,7 @@ import com.github.zly2006.zhihu.ui.icons.Refresh
 import com.github.zly2006.zhihu.ui.icons.SwitchAccount
 import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Text
+import com.github.zly2006.zhihu.util.toUserFacingError
 import io.ktor.client.request.get
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -170,7 +171,7 @@ fun IdentityManagementScreen() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                state.copy(loading = false, errorMessage = e.message ?: "获取身份列表失败")
+                state.copy(loading = false, errorMessage = e.toUserFacingError().message)
             }
         }
 
@@ -403,7 +404,7 @@ fun IdentityManagementScreen() {
                                         if (e is CancellationException) throw e
                                         state = state.copy(
                                             switchingToAccountId = null,
-                                            errorMessage = e.message ?: "切换账号失败",
+                                            errorMessage = e.toUserFacingError().message,
                                         )
                                         throw e
                                     }
@@ -411,7 +412,7 @@ fun IdentityManagementScreen() {
                                     userMessages.showShortMessage("已切换到 ${account.name}")
                                     navigator.onNavigateBack()
                                 }.onFailure {
-                                    userMessages.showLongMessage(it.message ?: "切换账号失败")
+                                    userMessages.showLongMessage(it.toUserFacingError().message)
                                 }
                             }
                         },
@@ -493,7 +494,7 @@ fun IdentityManagementScreen() {
                                         if (e is CancellationException) throw e
                                         state = state.copy(
                                             creating = false,
-                                            errorMessage = e.message ?: "创建新账号失败",
+                                            errorMessage = e.toUserFacingError().message,
                                         )
                                         throw e
                                     }
@@ -501,7 +502,7 @@ fun IdentityManagementScreen() {
                                     userMessages.showLongMessage("新账号已创建并初始化，正在重新加载")
                                     navigator.onNavigateBack()
                                 }.onFailure {
-                                    userMessages.showLongMessage(it.message ?: "创建新账号失败")
+                                    userMessages.showLongMessage(it.toUserFacingError().message)
                                 }
                             }
                         },
@@ -537,7 +538,7 @@ fun IdentityManagementScreen() {
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: Exception) {
-                                    userMessages.showLongMessage(e.message ?: "切换登录账号失败")
+                                    userMessages.showLongMessage(e.toUserFacingError().message)
                                 }
                             }
                         },

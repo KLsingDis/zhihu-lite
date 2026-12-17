@@ -25,6 +25,7 @@ import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.util.SummaryTextAccumulator
+import com.github.zly2006.zhihu.util.UserReadableException
 import com.github.zly2006.zhihu.util.ZhidaSummarySsePayload
 import com.github.zly2006.zhihu.util.buildZhidaSummaryRequest
 import com.github.zly2006.zhihu.util.decodeZhidaAnswerData
@@ -79,7 +80,8 @@ private sealed interface SummaryStreamEvent {
 
 private class SummaryServiceException(
     message: String,
-) : Exception(message)
+) : Exception(message),
+    UserReadableException
 
 // 仅在 viewModelScope（主线程）读写，避免在 commonMain 引入平台特定锁。
 private object AiSummaryCache {

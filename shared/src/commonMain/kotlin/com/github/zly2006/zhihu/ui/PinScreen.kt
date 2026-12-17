@@ -108,6 +108,7 @@ import com.github.zly2006.zhihu.ui.primitives.Surface
 import com.github.zly2006.zhihu.ui.primitives.Text
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.util.jsonObject
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.util.twoDigitString
 import com.github.zly2006.zhihu.viewmodel.ContentLoadEnvironment
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
@@ -228,7 +229,7 @@ fun PinScreen(
             isLiked = loadedPin.virtuals.booleanCompat("isLiked", "is_liked")
             likeCount = loadedPin.likeCount
         } catch (e: Exception) {
-            errorMessage = e.message ?: "未知错误"
+            errorMessage = e.toUserFacingError().message
         } finally {
             isLoading = false
         }
@@ -274,7 +275,7 @@ fun PinScreen(
                 likeCount = total
                 votersNextUrl = page.nextUrlOrNull()
             } catch (e: Exception) {
-                votersError = e.message ?: "加载赞同者失败"
+                votersError = e.toUserFacingError().message
             } finally {
                 votersLoading = false
             }
@@ -445,7 +446,7 @@ fun PinScreen(
                                     pollVotingOptionId = null
                                 } catch (e: Exception) {
                                     pollVotingOptionId = null
-                                    pollErrorMessage = e.message ?: "投票失败"
+                                    pollErrorMessage = e.toUserFacingError().message
                                 }
                             }
                         },

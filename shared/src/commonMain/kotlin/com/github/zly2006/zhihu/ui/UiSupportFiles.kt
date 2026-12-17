@@ -46,6 +46,7 @@ import com.github.zly2006.zhihu.navigation.TopLevelDestination
 import com.github.zly2006.zhihu.platform.SettingsStore
 import com.github.zly2006.zhihu.platform.UserMessageSink
 import com.github.zly2006.zhihu.platform.rememberFileImporter
+import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel.CachedAnswerContent
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
 import com.github.zly2006.zhihu.viewmodel.filter.getContentFilterDatabase
@@ -364,6 +365,7 @@ fun rememberBlocklistRuleImporter(
     onImported: (String) -> Unit,
 ): () -> Unit {
     val database = remember { getContentFilterDatabase() }
+    val settingsStore = rememberSettingsStore()
     val picker = rememberFileImporter(
         title = "导入屏蔽规则",
         mimeTypes = listOf("application/json", "text/plain", "*/*"),
@@ -378,6 +380,7 @@ fun rememberBlocklistRuleImporter(
                 topicDao = database.blockedTopicDao(),
                 text = bytes.decodeToString(),
                 recommendationPreferenceDao = database.recommendationPreferenceDao(),
+                settingsStore = settingsStore,
             )
         }
         onImported(summary)

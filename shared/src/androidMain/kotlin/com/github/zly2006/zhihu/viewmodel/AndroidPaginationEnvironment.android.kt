@@ -66,6 +66,7 @@ import com.github.zly2006.zhihu.util.buildOfflineArticleExportHtml
 import com.github.zly2006.zhihu.util.clipboardManager
 import com.github.zly2006.zhihu.util.exportCollectionItemsToZip
 import com.github.zly2006.zhihu.util.saveBitmapToGallery
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.QUALITY_FILTER_MODE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.viewmodel.QualityFilterMode
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedKeywordService
@@ -183,7 +184,7 @@ open class SharedAndroidPaginationEnvironment(
             showDebugErrorDialog(error)
         }
         Log.e(tag, "Failed to fetch feeds", error)
-        userMessageSink.showShortMessage("加载失败: ${error.message}")
+        userMessageSink.showShortMessage("加载失败: ${error.toUserFacingError().message}")
     }
 
     override suspend fun handleMobileHomeFeedFailure(error: Exception) {
@@ -192,7 +193,7 @@ open class SharedAndroidPaginationEnvironment(
             requestRiskControlPrompt(prompt)
             return
         }
-        userMessageSink.showShortMessage("安卓端推荐加载失败: ${error.message}")
+        userMessageSink.showShortMessage("安卓端推荐加载失败: ${error.toUserFacingError().message}")
     }
 
     override fun feedDisplaySettings(): FeedDisplaySettings = FeedDisplaySettings(
@@ -455,7 +456,7 @@ open class SharedAndroidPaginationEnvironment(
 
     override suspend fun handleCollectionExportFailure(error: Exception) {
         Log.e("CollectionContentViewModel", "Failed to export collection HTML zip", error)
-        userMessageSink.showShortMessage("导出失败: ${error.message}")
+        userMessageSink.showShortMessage("导出失败: ${error.toUserFacingError().message}")
     }
 
     private suspend fun resolveCollectionItemForHtmlExport(

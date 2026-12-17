@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.navigation.NavDestination
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.CommentItem
 import com.github.zly2006.zhihu.viewmodel.ContentBlocklistEnvironment
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
@@ -146,7 +147,7 @@ abstract class BaseCommentViewModel(
                     errorMessage = "操作失败：${response.status}"
                 }
             } catch (e: Exception) {
-                errorMessage = "操作失败：${e.message}"
+                errorMessage = "操作失败：${e.toUserFacingError().message}"
             } finally {
                 isLikeLoading = false
             }
@@ -191,7 +192,7 @@ abstract class BaseCommentViewModel(
                     onFailure("删除失败：${response.status}")
                 }
             } catch (e: Exception) {
-                onFailure("删除失败：${e.message}")
+                onFailure("删除失败：${e.toUserFacingError().message}")
             }
         }
     }

@@ -122,6 +122,7 @@ import com.github.zly2006.zhihu.ui.icons.Share
 import com.github.zly2006.zhihu.ui.icons.Visibility
 import com.github.zly2006.zhihu.ui.primitives.Icon
 import com.github.zly2006.zhihu.ui.primitives.Text
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.ContentLoadEnvironment
 import com.github.zly2006.zhihu.viewmodel.addReadHistory
 import com.github.zly2006.zhihu.viewmodel.feed.QuestionFeedViewModel
@@ -222,7 +223,7 @@ fun QuestionScreen(
                 userMessages.showShortMessage("获取问题详情失败")
             }
         } catch (e: Exception) {
-            userMessages.showShortMessage("加载失败: ${e.message}")
+            userMessages.showShortMessage("加载失败: ${e.toUserFacingError().message}")
         }
     }
 
@@ -237,7 +238,7 @@ fun QuestionScreen(
                     try {
                         openZhihuWebUrl("https://www.zhihu.com/question/${question.questionId}/log")
                     } catch (e: Exception) {
-                        userMessages.showShortMessage("打开日志失败: ${e.message}")
+                        userMessages.showShortMessage("打开日志失败: ${e.toUserFacingError().message}")
                     }
                 },
                 onShare = {

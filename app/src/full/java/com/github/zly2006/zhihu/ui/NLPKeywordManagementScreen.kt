@@ -68,6 +68,7 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppSlider
 import com.github.zly2006.zhihu.ui.components.AppTab
 import com.github.zly2006.zhihu.ui.components.AppTextButton
+import com.github.zly2006.zhihu.util.toUserFacingError
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedContentRecord
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedKeyword
 import com.github.zly2006.zhihu.viewmodel.filter.KeywordType
@@ -143,7 +144,7 @@ fun NLPKeywordManagementScreen(
                 }
             } catch (e: Exception) {
                 Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Load NLP keyword data failed", e)
-                Toast.makeText(context, "加载失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "加载失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -196,7 +197,7 @@ fun NLPKeywordManagementScreen(
                                 }
                             } catch (e: Exception) {
                                 Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Extract NLP keywords failed", e)
-                                Toast.makeText(context, "提取失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "提取失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
                             } finally {
                                 isExtracting = false
                             }
@@ -220,7 +221,7 @@ fun NLPKeywordManagementScreen(
                                 extractedKeywords = emptyList()
                             } catch (e: Exception) {
                                 Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Add extracted NLP phrase failed", e)
-                                Toast.makeText(context, "添加失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "添加失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -240,7 +241,7 @@ fun NLPKeywordManagementScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Delete NLP keyword failed", e)
-                                Toast.makeText(context, "删除失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "删除失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -254,7 +255,7 @@ fun NLPKeywordManagementScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Clear NLP keywords failed", e)
-                                Toast.makeText(context, "清空失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "清空失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -266,7 +267,7 @@ fun NLPKeywordManagementScreen(
                                 Toast.makeText(context, "模型已加载", Toast.LENGTH_SHORT).show()
                             } catch (e: Exception) {
                                 Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Load NLP model failed", e)
-                                Toast.makeText(context, "模型加载失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "模型加载失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -290,7 +291,7 @@ fun NLPKeywordManagementScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Delete blocked NLP record failed", e)
-                                Toast.makeText(context, "删除失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "删除失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -304,7 +305,7 @@ fun NLPKeywordManagementScreen(
                                 loadData()
                             } catch (e: Exception) {
                                 Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Clear blocked NLP records failed", e)
-                                Toast.makeText(context, "清空失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "清空失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -333,7 +334,7 @@ fun NLPKeywordManagementScreen(
                         showAddDialog = false
                     } catch (e: Exception) {
                         Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Add NLP phrase failed", e)
-                        Toast.makeText(context, "添加失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "添加失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -361,7 +362,7 @@ fun NLPKeywordManagementScreen(
                         keywordToEdit = null
                     } catch (e: Exception) {
                         Log.e(NLP_KEYWORD_MANAGEMENT_TAG, "Update NLP phrase failed", e)
-                        Toast.makeText(context, "更新失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "更新失败: ${e.toUserFacingError().message}", Toast.LENGTH_SHORT).show()
                     }
                 }
             },

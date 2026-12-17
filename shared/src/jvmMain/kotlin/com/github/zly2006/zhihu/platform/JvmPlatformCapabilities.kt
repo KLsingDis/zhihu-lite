@@ -29,6 +29,9 @@ import com.github.zly2006.zhihu.desktop.defaultDesktopAccountStore
 import com.github.zly2006.zhihu.desktop.desktopZhihuDataDir
 import com.github.zly2006.zhihu.desktop.openDesktopExternalUrl
 import com.github.zly2006.zhihu.desktop.saveImageToDownloads
+import com.github.zly2006.zhihu.util.toUserFacingError
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.launch
 import kotlinx.io.files.Path
 
@@ -191,7 +194,7 @@ actual fun rememberImageSaver(): ImageSaver {
                     }.onSuccess { file ->
                         userMessages.showShortMessage("已保存图片: ${file.absolutePath}")
                     }.onFailure { error ->
-                        userMessages.showShortMessage("保存失败: ${error.message}")
+                        userMessages.showShortMessage("保存失败: ${error.toUserFacingError().message}")
                     }
                 }
             }
@@ -209,7 +212,7 @@ actual fun rememberImageSharer(): ImageSharer {
                     copyDesktopPlainText(url)
                     userMessages.showShortMessage("已复制图片链接")
                 }.onFailure { error ->
-                    userMessages.showShortMessage("分享失败: ${error.message}")
+                    userMessages.showShortMessage("分享失败: ${error.toUserFacingError().message}")
                 }
             }
         }
@@ -226,18 +229,46 @@ actual fun rememberPlainTextClipboard(): PlainTextClipboard =
         }
     }
 
-@Composable
-actual fun rememberUserMessageSink(): UserMessageSink = remember {
+internal data class DesktopUserMessage(
+    val message: String,
+    val duration: UserMessageDuration,
+)
+
+/**
+ * 桌面端应用内提示总线：sink 发射，DesktopZhihuMain 的 AppMessageHost 消费。
+ * 用 unbounded Channel 保留订阅前的消息，避免首帧操作提示丢失；测试可直接构造独立实例。
+ */
+internal class DesktopUserMessageBus {
+    private val channel = Channel<DesktopUserMessage>(Channel.UNLIMITED)
+    val events: ReceiveChannel<DesktopUserMessage> get() = channel
+
+    fun emit(message: String, duration: UserMessageDuration = UserMessageDuration.Short) {
+        channel.trySend(DesktopUserMessage(message, duration))
+    }
+}
+
+internal val desktopUserMessageBus = DesktopUserMessageBus()
+
+internal fun desktopUserMessageSink(bus: DesktopUserMessageBus = desktopUserMessageBus): UserMessageSink =
     object : UserMessageSink {
         override fun showShortMessage(message: String) {
             println(message)
-            runCatching {
-                ProcessBuilder("terminal-notifier", "-message", message, "-sound", "default")
-                    .start()
-            }
+            bus.emit(message, UserMessageDuration.Short)
+        }
+
+        override fun showLongMessage(message: String) {
+            println(message)
+            bus.emit(message, UserMessageDuration.Long)
+        }
+
+        override fun showMessage(message: String, duration: UserMessageDuration) {
+            println(message)
+            bus.emit(message, duration)
         }
     }
-}
+
+@Composable
+actual fun rememberUserMessageSink(): UserMessageSink = remember { desktopUserMessageSink() }
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
