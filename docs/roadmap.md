@@ -315,6 +315,17 @@ E1→E2→E3 必须按序；E4 的基线可与 E1 并行（基线要跑在当前
 - 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`、`:app:compileLiteDebugAndroidTestKotlin`、`:desktopApp:compileKotlin`、`node tools/check_m3_imports.mjs` 全绿；临时 JVM 布局用例验证扩展 FAB 与底栏按钮居中后已删除。
 - 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）。
 
+**1.2.7 正式发布（2026-12-18）**：校准触感反馈语义并补齐离散选择控件反馈，让双击正文动作、手势阈值与选择控件的触觉与操作含义一致；方案与对比取证见 `docs/haptics-workbuddy-comparison-plan.md`。
+
+- 资产与本地签名包逐字节一致（两包均为 `versionName=1.2.7` / `versionCode=10207`、`application-label=知乎lite`、无 `DEBUGGABLE`，签名证书 SHA-256 仍为 `7baa8f10…428fab`）：
+  - `zhihu-lite.apk`，4,228,480 B，`sha256:8c434c5163426d7792b64cf866aa0e8ebc3a230323bb413117c89570277bbf60`（`com.klsing.zhihu.lite`）
+  - `zhihu-full.apk`，44,408,557 B，`sha256:36e31d9b2fc3a9de30ff05c92b1fc810b51767e13ecfa01f4ebfa96ca4d1a502`（`com.klsing.zhihu`，`arm64-v8a`）
+  - contentType 均为 `application/vnd.android.package-archive`。
+- tag `1.2.7` 指向构建提交 `ad2ff43158e26a01253b2fb53c5fdef4d6602884`（包内 `GIT_HASH=ad2ff43`）；Gitee `origin/master` 与 GitHub `master` 同步。
+- GitHub Release `1.2.7` 已发布（非 draft / 非 prerelease，latest）；匿名 `releases/latest` 返回 `1.2.7` 且两资产 digest 与本地一致，匿名下载 `zhihu-lite.apk` 的 SHA-256 与本地签名包一致。
+- 门禁：`assembleLiteDebug`、4 个 shared ktlint source set、`:shared:jvmTest`（668 tests / 0 failed）、`:app:compileLiteDebugAndroidTestKotlin`、`node tools/check_m3_imports.mjs`（31 files / 0 stale）全绿；`assembleLiteRelease` 与 `assembleFullRelease` 分别构建并通过 `aapt2` / `apksigner` 校验。
+- 未执行真机/模拟器设备级冒烟（按仓库约定未操作手机）；触感反馈真机手感复核仍待执行。
+
 **1.2.6 正式发布（2026-12-17）**：修复回答页点赞着色覆盖反对按钮、优化底部操作栏与悬浮按钮间距，并移除 Windows / Linux 桌面版本，产品范围收敛为 Android（含 Android 平板 / 折叠屏适配）。
 
 - 资产与本地签名包逐字节一致（两包均为 `versionName=1.2.6` / `versionCode=10206`、`application-label=知乎lite`、无 `DEBUGGABLE`，签名证书 SHA-256 仍为 `7baa8f10…428fab`）：
