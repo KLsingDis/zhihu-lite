@@ -197,7 +197,7 @@ fun PrivacyPolicyScreen() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "生效日期：2026-12-17 · 适用版本：1.2.6 及以后",
+                text = "生效日期：2026-12-17 · 适用版本：1.2.7 及以后",
                 style = AppTheme.type.bodySmall,
                 color = AppTheme.colors.onSurfaceVariant,
             )
