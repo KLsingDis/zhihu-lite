@@ -1026,7 +1026,7 @@ fun AppearanceSettingsScreen(
                     val hapticFeedbackEnabled = remember { mutableStateOf(settings.getBoolean("hapticFeedbackEnabled", true)) }
                     SettingItemWithSwitch(
                         title = { Text("触感反馈") },
-                        description = { Text("下拉到位、双击刷新、开关切换时轻微振动；受系统「触摸振动」设置约束。") },
+                        description = { Text("按钮按压、开关切换、下拉/双击刷新、点赞收藏等操作会提供轻微振动；关闭后全部静默，仍受系统「触摸振动」约束。") },
                         checked = hapticFeedbackEnabled.value,
                         onCheckedChange = {
                             hapticFeedbackEnabled.value = it

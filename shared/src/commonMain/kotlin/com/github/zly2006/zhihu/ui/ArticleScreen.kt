@@ -253,7 +253,7 @@ fun ArticleScreen(
                     requestLoginPrompt("赞同")
                     return
                 }
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 doubleTapBurst = DoubleTapFeedbackBurst(
                     id = Clock.System.now().toEpochMilliseconds(),
                     position = tapOffset,
@@ -267,7 +267,7 @@ fun ArticleScreen(
                     requestLoginPrompt("赞同")
                     return
                 }
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 val targetState = if (viewModel.voteUpState == VoteUpState.Up) VoteUpState.Neutral else VoteUpState.Up
                 if (targetState == VoteUpState.Up) {
                     doubleTapBurst = DoubleTapFeedbackBurst(
@@ -282,19 +282,19 @@ fun ArticleScreen(
                     requestLoginPrompt("收藏")
                     return
                 }
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 showCollectionDialog = true
             }
             ArticleDoubleTapAction.OpenComments -> {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 openComments()
             }
             ArticleDoubleTapAction.ToggleImmersive -> {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 isImmersiveMode = !isImmersiveMode
             }
             ArticleDoubleTapAction.ScrollToTop -> {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 coroutineScope.launch { scrollState.animateScrollTo(0) }
             }
         }

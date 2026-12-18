@@ -325,7 +325,7 @@ fun SwipeToReplyContainer(
                             // 绝对值超过阈值
                             if (abs(newOffset) >= triggerThreshold) {
                                 if (!hasVibrated) {
-                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                                     hasVibrated = true
                                 }
                             } else {

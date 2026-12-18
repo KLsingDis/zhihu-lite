@@ -188,7 +188,7 @@ fun AnswerVerticalOverscroll(
                     coroutineScope.launch { overscrollOffset.snapTo(newOffset) }
                     if (!hasTriggeredHaptic && abs(newOffset) >= currentTriggerThresholdPx) {
                         hasTriggeredHaptic = true
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                     }
                     return Offset(0f, delta)
                 }
@@ -281,7 +281,7 @@ fun AnswerVerticalOverscroll(
                                         coroutineScope.launch { overscrollOffset.snapTo(newOffset) }
                                         if (!hasTriggeredHaptic && abs(newOffset) >= currentTriggerThresholdPx) {
                                             hasTriggeredHaptic = true
-                                            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                                         }
                                         if (hasTriggeredHaptic && abs(newOffset) < currentTriggerThresholdPx) {
                                             hasTriggeredHaptic = false

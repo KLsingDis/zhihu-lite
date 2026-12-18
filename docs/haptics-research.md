@@ -1,6 +1,6 @@
 # 震动反馈（Haptics）调研：在哪里加、怎么加
 
-> 状态：调研完成，裁决已定（2026-12-04）。用户指令「帮我研究一下震动动效，看看在哪里添加比较好，做调研」。实现并入 E14-d（`docs/ui-e14-plan.md` §九）；裁决记录见 §九。
+> 状态：调研完成，裁决已定（2026-12-04）。用户指令「帮我研究一下震动动效，看看在哪里添加比较好，做调研」。实现并入 E14-d（`docs/ui-e14-plan.md` §九）；裁决记录见 §九。2026-12-18 按 `docs/haptics-workbuddy-comparison-plan.md` 完成 WorkBuddy 对比优化（P0 + 离散选择控件补点），真机验收待执行。
 > 关联：`docs/secondary-dev-prd.md` U4（L197-202，反馈承诺）、`docs/ui-e14-plan.md`（E14 分期）、`docs/design.md`（这也语言）。
 > 证据口径：本地 Gradle 缓存二进制（javap / 字符串扫描）+ compose-multiplatform-core jb-main 与 androidx 源码交叉核对，索引见 §十。
 
@@ -18,8 +18,11 @@
 | 位置 | 现状 |
 | --- | --- |
 | `ui/components/DraggableRefreshButton.kt` L122 | 拖动起始 `LongPress`（存量，保留） |
-| `ui/CommentScreen.kt` L327 | 长按 `LongPress`（存量，保留） |
+| `ui/CommentScreen.kt` L328 | 横滑阈值 `GestureThresholdActivate`（2026-12-18 由 `LongPress` 修正；原表误记为长按，见对比方案） |
 | `ui/RenderMarkdown.kt` L137 | 长按 `LongPress`（存量，保留） |
+| `ui/ArticleScreen.kt` `handleBodyDoubleTap` | 双击动作 6 处 `Confirm`（2026-12-18 由 `LongPress` 修正） |
+| `ui/components/AnswerVerticalOverscroll.kt` L191/L284 | 上下越界阈值 `GestureThresholdActivate`（2026-12-18 由 `LongPress` 统一） |
+| `ui/components/AppControls.kt` | `AppCheckbox` 切换 `ToggleOn/ToggleOff`；`AppRadioButton`、`AppSegmentedChoice` 选中变化 `SegmentTick`（2026-12-18 补齐离散选择反馈） |
 | `ui/components/UiComponentSupport.kt` L294/L352 | 图片查看器刻意 `NoopHapticFeedback`（有意设计，不动） |
 | `ui/components/FeedPullToRefresh.kt` L68-88 | M3 `PullToRefreshBox`；material3-desktop 1.10.0-alpha05 的 15 个 pulltorefresh 类扫描无任何 Haptic 引用 → **阈值震动需自加** |
 | `ui/ZhihuMain.kt` L239-241 | 重选当前 tab → `scrollToTopTrigger++`，无触觉；双击刷新状态机属 E14-b 待建 |

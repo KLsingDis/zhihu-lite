@@ -198,6 +198,7 @@ fun AppCheckbox(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
+    val haptic = LocalHapticFeedback.current
     val boxColor = when {
         !enabled && checked -> AppTheme.colors.onSurface.copy(alpha = 0.38f)
         checked -> AppTheme.colors.primary
@@ -226,7 +227,12 @@ fun AppCheckbox(
                             indication = LocalIndication.current,
                             enabled = enabled,
                             role = Role.Checkbox,
-                            onValueChange = onCheckedChange,
+                            onValueChange = { checkedNow ->
+                                haptic.performHapticFeedback(
+                                    if (checkedNow) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
+                                )
+                                onCheckedChange(checkedNow)
+                            },
                         )
                     } else {
                         Modifier.semantics {
@@ -266,6 +272,7 @@ fun AppRadioButton(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
+    val haptic = LocalHapticFeedback.current
     val ringColor = when {
         !enabled -> AppTheme.colors.onSurface.copy(alpha = 0.38f)
         selected -> AppTheme.colors.primary
@@ -289,7 +296,12 @@ fun AppRadioButton(
                             indication = LocalIndication.current,
                             enabled = enabled,
                             role = Role.RadioButton,
-                            onClick = onClick,
+                            onClick = {
+                                if (!selected) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                }
+                                onClick()
+                            },
                         )
                     } else {
                         Modifier.semantics { this.selected = selected }
@@ -588,6 +600,7 @@ fun <T> AppSegmentedChoice(
     tagFor: ((T) -> String)? = null,
 ) {
     val selectedIndex = options.indexOfFirst { it.first == selected }
+    val haptic = LocalHapticFeedback.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -633,7 +646,12 @@ fun <T> AppSegmentedChoice(
                             selected = isSelected,
                             enabled = enabled,
                             role = Role.RadioButton,
-                            onClick = { onSelect(value) },
+                            onClick = {
+                                if (!isSelected) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                }
+                                onSelect(value)
+                            },
                         ).background(segmentColor),
                     contentAlignment = Alignment.Center,
                 ) {
